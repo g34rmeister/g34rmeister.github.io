@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT8M",
+            "timeRequired": "PT10M",
             "teaches": [
                 "black channel principle",
                 "PROFIsafe",
@@ -237,6 +237,17 @@
                         <p>
                             The checks happen in the sending and receiving safety devices, so the switches and cables in between are not part of the safety function. If the network damages, repeats or delays a message, the receiving device notices and goes to its safe state.
                         </p>
+                        <p>
+                            What can go wrong on the way? Phoenix Contact, a maker of safety controllers, lists the possible communication errors: repetition, loss, addition, incorrect sequence, corruption, delay and incorrect addressing of telegrams (messages).<sup><a href="#ref-3">[3]</a></sup> Because the existing network does not have enough protection against these, a safety protocol runs at a higher level than the standard protocol, with mechanisms to identify and eliminate them.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><span class="spec-label">Counter:</span> a consecutive telegram counter ensures the correct sequence.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label">Checksum (CRC):</span> checksums are used to catch data corruption.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label">Watchdog:</span> a timer that is triggered with each new telegram, to detect delays.<sup><a href="#ref-3">[3]</a></sup></li>
+                        </ul>
+                        <p>
+                            And when an error is found? As soon as an intolerable error is detected, the systems only use substitute values. In the event of a communication malfunction, the substitute value &ldquo;0&rdquo; is used on the safe controller, so for an emergency stop input the &ldquo;0&rdquo; safe state is assumed as if the emergency stop had been actuated.<sup><a href="#ref-3">[3]</a></sup> In the output direction, the output module monitors the data too; if it detects an error, all safe outputs on the module are switched off.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
 
                             <figure class="lesson-diagram">
                                 <svg viewBox="0 0 400 352" role="img" aria-label="Black channel: safety messages go from the sensor over the controller to the actuator on standard cables and switches; the checks happen in the safety devices at each end" xmlns="http://www.w3.org/2000/svg">
@@ -260,24 +271,34 @@
                             PROFIsafe meets safety requirements up to SIL 3 under IEC 61508 and PL e (Performance Level e) category 4 under ISO 13849.<sup><a href="#ref-2">[2]</a></sup> <a href="robotics-5-4.html">Lesson 5.4</a> explains Performance Levels.
                         </p>
                         <p>
-                            Universal Robots' PROFIsafe guide shows what the integrator configures for each connection: each telegram (message) carries a 3- or 4-byte CRC, a checksum that shows whether the data was damaged, depending on the PLC. The robot has a safety address (F-Address). An F-Watchdog time in milliseconds sets how long a device may wait for the next message.<sup><a href="#ref-3">[3]</a></sup>
+                            Universal Robots' PROFIsafe guide shows what the integrator configures for each connection: each telegram (message) carries a 3- or 4-byte CRC, a checksum that shows whether the data was damaged, depending on the PLC. The robot has a safety address (F-Address). An F-Watchdog time in milliseconds sets how long a device may wait for the next message.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
+                        <p>
+                            Other makers describe the same two settings. SEW-EURODRIVE&rsquo;s manual calls the F-address the unique address of a safe communication node within a PROFIsafe network, used to check the authenticity of the connection, and F_WD_Time the watchdog time that monitors the duration until the next valid PROFIsafe message is received.<sup><a href="#ref-5">[5]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: what &ldquo;passivated&rdquo; means on a PROFIsafe I/O module</summary>
+                            <p>ABB&rsquo;s AC500-S safety manual describes what a PROFIsafe safety I/O module does after a fault. Its channels are passivated: the fail-safe value (&ldquo;0&rdquo;) is transferred to the PROFIsafe F-Host (the safety PLC) for a passivated input channel, and a passivated output channel has a state of &ldquo;0&rdquo;.<sup><a href="#ref-6">[6]</a></sup> Possible reasons for passivating the whole module include a PROFIsafe communication failure (CRC error) and a PROFIsafe watchdog timeout being exceeded.<sup><a href="#ref-6">[6]</a></sup> A state transition to another RUN mode is only possible if the detected error is gone.<sup><a href="#ref-6">[6]</a></sup></p>
+                        </details>
 
                         <h2 class="article-section-title">04. CIP Safety and message integrity validation</h2>
                         <p>
-                            In systems built on the Common Industrial Protocol (CIP) family—including EtherNet/IP and DeviceNet—safety networking is handled by CIP Safety. CIP Safety is a functional safety protocol. It lets standard devices and safety devices work together on the same industrial network.<sup><a href="#ref-4">[4]</a></sup> It meets functional safety requirements for applications up to SIL 3 under IEC 61508.<sup><a href="#ref-4">[4]</a></sup>
+                            In systems built on the Common Industrial Protocol (CIP) family—including EtherNet/IP and DeviceNet—safety networking is handled by CIP Safety. CIP Safety is a functional safety protocol. It lets standard devices and safety devices work together on the same industrial network.<sup><a href="#ref-7">[7]</a></sup> It meets functional safety requirements for applications up to SIL 3 under IEC 61508.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            CIP Safety uses several checks, each catching a different way a message can go wrong. First, all CIP Safety transfers use safety CRCs (checksums) to check that the data arrived intact.<sup><a href="#ref-4">[4]</a></sup>
+                            CIP Safety uses several checks, each catching a different way a message can go wrong. First, all CIP Safety transfers use safety CRCs (checksums) to check that the data arrived intact.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Second, a safety message must not be too old. To make sure of this, CIP Safety data is time-stamped, so the receiver can tell how old the data is.<sup><a href="#ref-4">[4]</a></sup> ODVA contrasts this with ordinary reception timers: a reception timer tells how much time has passed since a message last arrived, but not how old the data inside it is. A time stamp also reveals delays from queuing, retries and routing.<sup><a href="#ref-1">[1]</a></sup>
+                            Second, a safety message must not be too old. To make sure of this, CIP Safety data is time-stamped, so the receiver can tell how old the data is.<sup><a href="#ref-7">[7]</a></sup> ODVA contrasts this with ordinary reception timers: a reception timer tells how much time has passed since a message last arrived, but not how old the data inside it is. A time stamp also reveals delays from queuing, retries and routing.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Third, a safety message must reach the right machine. In a large plant, a packet could be routed to the wrong one, so address validation is required. Each safety transmission carries a production identifier, which makes sure the message arrives at the correct receiver (consumer).<sup><a href="#ref-4">[4]</a></sup>
+                            How old is too old? Rockwell Automation&rsquo;s GuardLogix safety manual calls the limit the Connection Reaction Time Limit (CRTL): the maximum age of safety packets on the connection.<sup><a href="#ref-8">[8]</a></sup> If the age of the data used by the receiving (consuming) device exceeds the CRTL, a connection fault occurs.<sup><a href="#ref-8">[8]</a></sup> If a valid packet is not received within the CRTL, the safety connection times out, and the input and output data is placed in the safe state (Off).<sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <p>
-                            A Safety Network Number labels each network path, so that every device can be told apart from every other.<sup><a href="#ref-4">[4]</a></sup>
+                            Third, a safety message must reach the right machine. In a large plant, a packet could be routed to the wrong one, so address validation is required. Each safety transmission carries a production identifier, which makes sure the message arrives at the correct receiver (consumer).<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        <p>
+                            A Safety Network Number labels each network path, so that every device can be told apart from every other.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
                             Inside each device, a piece of the CIP Safety software called the Safety Validator object confirms that safety data transfers are intact.<sup><a href="#ref-1">[1]</a></sup>
@@ -297,27 +318,30 @@
                         </p>
                         <h2 class="article-section-title">05. Safety over EtherCAT (FSoE)</h2>
                         <p>
-                            EtherCAT uses Safety over EtherCAT, called FSoE for FailSafe over EtherCAT, as a single communication system for both control and safety data.<sup><a href="#ref-5">[5]</a></sup>
+                            EtherCAT uses Safety over EtherCAT, called FSoE for FailSafe over EtherCAT, as a single communication system for both control and safety data.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            Safety over EtherCAT technology was developed according to IEC 61508 and is standardized in IEC 61784-3.<sup><a href="#ref-5">[5]</a></sup> It is suitable for safety applications up to SIL 3.<sup><a href="#ref-5">[5]</a></sup>
+                            Safety over EtherCAT technology was developed according to IEC 61508 and is standardized in IEC 61784-3.<sup><a href="#ref-9">[9]</a></sup> It is suitable for safety applications up to SIL 3.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            In Safety over EtherCAT, each safety message is called a safety container. It holds the safety-critical process data plus extra information that protects it.<sup><a href="#ref-5">[5]</a></sup> The EtherCAT frame around the container is just the black channel.
+                            In Safety over EtherCAT, each safety message is called a safety container. It holds the safety-critical process data plus extra information that protects it.<sup><a href="#ref-9">[9]</a></sup> The EtherCAT frame around the container is just the black channel.
                         </p>
                         <p>
-                            The safety container in FSoE is embedded directly within cyclical communication process data.<sup><a href="#ref-5">[5]</a></sup> So safety data moves in the same cycle as the ordinary process data (see <a href="robotics-8-2.html">8.2</a> for how EtherCAT frames are processed).
+                            The connection between the FSoE master and an FSoE slave (device) is fully monitored in each safety cycle: the checksum of the safety frames, the connection ID and a watchdog time for each FSoE frame transmission are all checked.<sup><a href="#ref-10">[10]</a></sup> The container can be routed through standard EtherCAT devices and controllers from one part of the system to another.<sup><a href="#ref-10">[10]</a></sup>
                         </p>
                         <p>
-                            In robotics applications, FSoE is used for safe motion control in an 8-kHz closed loop.<sup><a href="#ref-5">[5]</a></sup> An 8-kHz closed loop executes a complete safety cycle every 125 microseconds.
+                            The safety container in FSoE is embedded directly within cyclical communication process data.<sup><a href="#ref-9">[9]</a></sup> So safety data moves in the same cycle as the ordinary process data (see <a href="robotics-8-2.html">8.2</a> for how EtherCAT frames are processed).
+                        </p>
+                        <p>
+                            In robotics applications, FSoE is used for safe motion control in an 8-kHz closed loop.<sup><a href="#ref-9">[9]</a></sup> An 8-kHz closed loop executes a complete safety cycle every 125 microseconds.
                         </p>
 
                         <h2 class="article-section-title">06. What a robot and a safety PLC exchange</h2>
                         <p>
-                            With a safety network, the safety PLC sends the robot its safety inputs (light curtain, door switch, emergency stop) over PROFIsafe, CIP Safety or FSoE instead of separate wires. Universal Robots' PROFIsafe guide is a concrete example of what travels in each direction. The robot is added to the PLC project with a PROFIsafe GSDML file, the same kind of device description file as in <a href="robotics-8-2.html">8.2</a>.<sup><a href="#ref-3">[3]</a></sup>
+                            With a safety network, the safety PLC sends the robot its safety inputs (light curtain, door switch, emergency stop) over PROFIsafe, CIP Safety or FSoE instead of separate wires. Universal Robots' PROFIsafe guide is a concrete example of what travels in each direction. The robot is added to the PLC project with a PROFIsafe GSDML file, the same kind of device description file as in <a href="robotics-8-2.html">8.2</a>.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            The control message from the safety PLC to the robot includes these signals:<sup><a href="#ref-3">[3]</a></sup>
+                            The control message from the safety PLC to the robot includes these signals:<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li><span class="spec-label">E-Stop by system:</span> 0 asserts the system emergency stop; 1 clears it.</li>
@@ -329,10 +353,10 @@
                             Notice that 0 means "stop" or "reduce". A message of all zeros, which is what a device falls back to when communication fails, therefore asks for the safe state.
                         </p>
                         <p>
-                            The status message from the robot back to the PLC reports which stop the robot is in (category 0, 1 or 2), whether it stopped because of a safety limit violation or an internal safety fault, and whether an emergency stop came from the PLC or from the robot's own teach pendant button.<sup><a href="#ref-3">[3]</a></sup> The PLC program can use these bits to show the operator why the cell stopped.
+                            The status message from the robot back to the PLC reports which stop the robot is in (category 0, 1 or 2), whether it stopped because of a safety limit violation or an internal safety fault, and whether an emergency stop came from the PLC or from the robot's own teach pendant button.<sup><a href="#ref-4">[4]</a></sup> The PLC program can use these bits to show the operator why the cell stopped.
                         </p>
                         <p>
-                            Each signal leads to one of the three stop categories explained in <a href="robotics-5-4.html">5.4</a>:<sup><a href="#ref-3">[3]</a></sup>
+                            Each signal leads to one of the three stop categories explained in <a href="robotics-5-4.html">5.4</a>:<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li><span class="spec-label">Emergency stop:</span> Stop Category 1, a controlled stop that commands motion to stop and then removes power.</li>
@@ -347,13 +371,18 @@
                         </ul>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (October 2026): 5 of 5 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 10 of 10 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">ODVA, &ldquo;CIP Safety: Safety Networking for Today and Beyond.&rdquo; <a href="https://www.odva.org/wp-content/uploads/2020/11/PUB00110R4_CIP_Safety.pdf" target="_blank" rel="noopener noreferrer">odva.org/wp-content/uploads/2020/11/PUB00110R4_CIP_Safety.pdf</a>.</li>
                             <li id="ref-2">PI, &ldquo;PROFIsafe.&rdquo; <a href="https://profibus.com/technology/profisafe/overview" target="_blank" rel="noopener noreferrer">profibus.com/technology/profisafe/overview</a>.</li>
-                            <li id="ref-3">Universal Robots, &ldquo;ProfiSafe Technical Guide for e-Series.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/profisafe-technical-guide-for-e-series/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/profisafe-technical-guide-for-e-series/</a>.</li>
-                            <li id="ref-4">ODVA, &ldquo;CIP Safety™: Functional Safety Communication for Industrial Automation.&rdquo; <a href="https://www.odva.org/technology-standards/distinct-cip-services/cip-safety/" target="_blank" rel="noopener noreferrer">odva.org/technology-standards/distinct-cip-services/cip-safety/</a>.</li>
-                            <li id="ref-5">EtherCAT Technology Group, &ldquo;Safety over EtherCAT (FSoE).&rdquo; <a href="https://www.ethercat.org/en/safety.html" target="_blank" rel="noopener noreferrer">ethercat.org/en/safety.html</a>.</li>
+                            <li id="ref-3">Phoenix Contact, &ldquo;Black channel principle.&rdquo; <a href="https://www.phoenixcontact.com/en-ae/black-channel-principle" target="_blank" rel="noopener noreferrer">phoenixcontact.com/en-ae/black-channel-principle</a>.</li>
+                            <li id="ref-4">Universal Robots, &ldquo;ProfiSafe Technical Guide for e-Series.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/profisafe-technical-guide-for-e-series/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/profisafe-technical-guide-for-e-series/</a>.</li>
+                            <li id="ref-5">SEW-EURODRIVE, &ldquo;Configuring a safe communication channel,&rdquo; MOVI-C Modular Automation System manual. <a href="https://download.sew-eurodrive.com/download/html/27788598/en-EN/28369111819.html" target="_blank" rel="noopener noreferrer">download.sew-eurodrive.com/.../28369111819.html</a>.</li>
+                            <li id="ref-6">ABB, &ldquo;Description of safety I/O module states,&rdquo; AC500-S Safety User Manual. <a href="https://help.plc.abb.com/safety_io_module_states_description.html" target="_blank" rel="noopener noreferrer">help.plc.abb.com/safety_io_module_states_description.html</a>.</li>
+                            <li id="ref-7">ODVA, &ldquo;CIP Safety™: Functional Safety Communication for Industrial Automation.&rdquo; <a href="https://www.odva.org/technology-standards/distinct-cip-services/cip-safety/" target="_blank" rel="noopener noreferrer">odva.org/technology-standards/distinct-cip-services/cip-safety/</a>.</li>
+                            <li id="ref-8">Rockwell Automation, &ldquo;Connection Reaction Time Limit,&rdquo; GuardLogix 5580 and Compact GuardLogix 5580 Safety Reference Manual (1756-RM012). <a href="https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html" target="_blank" rel="noopener noreferrer">rockwellautomation.com/.../connection-reaction-time-limit.html</a>.</li>
+                            <li id="ref-9">EtherCAT Technology Group, &ldquo;Safety over EtherCAT (FSoE).&rdquo; <a href="https://www.ethercat.org/en/safety.html" target="_blank" rel="noopener noreferrer">ethercat.org/en/safety.html</a>.</li>
+                            <li id="ref-10">EtherCAT Technology Group, &ldquo;Safety over EtherCAT (FSoE): Safe data transmission with Safety over EtherCAT.&rdquo; <a href="https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf" target="_blank" rel="noopener noreferrer">ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -390,7 +419,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=96441f0a" defer></script>
+        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 
