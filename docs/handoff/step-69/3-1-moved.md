@@ -1,0 +1,9 @@
+# Step 69: moved and reworded passages in robotics-3-1.html
+
+01. What makes code open source | Reworded heading from "01. The definition of open source and why licenses matter"; added plain-first opener; switched to active "you"; split long sentences around license definition | [1]
+02. Why working in public helps your career | Reworded heading from "02. Public collaboration and career growth"; added plain-first opener with robot driver bug and installation manual examples; added plain-words definitions of "pull request" and "commit" before/at first use; split long sentences | [1]
+03. Inside a project folder and its LICENSE file | Reworded heading from "03. Project structure and the LICENSE file"; added plain-first opener; added plain-words explanation of "repository" before "version-controlled directory"; kept figure untouched; split long sentences | [2], [3]
+03. Inside a project folder and its LICENSE file | Moved the Section 5 clause reference for ros2_control Apache 2 License contributions into `<details class="deeper">` | [3]
+04. Learning what a project does from its README | Reworded heading from "04. Guiding users: the README file"; added plain-first opener; expanded "application programming interface (API)" on its first use in the ROS 2 README list instead of in the bullet below; split long sentences and bullets | [1], [2]
+05. Learning how to help from the CONTRIBUTING guide | Reworded heading from "05. Guiding contributors: the CONTRIBUTING guide"; added plain-first opener; clarified "merge (get accepted)" and "Maintainers"; split long sentences | [1]
+06. Ground rules for working together: CODE_OF_CONDUCT | Reworded heading from "06. Setting community expectations: CODE_OF_CONDUCT"; added plain-first opener; split long sentences around Gazebo Code of Conduct reporting | [1], [4]

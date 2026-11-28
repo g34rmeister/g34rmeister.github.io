@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT4M",
+            "timeRequired": "PT7M",
             "teaches": [
                 "base_link",
                 "odom frame",
@@ -233,6 +233,13 @@
                         <p>
                             Each frame suits a different job. REP 105 calls <code>odom</code> useful as an accurate, short-term local reference, and <code>map</code> useful as a long-term global reference but a poor frame for local sensing and acting.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
+                        <p>
+                            Here is the same idea in Nav2&rsquo;s own setup guide. <code>base_link</code> is attached to a fixed position on the robot, typically at its main chassis and its rotational center. <code>odom</code> is fixed relative to the robot&rsquo;s starting position and is mainly used for locally consistent distances. <code>map</code> is fixed to the world and is used for globally consistent distances.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: REP 103, the other convention Nav2 follows</summary>
+                            <p>Nav2 also follows REP 103, &ldquo;Standard Units of Measure and Coordinate Conventions&rdquo;. Its basic overview is that frames are defined using the right hand rule, with Z up and X forward, and that units should be standard SI units.<sup><a href="#ref-3">[3]</a></sup></p>
+                        </details>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 104" role="img" aria-label="A chain of four frames: map, odom, base_link and the sensor frames. Localization or SLAM provides the map to odom transform, odometry provides odom to base_link, and the sensor transforms are static and come from the URDF" xmlns="http://www.w3.org/2000/svg">
                                 <defs><marker id="arrow-11-1-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-fill"/></marker></defs><rect class="d-box-gold" x="4" y="14" width="80" height="40" rx="4"/><text class="d-title" x="44" y="39" text-anchor="middle">map</text><line class="d-line" x1="84" y1="34" x2="106" y2="34" marker-end="url(#arrow-11-1-1)"/><rect class="d-box" x="108" y="14" width="80" height="40" rx="4"/><text class="d-title" x="148" y="39" text-anchor="middle">odom</text><line class="d-line" x1="188" y1="34" x2="210" y2="34" marker-end="url(#arrow-11-1-1)"/><rect class="d-box" x="212" y="14" width="80" height="40" rx="4"/><text class="d-title" x="252" y="39" text-anchor="middle">base_link</text><line class="d-line" x1="292" y1="34" x2="314" y2="34" marker-end="url(#arrow-11-1-1)"/><rect class="d-box" x="316" y="14" width="80" height="40" rx="4"/><text class="d-title" x="356" y="39" text-anchor="middle">sensors</text><line class="d-line" stroke-dasharray="3 3" x1="96" y1="40" x2="96" y2="66"/><text class="d-muted" x="96" y="80" text-anchor="middle">localization</text><text class="d-muted" x="96" y="95" text-anchor="middle">or SLAM</text><line class="d-line" stroke-dasharray="3 3" x1="200" y1="40" x2="200" y2="66"/><text class="d-muted" x="200" y="80" text-anchor="middle">odometry</text><line class="d-line" stroke-dasharray="3 3" x1="304" y1="40" x2="304" y2="66"/><text class="d-muted" x="304" y="80" text-anchor="middle">static,</text><text class="d-muted" x="304" y="95" text-anchor="middle">from URDF</text>
@@ -247,10 +254,29 @@
                         <p>
                             The tree is kept by tf2, the time-variant transformation library in ROS 2.<sup><a href="#ref-1">[1]</a></sup> The remaining transforms, from <code>base_link</code> to each sensor, should be static and defined in the robot&rsquo;s URDF.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
+                        <p>
+                            Why does a robot need a transform for every sensor? Nav2&rsquo;s setup guide uses a simple robot with one laser scanner mounted on its base. The laser measures distances from its own center point, so its data is in its own frame, called <code>base_laser</code> in the guide. To avoid obstacles, the robot needs that data in the <code>base_link</code> frame instead.<sup><a href="#ref-3">[3]</a></sup> In the guide&rsquo;s example the laser is mounted 10 cm forward of and 20 cm above the center of the base. So the transform from <code>base_link</code> to <code>base_laser</code> is a translation of x: 0.1 m, y: 0.0 m, z: 0.2 m.<sup><a href="#ref-3">[3]</a></sup> You state that relationship once, and tf2 converts every scan for you.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
+                            Each frame is a node in the tree, and each edge is the transform from a parent frame to its child. tf2 uses a tree so that there is only a single path linking any two frames.<sup><a href="#ref-3">[3]</a></sup> A robot with several sensors (for example a camera and a second laser) needs a transform from each sensor frame back to <code>base_link</code>.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
+                            Each link in the chain has a usual provider. <code>map</code> to <code>odom</code> usually comes from a localization and mapping package such as AMCL. It updates live, so you do not give it static values.<sup><a href="#ref-3">[3]</a></sup> <code>odom</code> to <code>base_link</code> usually comes from the odometry system, often fused with the <code>robot_localization</code> package.<sup><a href="#ref-3">[3]</a></sup> The fixed sensor transforms usually reach Nav2 through the Robot State Publisher, which reads the robot&rsquo;s URDF (Universal Robot Description Format) file.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: the quick test publisher</summary>
+                            <p>The guide also shows tf2&rsquo;s <code>static_transform_publisher</code> tool publishing the <code>base_link</code> to <code>base_laser</code> transform from the command line. It says this demo is only for seeing tf2 in action: for a real robot you would write a URDF and use the Robot State Publisher instead.<sup><a href="#ref-3">[3]</a></sup></p>
+                        </details>
 
                         <h2 class="article-section-title">04. Odometry: smooth, but it drifts</h2>
                         <p>
                             The odometry system provides the <code>odom</code> to <code>base_link</code> transform, and its goal is a smooth and continuous local frame based on robot motion.<sup><a href="#ref-1">[1]</a></sup> Odometry can come from many sources, including lidar, radar, wheel encoders, visual-inertial odometry (VIO) and IMUs.<sup><a href="#ref-1">[1]</a></sup> <a href="robotics-6-3.html">6.3</a> and <a href="robotics-6-6.html">6.6</a> worked through the wheel-encoder version, and <a href="robotics-6-5.html">6.5</a> covered the IMU.
+                        </p>
+                        <p>
+                            In plain words, odometry is the robot&rsquo;s own sense of how far it has moved. Nav2&rsquo;s odometry guide calls it a locally accurate estimate of the robot&rsquo;s pose and velocity, based on its motion.<sup><a href="#ref-4">[4]</a></sup> Different sensors drift in different ways. IMUs drift over time, while wheel encoders drift over the distance travelled. So the two are often used together, each making up for the other&rsquo;s weakness.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <p>
+                            Even with drift, odometry is still good enough for the robot to move around its immediate surroundings, for example to avoid a collision. The <code>map</code> frame provides the globally accurate information that corrects it.<sup><a href="#ref-4">[4]</a></sup> Besides the <code>odom</code> to <code>base_link</code> transform, Nav2 also needs a <code>nav_msgs/Odometry</code> message, because that message carries the robot&rsquo;s velocity.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
                             One source is rarely enough. Nav2&rsquo;s documentation says the <code>robot_localization</code> package is typically used to fuse them: it takes in N sensors of various types and provides a continuous and smooth odometry.<sup><a href="#ref-1">[1]</a></sup> A typical setup fuses wheel encoders, IMUs and vision.<sup><a href="#ref-1">[1]</a></sup> The fused output can then be used for dead reckoning between global position updates.<sup><a href="#ref-1">[1]</a></sup> <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a> introduces one common way of fusing sensors.
@@ -262,6 +288,12 @@
                         </p>
                         <p>
                             Nav2 provides two tools for this. <code>amcl</code> is an Adaptive Monte-Carlo Localization technique based on a particle filter, for localization in a static map.<sup><a href="#ref-1">[1]</a></sup> SLAM Toolbox is the default SLAM algorithm, used to position the robot and generate a static map.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            SLAM stands for Simultaneous Localization and Mapping: building a map while working out where you are on it. Nav2&rsquo;s setup guide describes <code>slam_toolbox</code> as a set of tools for 2D SLAM in potentially massive maps with ROS 2. It is one of the officially supported SLAM libraries in Nav2, and the guide recommends it when your robot needs SLAM. Localization on an existing map can instead use the <code>nav2_amcl</code> package, which estimates the position and orientation of the robot in a map.<sup><a href="#ref-5">[5]</a></sup>
+                        </p>
+                        <p>
+                            Both packages perceive the surroundings through the laser scanner. So each must subscribe to the topic that publishes the <code>sensor_msgs/LaserScan</code> message, set with its <code>scan_topic</code> parameter. By convention that topic is <code>/scan</code>, which is also the default.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
 
                         <div data-widget="amr-frames-3d">
@@ -292,10 +324,13 @@
                             <!-- /oss-note -->
 
                         <h2 class="article-section-title">07. References</h2>
-                        <p class="references-note">Source check (November 2026): 2 of 2 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-10-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 5 of 5 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-10-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">Nav2, &ldquo;State Estimation.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/state_estimation.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/state_estimation.md</a>.</li>
                             <li id="ref-2">W. Meeussen, &ldquo;REP 105: Coordinate Frames for Mobile Platforms,&rdquo; ROS Enhancement Proposal, Oct. 2010. <a href="https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst" target="_blank" rel="noopener noreferrer">github.com/ros-infrastructure/rep/blob/master/rep-0105.rst</a>.</li>
+                            <li id="ref-3">Nav2, &ldquo;Setting Up Transformations.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/transformation/setup_transforms.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/transformation/setup_transforms.md</a>.</li>
+                            <li id="ref-4">Nav2, &ldquo;Setting Up Odometry.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/odom/setup_odom.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/odom/setup_odom.md</a>.</li>
+                            <li id="ref-5">Nav2, &ldquo;Mapping and Localization.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/sensors/mapping_localization.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/first_time_robot_setup_guide/sensors/mapping_localization.md</a>.</li>
                         </ol>
 
 
@@ -333,10 +368,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=26037997" defer></script>
+        <script src="assets/js/course-data.js?v=96441f0a" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=254bdd0c" defer></script>
+        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
 
     </body>
 </html>
