@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT7M",
+            "timeRequired": "PT9M",
             "teaches": [
                 "Developer Certificate of Origin",
                 "backport",
@@ -209,18 +209,21 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. ROS 2 distributions and release branches</h2>
+                        <h2 class="article-section-title">01. Releases and branches: keeping robot software stable</h2>
                         <p>
-                            In <a href="robotics-2-4.html">2.4 Intro to ROS (Vendor-Agnostic)</a>, we were introduced to ROS. The ROS chapter (Chapter 4) comes right after this one; <a href="robotics-4-1.html">4.1 Definition and Introduction</a> defines what ROS is. Because robots interact with physical machinery in factory and lab environments, unexpected software changes can cause physical damage or cell downtime. The open-source robotics ecosystem uses structured branching policies to maintain stability.
+                            Imagine a robot moving physical machinery in a factory or a lab. If a software update changes something unexpectedly, it can cause physical damage or cell downtime. To keep robots reliable, the open-source robotics ecosystem uses structured branching policies to protect stability.
                         </p>
                         <p>
-                            In ROS, software is released in named distributions. A distribution is a versioned collection of ROS packages released together. In ROS 2, packages maintain separate branches in their source repository for each ROS distribution they target, named after that distribution.<sup><a href="#ref-1">[1]</a></sup> Maintaining distribution-specific branches allows developers to install and target a specific ROS release without receiving untested code from newer versions.
+                            You met the Robot Operating System (ROS) in <a href="robotics-2-4.html">2.4 Intro to ROS (Vendor-Agnostic)</a>. Chapter 4 covers it next, starting with <a href="robotics-4-1.html">4.1 Definition and Introduction</a>.
                         </p>
                         <p>
-                            Once a distribution is published, its interfaces remain fixed. Major version increments and breaking API changes are prohibited within an already released ROS distribution.<sup><a href="#ref-1">[1]</a></sup> An Application Programming Interface (API) is the contract of functions, classes, and message definitions that other programs use to communicate with a library. A breaking API change alters these interfaces and causes existing user code to fail to build or run. Prohibiting breaking changes ensures that a running robot system does not fail after updating packages.
+                            In ROS, software is released in named <strong>distributions</strong>. A distribution is a versioned collection of ROS packages released together. Projects store their code in a source <strong>repository</strong>, which is a shared folder holding the project files and change history. Inside that repository, a <strong>branch</strong> is a separate track of the project&rsquo;s files. In ROS 2, packages maintain separate branches in their source repository for each ROS distribution they target, named after that distribution.<sup><a href="#ref-1">[1]</a></sup> Keeping distribution-specific branches lets you install and target one specific ROS release without receiving untested code from newer versions.
                         </p>
                         <p>
-                            Active development continues on a separate branch. In ROS 2 development, features or fixes must be accepted and merged into the rolling branch before opening a pull request to backport them to older releases.<sup><a href="#ref-1">[1]</a></sup> The rolling branch is the unreleased, continuously updated version of ROS 2 where new capabilities land first. Backporting means copying a fix or non-breaking feature that was already merged into the rolling branch back into an older, supported distribution branch. This rule guarantees that improvements are validated in current development before being backported.
+                            Once a distribution is published, its interfaces remain fixed. An <strong>Application Programming Interface (API)</strong> is a contract of functions, classes, and message definitions. Other programs use that contract to communicate with a library. A breaking API change alters these interfaces, causing existing user code to fail to build or run. Major version increments and breaking API changes are prohibited within an already released ROS distribution.<sup><a href="#ref-1">[1]</a></sup> Prohibiting breaking changes ensures that a running robot system does not fail after updating packages.
+                        </p>
+                        <p>
+                            Meanwhile, active development continues on a separate branch. The <code>rolling</code> branch is the unreleased, continuously updated version of ROS 2 where new capabilities land first. When you propose a change, you open a <strong>pull request (PR)</strong>. A pull request is a proposal asking maintainers to review your edits and <strong>merge</strong> (combine) them into a project branch. In ROS 2 development, features or fixes must be accepted and merged into the <code>rolling</code> branch before opening a pull request to backport them to older releases.<sup><a href="#ref-1">[1]</a></sup> <strong>Backporting</strong> means copying a fix or non-breaking feature that was already merged into <code>rolling</code> back into an older, supported distribution branch. This rule guarantees that improvements are validated in current development before being backported.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 255" role="img" aria-label="Diagram of ROS 2 branching: active development in rolling, backporting non-breaking fixes to release branches like jazzy and humble." xmlns="http://www.w3.org/2000/svg">
@@ -249,77 +252,90 @@
                             <figcaption>ROS 2 branching model: active development in rolling, backporting non-breaking fixes to distribution branches like jazzy and humble.<sup><a href="#ref-1">[1]</a></sup></figcaption>
                         </figure>
 
-                        <h2 class="article-section-title">02. Package quality categories and the build farm</h2>
+                        <h2 class="article-section-title">02. Quality levels and automated testing on the build farm</h2>
                         <p>
-                            Robotics software must maintain high standards because programming faults can cause physical damage. To set clear expectations, ROS 2 packages can declare one of the quality levels defined in REP 2004, which sets different standards for versioning, testing, and documentation.<sup><a href="#ref-1">[1]</a></sup>
+                            Before you trust an open-source package on a physical robot, you want to know how reliable it is. Robotics software must maintain high standards because programming faults can cause physical damage. ROS 2 answers this with clear package quality labels and automated nightly testing.
                         </p>
                         <p>
-                            A ROS Enhancement Proposal (REP) is a design document describing community processes, standards, and conventions. REP 2004 classifies packages into quality levels based on test coverage, documentation completeness, and interface policies.
+                            First, the ROS community documents its rules in <strong>ROS Enhancement Proposals (REPs)</strong>. A REP is a design document describing community processes, standards, and conventions. One of these standards is <strong>REP 2004</strong>, which classifies packages into quality levels based on test coverage, documentation completeness, and interface policies. To set clear expectations, ROS 2 packages can declare one of the quality levels defined in REP 2004, which sets different standards for versioning, testing, and documentation.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Testing across different operating systems and hardware platforms requires continuous integration (CI). The ROS 2 build farm at ci.ros2.org runs nightly jobs that build code and execute automated tests across platforms and architectures.<sup><a href="#ref-1">[1]</a></sup> A build farm is a network of automated servers that compile code, execute tests, and create binary packages. Nightly testing catches regressions before changes reach users.
-                        </p>
-
-                        <h2 class="article-section-title">03. ROS 2 pull request requirements</h2>
-                        <p>
-                            Submitting changes to ROS 2 requires opening a pull request (PR), which is a proposal to merge code from a contributor branch into upstream. To establish clean licensing, ROS 2 enforces the Developer Certificate of Origin on ROSCore pull requests, requiring every commit message to include a Signed-off-by line.<sup><a href="#ref-1">[1]</a></sup> The Developer Certificate of Origin (DCO) is a declaration that the contributor wrote the code or has legal authority to submit it under an open-source license.
-                        </p>
-                        <p>
-                            For small edits, this administrative requirement is lifted. DCO sign-off in ROS 2 is not required for pull requests that only perform trivial changes such as whitespace removal or typo corrections.<sup><a href="#ref-1">[1]</a></sup> Contributors can fix obvious documentation typos without setting up commit sign-offs.
-                        </p>
-                        <p>
-                            Every non-trivial submission must be verified. In ROS 2, merging a pull request requires a minimum of one approval from a developer who did not author the contribution.<sup><a href="#ref-1">[1]</a></sup> Peer review ensures that an independent engineer checks code logic, test results, and documentation.
-                        </p>
-                        <p>
-                            Once a ROS 2 pull request is approved, it is typically merged using Squash and Merge to keep a clean history, and the branch is deleted.<sup><a href="#ref-1">[1]</a></sup> Squash and merge combines all commits from a pull request into a single commit on the main branch. This keeps the project history readable and removes temporary checkpoint commits.
+                            Second, testing across different operating systems and hardware platforms requires <strong>continuous integration (CI)</strong>. CI means automated tools build and test code instead of relying on manual checks. A <strong>build farm</strong> is a network of automated servers that compile code, execute tests, and create binary packages. The ROS 2 build farm at <code>ci.ros2.org</code> runs nightly jobs that build code and execute automated tests across platforms and architectures.<sup><a href="#ref-1">[1]</a></sup> Nightly testing catches regressions before changes reach users.
                         </p>
 
-                        <h2 class="article-section-title">04. MoveIt 2: branches, chunked PRs, and community feedback</h2>
+                        <h2 class="article-section-title">03. What you need to submit a ROS 2 pull request</h2>
                         <p>
-                            MoveIt 2 is the primary manipulation and motion planning framework in ROS 2, introduced in <a href="robotics-4-8.html">4.8 Moving an Arm with MoveIt 2</a>. MoveIt 2 balances research innovation against production arm reliability.
+                            Suppose you find a problem in a ROS 2 package and want to share a fix. You submit changes by opening a pull request (PR) to merge code from your contributor branch into <strong>upstream</strong>, which is the main project repository. As you work, Git saves your edits in <strong>commits</strong>—saved snapshots of your changes, each paired with a short commit message. Before accepting a PR, ROS 2 checks licensing, peer review, and commit history.
                         </p>
                         <p>
-                            MoveIt 2 uses the main branch for active development allowing breaking changes, while stable branches like humble and jazzy only accept bug fix backports.<sup><a href="#ref-2">[2]</a></sup> Developers building production systems can rely on stable branches like humble or jazzy, while developers working on new algorithms contribute to main.
+                            First, projects need clean licensing so every contribution can be shared legally. In plain words, the <strong>Developer Certificate of Origin (DCO)</strong> is a legal promise that you wrote the code yourself or have permission to share it under an open-source license. Formally, it is a declaration that the contributor wrote the code or has legal authority to submit it under an open-source license. To establish clean licensing, ROS 2 enforces the Developer Certificate of Origin on ROSCore pull requests, requiring every commit message to include a <code>Signed-off-by</code> line.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Because motion planning pipelines are complex, large pull requests are difficult to review. MoveIt asks contributors to submit pull requests in small digestible chunks rather than thousands of lines of code to maintain stability and review quality.<sup><a href="#ref-3">[3]</a></sup> Small PRs allow maintainers to review logic thoroughly and merge fixes promptly.
+                            For small edits, this administrative requirement is lifted. DCO sign-off in ROS 2 is not required for pull requests that only perform trivial changes such as whitespace removal or typo corrections.<sup><a href="#ref-1">[1]</a></sup> You can fix obvious documentation typos without setting up commit sign-offs.
                         </p>
                         <p>
-                            Before writing code for major changes, contributors should discuss their ideas with the community. If unsure about a proposed feature, MoveIt contributors are encouraged to open an issue or post on Discourse first to request community feedback.<sup><a href="#ref-3">[3]</a></sup> Discourse is an online forum used for ROS community discussions. MoveIt also encourages contributions beyond code, such as enhancing documentation, answering user questions, and reviewing open pull requests.<sup><a href="#ref-3">[3]</a></sup>
-                        </p>
-
-                        <h2 class="article-section-title">05. ros2_control: approvals and review hygiene</h2>
-                        <p>
-                            The ros2_control framework provides real-time hardware interfaces and controller loops, which <a href="robotics-8-5.html">8.5 From the Plant Floor to IT</a> introduces. Because controller code directly commands physical motors, review rules are strict.
+                            Second, every non-trivial submission must be verified. In ROS 2, merging a pull request requires a minimum of one approval from a developer who did not author the contribution.<sup><a href="#ref-1">[1]</a></sup> Peer review ensures that an independent engineer checks code logic, test results, and documentation.
                         </p>
                         <p>
-                            Pull requests in ros2_control must be explicitly approved by two maintainers before merging, with an exception for maintainer PRs needing one approval.<sup><a href="#ref-4">[4]</a></sup> Two independent maintainer reviews ensure that safety-critical control loops are examined thoroughly.
-                        </p>
-                        <p>
-                            Maintainer time is limited, so community participation is welcomed. The ros2_control project encourages non-maintainers to review pull requests to increase review pace, improve code quality, and spot overlooked limitations.<sup><a href="#ref-4">[4]</a></sup> Anyone can review PRs, test branches locally, and point out edge cases.
-                        </p>
-                        <p>
-                            To keep the review process smooth, contributors must follow Git review rules. In ros2_control, contributors must not force-push after a PR has been reviewed because force-pushing breaks the GitHub review UI.<sup><a href="#ref-4">[4]</a></sup> A force-push rewrites commit history on the branch. This wipes out GitHub's inter-commit diff views, forcing reviewers to re-read everything from scratch.
-                        </p>
-                        <p>
-                            Pull requests to ros2_control should maintain a limited scope that accomplishes one thing, placing unrelated fixes into separate PRs.<sup><a href="#ref-4">[4]</a></sup> Contributions submitted to ros2_control are licensed under the Apache 2 License according to Section 5 of that license.<sup><a href="#ref-4">[4]</a></sup> The ros2_control project maintains a dedicated Contributing Board project board to help newcomers find issues suitable for first contributions.<sup><a href="#ref-4">[4]</a></sup>
+                            Third, maintainers keep the project history tidy when merging approved work. <strong>Squash and Merge</strong> combines all commits from a pull request into a single commit on the main branch. Once a ROS 2 pull request is approved, it is typically merged using Squash and Merge to keep a clean history, and the branch is deleted.<sup><a href="#ref-1">[1]</a></sup> This keeps the project history readable and removes temporary checkpoint commits.
                         </p>
 
-                        <h2 class="article-section-title">06. Gazebo and Nav2: governance and project leadership</h2>
+                        <h2 class="article-section-title">04. MoveIt 2: branches, small pull requests, and feedback</h2>
                         <p>
-                            Simulation and mobile robot navigation are two other major areas of open-source robotics. Gazebo simulates multi-robot physics and sensors, while Nav2 is the navigation framework for mobile robots.
+                            Not every robotics project follows the exact same workflow as core ROS 2. For robot arm motion planning, the main framework in ROS 2 is <strong>MoveIt 2</strong>, introduced in <a href="robotics-4-8.html">4.8 Moving an Arm with MoveIt 2</a>. MoveIt 2 balances research innovation against production arm reliability.
                         </p>
                         <p>
-                            In Gazebo, pull requests must clear explicit quality checks. Gazebo pull requests can be merged once they have at least one approval from the core team, zero unresolved comments, passing CI, and a passing DCO check.<sup><a href="#ref-5">[5]</a></sup>
+                            MoveIt 2 uses the <code>main</code> branch for active development allowing breaking changes, while stable branches like <code>humble</code> and <code>jazzy</code> only accept bug fix backports.<sup><a href="#ref-2">[2]</a></sup> If you build production systems, you can rely on stable branches like <code>humble</code> or <code>jazzy</code>. If you work on new algorithms, you contribute to <code>main</code>.
                         </p>
                         <p>
-                            To satisfy DCO sign-offs easily, developers use standard Git options. In Gazebo, developers can satisfy the DCO requirement by running git commit -s to automatically append their signature to commit messages.<sup><a href="#ref-5">[5]</a></sup> The <code>-s</code> option appends a <code>Signed-off-by:</code> line with the author's configured Git name and email.
+                            Because motion planning pipelines are complex, large pull requests are difficult to review. MoveIt asks contributors to submit pull requests in small digestible chunks rather than thousands of lines of code to maintain stability and review quality.<sup><a href="#ref-3">[3]</a></sup> Small PRs let maintainers review logic thoroughly and merge fixes promptly.
                         </p>
                         <p>
-                            To guide new contributors, Gazebo maintainers triage project issues and apply the help wanted label to issues that the team thinks should be tackled by the community.<sup><a href="#ref-5">[5]</a></sup> Everyone participating in Gazebo is governed by the Gazebo Code of Conduct, with unacceptable behavior reported through Gazebo support.<sup><a href="#ref-5">[5]</a></sup>
+                            Before writing code for major changes, discuss your ideas with the community. If you are unsure about a proposed feature, MoveIt encourages you to open an <strong>issue</strong> or post on <strong>Discourse</strong> first to request community feedback.<sup><a href="#ref-3">[3]</a></sup> An issue is a public discussion ticket on the repository, and Discourse is an online forum used for ROS community discussions. MoveIt also encourages contributions beyond code, such as enhancing documentation, answering user questions, and reviewing open pull requests.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+
+                        <h2 class="article-section-title">05. ros2_control: strict reviews and clean Git habits</h2>
+                        <p>
+                            When software directly drives real robot motors, a bug can become a hardware risk. The <strong>ros2_control</strong> framework provides real-time hardware interfaces and controller loops, which <a href="robotics-8-5.html">8.5 From the Plant Floor to IT</a> introduces. Because controller code directly commands physical motors, review rules are strict.
                         </p>
                         <p>
-                            Nav2 demonstrates how dedicated stewardship manages open-source infrastructure. Open Navigation LLC provides project leadership, maintenance, development, and support services for the Nav2 robotics navigation framework.<sup><a href="#ref-6">[6]</a></sup> This leadership model provides continuous engineering, bug triage, and long-term maintenance for autonomous navigation.
+                            Pull requests in <code>ros2_control</code> must be explicitly approved by two maintainers before merging, with an exception for maintainer PRs needing one approval.<sup><a href="#ref-4">[4]</a></sup> Two independent maintainer reviews ensure that safety-critical control loops are examined thoroughly.
+                        </p>
+                        <p>
+                            Maintainer time is limited, so community participation is welcomed. The <code>ros2_control</code> project encourages non-maintainers to review pull requests to increase review pace, improve code quality, and spot overlooked limitations.<sup><a href="#ref-4">[4]</a></sup> Anyone can review PRs, test branches locally, and point out edge cases.
+                        </p>
+                        <p>
+                            To keep the review process smooth, you must follow Git review rules. In <code>ros2_control</code>, contributors must not <strong>force-push</strong> after a PR has been reviewed because force-pushing breaks the GitHub review user interface (UI).<sup><a href="#ref-4">[4]</a></sup> A force-push rewrites commit history on the branch. This wipes out GitHub&rsquo;s inter-commit <strong>diff</strong> views (the line-by-line comparisons showing what changed), forcing reviewers to re-read everything from scratch.
+                        </p>
+                        <p>
+                            Keep each PR focused on one goal. Pull requests to <code>ros2_control</code> should maintain a limited scope that accomplishes one thing, placing unrelated fixes into separate PRs.<sup><a href="#ref-4">[4]</a></sup> To help newcomers get started, the <code>ros2_control</code> project maintains a dedicated <strong>Contributing Board</strong> project board to help newcomers find issues suitable for first contributions.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: Apache 2 License terms for ros2_control</summary>
+                            <p>In plain words, when you submit code to <code>ros2_control</code>, you agree to share it under the project&rsquo;s open-source license. Formally, contributions submitted to <code>ros2_control</code> are licensed under the Apache 2 License according to Section 5 of that license.<sup><a href="#ref-4">[4]</a></sup></p>
+                        </details>
+
+                        <h2 class="article-section-title">06. Gazebo and Nav2: merge checklists and project leadership</h2>
+                        <p>
+                            Simulation and mobile robot navigation are two other major areas of open-source robotics. <strong>Gazebo</strong> simulates multi-robot physics and sensors, while <strong>Nav2</strong> is the navigation framework for mobile robots. Together, they show how projects rely on clear merge checklists and long-term stewardship.
+                        </p>
+                        <p>
+                            In Gazebo, pull requests must clear four explicit quality checks before they can be merged:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item">at least one approval from the core team,</li>
+                            <li class="article-spec-item">zero unresolved comments,</li>
+                            <li class="article-spec-item">passing CI, and</li>
+                            <li class="article-spec-item">a passing DCO check.<sup><a href="#ref-5">[5]</a></sup></li>
+                        </ul>
+                        <p>
+                            You do not need to type your sign-off line by hand on every commit. In Gazebo, developers can satisfy the DCO requirement by running <code>git commit -s</code> to automatically append their signature to commit messages.<sup><a href="#ref-5">[5]</a></sup> The <code>-s</code> option appends a <code>Signed-off-by:</code> line with your configured Git name and email.
+                        </p>
+                        <p>
+                            To guide new contributors, Gazebo maintainers triage (sort and review) project issues. They apply the <code>help wanted</code> label to issues that the team thinks should be tackled by the community.<sup><a href="#ref-5">[5]</a></sup> Everyone participating in Gazebo is governed by the Gazebo Code of Conduct, with unacceptable behavior reported through Gazebo support.<sup><a href="#ref-5">[5]</a></sup>
+                        </p>
+                        <p>
+                            Finally, Nav2 demonstrates how dedicated stewardship manages open-source infrastructure. <strong>Open Navigation LLC</strong> provides project leadership, maintenance, development, and support services for the Nav2 robotics navigation framework.<sup><a href="#ref-6">[6]</a></sup> This leadership model provides continuous engineering, bug triage, and long-term maintenance for autonomous navigation.
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -374,7 +390,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=26037997" defer></script>
+        <script src="assets/js/course-data.js?v=96441f0a" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

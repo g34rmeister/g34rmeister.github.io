@@ -9627,7 +9627,102 @@ function initTroubleshootSteps(root) {
 		readout
 	]));
 }
+// ---- plr-risk-graph (step 71) ----
+// Placeholder text: The risk graph widget needs JavaScript. With it on, you can choose S, F and P and see which required Performance Level (PLr) the risk graph gives.
+// Facts used (from robotics-5-4.html section 07, all cited there):
+// - S1 slight (reversible) injury, S2 serious (irreversible) injury or death; F1/F2 and P1/P2 wording copied from the lesson's list.
+// - The eight paths follow SICK's chart of the ISO 13849-1 risk graph (ref 28): S1F1P1 a, S1F1P2 b, S1F2P1 b, S1F2P2 c,
+//   S2F1P1 c, S2F1P2 d, S2F2P1 d, S2F2P2 e. The text of ref 28 confirms S1F2P2 = c, APEM confirms S2F2P1 = d,
+//   and the lesson cites S2F2P2 = e. Checked by Claude against the chart image on 2026-11-28.
+// - Not modelled: the 2015 option to lower PLr by one level for a proven low probability of occurrence, and the 2023 Annex A rework.
+	var PLR_PATHS = { 'S1F1P1': 'a', 'S1F1P2': 'b', 'S1F2P1': 'b', 'S1F2P2': 'c', 'S2F1P1': 'c', 'S2F1P2': 'd', 'S2F2P1': 'd', 'S2F2P2': 'e' };
+	var PLR_TEXT = {
+		S1: 'S1: slight (reversible) injury.',
+		S2: 'S2: serious (irreversible) injury or death.',
+		F1: 'F1: not more than once every 15 minutes, with accumulated exposure of no more than 1/20 of the operating time.',
+		F2: 'F2: exposure more often than once every 15 minutes.',
+		P1: 'P1: avoidance is possible under specific conditions.',
+		P2: 'P2: avoidance is scarcely possible.'
+	};
+
+	function initPlrRiskGraph(root) {
+		var pick = { S: 'S2', F: 'F2', P: 'P2' };
+		var svg = plotFrame(560, 300, 'ISO 13849-1 risk graph: three branch points S, F and P lead to eight paths, each ending at a required Performance Level from a to e');
+		var BOX = { a: 10, b: 66, c: 122, d: 178, e: 234 };
+		var lines = {};
+		function seg(key, x1, y1, x2, y2) {
+			var l = s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' });
+			(lines[key] = lines[key] || []).push(l);
+			svg.appendChild(l);
+		}
+		function label(x, y, t, cls) {
+			var n = s('text', { x: x, y: y, 'class': cls || 'd-text', 'text-anchor': 'middle' });
+			n.textContent = t; svg.appendChild(n);
+		}
+		// PL boxes
+		var boxes = {};
+		Object.keys(BOX).forEach(function (pl) {
+			var g = s('g', {});
+			g.appendChild(s('rect', { x: 452, y: BOX[pl], width: 60, height: 56, rx: 3, 'class': 'd-box' }));
+			var t = s('text', { x: 482, y: BOX[pl] + 34, 'class': 'd-title', 'text-anchor': 'middle' });
+			t.textContent = 'PL ' + pl; g.appendChild(t);
+			boxes[pl] = g; svg.appendChild(g);
+		});
+		var root0 = [20, 150];
+		['S1', 'S2'].forEach(function (sv, i) {
+			var sy = i ? 220 : 80;
+			seg(sv, root0[0], root0[1], 110, sy);
+			label(92, sy + (i ? 18 : -8), sv, 'd-muted');
+			['F1', 'F2'].forEach(function (fv, j) {
+				var fy = sy + (j ? 35 : -35);
+				seg(sv + fv, 110, sy, 220, fy);
+				label(200, fy + (j ? 16 : -6), fv, 'd-muted');
+				['P1', 'P2'].forEach(function (pv, k) {
+					var py = fy + (k ? 17 : -17);
+					var key = sv + fv + pv, pl = PLR_PATHS[key];
+					var ty = Math.max(BOX[pl] + 10, Math.min(BOX[pl] + 46, py));
+					seg(key, 220, fy, 330, py);
+					seg(key, 330, py, 452, ty);
+					label(318, py + (k ? 13 : -4), pv, 'd-muted');
+				});
+			});
+		});
+		svg.appendChild(s('circle', { cx: root0[0], cy: root0[1], r: 5, 'class': 'd-fill' }));
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var defs = h('ul', { 'class': 'widget-note' });
+		var groups = {};
+		function render() {
+			var path = pick.S + pick.F + pick.P, pl = PLR_PATHS[path];
+			Object.keys(lines).forEach(function (k) {
+				var on = k === pick.S || k === pick.S + pick.F || k === path;
+				lines[k].forEach(function (l) { l.setAttribute('class', on ? 'd-strong' : 'd-line'); });
+			});
+			Object.keys(boxes).forEach(function (k) { boxes[k].classList.toggle('d-active', k === pl); });
+			Object.keys(groups).forEach(function (q) {
+				groups[q].forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === pick[q])); });
+			});
+			readout.textContent = pick.S + ' + ' + pick.F + ' + ' + pick.P + ' gives PLr ' + pl + (pl === 'e' ? ', the highest level.' : pl === 'a' ? ', the lowest level.' : '.');
+			defs.replaceChildren(h('li', { text: PLR_TEXT[pick.S] }), h('li', { text: PLR_TEXT[pick.F] }), h('li', { text: PLR_TEXT[pick.P] }));
+		}
+		function group(q, name) {
+			groups[q] = [1, 2].map(function (n) {
+				var v = q + n;
+				var b = button(v, function () { pick[q] = v; render(); }, name + ' ' + v);
+				b.setAttribute('data-v', v);
+				return b;
+			});
+			return h('div', { 'class': 'widget-buttons', role: 'group', 'aria-label': name }, [h('span', { text: name + ': ' })].concat(groups[q]));
+		}
+		root.replaceChildren(frame('find the required Performance Level (PLr)', [
+			h('p', { 'class': 'widget-note', text: 'Pick an answer to each of the three questions and follow the highlighted path. This is a teaching aid, not a design tool: the standard itself and your recorded reasoning decide the PLr, and the 2015 option to lower PLr by one level is not shown.' }),
+			group('S', 'Severity'), group('F', 'Frequency or duration of exposure'), group('P', 'Possibility of avoidance'),
+			svg, readout, defs
+		]));
+		render();
+	}
+
 	var INIT = {
+		'plr-risk-graph': initPlrRiskGraph,
 		'costmap-inflation': initCostmapInflation,
 		'launch-tree': initLaunchTree,
 		'moveit-pipeline': initMoveitPipeline,
