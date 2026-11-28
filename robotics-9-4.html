@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT6M",
+            "timeRequired": "PT7M",
             "teaches": [
                 "continuity testing",
                 "pulse stretcher",
@@ -263,6 +263,9 @@
                         <p>
                             So check a replacement sensor's wiring against its data sheet before switching the power back on.
                         </p>
+                        <p>
+                            A wiring mistake can also be a polarity mismatch. AutomationDirect, a PLC maker, defines the two words this way: sinking provides a path to supply common (-), and sourcing provides a path to supply source (+).<sup><a href="#ref-5">[5]</a></sup> Those words apply only to DC circuits, so they do not describe AC inputs.<sup><a href="#ref-5">[5]</a></sup>
+                        </p>
 
                         <h2 class="article-section-title">04. Solid-state switching, leakage, and signal timing</h2>
                         <p>
@@ -283,20 +286,29 @@
                             The robot controller's own I/O has limits too.
                         </p>
                         <p>
-                            When adding devices, check the current budget. The controller's internal 24V supply supports up to 2A of total I/O current consumption, whereas an external power supply can deliver up to 6A.<sup><a href="#ref-5">[5]</a></sup> If the internal supply is not enough, UR says an external supply can be connected; the user manual gives the details.<sup><a href="#ref-5">[5]</a></sup>
+                            When adding devices, check the current budget. The controller's internal 24V supply supports up to 2A of total I/O current consumption, whereas an external power supply can deliver up to 6A.<sup><a href="#ref-6">[6]</a></sup> If the internal supply is not enough, UR says an external supply can be connected; the user manual gives the details.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
                             Noise from other equipment can also cause false signals.
                         </p>
                         <p>
-                            Electrical noise from external equipment can be reduced with galvanic isolation through an intermediate relay.<sup><a href="#ref-5">[5]</a></sup> Galvanic isolation means there is no direct electrical connection between the two circuits. In UR's example, a robot digital output drives a relay, and the relay's contact switches a signal from an external power supply to a frequency converter.<sup><a href="#ref-5">[5]</a></sup>
+                            Electrical noise from external equipment can be reduced with galvanic isolation through an intermediate relay.<sup><a href="#ref-6">[6]</a></sup> Galvanic isolation means there is no direct electrical connection between the two circuits. In UR's example, a robot digital output drives a relay, and the relay's contact switches a signal from an external power supply to a frequency converter.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
+                        <p>
+                            Noise also enters through the cables themselves. The PROFINET installation guideline says that, to minimize pickup of electromagnetic interference, PROFINET cables should be laid separately from other plant wiring.<sup><a href="#ref-7">[7]</a></sup> Generally, the risk of disturbances decreases when the spacing between the cables increases and when the parallel cable paths get shorter.<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: cable shields and bonding</summary>
+                        <p>
+                            The same guideline says cable shields that are not connected to the common bonding network, or are only connected at one end, do not provide for active shielding against magnetic fields.<sup><a href="#ref-8">[8]</a></sup> It also says a closely meshed equipotential bonding exhibits only small voltage differences, which reduces the size of equalizing currents that can flow through cable shields.<sup><a href="#ref-8">[8]</a></sup> This is the guideline for PROFINET; check your own device's manual before grounding a shield.
+                        </p>
+                        </details>
 
                             <figure class="lesson-diagram">
                                 <svg viewBox="0 0 400 168" role="img" aria-label="A robot digital output drives the coil of a relay. On the other side of the relay, its contact switches a signal from an external power supply to a frequency converter. A dashed line through the relay shows there is no electrical connection between the two sides" xmlns="http://www.w3.org/2000/svg">
                                     <defs><marker id="arrow-9-4-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-fill"/></marker></defs><rect class="d-box" x="8" y="48" width="112" height="56" rx="4"/><text class="d-text" x="64" y="72" text-anchor="middle">Robot digital</text><text class="d-text" x="64" y="90" text-anchor="middle">output</text><rect class="d-box-gold" x="150" y="30" width="100" height="92" rx="4"/><text class="d-title" x="200" y="22" text-anchor="middle">Relay</text><text class="d-muted" x="175" y="80" text-anchor="middle">coil</text><text class="d-muted" x="226" y="80" text-anchor="middle">contact</text><line class="d-line" stroke-dasharray="5 4" x1="200" y1="36" x2="200" y2="116"/><line class="d-line" x1="120" y1="76" x2="150" y2="76" marker-end="url(#arrow-9-4-1)"/><rect class="d-box" x="280" y="10" width="112" height="44" rx="4"/><text class="d-text" x="336" y="37" text-anchor="middle">External supply</text><rect class="d-box" x="280" y="98" width="112" height="56" rx="4"/><text class="d-text" x="336" y="122" text-anchor="middle">Frequency</text><text class="d-text" x="336" y="140" text-anchor="middle">converter</text><path class="d-line" d="M 280,32 L 262,32 L 262,60 L 250,60"/><path class="d-line" d="M 250,96 L 262,96 L 262,126 L 280,126" marker-end="url(#arrow-9-4-1)"/><text class="d-muted" x="200" y="142" text-anchor="middle">no electrical connection</text><text class="d-muted" x="200" y="158" text-anchor="middle">between the two sides</text>
                                 </svg>
-                                <figcaption>Universal Robots&rsquo; example of galvanic isolation: the robot output only drives the relay, and the relay&rsquo;s contact switches a signal from an external supply to the frequency converter.<sup><a href="#ref-5">[5]</a></sup></figcaption>
+                                <figcaption>Universal Robots&rsquo; example of galvanic isolation: the robot output only drives the relay, and the relay&rsquo;s contact switches a signal from an external supply to the frequency converter.<sup><a href="#ref-6">[6]</a></sup></figcaption>
                             </figure>
 
                         <h2 class="article-section-title">06. Diagnosing network and fieldbus faults</h2>
@@ -304,16 +316,19 @@
                             <a href="robotics-8-3.html">8.3 Lab: Connecting a Robot to a PLC</a> showed Modbus TCP, and <a href="robotics-8-6.html">8.6 Network Design, Security and Diagnostics</a> showed how to watch traffic in Wireshark.
                         </p>
                         <p>
-                            A watchdog is a timer that raises an error when expected messages stop arriving. Modbus TCP communication watchdogs time out when program execution stops on signals configured with zero hertz update frequency.<sup><a href="#ref-6">[6]</a></sup>
+                            A watchdog is a timer that raises an error when expected messages stop arriving. Modbus TCP communication watchdogs time out when program execution stops on signals configured with zero hertz update frequency.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            For EtherCAT, the ETG's diagnosis guide starts with the status lights. An unlit Link/Activity LED indicates a permanent interruption of the physical network link to an industrial Ethernet device.<sup><a href="#ref-7">[7]</a></sup> Check the cable, connector and the power to the neighboring device.
+                            For EtherCAT, the ETG's diagnosis guide starts with the status lights. An unlit Link/Activity LED indicates a permanent interruption of the physical network link to an industrial Ethernet device.<sup><a href="#ref-10">[10]</a></sup> Check the cable, connector and the power to the neighboring device.
                         </p>
                         <p>
-                            Intermittent drops are harder to see. EtherCAT slave hardware has dedicated Lost Link Counter registers that increment whenever the physical link is interrupted.<sup><a href="#ref-7">[7]</a></sup> They are registers <code>0x0310</code> to <code>0x0313</code>, one per port, so reading them shows which port lost its link.<sup><a href="#ref-7">[7]</a></sup>
+                            Intermittent drops are harder to see. EtherCAT slave hardware has dedicated Lost Link Counter registers that increment whenever the physical link is interrupted.<sup><a href="#ref-10">[10]</a></sup> They are registers <code>0x0310</code> to <code>0x0313</code>, one per port, so reading them shows which port lost its link.<sup><a href="#ref-10">[10]</a></sup>
                         </p>
                         <p>
-                            In EtherCAT networks, an unexpected Working Counter in a returned frame indicates a slave communication failure, and the master discards the input data.<sup><a href="#ref-7">[7]</a></sup>
+                            In EtherCAT networks, an unexpected Working Counter in a returned frame indicates a slave communication failure, and the master discards the input data.<sup><a href="#ref-10">[10]</a></sup>
+                        </p>
+                        <p>
+                            PROFINET has a similar first step. The PROFINET commissioning guideline says you should also check any other available displays, such as LEDs.<sup><a href="#ref-11">[11]</a></sup> The indicators allow checking that the device is powered, operational and whether it is connected to the PROFINET network.
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -334,15 +349,19 @@
                             </div>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (October 2026): 7 of 7 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 11 of 11 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">Fluke, &ldquo;How to Troubleshoot DC Power Supplies Using a Digital Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/predictive-maintenance/troubleshooting-dc-power-supply-with-digital-multimeter" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/predictive-maintenance/troubleshooting-dc-power-supply-with-digital-multimeter</a>.</li>
                             <li id="ref-2">Fluke, &ldquo;How to Measure DC Voltage with a Digital Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter</a>.</li>
                             <li id="ref-3">Fluke, &ldquo;A Guide to Continuity Testing with a Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity</a>.</li>
                             <li id="ref-4">Rockwell Automation, &ldquo;Sensor Technology and Application Basics.&rdquo; <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf" target="_blank" rel="noopener noreferrer">literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf</a>.</li>
-                            <li id="ref-5">Universal Robots, &ldquo;Connecting Internal Inputs and Outputs (I/O) on the robot's controller.&rdquo; <a href="https://www.universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/</a>.</li>
-                            <li id="ref-6">Universal Robots, &ldquo;Modbus client troubleshooting.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/</a>.</li>
-                            <li id="ref-7">EtherCAT Technology Group, &ldquo;EtherCAT Diagnosis For Users.&rdquo; <a href="https://www.ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf" target="_blank" rel="noopener noreferrer">ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf</a>.</li>
+                            <li id="ref-5">AutomationDirect, &ldquo;Sinking and Sourcing Concepts.&rdquo; <a href="https://cdn.automationdirect.com/static/specs/sinksource.pdf" target="_blank" rel="noopener noreferrer">cdn.automationdirect.com/static/specs/sinksource.pdf</a>.</li>
+                            <li id="ref-6">Universal Robots, &ldquo;Connecting Internal Inputs and Outputs (I/O) on the robot's controller.&rdquo; <a href="https://www.universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/</a>.</li>
+                            <li id="ref-7">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Assembling Guideline&rdquo; (Order No. 8.072, V2.12, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Assembling_8072_V212_Sept22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Assembling_8072_V212_Sept22.pdf</a>.</li>
+                            <li id="ref-8">PROFIBUS &amp; PROFINET International (PI), &ldquo;Functional Bonding and Shielding of PROFIBUS and PROFINET&rdquo; (Order No. 8.102, V3.1, 2022). <a href="https://it.profibus.com/fileadmin/media/downloadsection/installation_guide/Earthing-Shielding_8102_V31_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/Earthing-Shielding_8102_V31_Sep22.pdf</a>.</li>
+                            <li id="ref-9">Universal Robots, &ldquo;Modbus client troubleshooting.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/</a>.</li>
+                            <li id="ref-10">EtherCAT Technology Group, &ldquo;EtherCAT Diagnosis For Users.&rdquo; <a href="https://www.ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf" target="_blank" rel="noopener noreferrer">ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf</a>.</li>
+                            <li id="ref-11">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Commissioning Guideline&rdquo; (Order No. 8.082, V1.53, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Commissioning_8082_V153_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Commissioning_8082_V153_Sep22.pdf</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -379,7 +398,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=96441f0a" defer></script>
+        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 
