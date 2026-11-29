@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "HSV color space",
                 "histogram equalization",
@@ -211,18 +211,21 @@
 
                         <article class="robotics-article-body">
 
-                            <h2 class="article-section-title">01. Color spaces and grayscale conversion</h2>
+                            <h2 class="article-section-title">01. Color spaces: grayscale and color masks</h2>
                             <p>
-                                In industrial robotics, vision systems capture camera frames to recognize workpieces, verify assembly, and guide end-effector motion. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, we explored how robots use camera images to calculate coordinate offsets for picking unfixed parts. The raw image stream must first be processed to extract geometric features, such as edges and blobs, that coordinate and pose calculations can use.
+                                Before a robot picks up a loose part on a conveyor, it first has to find that part in a photo. A raw photo holds too much color and brightness detail for quick shape checks. You first simplify the image—keeping just brightness, or just one target color—so later steps can spot edges and shapes.
                             </p>
                             <p>
-                                Image processing pipelines begin by converting raw frames into suitable color representations. OpenCV converts color images using <code>cv.cvtColor</code> with flags such as <code>cv.COLOR_BGR2GRAY</code> for grayscale and <code>cv.COLOR_BGR2HSV</code> for hue-saturation-value representation.<sup><a href="#ref-1">[1]</a></sup> Grayscale keeps one brightness value per pixel, which is all most edge and threshold steps need.
+                                In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots turn camera images into coordinate offsets to pick unfixed parts. That picking step only works after two-dimensional (2D) image processing extracts geometric features, such as edges and blobs. Vision systems then use those features to recognize workpieces, verify assembly, and guide end-effector motion.
                             </p>
                             <p>
-                                When parts must be differentiated by color rather than intensity alone, the HSV representation becomes valuable. In OpenCV HSV color space, the hue channel spans from 0 to 179 while saturation and value span from 0 to 255.<sup><a href="#ref-1">[1]</a></sup>
+                                Most pipelines start by converting raw frames into a simpler color format using the Open Source Computer Vision Library (OpenCV). OpenCV converts color images with <code>cv.cvtColor</code>, using flags like <code>cv.COLOR_BGR2GRAY</code> for grayscale and <code>cv.COLOR_BGR2HSV</code> for hue-saturation-value (HSV).<sup><a href="#ref-1">[1]</a></sup> Grayscale converts a blue-green-red (BGR) photo into one brightness value per pixel. That single value is all most edge and threshold steps need.
                             </p>
                             <p>
-                                Color segmentation isolates targets based on specific chromatic ranges. The function <code>cv.inRange</code> performs color segmentation by checking whether image array elements fall between lower and upper boundary arrays.<sup><a href="#ref-1">[1]</a></sup> The result is a binary mask: white where the pixel is in range, black elsewhere. In the code below, a hue range of 100 to 140 on OpenCV's 0 to 179 scale picks out blue parts.
+                                Sometimes brightness alone cannot tell parts apart, such as red caps and blue caps that look equally bright. Then HSV becomes useful because it lets you separate parts by color instead of intensity alone. In OpenCV&rsquo;s HSV color space, the hue channel spans from 0 to 179. Saturation and value span from 0 to 255.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                            <p>
+                                Next, color segmentation isolates targets based on specific color ranges. The function <code>cv.inRange</code> checks whether image array elements fall between lower and upper boundary arrays.<sup><a href="#ref-1">[1]</a></sup> It returns a binary mask: white where the pixel is in range, and black elsewhere. In the code below, a hue range of 100 to 140 on OpenCV&rsquo;s 0 to 179 scale picks out blue parts.
                             </p>
                             <pre class="article-code"><code>import cv2 as cv
 import numpy as np
@@ -237,36 +240,45 @@ lower_bound = np.array([100, 150, 50])
 upper_bound = np.array([140, 255, 255])
 color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
 
-                            <h2 class="article-section-title">02. Grayscale histograms, contrast, and equalization</h2>
+                            <h2 class="article-section-title">02. Brightness histograms, contrast, and equalization</h2>
                             <p>
-                                Once an image is converted to a single-channel grayscale array, engineers analyze its intensity distribution. An image histogram collects data counts of image features organized into a set of predefined bins.<sup><a href="#ref-2">[2]</a></sup> For example, an 8-bit single-channel image can be analyzed using 256 predefined bins to count how many pixels have each brightness level.
+                                Once you convert an image to grayscale, every pixel is just one brightness number. Before looking for parts, you want to check whether the parts stand out clearly from the background. Counting how many pixels sit at each brightness level shows whether the image has good contrast.
                             </p>
                             <p>
-                                The quality of feature extraction depends directly on image contrast, which <a href="robotics-7-1.html">7.1</a> defined as how well black can be told apart from white.<sup><a href="#ref-3">[3]</a></sup> When the brightest and darkest values are close together, part edges blend into the background.
+                                To check that intensity distribution, engineers build a histogram from the single-channel grayscale array. An image histogram collects counts of image features organized into predefined bins.<sup><a href="#ref-2">[2]</a></sup> For example, an 8-bit single-channel image can use 256 bins to count how many pixels have each brightness level.
                             </p>
                             <p>
-                                When an image's brightness values are bunched into a narrow range, histogram equalization spreads them out. OpenCV provides the <code>equalizeHist</code> function to normalize brightness and enhance contrast on 8-bit single-channel grayscale images.<sup><a href="#ref-4">[4]</a></sup>
+                                The quality of feature extraction depends directly on image contrast. In <a href="robotics-7-1.html">7.1</a>, contrast was defined as how well black can be told apart from white.<sup><a href="#ref-3">[3]</a></sup> When the brightest and darkest values are close together, part edges blend into the background.
                             </p>
                             <p>
-                                Lighting sets the quality of the raw histogram before any software equalization. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-5">[5]</a></sup> Software cannot fully undo shadows and hot spots, which is why 7.2 treats lighting as the first fix.
+                                When an image&rsquo;s brightness values are bunched into a narrow range, histogram equalization spreads them out. OpenCV provides the <code>equalizeHist</code> function to normalize brightness and enhance contrast on 8-bit single-channel grayscale images.<sup><a href="#ref-4">[4]</a></sup>
+                            </p>
+                            <p>
+                                Still, lighting sets the quality of the raw histogram before any software equalization. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks harder.<sup><a href="#ref-5">[5]</a></sup> Software cannot fully undo shadows and hot spots, which is why 7.2 treats lighting as the first fix.
                             </p>
 
-                            <h2 class="article-section-title">03. Image thresholding: binary, adaptive, and Otsu</h2>
+                            <h2 class="article-section-title">03. Separating parts from the background with thresholding</h2>
                             <p>
-                                Binarization converts an 8-bit grayscale image into a 1-bit binary image, separating foreground workpieces from the background fixture or conveyor. In simple thresholding with <code>cv.threshold</code> and <code>cv.THRESH_BINARY</code>, pixels smaller than or equal to the threshold are set to 0 while all others are set to a maximum value.<sup><a href="#ref-6">[6]</a></sup>
+                                Picture dark parts moving along a bright conveyor belt. To locate a part, you want a clean black-and-white mask that separates the part from the belt. Thresholding builds that mask by testing every pixel&rsquo;s brightness against a cutoff value.
+                            </p>
+                            <p>
+                                This step, called binarization, converts an 8-bit grayscale image into a 1-bit binary image. It separates foreground workpieces from the background fixture or conveyor. In simple thresholding, you call <code>cv.threshold</code> with the <code>cv.THRESH_BINARY</code> flag.<sup><a href="#ref-6">[6]</a></sup> Pixels smaller than or equal to the threshold are set to 0. All other pixels are set to a maximum value.<sup><a href="#ref-6">[6]</a></sup>
                             </p>
 
                             <div data-widget="threshold">
                                 <p class="widget-note">The threshold simulator needs JavaScript. With it on, you can adjust the threshold slider to see binary segmentation of a grayscale workpiece.</p>
                             </div>
                             <p>
-                                Simple thresholding works in controlled lighting, but factory workstations may have lighting gradients from ambient fixtures or moving equipment.
+                                Simple thresholding works in controlled lighting. However, factory workstations may have lighting gradients from ambient fixtures or moving equipment. For example, a shadow might cover half the image.
                             </p>
                             <p>
-                                To handle uneven lighting, vision engineers use local thresholding. Adaptive thresholding calculates distinct local threshold values for small regions across an image to handle scenes with non-uniform illumination.<sup><a href="#ref-6">[6]</a></sup>
+                                When lighting is uneven, vision engineers use local thresholding instead. Adaptive thresholding calculates distinct local threshold values for small regions across an image to handle non-uniform illumination.<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <p>
-                                When the lighting is uniform but the exact threshold value is unknown or shifts between production batches, automatic threshold selection is required. Otsu binarization determines an optimal global threshold automatically from a bimodal image histogram using the <code>cv.THRESH_OTSU</code> flag.<sup><a href="#ref-6">[6]</a></sup> A bimodal histogram has two peaks, for example one for dark parts and one for a bright background; Otsu picks the threshold that best separates them.
+                                Other times, lighting is uniform, but the exact threshold is unknown or shifts between production batches. Then automatic threshold selection is needed. Otsu binarization finds an optimal global threshold automatically from a bimodal image histogram using the <code>cv.THRESH_OTSU</code> flag.<sup><a href="#ref-6">[6]</a></sup> A bimodal histogram has two peaks, such as one for dark parts and one for a bright background. Otsu picks the threshold that best separates them.
+                            </p>
+                            <p>
+                                The code below compares all three methods on a grayscale image. It shows a fixed cutoff of 127, automatic Otsu thresholding, and adaptive local-mean thresholding.
                             </p>
                             <pre class="article-code"><code># Simple binary thresholding with fixed cutoff 127
 ret1, thresh_simple = cv.threshold(gray, 127, 255, cv.THRESH_BINARY)
@@ -279,35 +291,46 @@ thresh_adapt = cv.adaptiveThreshold(
     gray, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, 11, 2
 )</code></pre>
 
-                            <h2 class="article-section-title">04. Connected components and contour geometry</h2>
+                            <h2 class="article-section-title">04. Grouping pixels into parts and finding their centers</h2>
                             <p>
-                                After binarization, an image consists of white and black pixels. The next step is to group these pixels into separate regions, one per part. The <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components and computes bounding box geometry and pixel area for each label.<sup><a href="#ref-7">[7]</a></sup>
+                                A binary mask shows which pixels belong to parts, but not how many separate parts are in view. If several workpieces sit on a conveyor, the mask holds several separate islands of white pixels. To pick one part, you need to group each island, filter out dust, and find the part&rsquo;s center.
                             </p>
                             <p>
-                                The statistics matrix returned by connected component labeling gives pixel measurements, such as area, for every contiguous island of pixels in the image. The <code>CC_STAT_AREA</code> statistic output in OpenCV connected components represents the total area in pixels of the labeled component.<sup><a href="#ref-7">[7]</a></sup> For example, vision software can filter out dust flecks or small reflection specks by rejecting components whose <code>CC_STAT_AREA</code> falls below a minimum pixel threshold.
+                                After binarization, the image consists only of white and black pixels. The next step groups touching white pixels into separate regions, one per part. OpenCV&rsquo;s <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components.<sup><a href="#ref-7">[7]</a></sup> It also computes bounding box geometry and pixel area for each label.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <p>
-                                Along with connected components, contour extraction traces object boundaries. In OpenCV contour detection, the object of interest must be represented as white foreground against a black background.<sup><a href="#ref-8">[8]</a></sup> For example, if an inspection image contains dark parts against a white background, the image is inverted before finding contours.
+                                The returned statistics matrix gives pixel measurements, such as area, for every contiguous island of pixels. Using that area measurement, vision software can filter out dust flecks or small reflection specks below a minimum pixel threshold.
                             </p>
                             <p>
-                                Contours can hold many points, which costs memory and time. The contour approximation method <code>cv.CHAIN_APPROX_SIMPLE</code> compresses straight segments by removing redundant points along contour boundaries to save memory.<sup><a href="#ref-8">[8]</a></sup> In OpenCV's own example, a rectangle's contour drops from 734 points to 4 corner points.<sup><a href="#ref-8">[8]</a></sup>
+                                Along with connected components, contour extraction traces object boundaries. In OpenCV contour detection, the object of interest must be white foreground against a black background.<sup><a href="#ref-8">[8]</a></sup> If an inspection image has dark parts on a white background, you invert it first.
                             </p>
                             <p>
-                                Image moments of the contour give its center of mass. The centroid coordinates are calculated from image moments using the relations <code>Cx = M10 / M00</code> and <code>Cy = M01 / M00</code>.<sup><a href="#ref-9">[9]</a></sup> The centroid <code>(Cx, Cy)</code> is the part position used for the pick calculations in <a href="robotics-2-8.html">2.8</a>.
+                                Contours can hold many points along straight edges, which costs memory and time. OpenCV can compress straight segments by removing redundant points along contour boundaries to save memory.<sup><a href="#ref-8">[8]</a></sup>
                             </p>
+                            <p>
+                                Finally, image moments of a contour give its center of mass. You calculate the centroid coordinates from image moments using <code>Cx = M10 / M00</code> and <code>Cy = M01 / M00</code>.<sup><a href="#ref-9">[9]</a></sup> That centroid <code>(Cx, Cy)</code> is the part position used for the pick calculations in <a href="robotics-2-8.html">2.8</a>.
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: OpenCV area statistic and contour compression details</summary>
+                                <p>In OpenCV connected components, the <code>CC_STAT_AREA</code> statistic output represents the total area in pixels of the labeled component.<sup><a href="#ref-7">[7]</a></sup></p>
+                                <p>To save memory, the contour approximation method <code>cv.CHAIN_APPROX_SIMPLE</code> compresses straight segments by removing redundant boundary points.<sup><a href="#ref-8">[8]</a></sup> In OpenCV&rsquo;s own example, a rectangle&rsquo;s contour drops from 734 points to 4 corner points.<sup><a href="#ref-8">[8]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">05. Blob analysis with SimpleBlobDetector</h2>
+                            <h2 class="article-section-title">05. Finding spots and round parts with blob analysis</h2>
                             <p>
-                                In many manufacturing applications, workpieces appear as distinct spots or "blobs" of connected pixels that differ in brightness or color from surrounding areas. OpenCV provides a dedicated high-level class, <code>SimpleBlobDetector</code>, to identify and classify blobs according to geometric properties.
+                                In many factory jobs, parts look like clear spots—or &ldquo;blobs&rdquo;—of connected pixels. These spots differ in brightness or color from the surface around them. For example, you may want to find round washers, bearings, or bolt heads while ignoring scrap metal cuttings. Instead of tuning one cutoff by hand, you can use a tool that sweeps across cutoffs and filters shapes.
                             </p>
                             <p>
-                                Rather than relying on a single binarization step, <code>SimpleBlobDetector</code> sweeps across multiple thresholds to detect features under varying contrast conditions. <code>SimpleBlobDetector</code> extracts candidate blobs by binarizing the source image across a range of thresholds from <code>minThreshold</code> to <code>maxThreshold</code> with increment <code>thresholdStep</code>.<sup><a href="#ref-10">[10]</a></sup>
+                                OpenCV provides the high-level class <code>SimpleBlobDetector</code> to identify and classify blobs by their geometric properties. Rather than relying on one binarization step, <code>SimpleBlobDetector</code> sweeps across multiple thresholds to handle varying contrast. It extracts candidate blobs by binarizing the source image from <code>minThreshold</code> to <code>maxThreshold</code> with increment <code>thresholdStep</code>.<sup><a href="#ref-10">[10]</a></sup>
                             </p>
                             <p>
-                                After generating multiple binary images, candidate centroids from neighboring slices must be merged into single detections. <code>SimpleBlobDetector</code> groups component centers from multiple binarized images that fall within <code>minDistBetweenBlobs</code> to establish final blob coordinates.<sup><a href="#ref-10">[10]</a></sup> This step turns overlapping detections from the different thresholds into one point per part.
+                                After generating multiple binary images, candidate centers from neighboring slices must be merged into single detections. <code>SimpleBlobDetector</code> groups component centers from multiple binarized images that fall within <code>minDistBetweenBlobs</code> to set final blob coordinates.<sup><a href="#ref-10">[10]</a></sup> This step turns overlapping detections from different thresholds into one point per part.
                             </p>
                             <p>
-                                To distinguish circular parts such as washers, bearings, or bolt heads from scrap metal cuttings, the detector provides shape filters. OpenCV <code>SimpleBlobDetector</code> computes circularity using the formula four times pi times area divided by the square of the perimeter, where a value of 1.0 indicates a perfect circle.<sup><a href="#ref-11">[11]</a></sup> For example, setting minimum and maximum circularity bounds allows vision systems to separate round components from irregular debris on a conveyor.
+                                To separate circular parts like washers, bearings, or bolt heads from scrap metal cuttings, the detector provides shape filters. OpenCV <code>SimpleBlobDetector</code> computes circularity as four times pi times area divided by the square of the perimeter.<sup><a href="#ref-11">[11]</a></sup> A circularity value of 1.0 indicates a perfect circle.<sup><a href="#ref-11">[11]</a></sup> For example, setting minimum and maximum circularity bounds lets vision systems separate round parts from irregular debris on a conveyor.
+                            </p>
+                            <p>
+                                The code below configures those threshold sweep and circularity filter parameters, then detects blobs in a grayscale image.
                             </p>
                             <pre class="article-code"><code># Configure SimpleBlobDetector parameters
 params = cv.SimpleBlobDetector_Params()
@@ -324,35 +347,39 @@ params.maxCircularity = 1.0
 detector = cv.SimpleBlobDetector_create(params)
 keypoints = detector.detect(gray)</code></pre>
 
-                            <h2 class="article-section-title">06. Edge detection: the Canny algorithm</h2>
+                            <h2 class="article-section-title">06. Finding crisp outlines with the Canny edge detector</h2>
                             <p>
-                                When parts must be gauged or aligned with high dimensional precision, boundary edge detection is preferred over regional thresholding. Edges correspond to sharp discontinuities in surface reflectance, material boundaries, or surface geometry. A common edge detection pipeline in industrial computer vision is the multi-stage Canny edge detector.
+                                When you must gauge or align a part with high dimensional precision, boundary edge detection works better than regional thresholding. Edges mark sharp jumps in surface reflectance, material boundaries, or surface geometry. A common edge detection pipeline in industrial vision is the four-stage Canny edge detector.
                             </p>
                             <p>
-                                Every camera image contains some noise, and noise can create false edges. The initial step of the Canny edge detector removes image noise using a 5x5 Gaussian smoothing filter.<sup><a href="#ref-12">[12]</a></sup>
+                                First, every camera image contains some noise, and noise can create false edges. The initial step of the Canny edge detector removes image noise using a 5x5 Gaussian smoothing filter.<sup><a href="#ref-12">[12]</a></sup>
                             </p>
                             <p>
-                                After smoothing, the algorithm calculates intensity gradients in the horizontal and vertical directions. In <code>cv.Canny</code>, the <code>aperture_size</code> parameter configures the Sobel kernel size for computing image gradients and defaults to 3.<sup><a href="#ref-12">[12]</a></sup>
+                                Second, after smoothing, the algorithm calculates intensity gradients in the horizontal and vertical directions using a Sobel kernel.<sup><a href="#ref-12">[12]</a></sup>
                             </p>
                             <p>
-                                Raw gradient maps produce thick boundaries spanning several pixels. To achieve precise geometric measurements, the edge must be thinned to a single pixel. Non-maximum suppression suppresses pixels that are not local intensity maxima along the gradient direction to produce thin single-pixel edges.<sup><a href="#ref-12">[12]</a></sup>
+                                Third, raw gradient maps produce thick boundaries spanning several pixels. For precise measurements, the edge must be thinned to a single pixel. Non-maximum suppression removes pixels that are not local intensity maxima along the gradient direction, leaving thin single-pixel edges.<sup><a href="#ref-12">[12]</a></sup>
                             </p>
                             <p>
-                                The final stage resolves ambiguous edges using two separate thresholds. The Canny edge detector uses hysteresis thresholding with <code>minVal</code> and <code>maxVal</code> to distinguish true edges from noise.<sup><a href="#ref-12">[12]</a></sup> A pixel below the lower threshold is rejected, and a pixel between the two thresholds is kept only if it is connected to a pixel above the upper threshold.<sup><a href="#ref-13">[13]</a></sup>
+                                Fourth, the final stage resolves ambiguous edges using two separate thresholds. This step uses hysteresis thresholding with <code>minVal</code> and <code>maxVal</code> to tell true edges apart from noise.<sup><a href="#ref-12">[12]</a></sup> A pixel below the lower threshold is rejected. Pixels between the two thresholds are kept only if connected to a pixel above the upper threshold.<sup><a href="#ref-13">[13]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: configuring the gradient kernel in cv.Canny</summary>
+                                <p>In <code>cv.Canny</code>, the <code>aperture_size</code> parameter configures the Sobel kernel size for computing image gradients and defaults to 3.<sup><a href="#ref-12">[12]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">07. Template matching and pattern localization</h2>
+                            <h2 class="article-section-title">07. Finding logos and complex patterns with template matching</h2>
                             <p>
-                                When a part features complex surface geometry, logos, or printed artwork that cannot be isolated with simple thresholding or edge filters, template matching can locate the pattern directly. Template matching slides a smaller reference patch (the template) across a larger search image to find the region of highest visual correlation.
+                                Some parts have complex surface geometry, logos, or printed artwork that simple thresholds or edge filters cannot isolate. Instead of writing geometric rules, you can give the software a small reference photo of what to find. Template matching slides that smaller reference patch (the template) across a larger search image to find the strongest visual match.
                             </p>
                             <p>
-                                In template matching, comparing an image of size WxH with a template of size wxh produces an output match matrix of size (W-w+1, H-h+1).<sup><a href="#ref-14">[14]</a></sup> Each entry is a score for how well the template matches the image window at that position.
+                                Comparing an image of size WxH with a template of size wxh produces an output match matrix of size (W-w+1, H-h+1).<sup><a href="#ref-14">[14]</a></sup> Each entry in that matrix is a score for how well the template matches the image window at that position.
                             </p>
                             <p>
-                                After computing the correlation matrix with <code>cv.matchTemplate</code>, the software identifies the best matching location. The function <code>cv.minMaxLoc</code> finds the smallest and largest scores in the result and where they are. Which one marks the best match depends on the comparison method: with <code>TM_SQDIFF</code>, the minimum is the best match.<sup><a href="#ref-14">[14]</a></sup>
+                                After <code>cv.matchTemplate</code> computes the correlation matrix, the software finds the best matching location. The function <code>cv.minMaxLoc</code> finds the smallest and largest scores in the result and where they sit. Which one marks the best match depends on the comparison method. With <code>TM_SQDIFF</code>, the minimum score is the best match.<sup><a href="#ref-14">[14]</a></sup>
                             </p>
                             <p>
-                                The detected pixel coordinates directly feed robot motion commands. As established in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, vision software converts pixel coordinates into physical millimeters in the robot user frame via hand-eye calibration. The position of the template match gives the current part pose <code>T_found</code>. The robot controller uses it to shift its taught grasp points and pick the incoming part without stopping the production line.
+                                The detected pixel coordinates then feed robot motion commands. As shown in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, hand-eye calibration turns pixel coordinates into physical millimeters in the robot user frame. The template match position gives the current part pose <code>T_found</code>. The robot controller uses it to shift its taught grasp points and pick the incoming part without stopping the production line.
                             </p>
 
                             <figure class="lesson-diagram">
@@ -475,10 +502,10 @@ keypoints = detector.detect(gray)</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-            <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+            <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

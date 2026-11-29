@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT13M",
+            "timeRequired": "PT16M",
             "teaches": [
                 "PID control",
                 "proportional term",
@@ -213,17 +213,29 @@
 
                         <article class="robotics-article-body">
 
-                            <h2 class="article-section-title">01. The challenge of closed-loop motion control</h2>
+                            <h2 class="article-section-title">01. Why robots need feedback to move accurately</h2>
                             <p>
-                                In real-world robotic systems, commanding actuators is never as simple as setting a fixed PWM duty cycle. If a mobile robot is commanded to drive forward at a constant 60% duty cycle, its speed will drop when it moves from smooth concrete to carpet, veer off-course if one wheel motor has slightly higher internal friction, and accelerate uncontrollably down an incline. Similarly, if an articulated robotic arm attempts to hold its joints at fixed motor voltages, gravity will pull the arm down toward the floor. Even the battery voltage sags under load, so the same command gives a different result as the robot works harder.<sup><a href="#ref-1">[1]</a></sup> Feedback is how a controller copes with these disturbances.<sup><a href="#ref-2">[2]</a></sup>
+                                Imagine telling a wheeled robot to drive forward at a fixed motor power. As soon as it rolls off smooth concrete onto carpet, it slows down. If it hits a downhill slope, it speeds up too fast. To hold a steady speed or angle in the real world, a robot has to measure what is actually happening and keep adjusting its motors.
                             </p>
                             <p>
-                                Rather than commanding raw actuator power, roboticists command a target <strong>setpoint</strong> (such as maintaining a velocity of 0.50 m/s or rotating an elbow joint to exactly 45.0 degrees). To reach and hold this target despite changing loads and disturbances, the robot must measure its actual state with feedback sensors (such as quadrature encoders), compute the tracking <strong>error</strong> and adjust its actuator commands automatically. The most widely used algorithm for this job is the <strong>Proportional-Integral-Derivative (PID)</strong> controller. &Aring;str&ouml;m and Murray state that more than 95% of all industrial control problems are solved by PID control, many of them with the derivative term left out (PI control).<sup><a href="#ref-2">[2]</a></sup>
+                                Commanding actuators is never as simple as setting a fixed pulse-width modulation (PWM) duty cycle. Suppose a mobile robot drives forward at a constant 60% duty cycle. Its speed will drop when it moves from smooth concrete to carpet. It will veer off-course if one wheel motor has slightly higher internal friction, and it will accelerate uncontrollably down an incline.
+                            </p>
+                            <p>
+                                The same problem hits an articulated robotic arm. If the arm tries to hold its joints at fixed motor voltages, gravity will pull it down toward the floor. Even the battery voltage sags under load, so the same command gives a different result as the robot works harder.<sup><a href="#ref-1">[1]</a></sup> Feedback is how a controller copes with these disturbances.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                            <p>
+                                Rather than commanding raw actuator power, you command a target <strong>setpoint</strong>. For example, you might aim to hold a velocity of 0.50 meters per second (m/s) or rotate an elbow joint to exactly 45.0 degrees. To reach and hold this target despite changing loads and disturbances, the robot measures its actual state with feedback sensors (such as quadrature encoders). It then computes the tracking <strong>error</strong> and adjusts its actuator commands automatically.
+                            </p>
+                            <p>
+                                The most widely used algorithm for this job is the <strong>Proportional-Integral-Derivative (PID)</strong> controller. &Aring;str&ouml;m and Murray state that more than 95% of all industrial control problems are solved by PID control, many of them with the derivative term left out as Proportional-Integral (PI) control.<sup><a href="#ref-2">[2]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">02. Historical origins: Minorsky and the USS New Mexico</h2>
+                            <h2 class="article-section-title">02. Where PID came from: steering a ship</h2>
                             <p>
-                                The first mathematical treatment of what we now call three-term (PID) control was published by the Russian-born engineer <strong>Nicolas Minorsky</strong>, who later worked in the United States. His 1922 paper, &ldquo;Directional Stability of Automatically Steered Bodies,&rdquo; appeared in the <em>Journal of the American Society of Naval Engineers</em> and analyzed the automatic steering of ships.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup>
+                                Before PID showed up in robots, engineers invented it to steer giant ships. Think of a helmsman trying to hold a steady course on open water. A skilled helmsman does not only push the rudder harder when the ship is off course. They also watch how fast the ship is swinging and adjust for steady drift, and PID copies that exact habit.
+                            </p>
+                            <p>
+                                The first mathematical treatment of what we now call three-term (PID) control was published by the Russian-born engineer <strong>Nicolas Minorsky</strong>, who later worked in the United States.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup>
                             </p>
                             <p>
                                 Minorsky started from the way a skilled helmsman keeps a ship on course. The helmsman does not only react to how far the ship is off course, but times the rudder to meet and oppose the ship's swing.<sup><a href="#ref-4">[4]</a></sup> Read in today's terms, that behavior maps onto the three PID actions:
@@ -234,12 +246,21 @@
                                 <li class="article-spec-item"><span class="spec-label">Future trend:</span> If the ship is swinging quickly back toward the heading, apply opposite rudder early so it does not overshoot.</li>
                             </ul>
                             <p>
-                                Minorsky's electrical steering controller (built from potentiometers, a differential gear and a motor-generator set) was tested aboard the battleship <em>USS New Mexico</em> in 1923. The trials kept the ship close to its course. However, the equipment was removed afterwards, and the US Navy set automatic steering aside until the 1930s. This was largely because the ship's operating crews opposed it.<sup><a href="#ref-4">[4]</a></sup>
+                                Minorsky's automatic steering controller was tested aboard the battleship <em>USS New Mexico</em> in 1923. The trials kept the ship close to its course. However, the equipment was removed afterwards, and the US Navy set automatic steering aside until the 1930s. This was largely because the ship's operating crews opposed it.<sup><a href="#ref-4">[4]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: Minorsky's 1922 paper and steering hardware</summary>
+                                <p>
+                                    Minorsky's 1922 paper, &ldquo;Directional Stability of Automatically Steered Bodies,&rdquo; appeared in the <em>Journal of the American Society of Naval Engineers</em> and analyzed the automatic steering of ships.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup> His electrical steering controller tested aboard the <em>USS New Mexico</em> was built from potentiometers, a differential gear and a motor-generator set.<sup><a href="#ref-4">[4]</a></sup>
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">03. The three control actions: present, past, and future</h2>
+                            <h2 class="article-section-title">03. How the P, I, and D terms work</h2>
                             <p>
-                                At any instant in time \(t\), the tracking error \(e(t)\) is defined as the difference between the desired target setpoint \(r(t)\) and the measured process variable \(y(t)\):<sup><a href="#ref-2">[2]</a></sup>
+                                A PID controller starts with one simple number: how far the robot is from its target right now. From that single error value, it calculates three separate nudges—one for the present gap, one for past drift, and one for how fast the gap is closing. Adding those three nudges together gives the motor command.
+                            </p>
+                            <p>
+                                At any instant in time \(t\), the tracking error \(e(t)\) is the difference between the desired target setpoint \(r(t)\) and the measured process variable \(y(t)\):<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[e(t) = r(t) - y(t)\]</p>
@@ -248,29 +269,26 @@
                                 A PID controller computes its corrective output \(u(t)\) by combining three actions:<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Proportional Term (Present Error):</span> \(P(t) = K_p \cdot e(t)\). The proportional action generates a restoring force directly proportional to the magnitude of the current error: &ldquo;the farther the system is from the target, the harder the motor pushes.&rdquo; Increasing the proportional gain \(K_p\) speeds up the response and shortens rise time. However, pure proportional control inherently leaves a <strong>steady-state error</strong> (droop/offset). As the robot approaches the setpoint, the error shrinks toward zero and the proportional push becomes too weak to overcome opposing physical forces such as gearbox friction or gravity.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Integral Term (Past Error Accumulation):</span> \(I(t) = K_i \int_0^t e(\tau) \, d\tau\). The integral action accumulates tracking errors over time. Even a tiny steady-state error that persists makes the integral grow, which increases the control output until the error reaches zero. However, because integration introduces phase lag into the feedback loop, excessive integral gain \(K_i\) causes severe overshoot and resonant ringing.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Derivative Term (Future Error Trend):</span> \(D(t) = K_d \frac{de(t)}{dt}\). The derivative action measures the instantaneous rate of change of error. If the robot is rapidly closing the gap toward the target, the derivative of error is strongly negative, which produces an immediate opposing braking force that damps the motion and prevents overshoot. Derivative action helps stabilize oscillations, but it inherently acts as a high-pass filter that amplifies high-frequency electrical sensor noise.<sup><a href="#ref-2">[2]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Proportional Term (Present Error):</span> \(P(t) = K_p \cdot e(t)\). The proportional action pushes back in direct proportion to the size of the current error: &ldquo;the farther the system is from the target, the harder the motor pushes.&rdquo; Raising the proportional gain \(K_p\) speeds up the response and shortens rise time. However, pure proportional control inherently leaves a <strong>steady-state error</strong> (droop/offset). As the robot nears the setpoint, the error shrinks toward zero. The proportional push then becomes too weak to overcome opposing physical forces such as gearbox friction or gravity.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Integral Term (Past Error Accumulation):</span> \(I(t) = K_i \int_0^t e(\tau) \, d\tau\). The integral action accumulates tracking errors over time. Even a tiny steady-state error that persists makes the integral grow, which increases the control output until the error reaches zero. However, integration introduces phase lag into the feedback loop, so excessive integral gain \(K_i\) causes severe overshoot and resonant ringing.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Derivative Term (Future Error Trend):</span> \(D(t) = K_d \frac{de(t)}{dt}\). The derivative action measures the instantaneous rate of change of error. If the robot is rapidly closing the gap toward the target, the derivative of error is strongly negative. That produces an immediate opposing braking force that damps the motion and prevents overshoot. Derivative action helps stabilize oscillations, though it inherently acts as a high-pass filter that amplifies high-frequency electrical sensor noise.<sup><a href="#ref-2">[2]</a></sup></li>
                             </ul>
                             <p>
                                 The &ldquo;past, present and future&rdquo; reading is a helpful picture. However, modern control texts often describe the terms differently. P drives the position error to zero, D drives the velocity error to zero, and I drives the accumulated error to zero.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">04. Block diagram and continuous mathematical formulation</h2>
+                            <h2 class="article-section-title">04. The PID loop diagram and equations</h2>
                             <p>
-                                The standard continuous-time ideal PID equation is:<sup><a href="#ref-2">[2]</a></sup>
+                                Putting the three terms together gives you one closed loop that repeats continuously. An encoder measures the motor's position, subtracts it from the setpoint to find the error, and feeds that error into the P, I, and D blocks. Their outputs sum into a single PWM signal that drives the motor.
+                            </p>
+                            <p>
+                                The standard continuous-time ideal PID equation writes that sum directly:<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[u(t) = K_p \, e(t) + K_i \int_0^t e(\tau) \, d\tau + K_d \, \frac{de(t)}{dt}\]</p>
                             </div>
                             <p>
-                                In industrial process automation, the controller is often written in standard form:<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup>
-                            </p>
-                            <div class="article-callout">
-                                <p>\[u(t) = K_p \left( e(t) + \frac{1}{T_i} \int_0^t e(\tau) \, d\tau + T_d \, \frac{de(t)}{dt} \right)\]</p>
-                            </div>
-                            <p>
-                                where \(T_i = K_p / K_i\) is the integral reset time constant (in seconds) and \(T_d = K_d / K_p\) is the derivative time constant (in seconds).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                The block diagram below shows how the signal flows around the loop.
                             </p>
 
                             <figure class="lesson-diagram">
@@ -281,7 +299,23 @@
                                 <figcaption>A PID loop. The encoder measures the motor, the error is the setpoint minus the measurement, and the sum of the three terms sets the PWM output.</figcaption>
                             </figure>
 
-                            <h2 class="article-section-title">05. Discrete-time implementation in robot software</h2>
+                            <details class="deeper">
+                                <summary>For the curious: the industrial standard form of the PID equation</summary>
+                                <p>
+                                    In industrial process automation, the controller is often written in standard form:<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                </p>
+                                <div class="article-callout">
+                                    <p>\[u(t) = K_p \left( e(t) + \frac{1}{T_i} \int_0^t e(\tau) \, d\tau + T_d \, \frac{de(t)}{dt} \right)\]</p>
+                                </div>
+                                <p>
+                                    Here, \(T_i = K_p / K_i\) is the integral reset time constant (in seconds) and \(T_d = K_d / K_p\) is the derivative time constant (in seconds).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                </p>
+                            </details>
+
+                            <h2 class="article-section-title">05. Writing a PID loop in robot code</h2>
+                            <p>
+                                Robot software cannot run smooth calculus continuously; it runs step by step in a loop. Every few milliseconds, your microcontroller reads the sensor, calculates the PID output, and updates the motor. You do not need calculus on a chip to do that—just addition for the integral and subtraction for the derivative.
+                            </p>
                             <p>
                                 Microcontrollers run their control code repeatedly at discrete sampling intervals \(\Delta t\) (for example, every 10 milliseconds, or 100 Hz). In discrete time, the continuous integral becomes a running sum, and the continuous derivative becomes a backward difference:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup>
                             </p>
@@ -304,27 +338,36 @@ float updatePID(float setpoint, float measured, float dt) {
     return output;
 }</code></pre>
                             <p>
-                                In real-time software, the PID calculation works best when it runs at a regular interval. If the loop timing jitters, the integral sum and the derivative slope are computed with the wrong \(\Delta t\), so the effective gains change from one pass to the next. Robot loops are therefore usually driven by a hardware timer interrupt, or they measure the elapsed time on every pass.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-8">[8]</a></sup> WPILib's PID controller, for example, assumes it is called at its configured period (20 ms by default) and warns that calling it irregularly gives unintended loop behavior.<sup><a href="#ref-9">[9]</a></sup> Libraries such as Beauregard's Arduino PID library fold the sample time into the gains once (\(K_i \Delta t\) and \(K_d / \Delta t\)), which is only valid if the loop really runs at that fixed interval.<sup><a href="#ref-10">[10]</a></sup>
+                                In <code>updatePID</code>, each pass finds the current <code>error</code>, adds <code>error * dt</code> onto the running <code>integral</code>, and measures how much the error changed since <code>lastError</code>. Multiplying those three pieces by <code>Kp</code>, <code>Ki</code>, and <code>Kd</code> and adding them up gives the command <code>output</code>.
                             </p>
+                            <p>
+                                In real-time software, the PID calculation works best when it runs at a regular interval. If the loop timing jitters, the integral sum and the derivative slope are computed with the wrong \(\Delta t\). As a result, the effective gains change from one pass to the next. Robot loops are therefore usually driven by a hardware timer interrupt, or they measure the elapsed time on every pass.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-8">[8]</a></sup>
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: how WPILib and Arduino libraries handle loop timing</summary>
+                                <p>
+                                    WPILib's PID controller, for example, assumes it is called at its configured period (20 ms by default) and warns that calling it irregularly gives unintended loop behavior.<sup><a href="#ref-9">[9]</a></sup> Libraries such as Beauregard's Arduino PID library fold the sample time into the gains once (\(K_i \Delta t\) and \(K_d / \Delta t\)), which is only valid if the loop really runs at that fixed interval.<sup><a href="#ref-10">[10]</a></sup>
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">06. Classical tuning methods: Ziegler–Nichols and Cohen–Coon</h2>
+                            <h2 class="article-section-title">06. Tuning your PID gains</h2>
                             <p>
-                                Choosing the gains \(K_p\), \(K_i\), and \(K_d\) determines whether an actuator tracks smoothly or violently oscillates. In 1942, John G. Ziegler and Nathaniel B. Nichols, engineers at Taylor Instrument Companies, published their empirical tuning rules in <em>Transactions of the ASME</em>.<sup><a href="#ref-11">[11]</a></sup>
+                                Choosing the gains \(K_p\), \(K_i\), and \(K_d\) determines whether an actuator tracks smoothly or violently oscillates. If the numbers are too small, the robot responds sluggishly; if they are too big, it shakes or overshoots. Rather than guessing at random, you can use step-by-step tuning recipes that start with \(K_p\) alone and add the other gains carefully.
                             </p>
                             <p>
-                                In the <strong>Ziegler–Nichols closed-loop tuning method</strong>, the ultimate gain \(K_u\) is found <strong>by setting \(K_i\) and \(K_d\) to zero and increasing \(K_p\) until the output sustains continuous, steady oscillations</strong>.<sup><a href="#ref-11">[11]</a></sup>
+                                One well-known method is the <strong>Ziegler–Nichols closed-loop tuning method</strong>, developed by engineers John G. Ziegler and Nathaniel B. Nichols.<sup><a href="#ref-11">[11]</a></sup> In this method, the ultimate gain \(K_u\) is found <strong>by setting \(K_i\) and \(K_d\) to zero and increasing \(K_p\) until the output sustains continuous, steady oscillations</strong>.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <p>
                                 The procedure follows four steps:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <ol class="article-spec-list">
                                 <li>Set integral gain \(K_i = 0\) and derivative gain \(K_d = 0\).</li>
-                                <li>Gradually raise proportional gain \(K_p\) while introducing small disturbance steps until the system reaches marginal stability: the output oscillates continuously at constant amplitude without growing or decaying.</li>
+                                <li>Gradually raise proportional gain \(K_p\) while introducing small disturbance steps. Stop when the system reaches marginal stability: the output oscillates continuously at constant amplitude without growing or decaying.</li>
                                 <li>Record this critical proportional value as the <strong>ultimate gain</strong> \(K_u\).</li>
                                 <li>Measure the period between oscillation peaks in seconds as the <strong>ultimate period</strong> \(P_u\).</li>
                             </ol>
                             <p>
-                                Ziegler and Nichols then gave rule-of-thumb settings in terms of \(K_u\) and \(P_u\). Their paper used the instrument terms of the day (&ldquo;sensitivity&rdquo;, &ldquo;reset rate&rdquo; and &ldquo;pre-act time&rdquo;); the table below converts them to the parallel gains used in this lesson, using \(K_i = K_p / T_i\) and \(K_d = K_p T_d\):<sup><a href="#ref-11">[11]</a></sup>
+                                Once you have \(K_u\) and \(P_u\), Ziegler and Nichols gave rule-of-thumb settings for P, PI, and full PID controllers. The table below gives those rules in terms of the parallel gains used in this lesson:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -356,14 +399,29 @@ float updatePID(float setpoint, float measured, float dt) {
                                     </tr>
                                 </tbody>
                             </table>
+                            <details class="deeper">
+                                <summary>For the curious: Ziegler–Nichols history and original instrument terms</summary>
+                                <p>
+                                    John G. Ziegler and Nathaniel B. Nichols were engineers at Taylor Instrument Companies who published their empirical tuning rules in 1942 in <em>Transactions of the ASME</em>.<sup><a href="#ref-11">[11]</a></sup> Their paper used the instrument terms of the day (&ldquo;sensitivity&rdquo;, &ldquo;reset rate&rdquo; and &ldquo;pre-act time&rdquo;). The table above converts them to the parallel gains used in this lesson using \(K_i = K_p / T_i\) and \(K_d = K_p T_d\).<sup><a href="#ref-11">[11]</a></sup>
+                                </p>
+                            </details>
                             <p>
-                                In 1953, G. H. Cohen and G. A. Coon published the <strong>Cohen–Coon open-loop method</strong>.<sup><a href="#ref-12">[12]</a></sup> Instead of pushing the closed loop to the edge of oscillation, you put the controller in manual, step its output by a few percent, and read three numbers off the process response: the process gain \(K\), the dead time \(L\) before the response starts, and the time constant \(\tau\) (the time to reach 63% of the total change). These describe the plant as a First-Order Plus Dead Time (FOPDT) model, and the tuning rules turn them into gains. The method suits self-regulating processes such as flow, temperature, pressure and speed, but not integrating ones such as tank level, and the original rules give a fast but quite oscillatory response, so practitioners often reduce the gain they recommend.<sup><a href="#ref-13">[13]</a></sup>
+                                You do not always have to push a closed loop to the edge of oscillation. Another classic recipe, the <strong>Cohen–Coon open-loop method</strong>, puts the controller in manual, steps its output by a few percent, and turns the response curve into PID gains.<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-13">[13]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: how the Cohen–Coon FOPDT method works</summary>
+                                <p>
+                                    In 1953, G. H. Cohen and G. A. Coon published the Cohen–Coon open-loop method.<sup><a href="#ref-12">[12]</a></sup> When you step the controller's manual output by a few percent, you read three numbers off the process response: the process gain \(K\), the dead time \(L\) before the response starts, and the time constant \(\tau\) (the time to reach 63% of the total change). These describe the plant as a First-Order Plus Dead Time (FOPDT) model, and the tuning rules turn them into gains. The method suits self-regulating processes such as flow, temperature, pressure and speed, but not integrating ones such as tank level. Because the original rules give a fast but quite oscillatory response, practitioners often reduce the gain they recommend.<sup><a href="#ref-13">[13]</a></sup>
+                                </p>
+                            </details>
                             <p>
                                 Servo-drive makers often give their own practical tuning recipes. ODrive's recipe is: set the integrator to zero, then raise the velocity gain about 30% at a time until the motor vibrates. Back it off to 50% of that value, then tune the position gain until overshoot just disappears.<sup><a href="#ref-14">[14]</a></sup>
                             </p>
 
                             <h2 class="article-section-title">07. Interactive PID simulation</h2>
+                            <p>
+                                The best way to build intuition for PID is to watch the curve react as you move one slider at a time. Try raising Kp first to speed up the response, then watch how Ki removes steady-state droop and Kd damps overshoot.
+                            </p>
                             <p>
                                 Move the sliders below to change the proportional, integral and derivative gains in real time, and watch how they alter rise time, steady-state error, overshoot and settling:
                             </p>
@@ -372,27 +430,39 @@ float updatePID(float setpoint, float measured, float dt) {
                                 <p class="widget-note">The PID simulator needs JavaScript. With it on, you can move Kp, Ki and Kd sliders and watch the step response change.</p>
                             </div>
 
-                            <h2 class="article-section-title">08. Critical practical modifications: anti-windup, derivative kick, and noise filtering</h2>
+                            <h2 class="article-section-title">08. Fixing three real-world PID problems</h2>
                             <p>
-                                Textbook PID equations assume ideal components. Physical actuators have real limits (saturation, finite update rates and electrical noise) that call for a few standard modifications:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                                Textbook PID equations assume ideal parts—infinite motor power, smooth target changes, and noise-free sensors. Real robot hardware has hard limits that can make a naive PID loop lurch, jolt, or jitter. Three standard tweaks keep those problems out of your robot.
+                            </p>
+                            <p>
+                                Physical actuators have real limits (saturation, finite update rates and electrical noise) that call for a few standard modifications:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Integral Windup:</span> When a robot is blocked by an immovable barrier, its integral term keeps growing, and it lurches violently when released: this is <strong>integral windup</strong>. Once an actuator reaches physical saturation (such as maximum 100% PWM), the error cannot be reduced immediately, so the integral term keeps accumulating past physical limits. When the obstacle is removed, the controller remains saturated until the accumulated integral slowly unwinds, causing massive overshoot. Robot software should include an <strong>anti-windup</strong> measure, such as <strong>integrator clamping</strong> (bounding the integral term) or <strong>conditional integration</strong> (halting integration whenever the commanded output saturates).<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-8">[8]</a></sup> WPILib's PID controller clamps the integrator by default,<sup><a href="#ref-9">[9]</a></sup> and its tuning guide adds another option: reset the integrator whenever the error is large (an &ldquo;I-zone&rdquo;).<sup><a href="#ref-1">[1]</a></sup> ROS 2's ros2_control PID offers a third anti-windup option, back-calculation, which bleeds the integrator off in proportion to how far the output exceeds its limit.<sup><a href="#ref-15">[15]</a></sup> WPILib&rsquo;s documentation goes further: it strongly recommends avoiding integral gain unless nothing else works, because a more accurate feed-forward often solves the same problem.<sup><a href="#ref-9">[9]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Derivative Kick:</span> When an operator commands an instantaneous step change in target setpoint \(r(t)\), the error jumps in a single sample, so the derivative of error \(\frac{d(r - y)}{dt}\) produces a huge one-sample spike in the output. This &ldquo;derivative kick&rdquo; jolts motor drives and gearboxes. Industrial servo controllers prevent it <strong>by computing the derivative on the process measurement rather than on the error</strong>. While the setpoint is constant, the derivative of the error is just the negative derivative of the measurement, so nothing else changes:<sup><a href="#ref-8">[8]</a></sup>
+                                <li class="article-spec-item"><span class="spec-label">Integral Windup:</span> When a robot is blocked by an immovable barrier, its integral term keeps growing. When released, the robot lurches violently: this is <strong>integral windup</strong>. Once an actuator reaches physical saturation (such as maximum 100% PWM), the error cannot shrink right away. The integral term then keeps accumulating past physical limits. When the obstacle is removed, the controller stays saturated until the accumulated integral slowly unwinds, causing massive overshoot. Robot software needs an <strong>anti-windup</strong> measure. Common fixes are <strong>integrator clamping</strong> (bounding the integral term) or <strong>conditional integration</strong> (halting integration whenever the commanded output saturates).<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-8">[8]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Derivative Kick:</span> When an operator commands an instantaneous step change in target setpoint \(r(t)\), the error jumps in a single sample. The derivative of error \(\frac{d(r - y)}{dt}\) then produces a huge one-sample spike in the output. This &ldquo;derivative kick&rdquo; jolts motor drives and gearboxes. Industrial servo controllers prevent it <strong>by computing the derivative on the process measurement rather than on the error</strong>. While the setpoint is constant, the derivative of the error is just the negative derivative of the measurement, so nothing else changes:<sup><a href="#ref-8">[8]</a></sup>
                                 <div class="article-callout">
                                     <p>\[D[k] = -K_d \, \frac{y[k] - y[k-1]}{\Delta t}\]</p>
                                 </div>
-                                Because a setpoint change does not make the measurement \(y(t)\) jump, the setpoint step no longer produces a kick.<sup><a href="#ref-8">[8]</a></sup> Common PID libraries do this as standard: Beauregard's Arduino PID library always takes the derivative on the measurement, and the Python simple-pid library does so by default.<sup><a href="#ref-10">[10]</a></sup><sup><a href="#ref-16">[16]</a></sup></li>
+                                Because a setpoint change does not make the measurement \(y(t)\) jump, the setpoint step no longer produces a kick.<sup><a href="#ref-8">[8]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">High-Frequency Sensor Noise:</span> Differentiating discrete sensor data (such as encoder tick quantization) amplifies high-frequency noise. Practical controllers therefore filter the derivative term, for example with a first-order low-pass filter:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup>
                                 <div class="article-callout">
                                     <p>\[D_{filtered}[k] = \alpha \cdot D_{filtered}[k-1] + (1 - \alpha) \cdot D[k]\]</p>
                                 </div>
                                 where filter coefficient \(\alpha\) attenuates high-frequency jitter while preserving true mechanical motion.</li>
                             </ul>
+                            <details class="deeper">
+                                <summary>For the curious: how WPILib, ROS 2, Arduino, and Python libraries handle these fixes</summary>
+                                <p>
+                                    WPILib's PID controller clamps the integrator by default,<sup><a href="#ref-9">[9]</a></sup> and its tuning guide adds another option: reset the integrator whenever the error is large (an &ldquo;I-zone&rdquo;).<sup><a href="#ref-1">[1]</a></sup> Robot Operating System 2 (ROS 2)'s <code>ros2_control</code> PID offers a third anti-windup option, back-calculation, which bleeds the integrator off in proportion to how far the output exceeds its limit.<sup><a href="#ref-15">[15]</a></sup> WPILib&rsquo;s documentation goes further: it strongly recommends avoiding integral gain unless nothing else works, because a more accurate feed-forward often solves the same problem.<sup><a href="#ref-9">[9]</a></sup> For derivative kick, common PID libraries take the derivative on the measurement as standard: Beauregard's Arduino PID library always does so, and the Python <code>simple-pid</code> library does so by default.<sup><a href="#ref-10">[10]</a></sup><sup><a href="#ref-16">[16]</a></sup>
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">09. How industrial servo drives nest their control loops</h2>
+                            <h2 class="article-section-title">09. Nested loops and feed-forward in servo drives</h2>
                             <p>
-                                Servo drives for robot joints and machine axes rarely run a single PID loop from joint position straight to motor voltage. Instead they use a <strong>cascade</strong> of nested loops, each feeding the setpoint of the faster loop inside it. One drive maker, Synapticon, documents its scheme as follows:<sup><a href="#ref-17">[17]</a></sup>
+                                So far, we looked at a single PID loop running one motor. On real robot joints and machine axes, engineers rarely run a single PID loop from joint position straight to motor voltage. Instead, they stack faster inner loops inside slower outer loops, and often predict gravity and motion forces ahead of time.
+                            </p>
+                            <p>
+                                Servo drives for robot joints and machine axes use a <strong>cascade</strong> of nested loops, each feeding the setpoint of the faster loop inside it. One drive maker, Synapticon, documents its scheme as follows:<sup><a href="#ref-17">[17]</a></sup>
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">1. Inner Torque/Current Loop (16 kHz):</span> The fastest loop. It turns the torque command into PWM signals for the motor phases using Field-Oriented Control (FOC), an efficient technique that decouples torque and magnetic flux in brushless motors.<sup><a href="#ref-17">[17]</a></sup></li>
@@ -400,14 +470,23 @@ float updatePID(float setpoint, float measured, float dt) {
                                 <li class="article-spec-item"><span class="spec-label">3. Outer Position Loop (4 kHz):</span> Turns the position error into a target speed for the velocity loop. In the recommended &ldquo;PI-P&rdquo; setting the position loop is PI and the velocity loop is P only.<sup><a href="#ref-17">[17]</a></sup></li>
                             </ul>
                             <p>
-                                Exact loop rates differ between products, so treat these numbers as one real example rather than a universal rule. The ODrive motor controller, for instance, also cascades position, velocity and current loops. However, it uses a P position loop and a PI velocity loop, which is the reverse of Synapticon's recommended setting.<sup><a href="#ref-14">[14]</a></sup> The PX4 drone autopilot uses the same cascaded idea, with a mix of P and PID controllers.<sup><a href="#ref-18">[18]</a></sup> Robot arm controllers can also add <strong>model-based feed-forward</strong> computed from the rigid-body equations of motion, a technique covered in robotics textbooks under motion control:<sup><a href="#ref-19">[19]</a></sup>
+                                Exact loop rates differ between products, so treat these numbers as one real example rather than a universal rule. The ODrive motor controller, for instance, also cascades position, velocity and current loops. However, it uses a P position loop and a PI velocity loop, which is the reverse of Synapticon's recommended setting.<sup><a href="#ref-14">[14]</a></sup> The PX4 drone autopilot uses the same cascaded idea, with a mix of P and PID controllers.<sup><a href="#ref-18">[18]</a></sup>
                             </p>
-                            <div class="article-callout">
-                                <p>\[\tau_{cmd} = \tau_{PID} + M(q)\ddot{q}_{ref} + C(q,\dot{q})\dot{q}_{ref} + g(q)\]</p>
-                            </div>
                             <p>
-                                Rather than waiting for a feedback error to develop, the model predicts the joint torque needed to accelerate the arm's mass matrix \(M(q)\), cancel Coriolis and centrifugal effects \(C(q,\dot{q})\), and hold the arm against gravity \(g(q)\). The better the model, the less work is left for the feedback PID loop, which then mainly corrects modeling errors and unmodeled friction.<sup><a href="#ref-19">[19]</a></sup>
+                                Robot arm controllers can also add <strong>model-based feed-forward</strong>.<sup><a href="#ref-19">[19]</a></sup> Rather than waiting for a feedback error to develop, a physical model predicts the joint torque needed to accelerate the arm and hold it against gravity. The better the model, the less work is left for the feedback PID loop, which then mainly corrects modeling errors and unmodeled friction.<sup><a href="#ref-19">[19]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: the rigid-body feed-forward equation</summary>
+                                <p>
+                                    Model-based feed-forward is computed from the rigid-body equations of motion, a technique covered in robotics textbooks under motion control:<sup><a href="#ref-19">[19]</a></sup>
+                                </p>
+                                <div class="article-callout">
+                                    <p>\[\tau_{cmd} = \tau_{PID} + M(q)\ddot{q}_{ref} + C(q,\dot{q})\dot{q}_{ref} + g(q)\]</p>
+                                </div>
+                                <p>
+                                    The model predicts the joint torque needed to accelerate the arm's mass matrix \(M(q)\), cancel Coriolis and centrifugal effects \(C(q,\dot{q})\), and hold the arm against gravity \(g(q)\).<sup><a href="#ref-19">[19]</a></sup>
+                                </p>
+                            </details>
 
                             <div class="article-callout try-it">
                                 <div class="article-callout-header"><i class="fas fa-hand-pointer"></i> Try it</div>
@@ -421,7 +500,7 @@ float updatePID(float setpoint, float measured, float dt) {
                             <!-- oss-note -->
                             <div class="article-callout oss-note">
                                 <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
-                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#ros2-control">ros2_control</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows its licence, where the code lives and how to make a first contribution.</p>
+                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#ros2-control">ros2_control</a>, <a href="robotics-oss-map.html#wpilib">WPILib</a>, <a href="robotics-oss-map.html#arduino-pid-library">Arduino PID Library</a> and <a href="robotics-oss-map.html#odrive">ODrive</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows each project&rsquo;s licence, where the code lives and how to make a first contribution.</p>
                             </div>
                             <!-- /oss-note -->
 
@@ -483,10 +562,10 @@ float updatePID(float setpoint, float measured, float dt) {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-            <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+            <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

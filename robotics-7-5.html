@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT9M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "Nyquist limit",
                 "dimensional gauging",
@@ -210,26 +210,38 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Quality assurance and automated inspection</h2>
+                        <h2 class="article-section-title">01. Checking part quality with cameras</h2>
                         <p>
-                            In industrial automation, manufacturing lines rely heavily on machine vision to verify product quality at production speed. Before an automated system is introduced, manual visual inspection by human operators is often the standard method. However, fatigue and shifting attention make human checks inconsistent over long shifts. Automated inspection reduces both kinds of visual inspection error in manufacturing: missed defects, and false alarms that trigger unnecessary scrap and production waste.<sup><a href="#ref-1">[1]</a></sup>
+                            Picture parts moving past a station on a factory conveyor. A robot arm needs to know if each part is whole and in the right condition before packing it or sending it to assembly. People used to check parts by eye, but long shifts bring fatigue and shifting attention. To keep quality steady at production speed, manufacturing lines rely on cameras and machine vision software.
                         </p>
                         <p>
-                            A missed defect allows an incomplete, misaligned, or fractured component to move downstream into final assembly or ship to a customer. When that happens, the failure can cause costly recalls or halt an assembly line. Conversely, a false alarm incorrectly flags an acceptable part as defective. Rejecting good parts wastes raw materials, discards already completed machining labor, and lowers cell throughput.
+                            Automated inspection reduces both kinds of visual inspection error in manufacturing: missed defects, and false alarms that trigger unnecessary scrap and production waste.<sup><a href="#ref-1">[1]</a></sup> A missed defect lets an incomplete, misaligned, or fractured component move downstream into final assembly or ship to a customer. That kind of failure can cause costly recalls or halt an assembly line. A false alarm makes the opposite mistake by flagging an acceptable part as defective. Rejecting good parts wastes raw materials, discards machining work already done, and lowers cell throughput.
                         </p>
                         <p>
-                            Robotic cells frequently combine part handling with automated visual inspection. In <a href="robotics-2-8.html">Lesson 2.8 Vision-Guided Picking</a>, we explored how cameras guide robot end-effectors by locating parts on tables or conveyors. Inspection builds upon those same physical setups. A camera mounted above a fixture (eye-to-hand) or on the robot wrist (eye-in-hand) captures an image of the part before or after manipulation. The robot program then checks dimensions or presence. Based on the vision verdict, the arm sorts the part into an accept bin or places it on an outbound conveyor. Alternatively, it routes the part into a quarantine station for human review.
+                            Many robotic cells combine moving parts with checking them. In <a href="robotics-2-8.html">Lesson 2.8 Vision-Guided Picking</a>, you saw how cameras guide robot tools (end-effectors) by finding parts on tables or conveyors. Inspection builds on those same physical setups. A camera mounts either above a fixture (eye-to-hand) or on the robot wrist (eye-in-hand). It takes a picture of the part before or after the robot moves it. The robot program then checks dimensions or checks that all pieces are present. Based on the vision verdict, the arm places good parts in an accept bin or on an outbound conveyor. Otherwise, it moves the part into a quarantine station for human review.
                         </p>
                         <p>
-                            Industrial inspection tasks broadly fall into four categories: dimensional gauging, presence verification, surface flaw detection, and code reading. Classical machine vision solves these tasks with deterministic geometric algorithms, edge detectors, and thresholding. Where parts have complex, organic, or unpredictable cosmetic surface textures, learned vision algorithms may be applied instead, as discussed in <a href="robotics-5-5.html">Lesson 5.5 AI in Robotics: Uses and Limits</a>.
+                            Most factory inspection tasks fall into four categories:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><strong>Dimensional gauging:</strong> measuring physical features like hole diameters or shaft lengths.</li>
+                            <li class="article-spec-item"><strong>Presence verification:</strong> checking that every required piece, such as an O-ring or clip, is in place.</li>
+                            <li class="article-spec-item"><strong>Surface flaw detection:</strong> scanning surfaces for scratches, burrs, voids, or flash.</li>
+                            <li class="article-spec-item"><strong>Code reading:</strong> scanning printed barcodes or etched serial marks.</li>
+                        </ul>
+                        <p>
+                            Classical machine vision handles these tasks with predictable (deterministic) geometric algorithms, edge detectors, and brightness cutoffs (thresholding). When parts have complex, organic, or unpredictable cosmetic surface textures, teams may use learned vision algorithms instead. You can read about those in <a href="robotics-5-5.html">Lesson 5.5 AI in Robotics: Uses and Limits</a> (using artificial intelligence, or AI).
                         </p>
 
-                        <h2 class="article-section-title">02. Spatial resolution and the Nyquist limit</h2>
+                        <h2 class="article-section-title">02. How small a detail a camera can see</h2>
                         <p>
-                            Every visual measurement begins with optical sampling. When an engineer selects a camera and lens for a gauging station, they must determine whether the system can physically resolve the smallest required tolerance. A simple measure of sensor resolution is the number of pixels per millimeter.<sup><a href="#ref-2">[2]</a></sup> For example, if a camera sensor has 2,400 pixels along its horizontal axis and images an inspection field of view that is 120 mm wide, the optical system delivers exactly 20 pixels per millimeter in object space.
+                            Before you measure a part with a camera, you need to know if the camera can actually see the tiny feature you care about. Picture a camera sensor as a grid of tiny squares called pixels laid over the part. If a feature is narrower than those squares, the camera cannot pick out its edges. Every visual measurement starts with this step, called optical sampling.
                         </p>
                         <p>
-                            However, sensor pixel count alone does not guarantee that fine edges or small defects can be resolved clearly. As <a href="robotics-7-1.html">7.1</a> explained, optical resolution is measured in line pairs per millimeter and the Nyquist limit is two pixels per line pair,<sup><a href="#ref-3">[3]</a></sup> and the lens must also keep enough contrast between the bars.<sup><a href="#ref-4">[4]</a></sup> For gauging, this means that if a detail on the object is smaller than two sensor pixels, the vision system cannot reliably detect it or find where its edge is.
+                            When you pick a camera and lens for a gauging station, you must check one basic limit. Can the system physically resolve the smallest required tolerance? A simple measure of sensor resolution is the number of pixels per millimeter (mm).<sup><a href="#ref-2">[2]</a></sup> For example, suppose your camera sensor has 2,400 pixels along its horizontal axis. If the lens images a field of view that is 120 mm wide, the setup delivers 20 pixels per millimeter on the part (in object space).
+                        </p>
+                        <p>
+                            However, sensor pixel count alone does not guarantee you can resolve fine edges or small defects clearly. As <a href="robotics-7-1.html">Lesson 7.1</a> explained, optical resolution is measured in line pairs per millimeter, and the Nyquist limit is two pixels per line pair.<sup><a href="#ref-3">[3]</a></sup> A line pair is one dark bar next to one bright bar, so you need at least two pixels to tell them apart. The lens must also keep enough contrast between the bars.<sup><a href="#ref-4">[4]</a></sup> For gauging, that gives a clear rule. If a detail on the object is smaller than two sensor pixels, the vision system cannot reliably detect it or find where its edge is.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 185" role="img" aria-label="Diagram showing the Nyquist sampling limit of two sensor pixels per optical line pair" xmlns="http://www.w3.org/2000/svg">
@@ -286,40 +298,53 @@
                             <figcaption>The Nyquist sampling limit: resolving one line pair (alternating dark and bright bars) requires at least two sensor pixels, placing one pixel on each bar.<sup><a href="#ref-3">[3]</a></sup></figcaption>
                         </figure>
 
-                        <h2 class="article-section-title">03. Dimensional gauging and telecentric optics</h2>
+                        <h2 class="article-section-title">03. Measuring part sizes accurately with telecentric lenses</h2>
                         <p>
-                            Dimensional gauging is the process of measuring physical geometric features of a part, such as hole diameters, shaft lengths, slot widths, or thread pitches. In an automated gauging station, software locates feature boundaries and converts pixel coordinates into calibrated real-world millimeters. For precise gauging, ordinary lenses have a problem: perspective error.
+                            Hold your thumb close to one eye and it looks huge. Hold it at arm's length and it looks small. Ordinary camera lenses behave the same way, which causes trouble when you want a robot station to measure a part accurately. If one part sits slightly higher on a vibrating conveyor than the next part, a normal lens makes it look bigger than it really is.
                         </p>
                         <p>
-                            Conventional lenses have an angular field of view, which introduces parallax error: perceived magnification changes with object distance.<sup><a href="#ref-5">[5]</a></sup> In a factory environment, parts moving along a conveyor or resting inside a fixture exhibit small height variations due to mechanical tolerances or vibrations. Under a conventional lens, a part positioned slightly closer to the camera appears larger, while a part farther away appears smaller.
+                            Dimensional gauging is the job of measuring physical geometric features of a part. Common targets include hole diameters, shaft lengths, slot widths, or thread pitches. In an automated gauging station, software locates the feature boundaries and converts pixel coordinates into calibrated real-world millimeters. For precise gauging, ordinary lenses run into a problem called perspective error.
                         </p>
                         <p>
-                            To eliminate perspective error, precision gauging systems use telecentric lenses. Telecentric lenses eliminate parallax error in precision dimensional gauging because their non-angular field of view keeps magnification constant across changes in object distance.<sup><a href="#ref-5">[5]</a></sup> Because of this, moving an object toward or away from the lens within its depth of field does not change its apparent size. It also leaves measured dimensions on the image sensor unchanged.
+                            Conventional lenses have an angular field of view, which introduces parallax error: perceived magnification changes with object distance.<sup><a href="#ref-5">[5]</a></sup> In a factory, parts moving along a conveyor or resting inside a fixture vary slightly in height due to mechanical tolerances or vibrations. Under a conventional lens, a part positioned slightly closer to the camera appears larger. A part farther away appears smaller.
                         </p>
                         <p>
-                            As 7.1 explained, they also help when a part drifts slightly out of focus. Because they have no angular field of view component, they blur symmetrically as focus varies, so edges keep their centroid location.<sup><a href="#ref-5">[5]</a></sup> Sub-pixel edge detection therefore still finds the true edge.
+                            To eliminate perspective error, precision gauging systems use telecentric lenses. Telecentric lenses eliminate parallax error in precision dimensional gauging because their non-angular field of view keeps magnification constant across changes in object distance.<sup><a href="#ref-5">[5]</a></sup> As a result, moving an object toward or away from the lens within its sharp focus zone (depth of field) does not change its apparent size. The measured dimensions on the image sensor stay unchanged.
                         </p>
                         <p>
-                            Lighting also affects measurement (see 7.2). With a telecentric lens, in-line illumination is the only method to achieve reflected brightfield illumination across the entire field of view.<sup><a href="#ref-6">[6]</a></sup> And shadowing caused by improper lighting can create false edge calculations that degrade measurement accuracy.<sup><a href="#ref-7">[7]</a></sup>
-                        </p>
-
-                        <h2 class="article-section-title">04. Optical distortion and software calibration</h2>
-                        <p>
-                            One optical aberration directly affects dimensional measurement: geometric distortion. As <a href="robotics-7-1.html">7.1</a> section 04 explained, distortion misplaces points without blurring them, toward the center (barrel) or away from it (pincushion), so it can be calibrated and corrected in software.<sup><a href="#ref-8">[8]</a></sup>
+                            As <a href="robotics-7-1.html">Lesson 7.1</a> explained, telecentric lenses also help when a part drifts slightly out of focus. Because they have no angular field of view component, they blur symmetrically as focus varies, so edges keep their center (centroid) location.<sup><a href="#ref-5">[5]</a></sup> Sub-pixel edge detection software can therefore still find the true edge.
                         </p>
                         <p>
-                            To measure and correct this aberration, vision engineers use precision calibration targets. Geometric distortion percentage is calculated using a dot target by comparing the actual distance AD of an imaged point from center to its predicted distance PD.<sup><a href="#ref-8">[8]</a></sup> As introduced in <a href="robotics-2-8.html">Lesson 2.8</a>, intrinsic camera calibration models this distortion using calibration targets. Software maps each distorted image pixel back to its true rectilinear position. Once the distortion coefficients are computed, vision algorithms undistort the image stream before calculating distances, ensuring that straight mechanical edges remain straight in pixel coordinates.
+                            Lighting also affects measurement, as you saw in <a href="robotics-7-2.html">Lesson 7.2</a>. With a telecentric lens, in-line illumination is the only method to achieve reflected brightfield illumination across the entire field of view.<sup><a href="#ref-6">[6]</a></sup> In any setup, shadowing caused by improper lighting can create false edge calculations that degrade measurement accuracy.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">05. Presence verification and flaw detection</h2>
+                        <h2 class="article-section-title">04. Fixing bent lines with camera calibration</h2>
                         <p>
-                            Presence verification confirms that all required components are present before a sub-assembly leaves an automated cell. Common presence checks include verifying that an O-ring is seated in its groove, checking that a retaining clip is installed, or confirming that adhesive beads have been dispensed continuously. Flaw detection inspects surfaces for voids, burrs, scratches, or flash.
+                            Even a sharp lens can bend straight lines near the edges of a picture. A straight mechanical edge might bow outward like a barrel or pinch inward like a cushion. If you measure pixel distances on that bent picture, your measurements will be wrong. Luckily, you can measure how the lens bends lines and correct it in software.
                         </p>
                         <p>
-                            Both tasks rely on segmenting the acquired image into foreground features and background regions using thresholding. Once a binary image is formed, each separate region must be measured. The <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components and computes bounding box geometry and pixel area for each label.<sup><a href="#ref-9">[9]</a></sup>
+                            This optical flaw is called geometric distortion. As <a href="robotics-7-1.html">Lesson 7.1</a> section 04 explained, distortion misplaces points without blurring them, toward the center (barrel) or away from it (pincushion), so it can be calibrated and corrected in software.<sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <p>
-                            The <code>CC_STAT_AREA</code> statistic output in OpenCV connected components represents the total area in pixels of the labeled component.<sup><a href="#ref-9">[9]</a></sup> In a presence inspection application, software compares <code>CC_STAT_AREA</code> with upper and lower limits set during process qualification. For example, a required gasket might have an expected area of 4,500 pixels. An observed component under 3,000 pixels indicates a torn or missing gasket, which triggers an immediate robot reject routine.
+                            To measure and fix this distortion, vision engineers take pictures of precision calibration targets. As introduced in <a href="robotics-2-8.html">Lesson 2.8</a>, intrinsic camera calibration models lens distortion using those targets. Software computes distortion numbers (coefficients) and maps each distorted image pixel back to its true straight-grid (rectilinear) position. Vision algorithms then undistort the incoming image stream before calculating distances, so straight mechanical edges remain straight in pixel coordinates.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: how distortion percentage is calculated</summary>
+                            <p>Geometric distortion percentage is calculated using a dot target by comparing the actual distance AD of an imaged point from center to its predicted distance PD.<sup><a href="#ref-8">[8]</a></sup></p>
+                        </details>
+
+                        <h2 class="article-section-title">05. Checking that parts are present and undamaged</h2>
+                        <p>
+                            Before a sub-assembly leaves a robot cell, you often just need a fast yes-or-no check. Is an O-ring seated in its groove? Is a retaining clip installed, or was an adhesive bead dispensed without gaps? Presence verification confirms that all required components are in place, while flaw detection scans surfaces for voids, burrs, scratches, or flash.
+                        </p>
+                        <p>
+                            Both tasks start by splitting the camera image into foreground features and background regions using a brightness cutoff (thresholding). Once you have a black-and-white (binary) image, your program must measure each separate white region. In OpenCV, the <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components and computes bounding box geometry and pixel area for each label.<sup><a href="#ref-9">[9]</a></sup>
+                        </p>
+                        <p>
+                            The <code>CC_STAT_AREA</code> statistic output in OpenCV connected components represents the total area in pixels of the labeled component.<sup><a href="#ref-9">[9]</a></sup> During setup (process qualification), you set upper and lower pixel limits for a passing part. Your software then compares <code>CC_STAT_AREA</code> against those limits. For example, a required gasket might have an expected area of 4,500 pixels. An observed component under 3,000 pixels indicates a torn or missing gasket, which triggers an immediate robot reject routine.
+                        </p>
+                        <p>
+                            The Python script below shows this area check step by step. It loads a binary mask image where foreground parts equal <code>255</code> and background equals <code>0</code>. It then runs <code>connectedComponentsWithStats</code>, skips label <code>0</code> (the background), and checks if any blob's area falls between <code>4000</code> and <code>5000</code> pixels.
                         </p>
                         <pre class="article-code"><code>import cv2 as cv
 import numpy as np
@@ -351,22 +376,26 @@ if not inspection_passed:
                             <p class="widget-note">The presence area check simulation needs JavaScript. With it on, you can adjust observed CC_STAT_AREA and test candidate components against tolerance limits.</p>
                         </div>
 
-                        <h2 class="article-section-title">06. Barcode verification and 2D symbol reading</h2>
+                        <h2 class="article-section-title">06. Reading and grading barcodes on parts</h2>
                         <p>
-                            Many plants must trace each part. Robots must scan identification marks to verify part variants, confirm serial numbers, and log quality records into manufacturing execution systems. Marking methods range from printed paper labels to direct part marking (DPM) etched onto metal or plastic surfaces.
+                            Factories often need to trace every individual part from start to finish. A robot cell scans identification marks to verify part variants, confirm serial numbers, and log quality records into manufacturing execution systems. Those marks range from printed paper labels to codes etched straight onto metal or plastic surfaces, called direct part marking (DPM).
                         </p>
                         <p>
-                            Reading a barcode and verifying it are different jobs. A standard barcode scanner simply attempts to decode the data string. If the code is degraded, a standard scanner may fail intermittently without indicating why. Barcode print quality is standardized by ISO/IEC 15416 for linear barcodes and ISO/IEC 15415 for two-dimensional symbols, which optical verifiers use to grade readability.<sup><a href="#ref-10">[10]</a></sup> A verifier reports a grade, so a declining print process can be caught before codes become unreadable.
+                            Reading a barcode and verifying its print quality are two different jobs. A standard barcode scanner simply tries to decode the data string. If the print is degraded, a standard scanner may fail on and off without telling you why. Optical verifiers go further by grading how readable the print is. They use two international standards: ISO/IEC 15416 for linear barcodes and ISO/IEC 15415 for two-dimensional (2D) symbols.<sup><a href="#ref-10">[10]</a></sup> Because a verifier reports a grade, you can catch a fading print process before codes become unreadable.
                         </p>
                         <p>
-                            For compact industrial components, two-dimensional matrix symbols provide higher data density than linear barcodes. Data Matrix barcodes can be formatted in square form to encode maximum data capacity or in rectangular form with limited height for high-speed printing and narrow spaces.<sup><a href="#ref-11">[11]</a></sup> Markings on parts that go through machining, heat or chemical baths can get scratched or partly covered. Data Matrix ECC 200 is the only Data Matrix version that uses Reed-Solomon error correction to detect damage locations and reconstruct corrupted codewords.<sup><a href="#ref-11">[11]</a></sup> Its solid L-shaped finder pattern lets the reader locate the symbol.<sup><a href="#ref-11">[11]</a></sup>
+                            Compact industrial parts often lack room for wide striped barcodes, so factories use 2D matrix symbols that pack more data into a small space. Data Matrix barcodes can be square to hold maximum data, or rectangular with limited height for high-speed printing and narrow spaces.<sup><a href="#ref-11">[11]</a></sup> Markings on parts that go through machining, heat, or chemical baths can get scratched or partly covered. Data Matrix ECC 200 is the only Data Matrix version that uses Reed-Solomon error correction. It can find damaged spots and rebuild corrupted data (codewords).<sup><a href="#ref-11">[11]</a></sup> Its solid L-shaped border (finder pattern) lets the reader locate the symbol.<sup><a href="#ref-11">[11]</a></sup>
                         </p>
                         <p>
-                            OpenCV has built-in classes for detecting and decoding barcodes and matrix symbols. In OpenCV, cv::barcode::BarcodeDetector provides detectAndDecodeWithType to simultaneously localize bounding quadrangles and extract decoded text and symbology type.<sup><a href="#ref-12">[12]</a></sup> The BarcodeDetector detect method returns bounding vertices for each detected barcode ordered as bottomLeft, topLeft, topRight, and bottomRight.<sup><a href="#ref-12">[12]</a></sup> By extracting these four bounding corners, a robot can calculate the planar orientation of the code and align its suction gripper or dispensing tool with the part.
+                            OpenCV includes built-in tools to find and read both flat barcodes and 2D matrix symbols. Its barcode detector locates the four corners of each barcode and reads the text and code type at the same time.<sup><a href="#ref-12">[12]</a></sup> Using those four corner points, a robot can compute how the code is rotated on the surface and align its suction gripper or dispensing tool with the part.
                         </p>
                         <p>
-                            For cylindrical parts, cans, or flexible packages, symbols are frequently printed on non-planar surfaces. Standard planar decoders fail when perspective curvature distorts grid spacing. OpenCV cv::QRCodeDetector includes detectAndDecodeCurved to detect and decode QR codes applied to curved packaging or cylindrical surfaces.<sup><a href="#ref-13">[13]</a></sup>
+                            Round cans, cylindrical parts, and flexible packages add another wrinkle because the surface is not flat. Standard flat decoders fail when the curve warps the symbol's grid spacing. OpenCV's QR code detector includes a curved-surface mode to find and decode QR codes on curved packaging or cylindrical parts.<sup><a href="#ref-13">[13]</a></sup>
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: OpenCV barcode and QR detector methods</summary>
+                            <p>In OpenCV, <code>cv::barcode::BarcodeDetector</code> provides <code>detectAndDecodeWithType</code> to simultaneously localize bounding quadrangles and extract decoded text and symbology type.<sup><a href="#ref-12">[12]</a></sup> The <code>BarcodeDetector</code> <code>detect</code> method returns bounding vertices for each detected barcode ordered as <code>bottomLeft</code>, <code>topLeft</code>, <code>topRight</code>, and <code>bottomRight</code>.<sup><a href="#ref-12">[12]</a></sup> For curved surfaces, OpenCV <code>cv::QRCodeDetector</code> includes <code>detectAndDecodeCurved</code> to detect and decode QR codes applied to curved packaging or cylindrical surfaces.<sup><a href="#ref-13">[13]</a></sup></p>
+                        </details>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
                         <ul class="article-spec-list">
@@ -443,10 +472,10 @@ if not inspection_passed:
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

@@ -1,0 +1,15 @@
+# Step 69: moved and reworded passages in robotics-6-2.html
+
+01. How a digital pin controls speed and power | Reworded section heading for beginners; added plain-first opener with mobile robot speed example; placed plain explanation immediately before the Arduino PWM quote; split long sentences | [1], [2]
+02. Duty cycle and average voltage | Reworded section heading; added plain-first opener; expanded DC (direct-current) on first use; split long sentences while keeping all formulas, worked examples, and diagram intact | [1], [3]
+03. Interactive PWM simulation | Added two-sentence plain-first opener before the interactive simulator prompt; kept widget div intact | (none)
+04. How Arduino pins generate PWM in hardware | Reworded section heading; added plain-first opener; simplified Uno R3 Timer0/1/2 list and Uno R4 summary in main text while preserving pin numbers, frequencies, and millis/delay note | [3], [4], [5], [6]
+04. How Arduino pins generate PWM in hardware | Moved ATmega328P prescaler math (16 MHz / 64 = 250 kHz), bit widths, Fast vs Phase-Correct PWM counting steps, and RA4M1 GPT channel counts plus 48 MHz CPU (with CPU expanded) into `<details class="deeper">` | [3], [4], [5], [7]
+05. DC motor speed versus RC servo position | Reworded section heading; added plain-first opener; expanded RC (radio-controlled) on first use; kept comparison table and 1.0/1.5/2.0 ms list intact; added plain lead-in before servo mechanical-limit damage sentence; split Servo library sentences | [1], [3], [8], [9], [10], [11], [12], [13]
+06. Why the Servo library disables PWM on pins 9 and 10 | Reworded section heading; added plain-first opener with Uno R3 steering/motor example; split long sentences in main text | [4], [12]
+06. Why the Servo library disables PWM on pins 9 and 10 | Moved Timer1 normal counting mode, prescaler of 8, and output-compare interrupt mechanism into `<details class="deeper">` | [4], [12]
+07. Stopping motor whine with ultrasonic PWM | Reworded section heading; added plain-first opener; expanded TI (Texas Instruments) on first use; kept thermal-limits warning sentence word for word in main text; split long sentences | [2], [3], [9], [13], [14], [15], [16]
+07. Stopping motor whine with ultrasonic PWM | Moved the switching-loss equation, 25 kHz vs 500 Hz 50x comparison, and DRV8833 10% to 30% conduction-loss ratio into `<details class="deeper">` | [2], [16]
+08. Real-world motor limits: stiction and voltage spikes | Reworded section heading; added plain-first opener; added plain lead-in before inductive flyback voltage-spike sentences; kept voltage-spike, safe-path, and L298 diode sentences word for word; expanded MOSFET on first use; split long sentences | [11], [16]
+09. Example: a robotic gripper using PWM | Reworded section heading; added plain-first opener with egg/fruit gripper example; clarified tactile (touch) switches; split long sentences while keeping disclaimer and all duty-cycle numbers intact | (none)
+Try it | Split items 1 and 3 into shorter sentences while keeping all commands and numbers intact | (none)
