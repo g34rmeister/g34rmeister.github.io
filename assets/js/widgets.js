@@ -53,6 +53,12 @@
 		].concat(children));
 	}
 
+	/* True when a widget is too narrow for its wide drawing (phones). A widget that is not laid out yet
+	   (width 0, for example inside a closed box) falls back to the window width. */
+	function isNarrowWidget(root) {
+		return (root.getBoundingClientRect().width || window.innerWidth) < 460;
+	}
+
 	function plotFrame(w, hgt, label) {
 		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': 'widget-plot lesson-diagram', role: 'img', 'aria-label': label });
 		return svg;
@@ -63,7 +69,9 @@
 	function initPwm(root) {
 		var duty = slider('Duty cycle', 'pwm-duty', 0, 100, 1, 25, '%');
 		var volts = slider('Supply voltage', 'pwm-volts', 3, 24, 1, 12, ' V');
-		var W = 560, H = 150, top = 20, bottom = 120, periods = 4, left = 40, right = 540;
+		// Phones get a narrower drawing (three periods) so the labels stay readable.
+		var narrow = isNarrowWidget(root);
+		var W = narrow ? 300 : 560, H = 150, top = 20, bottom = 120, periods = narrow ? 3 : 4, left = 40, right = W - 20;
 		var svg = plotFrame(W, H, 'PWM waveform');
 		var wave = s('polyline', { 'class': 'plot-line', fill: 'none' });
 		var avg = s('line', { 'class': 'plot-ref', x1: left, x2: right });
@@ -108,7 +116,9 @@
 		var ppr = slider('Pulses per revolution (PPR)', 'enc-ppr', 4, 48, 4, 12, '');
 		var dia = slider('Wheel diameter', 'enc-dia', 20, 120, 5, 65, ' mm');
 		var count = 0, history = [];
-		var W = 560, H = 130, left = 40, right = 540, N = 32;
+		// Phones get a narrower drawing (fewer steps on screen) so the labels stay readable.
+		var narrow = isNarrowWidget(root);
+		var W = narrow ? 300 : 560, H = 130, left = 40, right = W - 20, N = narrow ? 20 : 32;
 		var svg = plotFrame(W, H, 'Encoder channels A and B');
 		var lineA = s('polyline', { 'class': 'plot-line', fill: 'none' });
 		var lineB = s('polyline', { 'class': 'plot-line plot-line-b', fill: 'none' });
@@ -192,7 +202,7 @@
 		var kd = slider('Kd', 'pid-kd', 0, 1, 0.01, 0, '');
 		var aw = h('input', { type: 'checkbox', id: 'pid-aw' });
 		var awRow = h('div', { 'class': 'widget-control widget-check' }, [aw, h('label', { 'for': 'pid-aw', text: 'Clamp the integral (anti-windup)' })]);
-		var W = 560, H = 220, left = 44, right = 548, top = 14, bottom = 190, yMax = 2;
+		var W = isNarrowWidget(root) ? 320 : 560, H = 220, left = 44, right = W - 12, top = 14, bottom = 190, yMax = 2; // narrower on phones so labels stay readable
 		var svg = plotFrame(W, H, 'Step response');
 		function y(v) { return bottom - (Math.max(-0.2, Math.min(yMax, v)) / yMax) * (bottom - top); }
 		svg.appendChild(s('line', { 'class': 'plot-axis', x1: left, y1: bottom, x2: right, y2: bottom }));
@@ -642,7 +652,7 @@
 		var qs = slider('Filter process noise Q', 'kf-q', 0.001, 0.1, 0.001, 0.01, ' m²');
 		var rs = slider('Filter measurement noise R', 'kf-r', 0.005, 0.5, 0.005, 0.05, ' m²');
 		var TRUE_Q = 0.01, TRUE_R = 0.05, U = 0.5, STEPS = 20;
-		var W = 560, H = 230, left = 46, right = 548, top = 14, bottom = 196, YM = 1;
+		var W = isNarrowWidget(root) ? 320 : 560, H = 230, left = 46, right = W - 12, top = 14, bottom = 196, YM = 1; // narrower on phones so labels stay readable
 		var svg = plotFrame(W, H, 'Position error over 20 steps for odometry alone, raw sensor readings and the Kalman estimate');
 		function X(k) { return left + (right - left) * k / STEPS; }
 		function Y(v) { return top + (bottom - top) * (YM - Math.max(-YM, Math.min(YM, v))) / (2 * YM); }
@@ -1024,8 +1034,10 @@
 		var W_CELLS = 32, H_CELLS = 24, TOTAL = W_CELLS * H_CELLS;
 		var CSIZE = 8;
 		var W_IMG = W_CELLS * CSIZE, H_IMG = H_CELLS * CSIZE;
-		var X_ORIG = 15, X_BIN = 305, Y_TOP = 26;
-		var svg = plotFrame(580, 230, 'Original grayscale image next to binary threshold result');
+		// Wide screens: the two images side by side. Phones: the binary result below the original.
+		var narrow = isNarrowWidget(root);
+		var X_ORIG = 15, Y_TOP = 26, X_BIN = narrow ? 15 : 305, Y_BIN = narrow ? Y_TOP + H_IMG + 34 : Y_TOP;
+		var svg = plotFrame(narrow ? 286 : 580, narrow ? Y_BIN + H_IMG + 10 : 230, 'Original grayscale image next to binary threshold result');
 
 		var raw = [];
 		for (var y = 0; y < H_CELLS; y++) {
@@ -1046,12 +1058,12 @@
 
 		var tOrig = s('text', { 'class': 'd-title', x: X_ORIG + W_IMG / 2, y: 18, 'text-anchor': 'middle' });
 		tOrig.textContent = 'Original grayscale';
-		var tBin = s('text', { 'class': 'd-title', x: X_BIN + W_IMG / 2, y: 18, 'text-anchor': 'middle' });
+		var tBin = s('text', { 'class': 'd-title', x: X_BIN + W_IMG / 2, y: Y_BIN - 8, 'text-anchor': 'middle' });
 		tBin.textContent = 'Binary result (cv.THRESH_BINARY)';
 		svg.appendChild(tOrig); svg.appendChild(tBin);
 
 		svg.appendChild(s('rect', { 'class': 'd-line', x: X_ORIG - 1, y: Y_TOP - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
-		svg.appendChild(s('rect', { 'class': 'd-line', x: X_BIN - 1, y: Y_TOP - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
+		svg.appendChild(s('rect', { 'class': 'd-line', x: X_BIN - 1, y: Y_BIN - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
 
 		for (var i = 0; i < TOTAL; i++) {
 			var cx = i % W_CELLS, cy = Math.floor(i / W_CELLS);
@@ -1072,7 +1084,7 @@
 			var bx = j % W_CELLS, by = Math.floor(j / W_CELLS);
 			var bRect = s('rect', {
 				x: X_BIN + bx * CSIZE,
-				y: Y_TOP + by * CSIZE,
+				y: Y_BIN + by * CSIZE,
 				width: CSIZE,
 				height: CSIZE,
 				fill: '#000000'
@@ -1309,23 +1321,20 @@
 			valInput
 		]);
 
-		var svg = plotFrame(560, 70, 'Modbus request fields');
+		// Wide screens: the three request fields in one row. Phones: stacked, so the text keeps its size.
+		var narrowMb = isNarrowWidget(root);
+		var svg = plotFrame(narrowMb ? 260 : 560, narrowMb ? 190 : 70, 'Modbus request fields');
 		var codePre = h('pre', { 'class': 'article-code' });
 		var codeEl = h('code');
 		codePre.appendChild(codeEl);
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
-		var box1 = s('rect', { 'class': 'd-box', x: 10, y: 10, width: 170, height: 50, rx: 4 });
-		var t1Title = s('text', { 'class': 'd-title', x: 95, y: 31, 'text-anchor': 'middle' });
-		var t1Sub = s('text', { 'class': 'd-muted', x: 95, y: 49, 'text-anchor': 'middle' });
-
-		var box2 = s('rect', { 'class': 'd-box', x: 195, y: 10, width: 160, height: 50, rx: 4 });
-		var t2Title = s('text', { 'class': 'd-title', x: 275, y: 31, 'text-anchor': 'middle' });
-		var t2Sub = s('text', { 'class': 'd-muted', x: 275, y: 49, 'text-anchor': 'middle' });
-
-		var box3 = s('rect', { 'class': 'd-box', x: 370, y: 10, width: 180, height: 50, rx: 4 });
-		var t3Title = s('text', { 'class': 'd-title', x: 460, y: 31, 'text-anchor': 'middle' });
-		var t3Sub = s('text', { 'class': 'd-muted', x: 460, y: 49, 'text-anchor': 'middle' });
+		var FIELDS = narrowMb ? [[10, 10, 240], [10, 70, 240], [10, 130, 240]] : [[10, 10, 170], [195, 10, 160], [370, 10, 180]];
+		function fieldBox(f) { return s('rect', { 'class': 'd-box', x: f[0], y: f[1], width: f[2], height: 50, rx: 4 }); }
+		function fieldText(f, cls, dy) { return s('text', { 'class': cls, x: f[0] + f[2] / 2, y: f[1] + dy, 'text-anchor': 'middle' }); }
+		var box1 = fieldBox(FIELDS[0]), t1Title = fieldText(FIELDS[0], 'd-title', 21), t1Sub = fieldText(FIELDS[0], 'd-muted', 39);
+		var box2 = fieldBox(FIELDS[1]), t2Title = fieldText(FIELDS[1], 'd-title', 21), t2Sub = fieldText(FIELDS[1], 'd-muted', 39);
+		var box3 = fieldBox(FIELDS[2]), t3Title = fieldText(FIELDS[2], 'd-title', 21), t3Sub = fieldText(FIELDS[2], 'd-muted', 39);
 
 		[box1, t1Title, t1Sub, box2, t2Title, t2Sub, box3, t3Title, t3Sub].forEach(function (n) { svg.appendChild(n); });
 
@@ -5399,6 +5408,8 @@ function drawCalloutChip3D(sc, part, isAct, isHov, dark, stage) {
 	});
 
 	var numStr = part.badge || (typeof part.id === 'number' ? String(part.id) : (part.shortTitle ? part.shortTitle.slice(0, 3) : '•'));
+	// The accessible name must contain the badge the chip shows (WCAG 2.5.3 label in name).
+	if (/[A-Za-z0-9]/.test(numStr)) chipGroup.setAttribute('aria-label', 'Component ' + numStr + ': ' + part.title);
 	var pw = Math.max(18, numStr.length * 6.4 + 8), ph = isAct ? 19 : 17;
 	chipGroup.appendChild(s('rect', {
 		x: (pr.u - Math.max(14, pw * 0.6)).toFixed(1), y: (pr.v - 14).toFixed(1),
@@ -7434,6 +7445,7 @@ function initRobotConfigs3D(root) {
 				btns[i].classList.remove('is-active', 'w3d-chip-active');
 			}
 		});
+		labelInName(stage.wrap);
 		var card = stage.wrap.querySelector('.w3d-part-card');
 		if (card) { card.setAttribute('hidden', ''); card.classList.add('is-hidden'); }
 		Array.prototype.forEach.call(modeRow.querySelectorAll('button[data-cfg]'), function (b) {
@@ -8658,7 +8670,9 @@ function initLaunchTree(root) {
 // - Lines 350, 394: A real UR can run slower than planned due to speed scaling; swapping mock for a real UR changes only the hardware plugin.
 
 function initMoveitPipeline(root) {
-	var W = 560, H = 228;
+	// Wide screens: two rows of four stages. Phones: four rows of two, so the labels keep their size.
+	var narrow = isNarrowWidget(root);
+	var W = narrow ? 260 : 560, H = narrow ? 372 : 228;
 	var svg = plotFrame(W, H, 'MoveIt 2 motion planning pipeline from URDF/xacro, SRDF, move_group, and planning scene to planner, trajectory, ros2_control, and hardware');
 
 	var defs = s('defs', {});
@@ -8672,8 +8686,8 @@ function initMoveitPipeline(root) {
 	var selected = 'urdf';
 
 	var BOX_W = 118, BOX_H = 68;
-	var COLS = [11, 151, 291, 431];
-	var ROWS = [16, 144];
+	var COLS = narrow ? [8, 134] : [11, 151, 291, 431];
+	var ROWS = narrow ? [12, 104, 196, 288] : [16, 144];
 
 	var STAGES = [
 		{
@@ -8764,15 +8778,22 @@ function initMoveitPipeline(root) {
 		}
 	];
 
-	var ARROWS = [
-		{ type: 'line', x1: COLS[0] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[1] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[1] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[2] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[2] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[3] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'path', d: 'M ' + (COLS[3] + BOX_W / 2) + ',' + (ROWS[0] + BOX_H) + ' L ' + (COLS[3] + BOX_W / 2) + ',114 L ' + (COLS[0] + BOX_W / 2) + ',114 L ' + (COLS[0] + BOX_W / 2) + ',' + (ROWS[1] - 2) },
-		{ type: 'line', x1: COLS[0] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[1] - 2, y2: ROWS[1] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[1] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[2] - 2, y2: ROWS[1] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[2] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[3] - 2, y2: ROWS[1] + BOX_H / 2 }
-	];
+	// Place the stages in reading order on the grid, then join each stage to the next: a straight arrow
+	// within a row, and an elbow down to the start of the next row.
+	STAGES.forEach(function (st, i) {
+		st.x = COLS[i % COLS.length];
+		st.y = ROWS[Math.floor(i / COLS.length)];
+	});
+	var ARROWS = [];
+	for (var ai = 0; ai < STAGES.length - 1; ai++) {
+		var a = STAGES[ai], b = STAGES[ai + 1];
+		if (a.y === b.y) {
+			ARROWS.push({ type: 'line', x1: a.x + BOX_W, y1: a.y + BOX_H / 2, x2: b.x - 2, y2: b.y + BOX_H / 2 });
+		} else {
+			var midY = (a.y + BOX_H + b.y) / 2;
+			ARROWS.push({ type: 'path', d: 'M ' + (a.x + BOX_W / 2) + ',' + (a.y + BOX_H) + ' L ' + (a.x + BOX_W / 2) + ',' + midY + ' L ' + (b.x + BOX_W / 2) + ',' + midY + ' L ' + (b.x + BOX_W / 2) + ',' + (b.y - 2) });
+		}
+	}
 
 	ARROWS.forEach(function (a) {
 		var el;
@@ -9770,19 +9791,35 @@ function initTroubleshootSteps(root) {
 	];
 
 	function initBcChecks(root) {
-		var cur = 'sequence';
-		var svg = plotFrame(560, 150, 'Black channel: a sender and a receiver safety device with a standard network between them; the chosen error happens in the network and the receiver goes to its safe state');
-		w73Box(svg, 10, 40, 120, 60, ['Sender', '(safety device)'], 'd-box-gold');
-		var chan = w73Box(svg, 180, 40, 200, 60, ['Black channel:', 'standard cables, switches'], 'd-box');
-		var recv = w73Box(svg, 430, 40, 120, 60, ['Receiver', '(safety device)'], 'd-box-gold');
-		svg.appendChild(s('line', { x1: 130, y1: 70, x2: 180, y2: 70, 'class': 'd-line' }));
-		svg.appendChild(s('line', { x1: 380, y1: 70, x2: 430, y2: 70, 'class': 'd-line' }));
-		w73Text(svg, 280, 24, '', 'd-title');
-		var errLabel = svg.lastChild;
-		w73Text(svg, 280, 122, '', 'd-muted');
-		var measLabel = svg.lastChild;
-		w73Text(svg, 490, 122, '', 'd-muted');
-		var safeLabel = svg.lastChild;
+		var cur = 'sequence', narrow = null, svg, errLabel, measLabel, safeLabel;
+		var LABEL = 'Black channel: a sender and a receiver safety device with a standard network between them; the chosen error happens in the network and the receiver goes to its safe state';
+		// Wide screens: sender, network and receiver side by side. Narrow screens (phones): stacked top to
+		// bottom, so the text keeps its full size instead of shrinking with a 560-unit-wide drawing.
+		function draw(isNarrow) {
+			var g;
+			if (isNarrow) {
+				g = plotFrame(260, 290, LABEL);
+				w73Box(g, 70, 34, 120, 48, ['Sender', '(safety device)'], 'd-box-gold');
+				w73Box(g, 30, 104, 200, 56, ['Black channel:', 'standard cables, switches'], 'd-box');
+				w73Box(g, 70, 182, 120, 48, ['Receiver', '(safety device)'], 'd-box-gold');
+				g.appendChild(s('line', { x1: 130, y1: 82, x2: 130, y2: 104, 'class': 'd-line' }));
+				g.appendChild(s('line', { x1: 130, y1: 160, x2: 130, y2: 182, 'class': 'd-line' }));
+				errLabel = w73Text(g, 130, 20, '', 'd-title');
+				measLabel = w73Text(g, 130, 254, '', 'd-muted');
+				safeLabel = w73Text(g, 130, 274, '', 'd-muted');
+			} else {
+				g = plotFrame(560, 150, LABEL);
+				w73Box(g, 10, 40, 120, 60, ['Sender', '(safety device)'], 'd-box-gold');
+				w73Box(g, 180, 40, 200, 60, ['Black channel:', 'standard cables, switches'], 'd-box');
+				w73Box(g, 430, 40, 120, 60, ['Receiver', '(safety device)'], 'd-box-gold');
+				g.appendChild(s('line', { x1: 130, y1: 70, x2: 180, y2: 70, 'class': 'd-line' }));
+				g.appendChild(s('line', { x1: 380, y1: 70, x2: 430, y2: 70, 'class': 'd-line' }));
+				errLabel = w73Text(g, 280, 24, '', 'd-title');
+				measLabel = w73Text(g, 280, 122, '', 'd-muted');
+				safeLabel = w73Text(g, 490, 122, '', 'd-muted');
+			}
+			return g;
+		}
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var also = h('p', { 'class': 'widget-note', text: 'Also on Phoenix Contact’s list of communication errors, with no check paired to them in this lesson: repetition, loss and addition.' });
 		var group = w73Group('Network error', BC_ERRORS.map(function (e) { return { key: e.key, label: e.label }; }), cur, function (k) { cur = k; render(); });
@@ -9795,11 +9832,23 @@ function initTroubleshootSteps(root) {
 			readout.textContent = e.label + ' is caught by the ' + (e.key === 'address' ? 'F-address or production identifier' : e.measure.toLowerCase() + ' check') + '. ' + e.how +
 				' The checks happen in the sending and receiving safety devices, not in the network between them. When the error is found, the receiver only uses substitute values: on the safe controller the substitute value “0” is used, so an emergency stop input is treated as if the emergency stop had been actuated. An output module that detects an error switches off all its safe outputs.';
 		}
+		function fit() {
+			var isNarrow = isNarrowWidget(root);
+			if (isNarrow === narrow) return;
+			narrow = isNarrow;
+			var next = draw(isNarrow);
+			if (svg) svg.replaceWith(next);
+			svg = next;
+			render();
+		}
+		narrow = isNarrowWidget(root);
+		svg = draw(narrow);
 		root.replaceChildren(frame('see which check catches each network error', [
 			h('p', { 'class': 'widget-note', text: 'Pick an error. The network in the middle is not part of the safety function; the checks sit in the two gold safety devices.' }),
 			group.row, svg, readout, also
 		]));
 		render();
+		if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
 	}
 
 // ---- maint-strategy (lesson 9-1) ----
@@ -9938,24 +9987,59 @@ function initTroubleshootSteps(root) {
 
 	function initNav2Bt(root) {
 		var i = 0;
-		var svg = plotFrame(560, 262, 'Nav2 default behavior tree: NavigateRecovery with the NavigateWithReplanning pipeline on the left and the RoundRobin recovery subtree on the right; the node for the current step is highlighted');
-		var N = {};
-		function link(x1, y1, x2, y2) { svg.appendChild(s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' })); }
-		link(280, 46, 135, 80); link(280, 46, 415, 80);
-		link(135, 120, 70, 152); link(135, 120, 195, 152); link(70, 192, 70, 214); link(195, 192, 200, 206);
-		link(415, 120, 305, 152); link(415, 120, 380, 152); link(415, 120, 450, 152); link(415, 120, 525, 152);
-		N.root = w73Box(svg, 180, 6, 200, 40, ['NavigateRecovery', 'RecoveryNode, 6 retries'], 'd-box');
-		N.pipe = w73Box(svg, 20, 80, 230, 40, ['NavigateWithReplanning', 'PipelineSequence'], 'd-box');
-		N.rate = w73Box(svg, 5, 152, 130, 40, ['RateController', '1 Hz'], 'd-box');
-		N.follow = w73Box(svg, 145, 152, 100, 40, ['FollowPath'], 'd-box');
-		N.plan = w73Box(svg, 5, 214, 130, 36, ['ComputePathToPose'], 'd-box');
-		N.local = w73Box(svg, 145, 206, 110, 44, ['Local', 'RecoveryNodes'], 'd-box');
-		N.rr = w73Box(svg, 290, 80, 250, 40, ['RoundRobin', 'recovery subtree'], 'd-box');
-		N.clear = w73Box(svg, 265, 152, 80, 52, ['Clear', 'both', 'costmaps'], 'd-box');
-		N.spin = w73Box(svg, 352, 152, 62, 52, ['Spin', '1.57 rad'], 'd-box');
-		N.wait = w73Box(svg, 421, 152, 62, 52, ['Wait', '5.0 s'], 'd-box');
-		N.back = w73Box(svg, 490, 152, 62, 52, ['BackUp', '0.30 m'], 'd-box');
-		var status = w73Text(svg, 400, 240, '', 'd-title');
+		var LABEL = 'Nav2 default behavior tree: NavigateRecovery with the NavigateWithReplanning pipeline on the left and the RoundRobin recovery subtree on the right; the node for the current step is highlighted';
+		var N = {}, svg, status;
+		if (isNarrowWidget(root)) {
+			// Phones: the same tree as an indented outline, one node per row, so the labels keep their size.
+			var OUTLINE = [
+				['root', 0, null, ['NavigateRecovery', 'RecoveryNode, 6 retries']],
+				['pipe', 1, 'root', ['NavigateWithReplanning', 'PipelineSequence']],
+				['rate', 2, 'pipe', ['RateController, 1 Hz']],
+				['plan', 3, 'rate', ['ComputePathToPose']],
+				['follow', 2, 'pipe', ['FollowPath']],
+				['local', 3, 'follow', ['Local RecoveryNodes']],
+				['rr', 1, 'root', ['RoundRobin', 'recovery subtree']],
+				['clear', 2, 'rr', ['Clear both costmaps']],
+				['spin', 2, 'rr', ['Spin 1.57 rad']],
+				['wait', 2, 'rr', ['Wait 5.0 s']],
+				['back', 2, 'rr', ['BackUp 0.30 m']]
+			];
+			var y = 6, pos = {}, rows = [];
+			OUTLINE.forEach(function (n) {
+				var x = 8 + n[1] * 20, hgt = n[3].length > 1 ? 40 : 28;
+				pos[n[0]] = { x: x, y: y, h: hgt };
+				rows.push([n, x, y, hgt]);
+				y += hgt + 8;
+			});
+			svg = plotFrame(260, y + 30, LABEL);
+			rows.forEach(function (r) {
+				var n = r[0];
+				if (n[2]) {
+					var par = pos[n[2]], lx = par.x + 8, my = r[2] + r[3] / 2;
+					svg.appendChild(s('path', { d: 'M ' + lx + ',' + (par.y + par.h) + ' L ' + lx + ',' + my + ' L ' + r[1] + ',' + my, fill: 'none', 'class': 'd-line' }));
+				}
+			});
+			rows.forEach(function (r) { N[r[0][0]] = w73Box(svg, r[1], r[2], 252 - r[1], r[3], r[0][3], 'd-box'); });
+			status = w73Text(svg, 130, y + 18, '', 'd-title');
+		} else {
+			svg = plotFrame(560, 262, LABEL);
+			var link = function (x1, y1, x2, y2) { svg.appendChild(s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' })); };
+			link(280, 46, 135, 80); link(280, 46, 415, 80);
+			link(135, 120, 70, 152); link(135, 120, 195, 152); link(70, 192, 70, 214); link(195, 192, 200, 206);
+			link(415, 120, 305, 152); link(415, 120, 380, 152); link(415, 120, 450, 152); link(415, 120, 525, 152);
+			N.root = w73Box(svg, 180, 6, 200, 40, ['NavigateRecovery', 'RecoveryNode, 6 retries'], 'd-box');
+			N.pipe = w73Box(svg, 20, 80, 230, 40, ['NavigateWithReplanning', 'PipelineSequence'], 'd-box');
+			N.rate = w73Box(svg, 5, 152, 130, 40, ['RateController', '1 Hz'], 'd-box');
+			N.follow = w73Box(svg, 145, 152, 100, 40, ['FollowPath'], 'd-box');
+			N.plan = w73Box(svg, 5, 214, 130, 36, ['ComputePathToPose'], 'd-box');
+			N.local = w73Box(svg, 145, 206, 110, 44, ['Local', 'RecoveryNodes'], 'd-box');
+			N.rr = w73Box(svg, 290, 80, 250, 40, ['RoundRobin', 'recovery subtree'], 'd-box');
+			N.clear = w73Box(svg, 265, 152, 80, 52, ['Clear', 'both', 'costmaps'], 'd-box');
+			N.spin = w73Box(svg, 352, 152, 62, 52, ['Spin', '1.57 rad'], 'd-box');
+			N.wait = w73Box(svg, 421, 152, 62, 52, ['Wait', '5.0 s'], 'd-box');
+			N.back = w73Box(svg, 490, 152, 62, 52, ['BackUp', '0.30 m'], 'd-box');
+			status = w73Text(svg, 400, 240, '', 'd-title');
+		}
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var prev = button('Previous step', function () { if (i > 0) { i--; render(); } });
 		var next = button('Next step', function () { if (i < BT_STEPS.length - 1) { i++; render(); } });
@@ -10140,10 +10224,31 @@ function initTroubleshootSteps(root) {
 		fig.appendChild(h('div', { 'class': 'widget-buttons widget-reset-row' }, [btn]));
 	}
 
+	/* Label in name (WCAG 2.5.3): a button that shows words must answer to those words, so voice-control
+	   users can say what they see. Where a button's aria-label does not contain its visible words, the
+	   visible words are put in front of the label ("Reset controls: Reset the controls of ..."), which
+	   keeps the longer description for screen readers. Buttons that show only a symbol (arrows, a cross)
+	   keep their label as it is, and a leading icon (such as the arrow in "↻ Rotate") is not repeated.
+	   A 3D chip's number and name get a space between them ("1 Chassis"); the chip is a flex box, so
+	   the space does not show. */
+	function labelInName(root) {
+		Array.prototype.forEach.call(root.querySelectorAll('.w3d-chip-num'), function (num) {
+			if (num.nextSibling && num.nextSibling.nodeType === 1) num.parentNode.insertBefore(document.createTextNode(' '), num.nextSibling);
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('button[aria-label], [role="button"][aria-label]'), function (b) {
+			var shown = b.textContent.replace(/\s+/g, ' ').trim().replace(/^[^A-Za-z0-9{(]+/, '');
+			if (!/[A-Za-z0-9]/.test(shown)) return;
+			var label = b.getAttribute('aria-label');
+			var esc = shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			if (new RegExp('(^|[^A-Za-z0-9])' + esc + '([^A-Za-z0-9]|$)', 'i').test(label)) return;
+			b.setAttribute('aria-label', shown + ': ' + label);
+		});
+	}
+
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-widget]'), function (el) {
 			var fn = INIT[el.getAttribute('data-widget')];
-			if (fn) { try { fn(el); addResetControls(el); } catch (e) { /* keep the static fallback */ } }
+			if (fn) { try { fn(el); addResetControls(el); labelInName(el); } catch (e) { /* keep the static fallback */ } }
 			// The d-* shape and text classes are styled under .lesson-diagram; make sure every widget SVG has it.
 			Array.prototype.forEach.call(el.querySelectorAll('svg'), function (svg) {
 				if (svg.classList && !svg.classList.contains('lesson-diagram')) svg.classList.add('lesson-diagram');

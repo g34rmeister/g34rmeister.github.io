@@ -22,7 +22,7 @@ Personal developer portfolio hosted on GitHub Pages. Built with semantic HTML5, 
 * `robotics.html` - robOSStics course hub (honors research project)
 * `robotics-intro.html` / `robotics-programming.html` / `robotics-oss.html` / `robotics-ros.html` / `robotics-ethics.html` / `robotics-control.html` / `robotics-vision.html` / `robotics-networks.html` / `robotics-maintenance.html` / `robotics-capstone.html` / `robotics-mobile.html` - Chapter overview pages for Chapters 1 to 11 (Intro to Robotics, Robot Programming, How to Contribute to Open Source, ROS, Ethics, an extra Electronics and Control chapter, Machine Vision, Industrial Networks, Maintenance and Troubleshooting, Capstone Projects, and Mobile Robots and Navigation)
 * `robotics-<chapter>-<n>.html` - Lessons (7, 8, 5, 9, 5, 10, 6, 6, 6, 4 and 4 per chapter)
-* `robotics-oss-map.html` - Robotics Open-Source Map: the open-source projects the lessons use, with licence, code location and how to start contributing
+* `robotics-oss-map.html` - Robotics Open-Source Map: the open-source projects the lessons use, with license, code location and how to start contributing
 * `robotics-teaching.html` - Using this in a class: chapter order, times and quiz sizes
 * `robotics-glossary.html` - Glossary of every key term, rendered from `assets/js/glossary-data.js`
 * `robotics-method.html` - How This Course Was Made: sources policy, where AI tools helped draft lessons, and the review steps. Every lesson's References heading links to it
@@ -55,8 +55,8 @@ The course is ready for an interactive tutor without changing the lesson pages:
 A GitHub Pages site cannot hold an API key, so the tutor's model calls need a small backend or proxy; the page only talks to that.
 
 ## 📄 License
-- **Course text** (the robOSStics lessons, chapter pages, quizzes and glossary): [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](LICENSE-CONTENT.txt). You may share and adapt it, including commercially, if you give credit and share your adaptations under the same licence.
+- **Course text** (the robOSStics lessons, chapter pages, quizzes and glossary): [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](LICENSE-CONTENT.txt). You may share and adapt it, including commercially, if you give credit and share your adaptations under the same license.
 - **Code** (scripts, `assets/js/` course scripts and widgets, workflows): [Apache License 2.0](LICENSE).
 - **Site template:** based on [TXT by HTML5 UP](https://html5up.net), licensed under [Creative Commons Attribution 3.0](LICENSE-HTML5UP.txt).
-- **KaTeX** (MIT licence) is vendored unchanged under [`assets/vendor/katex/`](assets/vendor/katex/) to draw the formulas in the lessons.
+- **KaTeX** (MIT license) is vendored unchanged under [`assets/vendor/katex/`](assets/vendor/katex/) to draw the formulas in the lessons.
 - Quoted material, figures and screenshots from cited sources belong to their owners and are used under their own terms.
