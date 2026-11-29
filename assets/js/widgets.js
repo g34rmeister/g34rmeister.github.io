@@ -5399,6 +5399,8 @@ function drawCalloutChip3D(sc, part, isAct, isHov, dark, stage) {
 	});
 
 	var numStr = part.badge || (typeof part.id === 'number' ? String(part.id) : (part.shortTitle ? part.shortTitle.slice(0, 3) : '•'));
+	// The accessible name must contain the badge the chip shows (WCAG 2.5.3 label in name).
+	if (/[A-Za-z0-9]/.test(numStr)) chipGroup.setAttribute('aria-label', 'Component ' + numStr + ': ' + part.title);
 	var pw = Math.max(18, numStr.length * 6.4 + 8), ph = isAct ? 19 : 17;
 	chipGroup.appendChild(s('rect', {
 		x: (pr.u - Math.max(14, pw * 0.6)).toFixed(1), y: (pr.v - 14).toFixed(1),
@@ -7434,6 +7436,7 @@ function initRobotConfigs3D(root) {
 				btns[i].classList.remove('is-active', 'w3d-chip-active');
 			}
 		});
+		labelInName(stage.wrap);
 		var card = stage.wrap.querySelector('.w3d-part-card');
 		if (card) { card.setAttribute('hidden', ''); card.classList.add('is-hidden'); }
 		Array.prototype.forEach.call(modeRow.querySelectorAll('button[data-cfg]'), function (b) {
@@ -10140,10 +10143,31 @@ function initTroubleshootSteps(root) {
 		fig.appendChild(h('div', { 'class': 'widget-buttons widget-reset-row' }, [btn]));
 	}
 
+	/* Label in name (WCAG 2.5.3): a button that shows words must answer to those words, so voice-control
+	   users can say what they see. Where a button's aria-label does not contain its visible words, the
+	   visible words are put in front of the label ("Reset controls: Reset the controls of ..."), which
+	   keeps the longer description for screen readers. Buttons that show only a symbol (arrows, a cross)
+	   keep their label as it is, and a leading icon (such as the arrow in "↻ Rotate") is not repeated.
+	   A 3D chip's number and name get a space between them ("1 Chassis"); the chip is a flex box, so
+	   the space does not show. */
+	function labelInName(root) {
+		Array.prototype.forEach.call(root.querySelectorAll('.w3d-chip-num'), function (num) {
+			if (num.nextSibling && num.nextSibling.nodeType === 1) num.parentNode.insertBefore(document.createTextNode(' '), num.nextSibling);
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('button[aria-label], [role="button"][aria-label]'), function (b) {
+			var shown = b.textContent.replace(/\s+/g, ' ').trim().replace(/^[^A-Za-z0-9{(]+/, '');
+			if (!/[A-Za-z0-9]/.test(shown)) return;
+			var label = b.getAttribute('aria-label');
+			var esc = shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			if (new RegExp('(^|[^A-Za-z0-9])' + esc + '([^A-Za-z0-9]|$)', 'i').test(label)) return;
+			b.setAttribute('aria-label', shown + ': ' + label);
+		});
+	}
+
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-widget]'), function (el) {
 			var fn = INIT[el.getAttribute('data-widget')];
-			if (fn) { try { fn(el); addResetControls(el); } catch (e) { /* keep the static fallback */ } }
+			if (fn) { try { fn(el); addResetControls(el); labelInName(el); } catch (e) { /* keep the static fallback */ } }
 			// The d-* shape and text classes are styled under .lesson-diagram; make sure every widget SVG has it.
 			Array.prototype.forEach.call(el.querySelectorAll('svg'), function (svg) {
 				if (svg.classList && !svg.classList.contains('lesson-diagram')) svg.classList.add('lesson-diagram');

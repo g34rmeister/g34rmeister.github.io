@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT8M",
+            "timeRequired": "PT10M",
             "teaches": [
                 "pull request",
                 "pull request template",
@@ -247,8 +247,20 @@
                             Maintainers will review your pull request, answer questions, and help you merge it.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
+                            You may wonder how you can edit a file you do not own. GitHub handles it. When you edit a file in another user's repository, GitHub forks the repository and opens a pull request for you.<sup><a href="#ref-2">[2]</a></sup> A fork is your own repository, made from the original (the upstream one). You can push to it without asking permission.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
                             Suppose you spot a typo or a broken Uniform Resource Locator (URL), or web address, while reading a lesson. This browser flow lets you submit a fix right away. You never have to set up local developer tools on your computer.
                         </p>
+                        <p>
+                            The editor has a Preview button above the new content, so you can look at your change before you save it.<sup><a href="#ref-2">[2]</a></sup> In the commit message box, type a short, meaningful message that describes your change.<sup><a href="#ref-2">[2]</a></sup> For a typo fix, a line such as &ldquo;Fix typo in lesson 1.1&rdquo; is enough.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: your name on the commit</summary>
+                            <p>
+                                Every commit records an author email address. If you have more than one email address on GitHub, you can pick which one to use, and only verified addresses appear in the list.<sup><a href="#ref-2">[2]</a></sup> If you turned on email address privacy, GitHub uses a no-reply address by default.<sup><a href="#ref-2">[2]</a></sup> So you can contribute without showing your personal email.
+                            </p>
+                        </details>
 
                         <h2 class="article-section-title">03. Path B: Work locally with Git and run checks</h2>
                         <p>
@@ -277,6 +289,13 @@ cd g34rmeister.github.io</code></pre>
                             <li class="article-spec-item">
                                 <span class="spec-label">Step 5: Run the four checks.</span> Run the four checks from <code>CLAUDE.md</code> (the project rules file) to ensure everything passes:
                                 <pre class="article-code"><code>python3 scripts/site_sync.py --check &amp;&amp; python3 scripts/check_site.py &amp;&amp; python3 scripts/sources.py check &amp;&amp; python3 scripts/build_index.py --check</code></pre>
+                            </li>
+                            <li class="article-spec-item">
+                                <span class="spec-label">Step 6 (optional): Check your edit before you commit.</span> Whitespace errors are stray spaces or tabs that annoy other developers. Git can find them for you. Before you commit, run <code>git diff --check</code>, which lists possible whitespace errors.<sup><a href="#ref-4">[4]</a></sup> In a scratch repository, a line ending in extra spaces gave this output:
+                                <pre class="article-code"><code>git diff --check
+note.txt:1: trailing whitespace.
++Hello world   </code></pre>
+                                Then write a short commit message. Start with one line of about 50 characters or fewer, then a blank line, then any detail.<sup><a href="#ref-4">[4]</a></sup> Write that line as a command, such as "Fix typo" and not "Fixed typo."<sup><a href="#ref-4">[4]</a></sup>
                             </li>
                         </ol>
                         <figure class="lesson-diagram">
@@ -374,7 +393,7 @@ cd g34rmeister.github.io</code></pre>
                             Once your edit is ready to share, you send it in through a pull request. A pull request asks maintainers to merge changes from your edit branch (your own separate copy of the project files) into the main repository. You do not need to wait until your work is complete before asking for feedback.
                         </p>
                         <p>
-                            Pull requests do not have to represent finished work. You can open one early as a draft or mark it WIP (short for &ldquo;work in progress&rdquo;) to get early feedback from reviewers.<sup><a href="#ref-2">[2]</a></sup>
+                            Pull requests do not have to represent finished work. You can open one early as a draft or mark it WIP (short for &ldquo;work in progress&rdquo;) to get early feedback from reviewers.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
                             When you open a pull request, robOSStics gives you a standard pull request template. Think of this template as a short form that shares the context maintainers need. It has two parts:
@@ -394,6 +413,9 @@ cd g34rmeister.github.io</code></pre>
                         <p>
                             Completing the template helps reviewers understand what you planned right away. It also lets them inspect your test results before approving the change.
                         </p>
+                        <p>
+                            Keep each pull request small and focused. Try to make each commit a logically separate change, so reviewers can follow it and pull out or revert one change later.<sup><a href="#ref-4">[4]</a></sup> If you fixed two unrelated typos, two commits are easier to review than one big commit.
+                        </p>
 
                         <h2 class="article-section-title">06. Replying to review feedback and getting help</h2>
                         <p>
@@ -405,6 +427,18 @@ cd g34rmeister.github.io</code></pre>
                         <p>
                             When a reviewer asks a question or suggests a wording change, reply right in the pull request discussion thread. If edits are requested, update your branch with the new changes. Once the discussion wraps up and automated checks pass, a maintainer merges your contribution into the repository.
                         </p>
+                        <p>
+                            Reviewers can also suggest a specific change right in the pull request.<sup><a href="#ref-6">[6]</a></sup> Applying a suggestion adds a commit to your pull request.<sup><a href="#ref-6">[6]</a></sup> The Commits tab then shows how your branch changed over time.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
+                            If a reviewer leaves several suggestions, you can add them to a batch and apply them together as a single commit.<sup><a href="#ref-6">[6]</a></sup> Each person who suggested a change in that commit is listed as a co-author, so reviewers get credit too.<sup><a href="#ref-6">[6]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: feedback that is out of scope</summary>
+                            <p>
+                                Sometimes a reviewer suggests a change that does not belong in your pull request. You can open a new issue to track that feedback instead.<sup><a href="#ref-6">[6]</a></sup> This keeps your pull request small, and the idea does not get lost.
+                            </p>
+                        </details>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
                         <ul class="article-spec-list">
@@ -414,10 +448,14 @@ cd g34rmeister.github.io</code></pre>
                         </ul>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (October 2026): 2 of 2 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-3-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 6 of 6 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-3-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">robOSStics, &ldquo;Contributing to robOSStics.&rdquo; <a href="https://github.com/g34rmeister/g34rmeister.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">github.com/g34rmeister/g34rmeister.github.io/blob/main/CONTRIBUTING.md</a>.</li>
-                            <li id="ref-2">Open Source Guides, &ldquo;How to Contribute to Open Source.&rdquo; <a href="https://opensource.guide/how-to-contribute/" target="_blank" rel="noopener noreferrer">opensource.guide/how-to-contribute/</a>.</li>
+                            <li id="ref-2">GitHub Docs, &ldquo;Editing files.&rdquo; <a href="https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files" target="_blank" rel="noopener noreferrer">docs.github.com/en/repositories/working-with-files/managing-files/editing-files</a>.</li>
+                            <li id="ref-3">GitHub Docs, &ldquo;About pull requests.&rdquo; <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" target="_blank" rel="noopener noreferrer">docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests</a>.</li>
+                            <li id="ref-4">Scott Chacon and Ben Straub, &ldquo;Contributing to a Project,&rdquo; <em>Pro Git</em>. <a href="https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project" target="_blank" rel="noopener noreferrer">git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project</a>.</li>
+                            <li id="ref-5">Open Source Guides, &ldquo;How to Contribute to Open Source.&rdquo; <a href="https://opensource.guide/how-to-contribute/" target="_blank" rel="noopener noreferrer">opensource.guide/how-to-contribute/</a>.</li>
+                            <li id="ref-6">GitHub Docs, &ldquo;Incorporating feedback in your pull request.&rdquo; <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/incorporating-feedback-in-your-pull-request" target="_blank" rel="noopener noreferrer">docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/incorporating-feedback-in-your-pull-request</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -454,8 +492,8 @@ cd g34rmeister.github.io</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
-        <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
+        <script src="assets/js/course-data.js?v=11c56f04" defer></script>
+        <script src="assets/js/glossary-data.js?v=6b6f552d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 
     </body>
