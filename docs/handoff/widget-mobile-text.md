@@ -11,11 +11,11 @@ At 320 px wide, a widget drawn on a 560-unit canvas is scaled to about 270 px, s
 | 1-6 | `frames-3d` | 6.3 px | 360 | in-scene chip labels; the chip dock repeats them at full size |
 | 10-1 | `amr-frames-3d` | 6.3 px | 360 | in-scene chip labels; the chip dock repeats them at full size |
 | 5-4 | `safety-cell-3d` | 6.3 px | 360 | in-scene chip labels; the chip dock repeats them at full size |
-| 6-6 | `odometry` | 7 px | 420 |  |
-| 1-6 | `arm` | 7.4 px | 400 |  |
-| 2-3 | `movejl` | 7.4 px | 400 |  |
+| 6-6 | `odometry` | 8.9 px | 420 | was 7 px; step 75: square-plot labels 14 px on phones (CSS) |
+| 1-6 | `arm` | 9.4 px | 400 | was 7.4 px; step 75: square-plot labels 14 px on phones (CSS) |
+| 2-3 | `movejl` | 9.4 px | 400 | was 7.4 px; step 75: square-plot labels 14 px on phones (CSS) |
 | 10-2 | `costmap-inflation` | 7.6 px | 424 | was 5.7 px; done (step 75: legend under the grid) |
-| 6-9 | `trapezoid` | 7.8 px | 380 |  |
+| 6-9 | `trapezoid` | 9.8 px | 300 | was 7.8 px; step 75: narrower phone canvas |
 | 10-3 | `nav2-pick` | 8 px | 400 |  |
 | 9-5 | `rev-counter` | 8 px | 400 |  |
 | 1-1 | `edge-case-classifier` | 8.5 px | 380 |  |
@@ -71,4 +71,4 @@ The site CSS sets `.lesson-diagram .d-title`, `.d-text` and `.d-muted` to 15, 14
 - `plr-risk-graph` (5-4) is a safety widget: Claude/Opus only. Its phone version (step 75) draws the same `PLR_PATHS` top-down.
 - Check each changed widget at 320 px and 1280 px, light and dark, and rerun `node scripts/test_widgets.js`.
 
-Left: the 7-8 px plots (`odometry`, `arm`, `movejl`, `trapezoid`, `nav2-pick`, `rev-counter`; 11 px plot labels on 380-420 canvases), about 8.5 px on a 375 px phone. Widgets at 8.5 px use a 380-unit canvas already and are lower priority.
+Left: `nav2-pick` and `rev-counter` (8 px: 12-unit box text on a 400-unit canvas, about 9.5 px on a 375 px phone). Widgets at 8.5 px use a 380-unit canvas already and are lower priority.
