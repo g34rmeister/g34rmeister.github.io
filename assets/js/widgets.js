@@ -1521,8 +1521,8 @@
 		var vSlider = slider('Max velocity (v_max)', 'trap-vmax', 0.05, 0.5, 0.01, 0.25, ' m/s');
 		var aSlider = slider('Max acceleration (a_max)', 'trap-amax', 0.1, 1.0, 0.05, 0.5, ' m/s²');
 
-		var W = 380, H = 200;
-		var left = 45, right = 355, top = 25, bottom = 160;
+		var W = isNarrowWidget(root) ? 300 : 380, H = 200; // narrower on phones so labels stay readable
+		var left = 45, right = W - 25, top = 25, bottom = 160;
 		var yVmax = top + 15;
 
 		var svg = plotFrame(W, H, 'Velocity against time profile');
