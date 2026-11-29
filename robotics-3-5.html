@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT9M",
+            "timeRequired": "PT10M",
             "teaches": [
                 "Nav2",
                 "costmap",
@@ -324,7 +324,25 @@
                             Another accessible path is expanding the navigation plugins list. The plugin catalog is stored at <code>docs/configuration_and_development/navigation_plugins.md</code> in the documentation repository.<sup><a href="#ref-8">[8]</a></sup> Maybe you develop a new plugin or find one built by the community. The project invites a pull request adding it to the list.<sup><a href="#ref-8">[8]</a></sup> <!-- F37 F38 -->
                         </p>
 
-                        <h2 class="article-section-title">07. Check your understanding</h2>
+                        <h2 class="article-section-title">07. Build Nav2 and try a plugin</h2>
+                        <p>
+                            Before you change Nav2 code, you need a copy that builds on your machine. The Nav2 docs say you first need ROS 2 and related development tools, including <code>colcon</code>, <code>rosdep</code> and <code>vcstool</code>.<sup><a href="#ref-12">[12]</a></sup> Then you clone the Nav2 repository, install its dependencies, and build the workspace.<sup><a href="#ref-12">[12]</a></sup> (A workspace is a folder where you build several packages together.)
+                        </p>
+                        <p>
+                            Builds can sometimes fail on the Rolling branch, because ROS 2 core packages are still changing.<sup><a href="#ref-12">[12]</a></sup> The docs then suggest using released binaries instead, or submitting the patch to Nav2.<sup><a href="#ref-12">[12]</a></sup>
+                        </p>
+                        <p>
+                            If you would rather not install tools on your own machine, Nav2 also supports dev containers.<sup><a href="#ref-13">[13]</a></sup> A dev container is a Docker container with the tools and dependencies you need to develop the project.<sup><a href="#ref-13">[13]</a></sup> It runs in a self-contained environment, isolated from your host machine.<sup><a href="#ref-13">[13]</a></sup>
+                        </p>
+                        <p>
+                            A natural next step after a first fix is a plugin tutorial. The Nav2 tutorial &ldquo;Writing a New Planner Plugin&rdquo; shows how to create your own planner plugin.<sup><a href="#ref-14">[14]</a></sup> Its example is a simple straight-line planner, and the tutorial calls that package a reference for writing planner plugins.<sup><a href="#ref-14">[14]</a></sup> The planner server uses the plugin to compute trajectories.<sup><a href="#ref-14">[14]</a></sup> Section 03 above explains how plugin interfaces fit into the project.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: what a planner plugin must provide</summary>
+                            <p>The tutorial says the base class provides 5 pure virtual methods to implement a planner plugin.<sup><a href="#ref-14">[14]</a></sup> One of them, <code>createPlan()</code>, is called when the planner server demands a global plan for a start pose, a goal pose, and any intermediate poses.<sup><a href="#ref-14">[14]</a></sup></p>
+                        </details>
+
+                        <h2 class="article-section-title">08. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">What is the role of a costmap in the Nav2 environmental representation, and how do costmap layers add to it?<details class="check-answer"><summary>Show answer</summary><p>The costmap is how Nav2 represents the environment: a regular two-dimensional cell grid whose values represent unknown, free, occupied or inflated obstacle regions. Planners search it to compute a global plan, and controllers sample it to compute local control efforts. Costmap layers, written as plugins, feed information into the costmap. <span class="check-answer-src">(Section 02)</span></p></details></li>
                             <li class="article-spec-item">How do the licensing requirements in Nav2's repository LICENSE file differ from the terms in CONTRIBUTING.md, and how do contributors certify their commits under the DCO?<details class="check-answer"><summary>Show answer</summary><p>The LICENSE file says portions of the repository are available under Apache-2.0, BSD-3-Clause, or Apache-2.0 AND BSD-3-Clause, and that contributions to existing files should be made under the license of that file. CONTRIBUTING.md says any contribution will be under the Apache 2 License. Contributors certify their commits under the DCO by adding a Signed-off-by line to each commit message; <code>git commit -s</code> appends it automatically. <span class="check-answer-src">(Section 04)</span></p></details></li>
@@ -345,8 +363,8 @@
                             </ol>
                         </div>
 
-                        <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (October 2026): 11 of 11 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-3-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <h2 class="article-section-title">09. References</h2>
+                        <p class="references-note">Source check (November 2026): 14 of 14 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-3-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">Nav2, &ldquo;About &amp; Contact.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/about_and_contact/index.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/about_and_contact/index.md</a>.</li>
                             <li id="ref-2">Nav2, &ldquo;Nav2 README.&rdquo; <a href="https://github.com/ros-navigation/navigation2/blob/main/README.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/README.md</a>.</li>
@@ -359,6 +377,9 @@
                             <li id="ref-9">Nav2, &ldquo;Navigation 2 License.&rdquo; <a href="https://github.com/ros-navigation/navigation2/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/LICENSE</a>.</li>
                             <li id="ref-10">Nav2, &ldquo;Contributing to Navigation 2.&rdquo; <a href="https://github.com/ros-navigation/navigation2/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/CONTRIBUTING.md</a>.</li>
                             <li id="ref-11">Nav2, &ldquo;Getting Involved.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/community/getting_involved.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/community/getting_involved.md</a>.</li>
+                            <li id="ref-12">Nav2, &ldquo;Local Installation.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/build_and_install/local_installation.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/build_and_install/local_installation.md</a>.</li>
+                            <li id="ref-13">Nav2, &ldquo;Dev Containers.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/dev_container/index.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/dev_container/index.md</a>.</li>
+                            <li id="ref-14">Nav2, &ldquo;Writing a New Planner Plugin.&rdquo; <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/tutorials/plugin_tutorials/writing_new_planner_plugin/writing_new_planner_plugin.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/tutorials/plugin_tutorials/writing_new_planner_plugin/writing_new_planner_plugin.md</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -395,8 +416,8 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
-        <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
+        <script src="assets/js/course-data.js?v=a3bdcaf4" defer></script>
+        <script src="assets/js/glossary-data.js?v=c9eb3e35" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 
     </body>
