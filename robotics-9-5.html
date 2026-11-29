@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT6M",
+            "timeRequired": "PT8M",
             "teaches": [
                 "revolution counter",
                 "fine calibration",
@@ -227,6 +227,14 @@
                             Then update the counters on the FlexPendant: in the service window, tap <code>Calibration</code>, select the mechanical unit, tap <code>Revolution Counters</code>, and tap <code>Update Rev. Counters</code>.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
+                        <p>
+                            The controller also depends on a backup battery while the robot is switched off. On the ABB IRB 120, the battery low alert (38213 Battery charge low) is displayed when remaining backup capacity (robot powered off) is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> The recommendation to avoid an unsynchronized robot is to keep the power to the controller turned on until the battery is to be replaced.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+
+                        <p>
+                            The typical lifetime of a new battery is 36 months if the robot is powered off 2 days/week or 18 months if the robot is powered off 16 h/day.<sup><a href="#ref-2">[2]</a></sup> The last step of that manual&rsquo;s battery replacement procedure is &ldquo;Update the revolution counters.&rdquo;<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+
                         <h2 class="article-section-title">02. Resolver calibration and fine calibration</h2>
                         <p>
                             Updating the revolution counter is different from changing the calibration values themselves.
@@ -255,15 +263,30 @@
                             A correct tool load in the tool data matters most when collision detection is used.<sup><a href="#ref-1">[1]</a></sup> 9.3 showed the same point for UR: wrong payload settings are a common cause of protective stops.
                         </p>
 
+                        <p>
+                            On a UR robot you can let PolyScope calculate the TCP position. Choose a fixed point in the robot&rsquo;s workspace. Then use the position arrows to move the TCP from at least three different angles and save the corresponding positions of the tool output flange.<sup><a href="#ref-3">[3]</a></sup> The positions must be sufficiently diverse for the calculation to work correctly. If they are not sufficiently diverse, the status LED above the buttons turns red.<sup><a href="#ref-3">[3]</a></sup> Though three positions are sufficient to determine the TCP, a fourth position can be used to further verify the calculation is correct.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+
+                        <p>
+                            For the load, UR says you must set the Payload, the CoG (center of gravity) and the inertia for the robot to perform optimally.<sup><a href="#ref-4">[4]</a></sup> You can define multiple Payloads, and switch between them in your program. This is useful in Pick and Place applications, for example, where the robot picks up and releases an object.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+
+                        <details class="deeper">
+                            <summary>For the curious: UR payload estimation</summary>
+                            <p>
+                                PolyScope can help find the payload. Setting the four positions requires moving the robot arm into four different positions, and the load of the payload is measured at each position.<sup><a href="#ref-4">[4]</a></sup> UR&rsquo;s guidelines for best results: ensure the TCP positions are as different as possible from each other; perform the measurements within a short timespan; avoid pulling on the tool and/or attached payload before and during estimation; and robot mounting and angle must be correctly defined in the installation.<sup><a href="#ref-4">[4]</a></sup>
+                            </p>
+                        </details>
+
                         <h2 class="article-section-title">04. Joint replacement and type validation</h2>
                         <p>
                             On a UR robot, a failed joint can be replaced as a whole unit.
                         </p>
                         <p>
-                            The replacement must match the robot model. Replacing robot joints with joints from a different robot model can trigger error <code>C364A1</code>, which indicates a robot type disagreement in the joints when attempting to release the brakes.<sup><a href="#ref-2">[2]</a></sup>
+                            The replacement must match the robot model. Replacing robot joints with joints from a different robot model can trigger error <code>C364A1</code>, which indicates a robot type disagreement in the joints when attempting to release the brakes.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            UR's joint validation procedure is a service-technician task. Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-2">[2]</a></sup> The rest of the procedure is in the service manual and is not covered here.
+                            UR's joint validation procedure is a service-technician task. Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
                         </p>
 
                         <h2 class="article-section-title">05. Workspace recalibration and program correction</h2>
@@ -271,16 +294,16 @@
                             A replaced joint also changes the arm's geometry slightly, so old programs may miss their positions.
                         </p>
                         <p>
-                            Dual Robot Calibration calibrates the robot across its full workspace so it can resume production after joint replacement without modifying program waypoints.<sup><a href="#ref-3">[3]</a></sup>
+                            Dual Robot Calibration calibrates the robot across its full workspace so it can resume production after joint replacement without modifying program waypoints.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Each new UR robot is Dual Robot Calibrated as part of final assembly. Repeating it after a repair needs two robots of the same size and generation, plus UR&rsquo;s Dual Robot Calibration tooling.<sup><a href="#ref-3">[3]</a></sup> If you do not have a second matching robot, that leaves the other option: correcting the program.
+                            Each new UR robot is Dual Robot Calibrated as part of final assembly. Repeating it after a repair needs two robots of the same size and generation, plus UR&rsquo;s Dual Robot Calibration tooling.<sup><a href="#ref-6">[6]</a></sup> If you do not have a second matching robot, that leaves the other option: correcting the program.
                         </p>
                         <p>
-                            Program Correction by Key Waypoints adjusts waypoints when transferring programs between robots or making programs work following joint replacements.<sup><a href="#ref-3">[3]</a></sup>
+                            Program Correction by Key Waypoints adjusts waypoints when transferring programs between robots or making programs work following joint replacements.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Program Correction by Key Waypoints supports only fixed waypoints and does not support Move nodes configured with <code>Use Joint Angles</code>.<sup><a href="#ref-3">[3]</a></sup> Those moves have to be checked and re-taught by hand.
+                            Program Correction by Key Waypoints supports only fixed waypoints and does not support Move nodes configured with <code>Use Joint Angles</code>.<sup><a href="#ref-6">[6]</a></sup> Those moves have to be checked and re-taught by hand.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 335" role="img" aria-label="Flowchart of robot calibration sequence: revolution counters, resolver and fine calibration, tool data, and workspace recalibration or program correction." xmlns="http://www.w3.org/2000/svg">
@@ -314,16 +337,16 @@
                             Programs, settings and calibration data live on the controller's storage card.
                         </p>
                         <p>
-                            The flashcard, USB drive or SD card is the robot's hard drive, and it must never be removed while power is on, to avoid corrupting the operating system.<sup><a href="#ref-4">[4]</a></sup>
+                            The flashcard, USB drive or SD card is the robot's hard drive, and it must never be removed while power is on, to avoid corrupting the operating system.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Back up the old storage media before replacing it, because all files, including joint calibration data, can be permanently lost.<sup><a href="#ref-4">[4]</a></sup> Reflashing an SD card or USB stick deletes all robot programs and calibration files, so make a full backup before reinstalling the image.<sup><a href="#ref-4">[4]</a></sup>
+                            Back up the old storage media before replacing it, because all files, including joint calibration data, can be permanently lost.<sup><a href="#ref-7">[7]</a></sup> Reflashing an SD card or USB stick deletes all robot programs and calibration files, so make a full backup before reinstalling the image.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Universal Robots magic files automatically back up data to a USB stick, copying programs, installation files, and configuration files.<sup><a href="#ref-3">[3]</a></sup>
+                            Universal Robots magic files automatically back up data to a USB stick, copying programs, installation files, and configuration files.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Running a magic file takes four steps:<sup><a href="#ref-3">[3]</a></sup>
+                            Running a magic file takes four steps:<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <ol class="article-spec-list">
                             <li>Download the magic file from UR&rsquo;s support site and save it to the root folder of a USB stick.</li>
@@ -332,16 +355,20 @@
                             <li>When the last magic file has finished, remove the stick. The backup is in a folder named with the robot&rsquo;s serial number.</li>
                         </ol>
                         <p>
-                            If several magic files are on the stick, they run one after another, and each gets its own numbered folder. If nothing happens when you insert the stick, check the security settings: from PolyScope 5.11 on, running magic files can be turned off there.<sup><a href="#ref-3">[3]</a></sup> Whatever method you use, back up the program and installation files before every software update.<sup><a href="#ref-3">[3]</a></sup>
+                            If several magic files are on the stick, they run one after another, and each gets its own numbered folder. If nothing happens when you insert the stick, check the security settings: from PolyScope 5.11 on, running magic files can be turned off there.<sup><a href="#ref-6">[6]</a></sup> Whatever method you use, back up the program and installation files before every software update.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Manual backup of the SD card <code>datafs</code> partition requires copying the programs directory, root serial and log files, and the urcontrol calibration files.<sup><a href="#ref-3">[3]</a></sup> The <code>datafs</code> partition contains the <code>programs/</code> directory (holding all application and installation scripts), <code>root/ur-serial</code>, <code>root/log_history.txt</code>, and the <code>.urcontrol/</code> configuration directory containing <code>calibration.conf</code> and <code>calibration.log</code>.<sup><a href="#ref-3">[3]</a></sup>
+                            Manual backup of the SD card <code>datafs</code> partition requires copying the programs directory, root serial and log files, and the urcontrol calibration files.<sup><a href="#ref-6">[6]</a></sup> The <code>datafs</code> partition contains the <code>programs/</code> directory (holding all application and installation scripts), <code>root/ur-serial</code>, <code>root/log_history.txt</code>, and the <code>.urcontrol/</code> configuration directory containing <code>calibration.conf</code> and <code>calibration.log</code>.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            If internal storage is damaged, a bootable storage device lets you boot the control box with a new robot image and recover.<sup><a href="#ref-3">[3]</a></sup>
+                            If internal storage is damaged, a bootable storage device lets you boot the control box with a new robot image and recover.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            A PolyScope system backup requires a USB drive with at least 4 GB capacity and can be restored if the software must be downgraded below version 5.8.<sup><a href="#ref-3">[3]</a></sup>
+                            A PolyScope system backup requires a USB drive with at least 4 GB capacity and can be restored if the software must be downgraded below version 5.8.<sup><a href="#ref-6">[6]</a></sup>
+                        </p>
+
+                        <p>
+                            On PolyScope, your settings live in an installation file that is separate from the program. You can have several installation files for a robot. Programs created load and use the active installation automatically.<sup><a href="#ref-8">[8]</a></sup> Save your installation for use after powering down the robot.<sup><a href="#ref-8">[8]</a></sup> Save All saves the current Program and Installation immediately, without the system prompting to save to a different location or different name.<sup><a href="#ref-8">[8]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -361,12 +388,16 @@
                             </div>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (November 2026): 4 of 4 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 8 of 8 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">ABB, &ldquo;System Settings: Welding Robot Station M2004, IRC5.&rdquo; <a href="https://library.e.abb.com/public/0dd781963d32811dc125766d003a238c/3HEA802352-001_revA_en.pdf" target="_blank" rel="noopener noreferrer">library.e.abb.com/.../3HEA802352-001_revA_en.pdf</a>.</li>
-                            <li id="ref-2">Universal Robots, &ldquo;Validation after Joint Replacement.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_25/Content/prod-serv-man/UR20/serv-man-validation-joint.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../serv-man-validation-joint.htm</a>.</li>
-                            <li id="ref-3">Universal Robots, &ldquo;Service Handbook.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/PDF/Shared/service-manual_ur-series/Service_Manual_UR-Series_en.pdf" target="_blank" rel="noopener noreferrer">universal-robots.com/.../Service_Manual_UR-Series_en.pdf</a>.</li>
-                            <li id="ref-4">Universal Robots, &ldquo;How to replace flashcard in CB3 and E-series robots.&rdquo; <a href="https://www.universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/</a>.</li>
+                            <li id="ref-2">ABB, &ldquo;Product manual IRB 120.&rdquo; <a href="https://library.e.abb.com/public/35c8d30aebad4d13b945a1943e354ac5/3HAC035728%20PM%20IRB%20120-en.pdf" target="_blank" rel="noopener noreferrer">library.e.abb.com/.../3HAC035728 PM IRB 120-en.pdf</a>.</li>
+                            <li id="ref-3">Universal Robots, &ldquo;Teaching TCP Position.&rdquo; PolyScope 5.21 manual. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_21/Content/prod-usr-man/software/PolyScope/content/installation_g5/teaching_TCP_position.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../teaching_TCP_position.htm</a>.</li>
+                            <li id="ref-4">Universal Robots, &ldquo;Payload.&rdquo; PolyScope 5.19 manual. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_19/Content/prod-usr-man/software/PolyScope/content/installation_g5/Payload_en.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../Payload_en.htm</a>.</li>
+                            <li id="ref-5">Universal Robots, &ldquo;Validation after Joint Replacement.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_25/Content/prod-serv-man/UR20/serv-man-validation-joint.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../serv-man-validation-joint.htm</a>.</li>
+                            <li id="ref-6">Universal Robots, &ldquo;Service Handbook.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/PDF/Shared/service-manual_ur-series/Service_Manual_UR-Series_en.pdf" target="_blank" rel="noopener noreferrer">universal-robots.com/.../Service_Manual_UR-Series_en.pdf</a>.</li>
+                            <li id="ref-7">Universal Robots, &ldquo;How to replace flashcard in CB3 and E-series robots.&rdquo; <a href="https://www.universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/</a>.</li>
+                            <li id="ref-8">Universal Robots, &ldquo;Program and Installation Manager.&rdquo; PolyScope 5.21 manual. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_21/Content/prod-usr-man/software/PolyScope/content/filemanager_g5/program_and_installation_manager_en.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../program_and_installation_manager_en.htm</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -403,7 +434,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=96441f0a" defer></script>
+        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

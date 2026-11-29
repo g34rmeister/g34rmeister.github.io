@@ -1,0 +1,156 @@
+{
+ "sources": {
+  "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf": "docs/handoff/step-72/src/8-4/etg_overview.txt",
+  "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf": "docs/handoff/step-72/src/8-4/etg_intro.txt",
+  "https://www.phoenixcontact.com/en-ae/black-channel-principle": "docs/handoff/step-72/src/8-4/phoenix_bc.txt",
+  "https://help.plc.abb.com/safety_io_module_states_description.html": "docs/handoff/step-72/src/8-4/abb_states.txt",
+  "https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html": "docs/handoff/step-72/src/8-4/rockwell_guardlogix_crtl.txt",
+  "https://download.sew-eurodrive.com/download/html/27788598/en-EN/28369111819.html": "docs/handoff/step-72/src/8-4/sew_channel.txt"
+ },
+ "facts": [
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "Repetition of telegrams",
+   "used_in": "A network can repeat a message, lose it, add one, deliver messages in the wrong order, corrupt one, delay one or send one to the wrong address. These are the seven errors a safety protocol has to catch."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "Consecutive telegram counter to ensure the correct sequence",
+   "used_in": "A counter on each message lets the receiver notice repeated, missing or out-of-order messages."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "Monitoring can be implemented using checksums (CRC) to prevent data corruption",
+   "used_in": "A checksum (CRC) lets the receiver notice that a message was damaged."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "“Watchdogs” are triggered with each new telegram to detect delays",
+   "used_in": "A watchdog timer restarts with each new message, so a late message is noticed."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "In the event of a communication malfunction, the substitute value \"0\" is used for calculations on the safe controller.",
+   "used_in": "If communication fails, the safety controller works with 0 instead of the missing signal."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "This means that the “0” safe state is assumed as if the emergency stop had been actuated.",
+   "used_in": "A 0 means the same as an emergency stop that has been pressed, so a broken link looks like a pressed stop."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "In this case, all safe outputs on the module are switched off in order to ensure functional safety.",
+   "used_in": "On the output side, if the output module finds an error, all its safe outputs are switched off."
+  },
+  {
+   "url": "https://www.phoenixcontact.com/en-ae/black-channel-principle",
+   "quote": "Ideally safety-related signals could be transported together with standard signals via a shared network.",
+   "used_in": "Safety signals can travel on the same network as ordinary signals, which saves wiring."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf",
+   "quote": "The checksum of the safety frames, the connection ID and ... also a watchdog time for each FSoE frame transmission are ... all checked.",
+   "used_in": "In FSoE the safety connection is checked in every safety cycle: the checksum, the connection ID and a watchdog time for each frame."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf",
+   "quote": "The safety data is embedded in the standard process ... data as a container (Fig. 2) combined with additional data for ... its integrity.",
+   "used_in": "The safety data rides inside the ordinary process data as a container, together with extra data that protects it."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf",
+   "quote": "Safety over EtherCAT, the communication system is part of a ... Black Channel (Fig. 1), which is not considered to be part of the ... safeguarding of the data.",
+   "used_in": "With FSoE the network is a black channel and is not counted as part of protecting the safety data."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf",
+   "quote": "over EtherCAT container is routed via standard EtherCAT devices",
+   "used_in": "The FSoE container can pass through ordinary EtherCAT devices and controllers."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "Each device monitors ... responses within the ... safety configured FSoE",
+   "used_in": "Each FSoE device checks that its partner answers within a watchdog time that is set in the safety configuration."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "If the Watchdog Time ... exceeds, the device ... switches to the state ... “Reset”.",
+   "used_in": "If the partner is too slow, the device switches to its Reset state."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "In case of an FSoE ... Connection error the ... devices change to the",
+   "used_in": "When an FSoE connection error happens, the devices change to the Reset state; examples are an expired watchdog, a failed CRC check, or a received Reset telegram."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "Only in state Data the",
+   "used_in": "Only in the Data state can the outputs leave their safe state."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "Only after receiving a",
+   "used_in": "The master sends the next frame only after receiving a valid slave frame (a confirmed exchange; the master starts a watchdog timer when it sends)."
+  },
+  {
+   "url": "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf",
+   "quote": "Every 2 Byte SafeData",
+   "used_in": "Every 2 bytes of safe data are protected by a 2-byte CRC."
+  },
+  {
+   "url": "https://help.plc.abb.com/safety_io_module_states_description.html",
+   "quote": "The fail-safe value (\"0\") is transferred to the PROFIsafe F-Host for the passivated input channel(s).",
+   "used_in": "When a safety input channel is passivated (taken out of use after a detected fault), the safety PLC receives 0 for it."
+  },
+  {
+   "url": "https://help.plc.abb.com/safety_io_module_states_description.html",
+   "quote": "A passivated output channel has a state of \"0\"",
+   "used_in": "A passivated output channel is off (0)."
+  },
+  {
+   "url": "https://help.plc.abb.com/safety_io_module_states_description.html",
+   "quote": "PROFIsafe communication failure (CRC error)",
+   "used_in": "Two reasons a whole safety I/O module is passivated are a PROFIsafe communication failure (CRC error) and a PROFIsafe watchdog timeout."
+  },
+  {
+   "url": "https://help.plc.abb.com/safety_io_module_states_description.html",
+   "quote": "A state transition to another RUN mode is only possible if the detected error is gone.",
+   "used_in": "The module does not go back to normal running until the error is gone."
+  },
+  {
+   "url": "https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html",
+   "quote": "If a valid packet is not received within the CRTL, the safety connection times out, and the input and output data is placed in the safe state (Off).",
+   "used_in": "On CIP Safety, if no valid packet arrives within the connection reaction time limit, the connection times out and input and output data go to the safe state (off)."
+  },
+  {
+   "url": "https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html",
+   "quote": "The Connection Reaction Time Limit (CRTL) is the maximum age of safety packets on the associated connection.",
+   "used_in": "The connection reaction time limit is the maximum age allowed for safety packets."
+  },
+  {
+   "url": "https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html",
+   "quote": "If the age of the data that is used by the consuming device exceeds the CRTL, a connection fault occurs.",
+   "used_in": "If the data used by the receiver is older than that limit, a connection fault occurs."
+  },
+  {
+   "url": "https://download.sew-eurodrive.com/download/html/27788598/en-EN/28369111819.html",
+   "quote": "The F-address is the unique address of the safe communication node within a PROFIsafe network and is used for checking the authenticity of the connection.",
+   "used_in": "The F-address is a unique address for each safe node on the PROFIsafe network, used to check that the connection is the right one."
+  },
+  {
+   "url": "https://download.sew-eurodrive.com/download/html/27788598/en-EN/28369111819.html",
+   "quote": "F_WD_Time – watchdog time that monitors the duration until the next valid PROFIsafe message is received",
+   "used_in": "F_WD_Time is the PROFIsafe watchdog time: it monitors how long until the next valid message arrives."
+  }
+ ],
+ "titles": {
+  "https://ethercat.org/download/documents/Safety_over_EtherCAT_Overview.pdf": "EtherCAT Technology Group, \"Safety over EtherCAT Overview\" (seminar slides, 12.2019).",
+  "https://ethercat.org/download/documents/Safety-over-EtherCAT_Introduction.pdf": "EtherCAT Technology Group, \"Safety over EtherCAT (FSoE): Safe data transmission with Safety over EtherCAT.\"",
+  "https://www.phoenixcontact.com/en-ae/black-channel-principle": "Phoenix Contact, \"Black channel principle.\"",
+  "https://help.plc.abb.com/safety_io_module_states_description.html": "ABB, \"Description of safety I/O module states,\" AC500-S safety PLC Safety user manual V1.3.2 (web edition).",
+  "https://www.rockwellautomation.com/en-au/docs/technical/logix5000/_online/1756-rm012/guardlogix-5580-and-compact-guardlogix-5580-safety/reaction-times/connection-reaction-time-limit.html": "Rockwell Automation, \"Connection Reaction Time Limit,\" GuardLogix 5580 and Compact GuardLogix 5580 Safety Reference Manual (1756-RM012).",
+  "https://download.sew-eurodrive.com/download/html/27788598/en-EN/28369111819.html": "SEW-EURODRIVE, \"Configuring a safe communication channel,\" MOVI-C Modular Automation System inverters manual."
+ },
+ "gaps": "No fetchable text for PI PROFIsafe pages (profibus.com overview is JS/404; consecutive-number/F-address/CRC-seed detail only in paywalled IEC 61784-3-3). Siemens passivation manuals gone (410). ETG slides are columnar: quotes use ... fragments. ETG error-vs-measure table lost in text extraction."
+}
