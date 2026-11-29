@@ -9773,19 +9773,35 @@ function initTroubleshootSteps(root) {
 	];
 
 	function initBcChecks(root) {
-		var cur = 'sequence';
-		var svg = plotFrame(560, 150, 'Black channel: a sender and a receiver safety device with a standard network between them; the chosen error happens in the network and the receiver goes to its safe state');
-		w73Box(svg, 10, 40, 120, 60, ['Sender', '(safety device)'], 'd-box-gold');
-		var chan = w73Box(svg, 180, 40, 200, 60, ['Black channel:', 'standard cables, switches'], 'd-box');
-		var recv = w73Box(svg, 430, 40, 120, 60, ['Receiver', '(safety device)'], 'd-box-gold');
-		svg.appendChild(s('line', { x1: 130, y1: 70, x2: 180, y2: 70, 'class': 'd-line' }));
-		svg.appendChild(s('line', { x1: 380, y1: 70, x2: 430, y2: 70, 'class': 'd-line' }));
-		w73Text(svg, 280, 24, '', 'd-title');
-		var errLabel = svg.lastChild;
-		w73Text(svg, 280, 122, '', 'd-muted');
-		var measLabel = svg.lastChild;
-		w73Text(svg, 490, 122, '', 'd-muted');
-		var safeLabel = svg.lastChild;
+		var cur = 'sequence', narrow = null, svg, errLabel, measLabel, safeLabel;
+		var LABEL = 'Black channel: a sender and a receiver safety device with a standard network between them; the chosen error happens in the network and the receiver goes to its safe state';
+		// Wide screens: sender, network and receiver side by side. Narrow screens (phones): stacked top to
+		// bottom, so the text keeps its full size instead of shrinking with a 560-unit-wide drawing.
+		function draw(isNarrow) {
+			var g;
+			if (isNarrow) {
+				g = plotFrame(260, 290, LABEL);
+				w73Box(g, 70, 34, 120, 48, ['Sender', '(safety device)'], 'd-box-gold');
+				w73Box(g, 30, 104, 200, 56, ['Black channel:', 'standard cables, switches'], 'd-box');
+				w73Box(g, 70, 182, 120, 48, ['Receiver', '(safety device)'], 'd-box-gold');
+				g.appendChild(s('line', { x1: 130, y1: 82, x2: 130, y2: 104, 'class': 'd-line' }));
+				g.appendChild(s('line', { x1: 130, y1: 160, x2: 130, y2: 182, 'class': 'd-line' }));
+				errLabel = w73Text(g, 130, 20, '', 'd-title');
+				measLabel = w73Text(g, 130, 254, '', 'd-muted');
+				safeLabel = w73Text(g, 130, 274, '', 'd-muted');
+			} else {
+				g = plotFrame(560, 150, LABEL);
+				w73Box(g, 10, 40, 120, 60, ['Sender', '(safety device)'], 'd-box-gold');
+				w73Box(g, 180, 40, 200, 60, ['Black channel:', 'standard cables, switches'], 'd-box');
+				w73Box(g, 430, 40, 120, 60, ['Receiver', '(safety device)'], 'd-box-gold');
+				g.appendChild(s('line', { x1: 130, y1: 70, x2: 180, y2: 70, 'class': 'd-line' }));
+				g.appendChild(s('line', { x1: 380, y1: 70, x2: 430, y2: 70, 'class': 'd-line' }));
+				errLabel = w73Text(g, 280, 24, '', 'd-title');
+				measLabel = w73Text(g, 280, 122, '', 'd-muted');
+				safeLabel = w73Text(g, 490, 122, '', 'd-muted');
+			}
+			return g;
+		}
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var also = h('p', { 'class': 'widget-note', text: 'Also on Phoenix Contact’s list of communication errors, with no check paired to them in this lesson: repetition, loss and addition.' });
 		var group = w73Group('Network error', BC_ERRORS.map(function (e) { return { key: e.key, label: e.label }; }), cur, function (k) { cur = k; render(); });
@@ -9798,11 +9814,23 @@ function initTroubleshootSteps(root) {
 			readout.textContent = e.label + ' is caught by the ' + (e.key === 'address' ? 'F-address or production identifier' : e.measure.toLowerCase() + ' check') + '. ' + e.how +
 				' The checks happen in the sending and receiving safety devices, not in the network between them. When the error is found, the receiver only uses substitute values: on the safe controller the substitute value “0” is used, so an emergency stop input is treated as if the emergency stop had been actuated. An output module that detects an error switches off all its safe outputs.';
 		}
+		function fit() {
+			var isNarrow = root.getBoundingClientRect().width < 460;
+			if (isNarrow === narrow) return;
+			narrow = isNarrow;
+			var next = draw(isNarrow);
+			if (svg) svg.replaceWith(next);
+			svg = next;
+			render();
+		}
+		narrow = root.getBoundingClientRect().width < 460;
+		svg = draw(narrow);
 		root.replaceChildren(frame('see which check catches each network error', [
 			h('p', { 'class': 'widget-note', text: 'Pick an error. The network in the middle is not part of the safety function; the checks sit in the two gold safety devices.' }),
 			group.row, svg, readout, also
 		]));
 		render();
+		if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
 	}
 
 // ---- maint-strategy (lesson 9-1) ----
