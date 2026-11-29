@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT8M",
+            "timeRequired": "PT10M",
             "teaches": [
                 "cable retraction system",
                 "cable carrier",
@@ -210,35 +210,41 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Joint seals, flat rings, and fastener torques</h2>
+                        <h2 class="article-section-title">01. Joint seals, gear play, and lid screws</h2>
                         <p>
-                            In <a href="robotics-1-6.html">Lesson 1.6 Robot Anatomy and Coordinate Frames</a>, we examined how articulated manipulators use precision gearboxes and bearings to transmit mechanical power while maintaining high repeatability. This lesson looks at what wears or breaks in that hardware and how to recognize it. Seals keep dirt and fluids out of the joints.
+                            Every time a robot arm moves, its joints twist under heavy loads. Inside each joint, precision gearboxes and bearings keep the arm repeating the same path accurately (see <a href="robotics-1-6.html">Lesson 1.6 Robot Anatomy and Coordinate Frames</a>). Over time, seals wear out, collisions can loosen joints, and cables bend repeatedly. This lesson looks at what wears or breaks in that hardware and how to recognize it.
                         </p>
                         <p>
-                            On a UR arm, the outside seals are called flat rings. The <a href="robotics-9-1.html">9.1</a> checklist already gives UR's rule: if any flat ring is worn or damaged, replace all of them, because they share the same operating environment.<sup><a href="#ref-1">[1]</a></sup>
+                            Seals keep dirt and fluids out of the joints. On a Universal Robots (UR) arm, the outside seals are called flat rings. The <a href="robotics-9-1.html">9.1</a> checklist already gives UR&rsquo;s rule for them. If any flat ring is worn or damaged, replace all of them, because they share the same operating environment.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Lubrication leakage caused by a worn or broken sealing ring does not affect overall robot performance and can be wiped off when replacing seals.<sup><a href="#ref-1">[1]</a></sup>
+                            A worn or broken sealing ring can cause lubrication leakage. That leakage does not affect overall robot performance, and you can wipe it off when replacing seals.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Gearboxes can have a little play, called backlash. Nabtesco, a gearbox maker, says backlash and hysteresis loss largely characterise the precision of a gearbox, and a lower value corresponds to higher gear precision.<sup><a href="#ref-2">[2]</a></sup> Backlash is given in arc minutes, and one arcminute is one 60th of a degree.<sup><a href="#ref-2">[2]</a></sup> Nabtesco calls gears with minimal backlash of less than 1 arc.min almost backlash-free, and says its cycloidal gears require no readjustment, since they maintain their minimal circumferential backlash throughout the entire service life.<sup><a href="#ref-2">[2]</a></sup>
+                            Inside each joint, gearboxes can have a little play, called backlash. Lower backlash means higher gear precision.<sup><a href="#ref-2">[2]</a></sup> Nabtesco, a gearbox maker, calls gears with less than one 60th of a degree of play almost backlash-free.<sup><a href="#ref-2">[2]</a></sup> It also says its cycloidal gears need no readjustment over their service life.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            The blue joint lids are held by small screws, which, as the same checklist says, must be tightened to 0.4 Nm using calibrated torque tools.<sup><a href="#ref-1">[1]</a></sup>
+                            Torque is twisting force, measured in newton-meters (Nm). The blue joint lids are held by small screws, which, as the same checklist says, must be tightened to 0.4 Nm using calibrated torque tools.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: how gearbox makers measure backlash</summary>
+                            <p>
+                                Nabtesco, a gearbox maker, says backlash and hysteresis loss largely characterise the precision of a gearbox. A lower value corresponds to higher gear precision.<sup><a href="#ref-2">[2]</a></sup> Backlash is given in arc minutes, and one arcminute is one 60th of a degree.<sup><a href="#ref-2">[2]</a></sup> Nabtesco calls gears with minimal backlash of less than 1 arc.min almost backlash-free. It says its cycloidal gears require no readjustment, since they maintain their minimal circumferential backlash throughout the entire service life.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                        </details>
 
                         <h2 class="article-section-title">02. Collisions, protective stops, and loose joints</h2>
                         <p>
-                            Even in a well-designed cell (see <a href="robotics-5-4.html">5.4 Making a Robot Cell Safe</a>), a robot sometimes hits something or stops close to an obstacle.
+                            Even in a well-designed cell (see <a href="robotics-5-4.html">5.4 Making a Robot Cell Safe</a>), a robot sometimes hits something or stops close to an obstacle. When that happens, you need to move the arm clear and figure out why it stopped.
                         </p>
                         <p>
-                            When a robot is close to colliding with an object, backdrive mode releases joint brakes where needed so the arm can be manually moved to a safe position before initializing.<sup><a href="#ref-1">[1]</a></sup>
+                            If the arm stops very close to an obstacle, you may not be able to jog it away safely. When a robot is close to colliding with an object, backdrive mode releases joint brakes where needed so the arm can be manually moved to a safe position before initializing.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Not every protective stop means a real collision. Protective stops indicating exceeded force safety settings can be caused by high accelerations with sudden trajectory changes or operation close to performance limits.<sup><a href="#ref-3">[3]</a></sup>
+                            Not every protective stop means a real collision. Sometimes the arm triggers a stop without hitting anything at all. Protective stops indicating exceeded force safety settings can be caused by high accelerations with sudden trajectory changes or operation close to performance limits.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            Pushing excessively during pick-and-place positions creates unwanted forces that trigger protective stops and require re-teaching waypoints.<sup><a href="#ref-3">[3]</a></sup> For example, a place position taught slightly too low makes the tool press into the fixture.
+                            A waypoint taught slightly off can trigger a stop too. For example, a place position taught slightly too low makes the tool press into the fixture. Pushing excessively during pick-and-place positions creates unwanted forces that trigger protective stops and require re-teaching waypoints.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
                             Collisions can also leave lasting damage. If programmed waypoints shift and protective stops increase, a robot joint may have become loose after hard or multiple collisions.<sup><a href="#ref-3">[3]</a></sup> After a hard collision, check the bolts as in 9.1.
@@ -246,7 +252,10 @@
 
                         <h2 class="article-section-title">03. Repeated protective stops: what to check</h2>
                         <p>
-                            UR's service manual separates two cases after a robot stop. If there was a collision, remove the obstacle and make sure people are clear before resuming. If there was no collision, the robot is working too close to its limits, and the program should be changed to reduce the load, for example with lower accelerations or better use of blends. An application that causes robot stops every day is not designed correctly and needs to be changed.<sup><a href="#ref-4">[4]</a></sup>
+                            A robot that stops again and again slows down the cell and points to a real problem. Before you clear the stop and press start, you need to separate a real hit from an overloaded motion. UR&rsquo;s service manual separates two cases after a robot stop.
+                        </p>
+                        <p>
+                            If there was a collision, remove the obstacle and make sure people are clear before resuming. If there was no collision, the robot is working too close to its limits, and the program should be changed to reduce the load, for example with lower accelerations or better use of blends. An application that causes robot stops every day is not designed correctly and needs to be changed.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
 
                             <figure class="lesson-diagram">
@@ -257,7 +266,7 @@
                             </figure>
 
                         <p>
-                            For repeated C153 protective stops ("joint positions deviates from path"), UR's support article gives a checklist:<sup><a href="#ref-3">[3]</a></sup>
+                            Sometimes a UR controller reports error code C153, which means the joint positions deviated from the planned path. For repeated C153 protective stops (&ldquo;joint positions deviates from path&rdquo;), UR&rsquo;s support article gives a checklist (in step 5, N stands for newtons, the unit of force):<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <ol class="article-spec-list">
                             <li>Check that the installation settings are correct: payload, tool center point, center of gravity of the end effector, and mounting.</li>
@@ -268,11 +277,18 @@
                             <li>After a very hard collision, or if waypoints start shifting and stops increase, check whether a joint has become loose (use the inspection plan in 9.1).</li>
                         </ol>
                         <p>
-                            If none of this helps, contact the distributor. UR asks for a description of the application and where the stop happens, videos and pictures (especially of the end effector), a backup of the programs and installation file, and the log history and crash report.<sup><a href="#ref-3">[3]</a></sup>
+                            If none of this helps, contact the distributor. Gather the information UR asks for before you reach out:<sup><a href="#ref-3">[3]</a></sup>
                         </p>
+                        <ul class="article-spec-list">
+                            <li>A description of the application and where the stop happens.</li>
+                            <li>Videos and pictures, especially of the end effector.</li>
+                            <li>A backup of the programs and installation file.</li>
+                            <li>The log history and crash report.</li>
+                        </ul>
+
                         <h2 class="article-section-title">04. Safe joint brake operation and inspection</h2>
                         <p>
-                            Each joint has a brake that holds the arm when power is off.
+                            A heavy robot arm would drop under its own weight if nothing held its joints when you turned off the power. Each joint has a brake that holds the arm when power is off. Knowing how that brake acts when healthy&mdash;and when faulty&mdash;keeps you safe around the arm.
                         </p>
                         <p>
                             When the robot detects that a joint brake system failed to engage, motor power is maintained to keep the arm at a standstill until an operator performs a controlled shutdown.<sup><a href="#ref-4">[4]</a></sup>
@@ -281,76 +297,74 @@
                             This matters because if a joint brake fails to engage before power is removed, the affected joint cannot prevent the robot arm from sliding downwards under gravity.<sup><a href="#ref-4">[4]</a></sup> Never stand or reach under an arm with a brake fault. The log shows which joint reported the faulty brake, and the robot will not release its brakes again until that brake has been checked.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            A properly engaged joint brake permits only a limited mechanical motion of one to two degrees before hitting the brake pin.<sup><a href="#ref-4">[4]</a></sup> Much more movement than that suggests the brake is not working.
+                            You can also check a brake mechanically when power is off. A properly engaged joint brake permits only a limited mechanical motion of one to two degrees before hitting the brake pin.<sup><a href="#ref-4">[4]</a></sup> Much more movement than that suggests the brake is not working.
                         </p>
                         <p>
-                            When repairing a faulty robot joint brake, technicians should first replace the brake solenoid before investigating the friction brake.<sup><a href="#ref-4">[4]</a></sup>
+                            If a brake does need repair, start with the part that releases and engages it before digging deeper into the brake hardware. When repairing a faulty robot joint brake, technicians should first replace the brake solenoid before investigating the friction brake.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">05. Shaft alignment and flexible couplings</h2>
                         <p>
-                            Conveyors, positioners and other machines around a robot are often driven by a motor coupled to a shaft.
+                            Conveyors, positioners, and other machines around a robot are often driven by a motor coupled to a shaft. A coupling is the connector that joins the motor shaft to the machine shaft. Because two shafts are never perfectly lined up, the connector has to handle small offsets without wearing out the bearings.
                         </p>
                         <p>
-                            Two shafts are never perfectly lined up. Parallel misalignment means their center lines are offset from each other.
+                            Parallel misalignment means their center lines are offset from each other. Flexible couplings must be used instead of rigid couplings to compensate for parallel misalignment and prevent bearing failure.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Flexible couplings must be used instead of rigid couplings to compensate for parallel misalignment and prevent bearing failure.<sup><a href="#ref-5">[5]</a></sup>
+                            Perfect alignment of two shafts is extremely difficult and rarely attained, so the coupling compensates for small errors.<sup><a href="#ref-6">[6]</a></sup> Even a well-aligned machine can move over time. Lovejoy, a coupling maker, says the coupled equipment often tends to &ldquo;drift&rdquo; from its initial position, causing further misalignment.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Perfect alignment of two shafts is extremely difficult and rarely attained, which is why the coupling compensates for small errors.<sup><a href="#ref-6">[6]</a></sup> Even a well-aligned machine can drift: Lovejoy, a coupling maker, says the coupled equipment often tends to &ldquo;drift&rdquo; from its initial position, causing further misalignment.<sup><a href="#ref-6">[6]</a></sup> Two more kinds of misalignment matter. Angular misalignment is the angle between the center lines of the driving and driven shafts.<sup><a href="#ref-6">[6]</a></sup> Axial displacement is a change in the position of the shaft along its center line, and it can be caused by thermal growth or a floating rotor.<sup><a href="#ref-6">[6]</a></sup>
+                            Two more kinds of misalignment matter:<sup><a href="#ref-6">[6]</a></sup>
                         </p>
+                        <ul class="article-spec-list">
+                            <li><strong>Angular misalignment:</strong> the angle between the center lines of the driving and driven shafts.</li>
+                            <li><strong>Axial displacement:</strong> a change in the position of the shaft along its center line.</li>
+                        </ul>
                         <details class="deeper">
-                            <summary>For the curious: couplings push back</summary>
+                            <summary>For the curious: why shafts shift and how couplings push back</summary>
                             <p>
-                                When two shafts are offset, the coupling&rsquo;s radial stiffness will cause a broadside force to be exerted on the shafts.<sup><a href="#ref-6">[6]</a></sup> A coupling should not be operated with both angular and parallel misalignment at their maximum values.<sup><a href="#ref-6">[6]</a></sup> If misalignment is not properly compensated, it can result in unnecessary wear and premature replacement of other system components.<sup><a href="#ref-6">[6]</a></sup>
+                                Axial displacement can be caused by thermal growth or a floating rotor.<sup><a href="#ref-6">[6]</a></sup> When two shafts are offset, the coupling&rsquo;s radial stiffness will cause a broadside force to be exerted on the shafts.<sup><a href="#ref-6">[6]</a></sup> A coupling should not be operated with both angular and parallel misalignment at their maximum values.<sup><a href="#ref-6">[6]</a></sup> If misalignment is not properly compensated, it can result in unnecessary wear and premature replacement of other system components.<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                         </details>
 
-                        <h2 class="article-section-title">06. Cable routing, stress loops, and bundling</h2>
+                        <h2 class="article-section-title">06. Routing tool cables without pinching or stress</h2>
                         <p>
-                            Cables and hoses to the tool (see <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a>) bend every time the robot moves, so they are a common source of faults.
+                            Cables and hoses run to the tool (see <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a>, where I/O means input/output). They bend every time the robot moves, so they are a common source of faults. Sharp curves, tight ties, and exposed corners wear them out early.
                         </p>
                         <p>
-                            Providing an adequate bend radius increases cable life by allowing the cable to absorb bending energy over a greater length.<sup><a href="#ref-5">[5]</a></sup>
+                            Bend radius is how wide a curve a cable makes when it turns. Providing an adequate bend radius increases cable life by allowing the cable to absorb bending energy over a greater length.<sup><a href="#ref-5">[5]</a></sup> A bigger bend is a gentler bend. The larger the bend radius, the less stress is put on the cables and hoses, which will ensure longer service life.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            A bigger bend is a gentler bend: the larger the bend radius, the less stress is put on the cables and hoses, which will ensure longer service life.<sup><a href="#ref-7">[7]</a></sup> igus says: do not exceed the manufacturer&rsquo;s suggested minimum bend radius; however, using the largest bend radius possible is optimal.<sup><a href="#ref-7">[7]</a></sup> If the cable&rsquo;s own minimum is unknown, igus quotes NFPA 79, which says a loop &ldquo;shall provide the cable with a bending radius of at least 10 times the diameter of the cable.&rdquo;<sup><a href="#ref-7">[7]</a></sup>
+                            igus, a cable-carrier maker, says not to exceed the manufacturer&rsquo;s suggested minimum bend radius. Using the largest bend radius possible is optimal.<sup><a href="#ref-7">[7]</a></sup> If you do not know a cable&rsquo;s minimum bend radius, make the bend radius at least 10 times the cable&rsquo;s thickness (diameter). igus quotes National Fire Protection Association (NFPA) 79, a standard that sets the rule this way: a loop &ldquo;shall provide the cable with a bending radius of at least 10 times the diameter of the cable.&rdquo;<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Building a sufficient stress loop into cable installations prevents undue stress on the cable near the connector.<sup><a href="#ref-5">[5]</a></sup> A stress loop is a little slack in the cable just before the connector.
+                            A stress loop is a little slack in the cable just before the connector. Building a sufficient stress loop into cable installations prevents undue stress on the cable near the connector.<sup><a href="#ref-5">[5]</a></sup> Systems with moving connections should build in extra cable length, using cable loops, coiled cables or C-tracks, to prevent stress.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Systems with moving connections should build in extra cable length, using cable loops, coiled cables or C-tracks, to prevent stress.<sup><a href="#ref-5">[5]</a></sup>
+                            How you fasten and route the bundle matters too. Cable ties must not pinch or compress cables. The cables should still move relatively freely within the bundle.<sup><a href="#ref-5">[5]</a></sup> Avoid routing cables along outside corners, because the corner is a potential pinch point.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Cable ties must not pinch or compress cables; the cables should still move relatively freely within the bundle.<sup><a href="#ref-5">[5]</a></sup>
+                            igus gives installers four more practical rules:
                         </p>
-                        <p>
-                            Avoid routing cables along outside corners, because the corner is a potential pinch point.<sup><a href="#ref-5">[5]</a></sup>
-                        </p>
-                        <p>
-                            igus, a cable-carrier maker, gives installers a few more rules. Always unspool cables by allowing the spool to roll naturally, and never pull cables from the flange or uncoil them from the top.<sup><a href="#ref-8">[8]</a></sup> Each cable should have enough room to move freely during carrier operation.<sup><a href="#ref-8">[8]</a></sup> Certain jacket materials can stick together, causing abrasion during movement.<sup><a href="#ref-8">[8]</a></sup> Always use strain relief on both ends of the cable.<sup><a href="#ref-8">[8]</a></sup>
-                        </p>
+                        <ul class="article-spec-list">
+                            <li>Always unspool cables by allowing the spool to roll naturally. Never pull cables from the flange or uncoil them from the top.<sup><a href="#ref-8">[8]</a></sup></li>
+                            <li>Give each cable enough room to move freely during carrier operation.<sup><a href="#ref-8">[8]</a></sup></li>
+                            <li>Watch out for rubbing: certain jacket materials can stick together, causing abrasion during movement.<sup><a href="#ref-8">[8]</a></sup></li>
+                            <li>Always use strain relief on both ends of the cable.<sup><a href="#ref-8">[8]</a></sup></li>
+                        </ul>
 
-                        <h2 class="article-section-title">07. Cable carriers and dynamic retraction systems</h2>
+                        <h2 class="article-section-title">07. Cable carriers and dress pack retraction</h2>
                         <p>
-                            A dress pack is the bundle of cables and hoses run along the outside of the arm to the tool.
+                            A dress pack is the bundle of cables and hoses run along the outside of the arm to the tool. As the arm reaches and turns, loose loops can hang into the robot work area. A cable carrier protects the bundle, and a retraction system pulls excess slack out of the way.
                         </p>
                         <p>
-                            Cable retraction systems guide the cable carrier to prevent loops in the robot work area.<sup><a href="#ref-9">[9]</a></sup>
+                            Cable retraction systems guide the cable carrier to prevent loops in the robot work area.<sup><a href="#ref-9">[9]</a></sup> Inside the guide, a cable carrier has a fixed bending radius stop to prevent cable stress.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            A cable carrier has a fixed bending radius stop to prevent cable stress.<sup><a href="#ref-9">[9]</a></sup>
+                            Size the carrier around your thickest cable or hose. The bending radius of the cable carrier depends on the cable or hose with the largest diameter.<sup><a href="#ref-7">[7]</a></sup> Stiff cables can also raise the radius of the cable carrier and lead to mechanical failures.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            The bending radius of the cable carrier depends on the cable or hose with the largest diameter.<sup><a href="#ref-7">[7]</a></sup> Stiff cables can raise the radius of the cable carrier and lead to mechanical failures.<sup><a href="#ref-7">[7]</a></sup>
-                        </p>
-                        <p>
-                            A pneumatic retraction system provides adjustable pull-back force using a pressure control valve.<sup><a href="#ref-9">[9]</a></sup>
-                        </p>
-                        <p>
-                            Monitoring the limit position of a retraction system avoids significant damage during failures.<sup><a href="#ref-9">[9]</a></sup>
+                            Some retractors pull the bundle back using air pressure. A pneumatic retraction system provides adjustable pull-back force using a pressure control valve.<sup><a href="#ref-9">[9]</a></sup> Watch the travel limits as well. Monitoring the limit position of a retraction system avoids significant damage during failures.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">08. Check your understanding</h2>
@@ -417,7 +431,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

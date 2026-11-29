@@ -160,3 +160,25 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - `robotics-method.html`: new "Deeper lessons" row in the AI table.
   - Open: the 9-5 subagent saw a search summary saying UR's image guide now advises against backing up `.urcontrol`. It was not fetched; the existing sentence cites the Service Handbook. IO-Link (8-5 §02) got no new source because io-link.com returned 404.
   - Checks: all four CI checks, hygiene/citation/course-data tests, Playwright, 98/98 widget renders, HTML nesting on all 7 pages.
+- Step 73: beginner-first Chapters 6-11, deeper 8-1/9-4/11-4, 14 new OSS map projects, five new widgets (2026-11-28, branch `iterate-73`; ticket `docs/handoff/step-73.md`):
+  - Gerald: "do them all" (the remaining list after step 72).
+  - Gemini 4 Hydrogen rewrote 36 lessons beginner-first (Ch6, Ch7, Ch8 except 8-4, Ch9, Ch10, Ch11) under the step-69 rules; logs in `docs/handoff/step-69/<lesson>-moved.md`.
+    - Opus gated each lesson: gate73 (refs, numbers, quotes, code, figures, widgets, not shorter), novel73 (new numbers/names/code tokens; only acronym expansions remained) and safepair73 (every changed safety sentence paired with its rewrite).
+    - Protected sections untouched: 6-1 §07, 11-1 §07, 9-2 §01-03, all of 8-4.
+    - Fixes: 10-3 restored "for example" before MPPI's 1,000-2,000 batch. 9-6 restored "An emergency stop is different" and the exact power-on-before-brake-release sentence ("to avoid an error message").
+    - Gemini hit its quota mid-run. The three cut-off rewrites (9-3, 9-6, 11-2; 11-2 had lost a ref) were reverted and rerun with the five unstarted ones after the reset.
+  - Deeper (Sonnet, step-72 protocol, quotes script-checked, gated by Opus):
+    - 8-1 +320 words: new §07 on EtherNet/IP, PROFINET, EtherCAT and Modbus from ODVA, PI, ETG and modbus.org; two unsourced qualifiers cut.
+    - 9-4 +417: Beckhoff hiccup mode and derating, Pepperl+Fuchs input types 1-3 and low-residual "L" sensors, UR C749A1 and C314A7.
+    - 11-4 +381: Open Source Guides, GitHub contributor guidelines and draft PRs, pymodbus README.
+  - 9-5: UR's current Robot Image guide says not to back up `.urcontrol` on e-Series/UR Series robots ("restoring it prevents PolyScope from starting"). This conflicts with the Service Handbook's datafs sentence, so the lesson now quotes the notice and tells readers to follow the newest manual; the in-page answer is updated too.
+  - OSS map: 14 new projects (sections 15-28, manifest `ossProjects`):
+    - Added: Blockly, abb_driver, abb_motion_program_exec, Arduino Servo, WPILib, Arduino PID Library, ODrive, TurtleBot3, robot_localization, Modern Robotics, Robotics Toolbox for Python, Ruckig, PythonRobotics, PJRC Encoder.
+    - 35 refs; every evidence quote was script-checked.
+    - Skipped: open_abb (licence only "BSD" in manifest.xml), and simple-pid, FilterPy and PX4 (passing mentions).
+    - robot_localization's licence row states the LICENSE (BSD-3) vs package.xml (Apache-2.0) conflict.
+  - Widgets (Sonnet built them in `widgets.js`; facts table in `docs/handoff/step-73/widget-facts.md`): `bc-checks` (8-4), `maint-strategy` (9-1), `rev-counter` (9-5), `nav2-pick` (10-3), `nav2-bt` (10-4).
+    - Opus softened nav2-pick's readout: the lesson makes no controller recommendation.
+    - These five pages did not load `widgets.js` before, so the script tag was added.
+  - `robotics-method.html`: the rewrite row now covers Chapters 1-11; the deeper-lessons row is updated.
+  - Checks: all four CI checks, hygiene/citation/course-data tests, Playwright, 108/108 widget renders, HTML nesting on every lesson.

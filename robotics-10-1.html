@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT7M",
+            "timeRequired": "PT9M",
             "teaches": [
                 "base_link",
                 "odom frame",
@@ -215,30 +215,33 @@
 
                         <h2 class="article-section-title">01. From a fixed arm to a moving base</h2>
                         <p>
-                            An industrial arm is bolted down, so every position can be measured from its base (<a href="robotics-1-6.html">1.6</a>). A mobile robot has to work out where it is before it can plan a route. This chapter uses Nav2, the ROS 2 navigation project introduced in <a href="robotics-3-5.html">3.5 Case Study: Contributing to Nav2</a>, as its worked example. It also builds on the wheel odometry in <a href="robotics-6-6.html">6.6 Odometry</a>.
+                            An industrial arm is bolted to one spot, while a mobile robot drives across the floor. Because the arm never moves its base, every position can be measured straight from that base (<a href="robotics-1-6.html">1.6</a>). A mobile robot does not stay in one place. It has to work out where it is before it can plan a route. Knowing how it tracks its position helps you set up navigation and see why a robot might lose its place.
                         </p>
                         <p>
-                            Nav2 does not require a lidar. Its documentation says there is no requirement to use lidar-based collision avoidance, localization or SLAM, and that a vision or depth based positioning system can be equally successful, as long as the standards below are followed.<sup><a href="#ref-1">[1]</a></sup>
+                            This chapter uses Nav2 as its worked example. Nav2 is the Robot Operating System 2 (ROS 2) navigation project introduced in <a href="robotics-3-5.html">3.5 Case Study: Contributing to Nav2</a>. It also builds on the wheel odometry in <a href="robotics-6-6.html">6.6 Odometry</a>.
+                        </p>
+                        <p>
+                            Nav2 does not require a lidar (light detection and ranging sensor). Its documentation says there is no requirement to use lidar-based collision avoidance, localization, or Simultaneous Localization and Mapping (SLAM). A vision or depth based positioning system can be equally successful, as long as the standards below are followed.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">02. Three coordinate frames</h2>
                         <p>
-                            ROS mobile robots share a set of frame names. They come from REP 105, which Nav2 describes as defining the frames and conventions required for navigation.<sup><a href="#ref-1">[1]</a></sup>
+                            Before a mobile robot can drive safely, its software needs a clear way to describe where the robot is. You might measure from the robot&rsquo;s own body to spot a nearby obstacle. Or you might use a map to navigate over a longer distance. Instead of picking just one viewpoint, mobile robots in ROS (Robot Operating System) share three standard coordinate frames. Each frame tracks a different view: the robot&rsquo;s body, its smooth local motion, and its place on the map.
+                        </p>
+                        <p>
+                            These shared frame names come from ROS Enhancement Proposal 105 (REP 105). Nav2 describes REP 105 as defining the frames and conventions required for navigation.<sup><a href="#ref-1">[1]</a></sup> Here is what each frame does, first in everyday words and then in the standard&rsquo;s wording:
                         </p>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item"><code>base_link</code> is rigidly attached to the mobile robot base.<sup><a href="#ref-2">[2]</a></sup></li>
-                            <li class="article-spec-item"><code>odom</code> is a world-fixed frame in which the robot&rsquo;s pose is guaranteed to be continuous: it evolves smoothly, without discrete jumps. The price is drift, which can grow over time without any bounds.<sup><a href="#ref-2">[2]</a></sup></li>
-                            <li class="article-spec-item"><code>map</code> is a world-fixed frame in which the pose should not significantly drift over time. It is not continuous: the pose can change in discrete jumps at any time.<sup><a href="#ref-2">[2]</a></sup></li>
+                            <li class="article-spec-item"><code>base_link</code> moves with the robot&rsquo;s body. REP 105 says it is rigidly attached to the mobile robot base.<sup><a href="#ref-2">[2]</a></sup> Nav2&rsquo;s setup guide adds that it sits at a fixed position on the robot, typically at its main chassis and rotational center.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><code>odom</code> tracks smooth motion from where the robot started, though small errors add up over time. In REP 105, it is a world-fixed frame in which the robot&rsquo;s pose (position and orientation) is guaranteed to be continuous. It evolves smoothly, without discrete jumps. The price is drift, which can grow over time without any bounds.<sup><a href="#ref-2">[2]</a></sup> Nav2 notes that <code>odom</code> is fixed relative to the robot&rsquo;s starting position and is mainly used for locally consistent distances.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><code>map</code> stays lined up with the real world over long distances, even if the robot&rsquo;s estimated pose has to jump when corrected. In REP 105, it is a world-fixed frame in which the pose should not significantly drift over time. However, it is not continuous. The pose can change in discrete jumps at any time.<sup><a href="#ref-2">[2]</a></sup> Nav2 notes that <code>map</code> is fixed to the world and is used for globally consistent distances.<sup><a href="#ref-3">[3]</a></sup></li>
                         </ul>
                         <p>
-                            Each frame suits a different job. REP 105 calls <code>odom</code> useful as an accurate, short-term local reference, and <code>map</code> useful as a long-term global reference but a poor frame for local sensing and acting.<sup><a href="#ref-2">[2]</a></sup>
-                        </p>
-                        <p>
-                            Here is the same idea in Nav2&rsquo;s own setup guide. <code>base_link</code> is attached to a fixed position on the robot, typically at its main chassis and its rotational center. <code>odom</code> is fixed relative to the robot&rsquo;s starting position and is mainly used for locally consistent distances. <code>map</code> is fixed to the world and is used for globally consistent distances.<sup><a href="#ref-3">[3]</a></sup>
+                            Because of that tradeoff, each frame suits a different job. REP 105 calls <code>odom</code> useful as an accurate, short-term local reference. It calls <code>map</code> useful as a long-term global reference, but a poor frame for local sensing and acting.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <details class="deeper">
                             <summary>For the curious: REP 103, the other convention Nav2 follows</summary>
-                            <p>Nav2 also follows REP 103, &ldquo;Standard Units of Measure and Coordinate Conventions&rdquo;. Its basic overview is that frames are defined using the right hand rule, with Z up and X forward, and that units should be standard SI units.<sup><a href="#ref-3">[3]</a></sup></p>
+                            <p>Nav2 also follows ROS Enhancement Proposal 103 (REP 103), &ldquo;Standard Units of Measure and Coordinate Conventions&rdquo;. Its basic overview is that frames are defined using the right hand rule, with Z up and X forward. It also states that units should be standard International System (SI) units.<sup><a href="#ref-3">[3]</a></sup></p>
                         </details>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 104" role="img" aria-label="A chain of four frames: map, odom, base_link and the sensor frames. Localization or SLAM provides the map to odom transform, odometry provides odom to base_link, and the sensor transforms are static and come from the URDF" xmlns="http://www.w3.org/2000/svg">
@@ -249,51 +252,78 @@
 
                         <h2 class="article-section-title">03. The transform chain Nav2 needs</h2>
                         <p>
-                            Nav2 needs two major transformations: <code>map</code> to <code>odom</code>, provided by a positioning system (localization, mapping or SLAM), and <code>odom</code> to <code>base_link</code>, provided by an odometry system.<sup><a href="#ref-1">[1]</a></sup> At minimum, the robot must build a transform tree with the full chain: <code>map</code>, <code>odom</code>, <code>base_link</code>, then its sensor frames.<sup><a href="#ref-1">[1]</a></sup>
+                            Having three separate frames does not help unless the robot knows how to convert measurements between them. Suppose a laser scanner detects an obstacle directly in front of the sensor. To steer around it, the robot needs that distance measured from its own body center, not just from the sensor. ROS 2 links all of these frames in one chain, called a transform tree, so every reading converts automatically.
                         </p>
                         <p>
-                            The tree is kept by tf2, the time-variant transformation library in ROS 2.<sup><a href="#ref-1">[1]</a></sup> The remaining transforms, from <code>base_link</code> to each sensor, should be static and defined in the robot&rsquo;s URDF.<sup><a href="#ref-1">[1]</a></sup>
+                            Nav2 needs two major transformations. A positioning system (localization, mapping, or SLAM) provides the <code>map</code> to <code>odom</code> transform. An odometry system provides the <code>odom</code> to <code>base_link</code> transform.<sup><a href="#ref-1">[1]</a></sup> At minimum, the robot must build a transform tree with the full chain: <code>map</code>, <code>odom</code>, <code>base_link</code>, and then its sensor frames.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Why does a robot need a transform for every sensor? Nav2&rsquo;s setup guide uses a simple robot with one laser scanner mounted on its base. The laser measures distances from its own center point, so its data is in its own frame, called <code>base_laser</code> in the guide. To avoid obstacles, the robot needs that data in the <code>base_link</code> frame instead.<sup><a href="#ref-3">[3]</a></sup> In the guide&rsquo;s example the laser is mounted 10 cm forward of and 20 cm above the center of the base. So the transform from <code>base_link</code> to <code>base_laser</code> is a translation of x: 0.1 m, y: 0.0 m, z: 0.2 m.<sup><a href="#ref-3">[3]</a></sup> You state that relationship once, and tf2 converts every scan for you.<sup><a href="#ref-3">[3]</a></sup>
+                            This tree is kept by tf2, the time-variant transformation library in ROS 2.<sup><a href="#ref-1">[1]</a></sup> The remaining transforms go from <code>base_link</code> to each sensor. Because those sensors stay fixed on the robot, their transforms should be static and defined in the robot&rsquo;s Universal Robot Description Format (URDF) file.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Each frame is a node in the tree, and each edge is the transform from a parent frame to its child. tf2 uses a tree so that there is only a single path linking any two frames.<sup><a href="#ref-3">[3]</a></sup> A robot with several sensors (for example a camera and a second laser) needs a transform from each sensor frame back to <code>base_link</code>.<sup><a href="#ref-3">[3]</a></sup>
+                            Why does a robot need a transform for every sensor? Nav2&rsquo;s setup guide uses a simple robot with one laser scanner mounted on its base. The laser measures distances from its own center point, so its data is in its own frame, called <code>base_laser</code> in the guide. To avoid obstacles, the robot needs that data in the <code>base_link</code> frame instead.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            Each link in the chain has a usual provider. <code>map</code> to <code>odom</code> usually comes from a localization and mapping package such as AMCL. It updates live, so you do not give it static values.<sup><a href="#ref-3">[3]</a></sup> <code>odom</code> to <code>base_link</code> usually comes from the odometry system, often fused with the <code>robot_localization</code> package.<sup><a href="#ref-3">[3]</a></sup> The fixed sensor transforms usually reach Nav2 through the Robot State Publisher, which reads the robot&rsquo;s URDF (Universal Robot Description Format) file.<sup><a href="#ref-3">[3]</a></sup>
+                            In the guide&rsquo;s example, the laser is mounted 10 cm forward of and 20 cm above the center of the base. So the transform from <code>base_link</code> to <code>base_laser</code> is a translation of x: 0.1 m, y: 0.0 m, z: 0.2 m.<sup><a href="#ref-3">[3]</a></sup> You state that relationship once, and tf2 converts every scan for you.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
+                        <p>
+                            Each frame is a node in the tree, and each edge is the transform from a parent frame to its child. tf2 uses a tree so that there is only a single path linking any two frames.<sup><a href="#ref-3">[3]</a></sup> A robot with several sensors, such as a camera and a second laser, needs a transform from each sensor frame back to <code>base_link</code>.<sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
+                            Each link in the chain has a usual provider:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><strong><code>map</code> to <code>odom</code>:</strong> usually comes from a localization and mapping package such as Adaptive Monte-Carlo Localization (AMCL). It updates live, so you do not give it static values.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><strong><code>odom</code> to <code>base_link</code>:</strong> usually comes from the odometry system, often fused with the <code>robot_localization</code> package.<sup><a href="#ref-3">[3]</a></sup></li>
+                            <li class="article-spec-item"><strong><code>base_link</code> to sensors:</strong> these fixed sensor transforms usually reach Nav2 through the Robot State Publisher, which reads the robot&rsquo;s URDF file.<sup><a href="#ref-3">[3]</a></sup></li>
+                        </ul>
                         <details class="deeper">
                             <summary>For the curious: the quick test publisher</summary>
-                            <p>The guide also shows tf2&rsquo;s <code>static_transform_publisher</code> tool publishing the <code>base_link</code> to <code>base_laser</code> transform from the command line. It says this demo is only for seeing tf2 in action: for a real robot you would write a URDF and use the Robot State Publisher instead.<sup><a href="#ref-3">[3]</a></sup></p>
+                            <p>The guide also shows tf2&rsquo;s <code>static_transform_publisher</code> tool publishing the <code>base_link</code> to <code>base_laser</code> transform from the command line. It says this demo is only for seeing tf2 in action. For a real robot, you would write a URDF and use the Robot State Publisher instead.<sup><a href="#ref-3">[3]</a></sup></p>
                         </details>
 
                         <h2 class="article-section-title">04. Odometry: smooth, but it drifts</h2>
                         <p>
-                            The odometry system provides the <code>odom</code> to <code>base_link</code> transform, and its goal is a smooth and continuous local frame based on robot motion.<sup><a href="#ref-1">[1]</a></sup> Odometry can come from many sources, including lidar, radar, wheel encoders, visual-inertial odometry (VIO) and IMUs.<sup><a href="#ref-1">[1]</a></sup> <a href="robotics-6-3.html">6.3</a> and <a href="robotics-6-6.html">6.6</a> worked through the wheel-encoder version, and <a href="robotics-6-5.html">6.5</a> covered the IMU.
+                            In plain words, odometry is the robot&rsquo;s own sense of how far it has moved. Picture a robot counting wheel turns to track its path across the floor. Over a short distance, that estimate stays smooth and steady, even though tiny slips slowly pull it off course. That short-term smoothness is why mobile robots rely on odometry for steering and dodging obstacles.
                         </p>
                         <p>
-                            In plain words, odometry is the robot&rsquo;s own sense of how far it has moved. Nav2&rsquo;s odometry guide calls it a locally accurate estimate of the robot&rsquo;s pose and velocity, based on its motion.<sup><a href="#ref-4">[4]</a></sup> Different sensors drift in different ways. IMUs drift over time, while wheel encoders drift over the distance travelled. So the two are often used together, each making up for the other&rsquo;s weakness.<sup><a href="#ref-4">[4]</a></sup>
+                            In Nav2, the odometry system provides the <code>odom</code> to <code>base_link</code> transform. Its goal is a smooth and continuous local frame based on robot motion.<sup><a href="#ref-1">[1]</a></sup> Nav2&rsquo;s odometry guide calls it a locally accurate estimate of the robot&rsquo;s pose and velocity, based on its motion.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            Even with drift, odometry is still good enough for the robot to move around its immediate surroundings, for example to avoid a collision. The <code>map</code> frame provides the globally accurate information that corrects it.<sup><a href="#ref-4">[4]</a></sup> Besides the <code>odom</code> to <code>base_link</code> transform, Nav2 also needs a <code>nav_msgs/Odometry</code> message, because that message carries the robot&rsquo;s velocity.<sup><a href="#ref-4">[4]</a></sup>
+                            Odometry can come from many sources, including lidar, radar, wheel encoders, visual-inertial odometry (VIO), and inertial measurement units (IMUs).<sup><a href="#ref-1">[1]</a></sup> Lessons <a href="robotics-6-3.html">6.3</a> and <a href="robotics-6-6.html">6.6</a> worked through the wheel-encoder version, and <a href="robotics-6-5.html">6.5</a> covered the IMU.
                         </p>
                         <p>
-                            One source is rarely enough. Nav2&rsquo;s documentation says the <code>robot_localization</code> package is typically used to fuse them: it takes in N sensors of various types and provides a continuous and smooth odometry.<sup><a href="#ref-1">[1]</a></sup> A typical setup fuses wheel encoders, IMUs and vision.<sup><a href="#ref-1">[1]</a></sup> The fused output can then be used for dead reckoning between global position updates.<sup><a href="#ref-1">[1]</a></sup> <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a> introduces one common way of fusing sensors.
+                            Different sensors drift in different ways. IMUs drift over time, while wheel encoders drift over the distance travelled. So the two are often used together, each making up for the other&rsquo;s weakness.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <p>
+                            Even with drift, odometry is good enough for moving around immediate surroundings, such as avoiding a collision. The <code>map</code> frame provides the globally accurate information that corrects it.<sup><a href="#ref-4">[4]</a></sup> Besides the <code>odom</code> to <code>base_link</code> transform, Nav2 also needs a <code>nav_msgs/Odometry</code> message, because that message carries the robot&rsquo;s velocity.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <p>
+                            One source is rarely enough. Nav2&rsquo;s documentation says the <code>robot_localization</code> package is typically used to fuse them. It takes in N sensors of various types and provides a continuous and smooth odometry.<sup><a href="#ref-1">[1]</a></sup> A typical setup fuses wheel encoders, IMUs, and vision.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            The fused output can then be used for dead reckoning (estimating position from past motion) between global position updates.<sup><a href="#ref-1">[1]</a></sup> Lesson <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a> introduces one common way of fusing sensors.
                         </p>
 
                         <h2 class="article-section-title">05. Global positioning: correcting the drift</h2>
                         <p>
-                            The global positioning system (GPS, SLAM or motion capture) must, at minimum, provide the <code>map</code> to <code>odom</code> transform.<sup><a href="#ref-1">[1]</a></sup> It updates that transform to account for the odometric drift.<sup><a href="#ref-1">[1]</a></sup> This is why the <code>map</code> frame jumps: a localization component keeps re-computing the robot pose from sensor observations, which removes drift but causes discrete jumps when new sensor information arrives.<sup><a href="#ref-2">[2]</a></sup>
+                            Because odometry drifts over a long trip, the robot needs a reality check from the outside world. Global positioning compares sensor readings against the environment to see where the robot really is. Instead of breaking the smooth local odometry, it updates the link from the map to the starting frame. Nav2 gives you two main choices for this: matching against an existing map, or building a map as you drive.
                         </p>
                         <p>
-                            Nav2 provides two tools for this. <code>amcl</code> is an Adaptive Monte-Carlo Localization technique based on a particle filter, for localization in a static map.<sup><a href="#ref-1">[1]</a></sup> SLAM Toolbox is the default SLAM algorithm, used to position the robot and generate a static map.<sup><a href="#ref-1">[1]</a></sup>
+                            Global positioning (Global Positioning System or GPS, SLAM, or motion capture) must, at minimum, provide the <code>map</code> to <code>odom</code> transform.<sup><a href="#ref-1">[1]</a></sup> It updates that transform to account for the odometric drift.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            SLAM stands for Simultaneous Localization and Mapping: building a map while working out where you are on it. Nav2&rsquo;s setup guide describes <code>slam_toolbox</code> as a set of tools for 2D SLAM in potentially massive maps with ROS 2. It is one of the officially supported SLAM libraries in Nav2, and the guide recommends it when your robot needs SLAM. Localization on an existing map can instead use the <code>nav2_amcl</code> package, which estimates the position and orientation of the robot in a map.<sup><a href="#ref-5">[5]</a></sup>
+                            This is why the <code>map</code> frame jumps. A localization component keeps re-computing the robot pose from sensor observations. That removes drift, but it causes discrete jumps when new sensor information arrives.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Both packages perceive the surroundings through the laser scanner. So each must subscribe to the topic that publishes the <code>sensor_msgs/LaserScan</code> message, set with its <code>scan_topic</code> parameter. By convention that topic is <code>/scan</code>, which is also the default.<sup><a href="#ref-5">[5]</a></sup>
+                            Nav2 provides two tools for this job:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><strong><code>amcl</code> (<code>nav2_amcl</code>):</strong> <code>amcl</code> is an Adaptive Monte-Carlo Localization technique based on a particle filter, for localization in a static map.<sup><a href="#ref-1">[1]</a></sup> Localization on an existing map can use the <code>nav2_amcl</code> package. It estimates the position and orientation of the robot in a map.<sup><a href="#ref-5">[5]</a></sup></li>
+                            <li class="article-spec-item"><strong>SLAM Toolbox (<code>slam_toolbox</code>):</strong> SLAM stands for Simultaneous Localization and Mapping: building a map while working out where you are on it. SLAM Toolbox is the default SLAM algorithm, used to position the robot and generate a static map.<sup><a href="#ref-1">[1]</a></sup> Nav2&rsquo;s setup guide describes <code>slam_toolbox</code> as a set of tools for two-dimensional (2D) SLAM in potentially massive maps with ROS 2. It is one of the officially supported SLAM libraries in Nav2, and the guide recommends it when your robot needs SLAM.<sup><a href="#ref-5">[5]</a></sup></li>
+                        </ul>
+                        <p>
+                            Both packages perceive the surroundings through the laser scanner. Each must subscribe to the topic that publishes the <code>sensor_msgs/LaserScan</code> message, set with its <code>scan_topic</code> parameter. By convention that topic is <code>/scan</code>, which is also the default.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
 
                         <div data-widget="amr-frames-3d">
@@ -319,7 +349,7 @@
                             <!-- oss-note -->
                             <div class="article-callout oss-note">
                                 <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
-                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#nav2">Nav2</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows its licence, where the code lives and how to make a first contribution.</p>
+                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#nav2">Nav2</a> and <a href="robotics-oss-map.html#robot-localization">robot_localization</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows each project&rsquo;s licence, where the code lives and how to make a first contribution.</p>
                             </div>
                             <!-- /oss-note -->
 
@@ -368,10 +398,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

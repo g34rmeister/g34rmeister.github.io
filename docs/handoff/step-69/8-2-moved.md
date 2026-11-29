@@ -1,0 +1,12 @@
+# Step 69 / T-73a: moved and reworded passages in robotics-8-2.html
+
+01. Why factories need industrial Ethernet | Renamed from "01. The industrial Ethernet landscape"; added plain-first opener with robotic workcell, gripper, and conveyor example; added plain lead-in before Lesson 1.7 safety-circuit sentence (kept word for word); added plain I/O explanation; split long sentences | (none)
+02. EtherNet/IP: cyclic I/O and on-demand requests | Renamed from "02. EtherNet/IP and the Common Industrial Protocol"; added plain-first opener; expanded TCP/IP and UDP on first use; simplified Producer/Consumer, COS/RPI, implicit, and explicit prose and split long sentences; kept widget unchanged | [1], [2]
+02. EtherNet/IP: cyclic I/O and on-demand requests | Moved Open Systems Interconnection (OSI) seven-layer reference model sentence into `<details class="deeper">` | [1]
+03. PROFINET: real-time channels on one network | Renamed from "03. PROFINET: real-time deterministic Ethernet"; added plain-first opener; expanded RT, ASICs, and IT on first use; split long sentences across PROFINET RT, IRT, Device/Module/Channel, and 50% bandwidth reservation | [3], [4]
+04. EtherCAT: processing on the fly | Added plain-first opener; expanded microsecond (`µs`) on first use; split long sentences around master/slave hardware, distributed clocks, and propagation delay; kept figure and caption unchanged | [5], [6]
+04. EtherCAT: processing on the fly | Moved EtherType `0x88A4` frame identification sentence into `<details class="deeper">`, leaving a plain summary sentence in the main text | [6]
+05. Modbus TCP: reading and writing robot data on port 502 | Renamed from "05. Modbus TCP: industrial messaging on port 502"; added plain-first opener; expanded HMI and MBAP on first use; kept Discrete Inputs emergency-stop sentence word for word; simplified table intros and big-endian prose; split long sentences | [7], [8]
+05. Modbus TCP: reading and writing robot data on port 502 | Moved the 4-field breakdown of the 7-byte MBAP header into `<details class="deeper">` | (none)
+06. Device description files: adding new hardware to a project | Renamed from "06. Device description files in engineering software"; added plain-first opener; expanded GSDML, XML, and GSD on first use; simplified prose and split long sentences | [6], [9]
+06. Device description files: adding new hardware to a project | Moved ISO 15745 standard compliance and application integration framework details into `<details class="deeper">`, expanding ISO | [9]

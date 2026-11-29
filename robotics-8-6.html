@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "ISA/IEC 62443",
                 "demilitarized zone",
@@ -210,113 +210,123 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Industrial network security and ISA/IEC 62443</h2>
+                        <h2 class="article-section-title">01. Keeping a networked robot cell secure</h2>
+                        <p>
+                            When you connect a robot controller and a programmable logic controller (PLC) to a plant network, someone who breaks into that network could tamper with the cell. Physical guards keep people away from moving parts, but they cannot stop bad commands sent over a cable. Securing the network protects both your equipment and the people working around it.
+                        </p>
                         <p>
                             In <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a>, we introduced the cell PLC and emphasized keeping safety signals separate from regular control wiring. In <a href="robotics-5-4.html">Lesson 5.4 Making a Robot Cell Safe</a>, we explored interlocks and emergency stop buttons. Once the robot, PLC and other devices share a network, that network also has to be protected against attacks.
                         </p>
                         <p>
-                            The ISA/IEC 62443 series of standards defines requirements and processes for implementing and maintaining electronically secure industrial automation and control systems.<sup><a href="#ref-1">[1]</a></sup>
+                            Factories rely on <strong>ISA/IEC 62443</strong>, a series of standards from the International Society of Automation (ISA) and the International Electrotechnical Commission (IEC). It defines requirements and processes for implementing and maintaining electronically secure industrial automation and control systems.<sup><a href="#ref-1">[1]</a></sup> You do not need to memorize its parts, only how it divides the responsibility.
                         </p>
                         <p>
-                            A founding principle of ISA/IEC 62443 is shared responsibility among stakeholder groups including asset owners, product suppliers, integrators, and service suppliers.<sup><a href="#ref-1">[1]</a></sup> In a robot cell, the robot maker is a product supplier, the company that builds the cell is the integrator, and the plant that runs it is the asset owner.
+                            A founding principle of ISA/IEC 62443 is shared responsibility among stakeholder groups: asset owners, product suppliers, integrators, and service suppliers.<sup><a href="#ref-1">[1]</a></sup> In a robot cell, the robot maker is a product supplier. The company that builds the cell is the integrator. The plant that runs it is the asset owner.
                         </p>
-                        <p>
-                            In the ISA/IEC 62443 series, Part 3-2 specifies security risk assessment for system design while Part 3-3 specifies system security requirements and security levels.<sup><a href="#ref-1">[1]</a></sup>
-                        </p>
-                        <p>
-                            The IEC recognized the ISA/IEC 62443 series as a horizontal standard in 2021 that applies to a broad range of different industries.<sup><a href="#ref-1">[1]</a></sup>
-                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: parts and recognition of ISA/IEC 62443</summary>
+                            <p>In the ISA/IEC 62443 series, Part 3-2 specifies security risk assessment for system design, while Part 3-3 specifies system security requirements and security levels.<sup><a href="#ref-1">[1]</a></sup></p>
+                            <p>The IEC recognized the ISA/IEC 62443 series as a horizontal standard in 2021 that applies to a broad range of different industries.<sup><a href="#ref-1">[1]</a></sup></p>
+                        </details>
 
-                        <h2 class="article-section-title">02. Network segmentation: zones, conduits, and the DMZ</h2>
+                        <h2 class="article-section-title">02. Separating robot cells from office networks</h2>
                         <p>
-                            If every computer and controller in a plant sits on one flat network, an attacker who gets into one office PC can reach every machine. Defense in depth means using several layers of protection instead of relying on one.
+                            If every computer and robot controller in a plant sits on one flat network, a single breach puts the whole factory at risk. An attacker who gets into one office personal computer (PC) can reach every machine on the floor. Instead of trusting one big network, you divide it into smaller areas with checkpoints between them. That layered approach is called <strong>defense in depth</strong>: using several layers of protection instead of relying on one.
                         </p>
                         <p>
-                            Industrial defense-in-depth strategies implement zones and conduits to secure communication pathways between trusted environments.<sup><a href="#ref-2">[2]</a></sup> In simple terms, a zone is a group of devices with the same security needs, and a conduit is the controlled path that connects two zones.
+                            In simple terms, a <strong>zone</strong> is a group of devices with the same security needs. A <strong>conduit</strong> is the controlled path that connects two zones. Industrial defense-in-depth strategies implement zones and conduits to secure communication pathways between trusted environments.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Plant layouts group devices into hierarchical tiers by function. The Cell Security Zone contains Level 2 area control, Level 1 controller LANs, and Level 0 field basic input/output devices such as sensors and actuators.<sup><a href="#ref-2">[2]</a></sup> A robot cell, with its PLC, robot controller and I/O, is one such zone.
+                            Plant layouts group devices into layers by what they do. A robot cell, with its PLC, robot controller, and basic input/output (I/O) devices such as sensors and actuators, forms one zone. Keeping those devices together separates them from the rest of the plant.
                         </p>
                         <p>
-                            A demilitarized zone is a physical and logical subnet that acts as an intermediary so connected devices avoid direct exposure to untrusted networks.<sup><a href="#ref-2">[2]</a></sup> This buffer subnet, often abbreviated DMZ, sits between the industrial control network and the enterprise corporate network.
+                            Between the factory control network and the corporate network sits a buffer subnet called a <strong>demilitarized zone (DMZ)</strong>. It is a physical and logical subnet that acts as an intermediary so connected devices avoid direct exposure to untrusted networks.<sup><a href="#ref-2">[2]</a></sup> Think of it as a secure pickup counter between the plant floor and the office.
                         </p>
                         <p>
-                            With corporate-accessible components placed in a DMZ, the corporate network needs no direct communication path to the control network.<sup><a href="#ref-2">[2]</a></sup> If an enterprise accounting application requires production data, it connects only to a database or reporting server located inside the DMZ. The corporate application never touches a robot controller or safety PLC directly.
+                            You place any servers that office staff need inside the DMZ. With corporate-accessible components placed in a DMZ, the corporate network needs no direct communication path to the control network.<sup><a href="#ref-2">[2]</a></sup> Suppose an enterprise accounting application needs production data. It connects only to a database or reporting server inside the DMZ. The corporate application never touches a robot controller or safety PLC directly.
                         </p>
                         <p>
-                            Secure DMZ communication models require control zones to push data to the DMZ and enterprise users to pull data from DMZ application servers.<sup><a href="#ref-2">[2]</a></sup> For example, the cell sends its production records to a server in the DMZ. An office application then reads them from that server, so nothing in the office ever connects to the robot.
+                            Data also moves one step at a time. Secure DMZ communication models require control zones to push data to the DMZ and enterprise users to pull data from DMZ application servers.<sup><a href="#ref-2">[2]</a></sup> For example, the cell sends its production records to a server in the DMZ. An office application then reads them from that server, so nothing in the office ever connects to the robot.
                         </p>
                         <p>
-                            Remote access into industrial control systems should be routed through hardened intermediary authentication jump boxes in the DMZ using multifactor authentication.<sup><a href="#ref-2">[2]</a></sup> A jump box is a computer in the DMZ that a remote user must log in to before reaching the cell.
+                            What if a technician needs to connect from outside the plant? A <strong>jump box</strong> is a computer in the DMZ that a remote user must log in to before reaching the cell. Remote access into industrial control systems should be routed through hardened intermediary authentication jump boxes in the DMZ using multifactor authentication.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
 
                         <div data-widget="zones">
                             <p class="widget-note">The network segmentation diagram needs JavaScript. With it on, you can select zones, conduits and devices to inspect defense-in-depth communication pathways.</p>
                         </div>
 
-                        <h2 class="article-section-title">03. Managed switches and VLAN configuration</h2>
+                        <details class="deeper">
+                            <summary>For the curious: hierarchy levels inside the Cell Security Zone</summary>
+                            <p>Plant layouts group devices into hierarchical tiers by function. The Cell Security Zone contains Level 2 area control, Level 1 controller local area networks (LANs), and Level 0 field basic input/output devices such as sensors and actuators.<sup><a href="#ref-2">[2]</a></sup></p>
+                        </details>
+
+                        <h2 class="article-section-title">03. Dividing one switch into virtual networks</h2>
                         <p>
-                            A managed switch can be configured, for example to split one physical network into several logical ones. An unmanaged switch cannot.
+                            Sometimes different devices plug into the same physical Ethernet switch even though their traffic should stay apart. For example, a robot&rsquo;s motion commands and a touchscreen&rsquo;s display graphics might share one switch. A <strong>managed switch</strong> lets you configure rules to split one physical network into several logical ones. An unmanaged switch cannot do that.
                         </p>
                         <p>
-                            A virtual LAN divides physical networks into smaller logical broadcast domains that isolate traffic from other VLANs.<sup><a href="#ref-2">[2]</a></sup> For example, you can assign robot motion traffic to VLAN 20 and human-machine interface (HMI) traffic to VLAN 30. This keeps high-volume display graphics from interfering with motion control packets on the same physical switch hardware.
+                            To split that traffic, you use a <strong>virtual local area network (VLAN)</strong>. A virtual LAN divides physical networks into smaller logical broadcast domains that isolate traffic from other VLANs.<sup><a href="#ref-2">[2]</a></sup> For example, you can assign robot motion traffic to VLAN 20 and human-machine interface (HMI) traffic to VLAN 30. This keeps high-volume display graphics from interfering with motion control packets on the same switch hardware.
                         </p>
                         <p>
-                            Managed switches in industrial networks should disable Dynamic Trunking Protocol and configure switch ports as static access ports to prevent switch spoofing.<sup><a href="#ref-2">[2]</a></sup> A trunk port carries several VLANs; if a device can talk a port into becoming a trunk, it can reach VLANs it should not see.
+                            A switch port normally serves one VLAN (an <strong>access port</strong>), while a <strong>trunk port</strong> carries several VLANs between switches. If a device can talk a port into becoming a trunk, it can reach VLANs it should not see. To prevent switch spoofing, managed switches in industrial networks should disable Dynamic Trunking Protocol and configure switch ports as static access ports.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Network administrators should prune VLAN 1 from trunks and use a dedicated VLAN to keep management traffic separate from user data and protocol traffic.<sup><a href="#ref-2">[2]</a></sup>
+                            Switch management traffic needs its own lane too. Network administrators should prune (remove) VLAN 1 from trunks and use a dedicated VLAN to keep management traffic separate from user data and protocol traffic.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <div data-widget="vlan">
                             <p class="widget-note">The VLAN diagram needs JavaScript. With it on, you can see robot traffic on VLAN 20 and HMI traffic on VLAN 30 sharing one switch, and compare access ports with a trunk port.</p>
                         </div>
 
-                        <h2 class="article-section-title">04. Deterministic communication and Time-Sensitive Networking</h2>
+                        <h2 class="article-section-title">04. Giving standard Ethernet reliable timing</h2>
                         <p>
-                            <a href="robotics-8-2.html">8.2</a> showed how PROFINET IRT and EtherCAT get precise timing with their own mechanisms. Time-Sensitive Networking aims to give standard Ethernet that kind of timing. Variation in delay is called jitter.
+                            Standard office Ethernet sends packets whenever the wire is free, so urgent packets can get stuck waiting behind big files. If a robot motion packet arrives late or its delay jumps around, the arm cannot move smoothly. Variation in delay is called <strong>jitter</strong>. <a href="robotics-8-2.html">Lesson 8.2</a> showed how PROFINET IRT (Isochronous Real-Time) and EtherCAT get precise timing with their own mechanisms. <strong>Time-Sensitive Networking (TSN)</strong> aims to give standard Ethernet that kind of timing.
                         </p>
                         <p>
-                            Time-Sensitive Networking is an IEEE 802 standards family designed to provide deterministic connectivity with bounded latency, low packet delay variation, and low packet loss.<sup><a href="#ref-3">[3]</a></sup>
+                            TSN is a family of standards from the Institute of Electrical and Electronics Engineers (IEEE). It is designed to provide deterministic connectivity with bounded latency, low packet delay variation, and low packet loss.<sup><a href="#ref-3">[3]</a></sup> In plain terms, packets arrive within a known time limit, with very little jitter or loss.
                         </p>
                         <p>
-                            IEEE Std 802.1AS provides Layer 2 timing and synchronization for time-sensitive applications as a profile of IEEE 1588.<sup><a href="#ref-3">[3]</a></sup> It gives the devices on the network a shared sense of time.
+                            TSN adds four capabilities so standard Ethernet can handle factory motion traffic:
                         </p>
-                        <p>
-                            TSN includes IEEE 802.1Qbv for enhancements for scheduled traffic and IEEE 802.1Qbu for frame preemption in bridged networks.<sup><a href="#ref-3">[3]</a></sup> Scheduled traffic means time-critical frames get reserved slots; frame preemption means an urgent frame can interrupt a long, less urgent one.
-                        </p>
-                        <p>
-                            IEEE Std 802.1CB specifies frame replication and elimination for reliability across bridged networks.<sup><a href="#ref-3">[3]</a></sup> Frames are sent over two paths and the duplicate is removed, so losing one path does not lose the frame.
-                        </p>
-                        <p>
-                            IEC/IEEE 60802 defines a joint international Time-Sensitive Networking profile specifically for industrial automation.<sup><a href="#ref-3">[3]</a></sup> A profile picks which of the TSN options a device must support, so equipment from different makers works together.
-                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><span class="spec-label">Shared clock:</span> Devices synchronize their clocks so every device on the network shares a sense of time.</li>
+                            <li class="article-spec-item"><span class="spec-label">Scheduled slots and preemption:</span> Time-critical frames get reserved time slots, and an urgent frame can interrupt a long, less urgent one.</li>
+                            <li class="article-spec-item"><span class="spec-label">Backup paths:</span> Frames are sent over two paths and the duplicate is removed, so losing one path does not lose the frame.</li>
+                            <li class="article-spec-item"><span class="spec-label">Industrial profile:</span> A profile picks which TSN options a device must support, so equipment from different makers works together.</li>
+                        </ul>
+                        <details class="deeper">
+                            <summary>For the curious: IEEE and IEC standards inside TSN</summary>
+                            <p>Time-Sensitive Networking sits in the IEEE 802 standards family. IEEE Std 802.1AS provides Layer 2 timing and synchronization for time-sensitive applications as a profile of IEEE 1588.<sup><a href="#ref-3">[3]</a></sup></p>
+                            <p>TSN includes IEEE 802.1Qbv for enhancements for scheduled traffic and IEEE 802.1Qbu for frame preemption in bridged networks.<sup><a href="#ref-3">[3]</a></sup> IEEE Std 802.1CB specifies frame replication and elimination for reliability across bridged networks.<sup><a href="#ref-3">[3]</a></sup></p>
+                            <p>IEC/IEEE 60802 defines a joint international Time-Sensitive Networking profile specifically for industrial automation.<sup><a href="#ref-3">[3]</a></sup></p>
+                        </details>
 
-                        <h2 class="article-section-title">05. Network diagnostics and Wireshark packet analysis</h2>
+                        <h2 class="article-section-title">05. Troubleshooting network traffic with Wireshark</h2>
                         <p>
-                            When an industrial network has communication failures, dropped packets or unexpected register values, technicians need tools that inspect traffic directly on the wire. Wireshark is a packet analyzer: it records network traffic and decodes each protocol layer.
+                            When an industrial network drops packets, loses connections, or shows unexpected register values, guessing wastes time. Technicians need tools that inspect traffic directly on the wire. <strong>Wireshark</strong> is a packet analyzer: it records network traffic and decodes each protocol layer so you can read what actually moved.
                         </p>
                         <p>
-                            Loopback traffic can be captured on Linux and macOS, but on Windows only with Npcap, which adds an adapter for loopback traffic capture.<sup><a href="#ref-4">[4]</a></sup> The 8.3 lab sends its traffic to <code>127.0.0.1</code>, the computer itself, so it never reaches a real network card and must be captured on the loopback interface.
+                            The <a href="robotics-8-3.html">Lesson 8.3</a> lab sends its traffic to <code>127.0.0.1</code>, which is the computer itself. That traffic never reaches a real network card, so you must capture it on the computer&rsquo;s <strong>loopback</strong> interface. Loopback traffic can be captured on Linux and macOS, but on Windows only with Npcap, which adds an adapter for loopback traffic capture.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            Wireshark picks a decoder (a dissector) mostly from the port number. Modbus TCP normally uses port 502, but the 8.3 lab server uses port 5020, so Wireshark shows its packets as plain TCP. Wireshark's Decode As, opened from the Analyze menu, overrides Wireshark's choice of dissector, for example for traffic on a non-standard port.<sup><a href="#ref-5">[5]</a></sup> Here it tells Wireshark to read the raw TCP data on port 5020 as Modbus TCP frames.
+                            Wireshark picks a decoder (a <strong>dissector</strong>) mostly from the port number. Modbus over Transmission Control Protocol (TCP) normally uses port 502. Because the 8.3 lab server uses port 5020, Wireshark shows its packets as plain TCP. Wireshark&rsquo;s <strong>Decode As</strong>, opened from the Analyze menu, overrides Wireshark&rsquo;s choice of dissector, for example for traffic on a non-standard port.<sup><a href="#ref-5">[5]</a></sup> Here it tells Wireshark to read the raw TCP data on port 5020 as Modbus TCP frames.
                         </p>
                         <p>
-                            Capturing traffic on an active network can produce thousands of packets in a few seconds. To find specific transactions, technicians apply display filters. Wireshark display filters check for protocol presence or field values and can be combined with logical operators into complex expressions.<sup><a href="#ref-6">[6]</a></sup>
+                            Capturing traffic on an active network can produce thousands of packets in a few seconds. To find specific transactions, you apply <strong>display filters</strong>. Wireshark display filters check for protocol presence or field values and can be combined with logical operators into complex expressions.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            In Wireshark, the Modbus/TCP display filter protocol name is mbtcp, which defines fields including Transaction Identifier, Protocol Identifier, and Length.<sup><a href="#ref-7">[7]</a></sup> Typing <code>mbtcp</code> into the filter bar restricts the packet list to Modbus TCP frames. Technicians can also filter by header values, such as matching a specific transaction identifier.
+                            In Wireshark, the Modbus/TCP display filter protocol name is <code>mbtcp</code>, which defines fields including Transaction Identifier, Protocol Identifier, and Length.<sup><a href="#ref-7">[7]</a></sup> Typing <code>mbtcp</code> into the filter bar restricts the packet list to Modbus TCP frames. You can also filter by header values, such as matching a specific transaction identifier.
                         </p>
                         <p>
-                            In Wireshark, the Modbus dissector uses the protocol field name modbus, providing fields such as Function Code, Exception Code, and response time.<sup><a href="#ref-8">[8]</a></sup> These protocol fields allow targeted troubleshooting. For example, entering <code>modbus.func_code == 16</code> filters for write-multiple-registers requests and responses, while <code>modbus.exception_code</code> isolates error responses returned by a controller.
+                            In Wireshark, the Modbus dissector uses the protocol field name <code>modbus</code>, providing fields such as Function Code, Exception Code, and response time.<sup><a href="#ref-8">[8]</a></sup> These fields allow targeted troubleshooting. For example, entering <code>modbus.func_code == 16</code> filters for write-multiple-registers requests and responses. Typing <code>modbus.exception_code</code> isolates error responses returned by a controller.
                         </p>
 
                         <h2 class="article-section-title">06. Lab: Watching Modbus traffic on the wire</h2>
                         <p>
-                            In <a href="robotics-8-3.html">Lesson 8.3 Lab: Connecting a Robot to a PLC</a>, you wrote and read registers on a stand-in Modbus server with <code>pymodbus</code>. In this lab, you will run the same server and client scripts while Wireshark captures the exchange, then inspect the protocol frames.
+                            Seeing your own script&rsquo;s packets on the wire makes the protocol concrete. In <a href="robotics-8-3.html">Lesson 8.3 Lab: Connecting a Robot to a PLC</a>, you wrote and read registers on a stand-in Modbus server with <code>pymodbus</code>. In this lab, you will run the same server and client scripts while Wireshark captures the exchange, then inspect the protocol frames.
                         </p>
                         <p>
-                            Modbus TCP messages include a 7-byte MBAP header and transmit over TCP on registered port 502.<sup><a href="#ref-9">[9]</a></sup> The MBAP header contains four fields. These are the Transaction Identifier (2 bytes), the Protocol Identifier (2 bytes, set to 0 for Modbus), the Length field (2 bytes indicating remaining bytes), and the Unit Identifier (1 byte). Because the test server runs on port 5020 rather than the registered port 502, you will configure Wireshark to decode that port.
+                            Modbus TCP messages include a 7-byte Modbus Application Protocol (MBAP) header and transmit over TCP on registered port 502.<sup><a href="#ref-9">[9]</a></sup> The MBAP header contains four fields: Transaction Identifier (2 bytes), Protocol Identifier (2 bytes, set to 0 for Modbus), Length (2 bytes indicating remaining bytes), and Unit Identifier (1 byte). Because the test server runs on port 5020 rather than the registered port 502, you will configure Wireshark to decode that port.
                         </p>
                         <p>
                             Follow these six steps to capture and analyze the transaction:
@@ -331,7 +341,7 @@
                                 <pre class="article-code"><code>python client.py</code></pre>
                                 The script connects to <code>127.0.0.1:5020</code>, writes register 128, writes registers 129 and 130, reads back registers 128 through 130, and prints <code>Registers 128-130: [1, 250, 7]</code> before closing the socket.
                             </li>
-                            <li><span class="spec-label">Stop capture and configure protocol decoding:</span> In Wireshark, click the red square icon on the toolbar to stop capturing packets. Locate a packet sent to or from port 5020. Because port 5020 is not the registered Modbus port, Wireshark initially displays these frames as generic TCP packets. Select a packet on port 5020, click the <strong>Analyze</strong> menu at the top of the window, and choose <strong>Decode As...</strong>. In the dialog that appears, click the <strong>+</strong> button to add a rule, ensure the field is set to <code>TCP port</code> with value <code>5020</code>, change the current protocol column to <strong>Modbus/TCP</strong>, and click <strong>OK</strong>. Wireshark immediately re-dissects all packets on port 5020 as Modbus frames.</li>
+                            <li><span class="spec-label">Stop capture and configure protocol decoding:</span> In Wireshark, click the red square icon on the toolbar to stop capturing packets. Locate a packet sent to or from port 5020. Because port 5020 is not the registered Modbus port, Wireshark initially displays these frames as generic TCP packets. Select a packet on port 5020, click the <strong>Analyze</strong> menu at the top of the window, and choose <strong>Decode As...</strong>. In the dialog that appears, click the <strong>+</strong> button to add a rule. Set the field to <code>TCP port</code> and the value to <code>5020</code>, change the current protocol column to <strong>Modbus/TCP</strong>, and click <strong>OK</strong>. Wireshark immediately re-dissects all packets on port 5020 as Modbus frames.</li>
                             <li><span class="spec-label">Filter for write-multiple transactions:</span> The Modbus server responds to function code 0x06 to write a single register and 0x10 to write multiple registers.<sup><a href="#ref-10">[10]</a></sup> Function code 0x10 in hexadecimal equals 16 in decimal. In the Wireshark display filter bar, enter the filter expression:
                                 <pre class="article-code"><code>mbtcp && modbus.func_code == 16</code></pre>
                                 Press Enter to apply the filter. The packet list now shows only the write-multiple request sent by the client and the acknowledgment response returned by the server.
@@ -424,10 +434,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

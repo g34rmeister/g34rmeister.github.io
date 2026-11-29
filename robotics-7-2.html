@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT11M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "backlighting",
                 "darkfield illumination",
@@ -210,83 +210,101 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Why illumination comes first in machine vision</h2>
+                        <h2 class="article-section-title">01. Why lighting comes first</h2>
                         <p>
-                            In <a href="robotics-7-1.html">7.1 Industrial Cameras and Optics</a>, we studied camera sensors, pixel pitch, shutter mechanisms, and lenses. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, we examined how robots use vision data to compute physical grasping offsets. When a robot cell has contrast or measurement errors, a common beginner mistake is to assume that the camera resolution is too low or that the image processing must be made more complex. In the factory, machine vision begins with illumination.
+                            Suppose a vision camera on a conveyor belt cannot tell a dark part from the belt, or misses the part&rsquo;s real edge. Many beginners assume they need a sharper camera or smarter software. In the factory, however, machine vision starts with good lighting. Before you upgrade a lens or rewrite code, fix the light on the part.
                         </p>
                         <p>
-                            A machine vision camera cannot inspect features it cannot see. Desired image quality can typically be achieved by improving system illumination rather than investing in higher resolution detectors or lenses.<sup><a href="#ref-1">[1]</a></sup> For example, an expensive high-resolution camera paired with a precision lens will still produce unusable results if improper lighting creates harsh glare or deep shadows. In contrast, an inexpensive sensor under well-arranged lighting gives clean, consistent images that simple, fast algorithms can process reliably.
+                            In <a href="robotics-7-1.html">7.1 Industrial Cameras and Optics</a>, you learned about camera sensors, pixel pitch, shutter mechanisms, and lenses. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots use vision data to calculate physical grasping offsets. All of that depends on what the camera can actually see.
                         </p>
                         <p>
-                            Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-1">[1]</a></sup> For example, when light intensity varies across a conveyor belt, an intensity threshold that isolates a dark component on one side may fail on the other.
+                            A machine vision camera cannot inspect features it cannot see. You can typically achieve your desired image quality by improving system illumination rather than investing in higher-resolution detectors or lenses.<sup><a href="#ref-1">[1]</a></sup> Even an expensive high-resolution camera paired with a precision lens produces unusable results if improper lighting causes harsh glare or deep shadows. By contrast, an inexpensive sensor under well-arranged lighting captures clean, consistent images that simple, fast algorithms can process reliably.
                         </p>
                         <p>
-                            Improper lighting geometry also corrupts physical measurements. Shadowing caused by improper lighting can create false edge calculations that degrade measurement accuracy.<sup><a href="#ref-1">[1]</a></sup> For example, an overhead light source might cast an asymmetric shadow along the edge of a machined part. An edge filter can then register the shadow boundary instead of the physical edge. In pick-and-place, this false edge can shift grasping coordinates and cause gripper collisions.
+                            Uneven light across a scene also hurts software checks. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-1">[1]</a></sup> For example, suppose light intensity varies across a conveyor belt. An intensity threshold that isolates a dark component on one side of the belt may fail on the other side.
                         </p>
                         <p>
-                            To specify lighting precisely, engineers use photometric units. Optical illuminance in machine vision is specified in footcandles or lux, where one lux equals 0.0929 footcandles.<sup><a href="#ref-1">[1]</a></sup> Specifying illuminance ensures that illumination levels remain repeatable across multiple production lines and shifts.
+                            Lighting geometry also matters for accuracy. Shadowing caused by improper lighting can create false edge calculations that degrade measurement accuracy.<sup><a href="#ref-1">[1]</a></sup> For example, an overhead light might cast an uneven shadow along the edge of a machined part. An edge filter can register that shadow boundary instead of the physical edge. In pick-and-place work, this false edge shifts grasping coordinates and can cause gripper collisions.
                         </p>
                         <p>
-                            Industrial LED illumination typically achieves an operating lifespan near 50,000 hours compared to approximately 1,000 hours for incandescent bulbs.<sup><a href="#ref-2">[2]</a></sup> Operating continuously for 50,000 hours translates to over five years of uninterrupted multi-shift operation.
+                            Most factory vision systems use light-emitting diode (LED) lighting because it lasts a long time. Industrial LED illumination typically achieves an operating lifespan near 50,000 hours, compared to approximately 1,000 hours for incandescent bulbs.<sup><a href="#ref-2">[2]</a></sup> Running continuously for 50,000 hours translates to over five years of uninterrupted multi-shift operation.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: measuring light levels in lux and footcandles</summary>
+                            <p>
+                                To specify lighting precisely across multiple production lines and shifts, engineers use photometric units. Optical illuminance in machine vision is specified in footcandles or lux, where one lux equals 0.0929 footcandles.<sup><a href="#ref-1">[1]</a></sup> Specifying illuminance ensures illumination levels stay repeatable.
+                            </p>
+                        </details>
+
+                        <h2 class="article-section-title">02. Backlighting: turning parts into sharp silhouettes</h2>
+                        <p>
+                            Sometimes you only need a part&rsquo;s outer shape, such as the width of a stamped sheet metal part or the fill level inside a glass vial. Putting the light behind the part is the most reliable way to make that outline stand out. Your camera sees a crisp black silhouette against a bright white background.
+                        </p>
+                        <p>
+                            Backlighting works best when you need to check external boundaries, measure dimensions, or locate parts for flat, two-dimensional (2D) robotic picking. In a backlight setup, you position the light source behind the object so it shines toward the camera lens.
+                        </p>
+                        <p>
+                            Placing an object over a backlight lets the vision system observe it in high contrast as a dark (opaque) silhouette.<sup><a href="#ref-3">[3]</a></sup> Light from the panel passes straight around the object into the camera, so the background appears near saturation (pure white). The opaque object blocks all light transmission and shows up as a deep black profile.
+                        </p>
+                        <p>
+                            Backlighting comes with a clear trade-off. While backlighting maximizes edge detection contrast, it intentionally eliminates internal surface details.<sup><a href="#ref-1">[1]</a></sup> Because the front face receives no direct light, surface engraving, stamped serial numbers, barcode labels, and surface scratches all fall into uniform shadow.
+                        </p>
+                        <p>
+                            Typical backlight jobs include dimensional gauging of stamped sheet metal parts and measuring hole diameters. Factories also scatter parts on backlight tables for 2D robotic sorting (see <a href="robotics-2-8.html">2.8</a>). With clear glass vials or plastic bottles, backlighting also lets cameras inspect fill levels and fluid presence.
                         </p>
 
-                        <h2 class="article-section-title">02. Backlighting: silhouetting and edge contrast</h2>
+                        <h2 class="article-section-title">03. Front lighting: ring, glancing, and darkfield</h2>
                         <p>
-                            When an inspection task requires checking external boundaries, measuring dimensions, or locating parts for 2D robotic picking, the most reliable technique is backlighting. In a backlight setup, the light source is positioned behind the object, shining toward the camera lens.
+                            Backlighting hides everything on the front of a part, so it cannot read a character code or spot a scratch. To inspect features on the front face of an opaque object, you must direct light from the front. The angle at which light strikes the surface determines how textures, edges, and flaws appear.
                         </p>
                         <p>
-                            Placing an object of interest over a backlight allows the vision system to observe it in high contrast as an opaque silhouette.<sup><a href="#ref-3">[3]</a></sup> Light from the panel passes straight around the object into the camera, so the background appears near saturation (pure white). The opaque object blocks all transmission and appears as a deep black profile.
+                            You use front lighting when you need to read character codes, verify component placement, or inspect surface finish. Three common front-lighting setups cover most factory tasks.
                         </p>
                         <p>
-                            Backlighting has a trade-off. While backlighting maximizes edge detection contrast, it intentionally eliminates internal surface details.<sup><a href="#ref-1">[1]</a></sup> The front face of an opaque part receives no direct light. Features such as surface engraving, stamped serial numbers, barcode labels, and surface scratches are therefore cast into uniform shadow.
+                            One common device is the <strong>ring light</strong>. A ring light mounts directly to the camera lens to provide uniform, shadow-reducing illumination over short working distances.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Typical backlight jobs include dimensional gauging of stamped sheet metal parts, measuring hole diameters, and detecting parts scattered on backlight tables for 2D robotic sorting (see <a href="robotics-2-8.html">2.8</a>). With clear glass vials or plastic bottles, backlighting is also used to inspect fill levels and fluid presence.
+                            However, ring lights struggle on shiny surfaces. Ring lights can cause circular glare patterns on reflective parts and only perform effectively across relatively short working distances.<sup><a href="#ref-1">[1]</a></sup> On polished metals, glossy plastics, or solder pads, the LEDs create a bright ring of mirror-like (specular) reflections that saturates sensor pixels and hides features underneath.
+                        </p>
+                        <p>
+                            To inspect surface texture or shallow engravings, engineers use <strong>directional glancing illumination</strong>. Glancing illumination applies point-source light at a sharp angle of incidence to reveal surface topography and texture.<sup><a href="#ref-1">[1]</a></sup> Because the light arrives at a low, grazing angle nearly parallel to the surface, small raised ridges, stamped letters and numbers (alphanumeric characters), laser etchings, and surface cracks cast distinct, elongated shadows. Those shadows turn small height differences into high-contrast edges.
+                        </p>
+                        <p>
+                            A specialized setup for spotting surface flaws is <strong>darkfield illumination</strong>. In a darkfield setup, light hits a flat, shiny surface at such a low angle that its mirror-like reflection bounces away from the lens. As a result, a smooth, defect-free surface reflects no light into the camera and appears completely black.
+                        </p>
+                        <p>
+                            Darkfield lighting produces high contrast for surface flaws by highlighting scratches, cracks, and bubbles in clear materials.<sup><a href="#ref-1">[1]</a></sup> Any scratch, dust particle, fracture, or internal bubble refracts or scatters those shallow light rays upward into the camera lens opening (aperture). The flaw appears as a bright line or spot on a black background, which edge detection and blob analysis can pick out easily.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: how darkfield light interacts with clear materials</summary>
+                            <p>
+                                More formally, darkfield illumination introduces light at shallow angles so that light enters translucent objects perpendicular to the lens axis or scatters off surface flaws.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                        </details>
+
+                        <h2 class="article-section-title">04. Diffuse dome lights for curved, shiny parts</h2>
+                        <p>
+                            Curved, highly reflective objects are hard for a camera to inspect. Consider machined metal cylinders, chrome ball bearings, or solder joints on circuit boards. Their shiny surfaces face many directions at once.
+                        </p>
+                        <p>
+                            When directional or ring lights strike curved reflective surfaces, the part acts like a curved mirror. It bounces small, saturated hot spots into the lens and leaves the rest of the part dark.
+                        </p>
+                        <p>
+                            To solve this problem, vision engineers use <strong>diffuse dome lights</strong>. Diffuse dome lights project scattered light from all directions (omnidirectional scattered light) to evenly illuminate curved specular objects like circuit boards and polished components.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <p>
+                            The dome creates an optical environment much like an overcast sky. Uniform diffuse illumination from a dome light eliminates harsh shadows and mirror-like glare (specular highlights) on complex reflective surfaces.<sup><a href="#ref-4">[4]</a></sup> Because light rays hit the object from every angle, every point on a curved shiny surface reflects uniform brightness into the camera aperture. With hot spots and deep shadows gone, vision systems can read printed labels, inspect solder fillets, and catch subtle dimensional flaws across complex, curved metal assemblies.
                         </p>
 
-                        <h2 class="article-section-title">03. Directional, glancing, and darkfield illumination</h2>
+                        <h2 class="article-section-title">05. Coaxial lighting: shining light straight down the lens</h2>
                         <p>
-                            Some jobs inspect features on the front face of an opaque object, such as reading character codes, verifying component placement, or inspecting surface finish. For these, light must be directed from the front. The angle at which light strikes the surface determines how textures, edges, and flaws appear.
+                            Flat, mirror-like (specular) surfaces—such as silicon wafers, polished glass plates, mirrored metal dies, and semiconductor chips—also fail under angled front lighting. If light strikes a flat mirror from the side, it bounces away from the camera instead of into the lens. To light flat reflective parts evenly, light must travel perpendicular to the surface along the camera&rsquo;s viewing axis.
                         </p>
                         <p>
-                            One of the most common front lighting devices is the ring light. A ring light mounts directly to the camera lens to provide uniform, shadow-reducing illumination over short working distances.<sup><a href="#ref-1">[1]</a></sup>
+                            <strong>Coaxial illumination</strong> uses a beamsplitter to project diffuse light along the same optical axis as the camera lens.<sup><a href="#ref-1">[1]</a></sup> A beamsplitter is a semi-transparent mirror placed in front of the lens. An external light shines horizontally into the beamsplitter, which reflects part of the light downward along the optical axis onto the object. Light bouncing back off the object passes upward through the beamsplitter and into the camera sensor.
                         </p>
                         <p>
-                            Ring lights struggle with shiny surfaces. Ring lights can cause circular glare patterns on reflective parts and only perform effectively across relatively short working distances.<sup><a href="#ref-1">[1]</a></sup> On polished metals, glossy plastics, or solder pads, the LEDs produce a bright ring of specular reflections that saturates sensor pixels and obscures underlying features.
-                        </p>
-                        <p>
-                            To inspect surface texture or shallow engravings, engineers use directional glancing illumination. Glancing illumination applies point-source light at a sharp angle of incidence to reveal surface topography and texture.<sup><a href="#ref-1">[1]</a></sup> When light arrives at a low, grazing angle nearly parallel to the part surface, small raised ridges, stamped alphanumeric characters, laser etchings, or surface cracks cast distinct, elongated shadows. These shadows turn small height differences into high-contrast edges in the image.
-                        </p>
-                        <p>
-                            A specialized geometry for surface flaw detection is darkfield illumination. Darkfield illumination introduces light at shallow angles so that light enters translucent objects perpendicular to the lens axis or scatters off surface flaws.<sup><a href="#ref-1">[1]</a></sup> In a darkfield configuration, light strikes a flat, shiny surface at such a low angle that its mirror-like reflection bounces away from the lens. As a result, a smooth, defect-free surface reflects no light into the camera and appears completely black.
-                        </p>
-                        <p>
-                            Darkfield lighting produces high contrast for surface flaws by highlighting scratches, cracks, and bubbles in clear materials.<sup><a href="#ref-1">[1]</a></sup> Any scratch, dust particle, fracture, or internal bubble refracts or scatters the shallow incident light rays upward into the camera aperture. The flaw appears as a bright line or spot on a black background, which edge detection and blob analysis can pick out easily.
-                        </p>
-
-                        <h2 class="article-section-title">04. Diffuse dome lights for curved specular objects</h2>
-                        <p>
-                            Curved, highly reflective objects are hard to inspect. For example, machined metal cylinders, chrome ball bearings, and solder joints on circuit boards all have shiny surfaces that face many directions.
-                        </p>
-                        <p>
-                            When directional or ring lights strike curved reflective surfaces, the surface acts like a curved mirror. It reflects the light source as small, saturated hot spots and leaves the rest of the part dark.
-                        </p>
-                        <p>
-                            To solve this problem, vision engineers use diffuse dome lights. Diffuse dome lights project omnidirectional scattered light to evenly illuminate curved specular objects like circuit boards and polished components.<sup><a href="#ref-4">[4]</a></sup>
-                        </p>
-                        <p>
-                            The resulting optical environment acts like an overcast sky. Uniform diffuse illumination from a dome light eliminates harsh shadows and specular highlights on complex reflective surfaces.<sup><a href="#ref-4">[4]</a></sup> Because light rays strike the object from every possible angle, every point on a curved specular surface reflects light into the camera aperture with uniform intensity. Specular highlights and deep shadows disappear, allowing vision systems to read printed labels, inspect solder fillets, and detect subtle dimensional flaws across complex, curved metal assemblies.
-                        </p>
-
-                        <h2 class="article-section-title">05. Coaxial and in-line illumination</h2>
-                        <p>
-                            Flat specular surfaces—such as silicon wafers, polished glass plates, mirrored metal dies, and semiconductor chips—cannot be illuminated effectively with angled front lighting.
-                        </p>
-                        <p>
-                            To illuminate flat reflective surfaces, light must travel perpendicular to the surface along the camera's viewing axis. Coaxial illumination uses a beamsplitter to project diffuse light along the same optical axis as the camera lens.<sup><a href="#ref-1">[1]</a></sup> A beamsplitter is a semi-transparent mirror placed in front of the lens. An external light source projects light horizontally into the beamsplitter, which reflects a portion of the light downward along the optical axis to illuminate the object perpendicularly. Light reflecting from the object passes back upward through the beamsplitter and into the camera sensor.
-                        </p>
-                        <p>
-                            This on-axis geometry creates brightfield illumination across flat reflective objects. Coaxial illumination provides diffuse on-axis lighting that greatly reduces shadowing and glare on flat reflective objects.<sup><a href="#ref-1">[1]</a></sup> Specular flat surfaces reflect light directly back through the beamsplitter into the sensor, appearing bright and uniform. Conversely, engraved markings, stamped pits, edge bevels, or surface scratches scatter light away from the optical axis, appearing as dark, high-contrast features against the bright background.
+                            This on-axis geometry creates brightfield illumination across flat reflective objects. Coaxial illumination provides diffuse on-axis lighting that greatly reduces shadowing and glare on flat reflective objects.<sup><a href="#ref-1">[1]</a></sup> Flat shiny areas reflect light directly back through the beamsplitter into the sensor, appearing bright and uniform. By contrast, engraved markings, stamped pits, edge bevels, or surface scratches scatter light away from the optical axis and appear as dark, high-contrast features against the bright background.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 456" role="img" aria-label="Five side-view sketches of machine vision lighting: backlight behind the part, glancing light at a grazing angle, darkfield light at low angles whose reflection misses the lens, a diffuse dome lighting from every angle, and coaxial light sent along the camera axis by a beamsplitter" xmlns="http://www.w3.org/2000/svg">
@@ -295,57 +313,66 @@
                             <figcaption>Side-view sketches of machine vision lighting geometries: backlight, directional glancing, darkfield, diffuse dome, and coaxial illumination with a beamsplitter.<sup><a href="#ref-1">[1]</a></sup></figcaption>
                         </figure>
                         <p>
-                            In high-precision applications, lighting is integrated directly into the lens itself. In-line illumination incorporates lighting into the lens optical train using a beamsplitter to fold the illumination path onto the imaging path.<sup><a href="#ref-5">[5]</a></sup>
+                            For very high-precision jobs, the beamsplitter sits inside the lens itself. <strong>In-line illumination</strong> builds lighting into the lens optical train using a beamsplitter to fold the lighting path onto the imaging path.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            In-line illumination is especially important with telecentric optics. In telecentric lenses, in-line illumination is the only method to achieve reflected brightfield illumination across the entire field of view.<sup><a href="#ref-5">[5]</a></sup>
+                            This built-in design works well on mirror-like and semi-shiny (specular and semi-specular) parts such as semiconductor wafers and charge-coupled devices (CCDs).<sup><a href="#ref-5">[5]</a></sup> Microscopic wire bonds, metallic interconnect traces, and silicon wafer defects stand out with sharp, uniform contrast.
                         </p>
                         <p>
-                            Consequently, in-line illumination is ideal for inspecting specular and semi-specular objects such as semiconductor wafers and CCDs.<sup><a href="#ref-5">[5]</a></sup> For example, microscopic wire bonds, metallic interconnect traces, and silicon wafer defects stand out with sharp, uniform contrast.
+                            Using a beamsplitter comes with a cost, however. Placing a beamsplitter in the optical path adds stray light that creates an image haze and keeps black regions from looking truly black.<sup><a href="#ref-5">[5]</a></sup> Internal reflections from the beamsplitter reach the sensor without touching the part. That extra light lowers overall dynamic range and washes out faint details in low-signal or dull (diffuse) scenes.
                         </p>
-                        <p>
-                            The beamsplitter has a cost. Placing a beamsplitter in the optical path introduces stray light that creates an image haze and prevents black object regions from appearing truly black.<sup><a href="#ref-5">[5]</a></sup> Internal reflections from the beamsplitter reach the sensor without having interacted with the object, reducing overall dynamic range and washing out faint details in low-signal or diffuse applications.
-                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: why telecentric lenses rely on in-line lighting</summary>
+                            <p>
+                                In-line illumination is especially important with telecentric optics. In telecentric lenses, in-line illumination is the only method to achieve reflected brightfield illumination across the entire field of view.<sup><a href="#ref-5">[5]</a></sup>
+                            </p>
+                        </details>
 
                             <div data-widget="lighting-angles">
                                 <p class="widget-note">The lighting angles simulator needs JavaScript. With it on, you can switch between backlight, ring light, glancing, darkfield, diffuse dome, and coaxial illumination to see light paths and what the camera sees.</p>
                             </div>
 
-                        <h2 class="article-section-title">06. Optical filters, wavelength selection, and cross-polarization</h2>
+                        <h2 class="article-section-title">06. Filters, colored light, and blocking glare</h2>
                         <p>
-                            Overhead factory lighting and sunlight from skylights can create fluctuating illumination and color shifts. Optical filters allow machine vision systems to reject ambient interference and isolate target features.
+                            Overhead factory lighting and sunlight from skylights change brightness and shift colors during the day. Those shifts can confuse a vision camera. You can reject unwanted room light and isolate target features by adding optical filters.
                         </p>
                         <p>
-                            One common type of optical filter is colored glass. Colored glass filters are manufactured by doping glass materials with elements that selectively modify absorption and transmission spectra.<sup><a href="#ref-6">[6]</a></sup>
+                            One common technique pairs colored filters with single-color (monochromatic) lighting to boost contrast using color theory. To make a feature look bright in a black-and-white (monochrome) image, light it with its own color and add a matching filter. To make a feature look dark, light it with the color on the opposite side of the color wheel. For example, suppose you light green pills and red pills with green light. The green pills reflect strongly and look bright, while the red pills absorb the light and look dark, giving strong contrast on a monochrome camera.
                         </p>
                         <p>
-                            Colored filters are used with monochromatic lighting to maximize contrast, based on color theory. For example, to make a feature appear bright in a monochrome image, engineers illuminate it with light of its own color and use a matching filter. To make a feature appear dark, engineers light it with the color on the opposite side of the color wheel. Illuminating green pills and red pills with green light makes the green pills reflect strongly while the red pills absorb the light, creating strong contrast on a monochrome camera.
+                            Filters also block light that human eyes cannot see. Silicon camera sensors respond to wavelengths up to approximately one micrometer, so infrared cut-off filters are needed to block unwanted ambient infrared.<sup><a href="#ref-6">[6]</a></sup> Even though you cannot see near-infrared light, silicon sensors still respond to it.
                         </p>
                         <p>
-                            Filters are also needed because solid-state sensors respond to a broad range of wavelengths. Machine vision silicon camera sensors respond to wavelengths up to approximately one micrometer, making infrared cut-off filters necessary to block unwanted ambient infrared.<sup><a href="#ref-6">[6]</a></sup> Human eyes cannot see near-infrared light, but the silicon sensors in machine vision cameras still respond to it.
+                            To cut intense glare from semi-shiny (semi-specular) parts without moving the light, engineers use polarization. <strong>Cross-polarization</strong> puts a polarizer on the light source and an analyzer on the camera lens oriented at 90 degrees for maximum rejection of unwanted glare.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Interference filters use thin dielectric layers to pass a narrow band of wavelengths, but they have an angle-dependent artifact. Increasing the angle of incidence increases the optical path length through the dielectric layers. This shifts transmission toward shorter wavelengths in an effect known as blue shift.<sup><a href="#ref-6">[6]</a></sup> For example, suppose an interference filter is attached to a wide-angle lens. Light at the edges of the field arrives at steep angles, which can shift the filter passband and create uneven illumination across the field.
+                            Here is how the two filters work together. The polarizer on the light source sends out light aligned in one direction (linearly polarized). Direct mirror-like reflections off a shiny surface keep that polarization direction, so the analyzer rotated 90 degrees on the lens absorbs them. In contrast, light that penetrates the surface and scatters diffusely becomes depolarized. Part of that scattered light passes through the analyzer to form a clear, glare-free image.
                         </p>
-                        <p>
-                            To remove intense glare from semi-specular parts without changing lighting geometry, engineers use polarization. Cross-polarization uses a polarizer on the illumination source and an analyzer on the camera lens oriented at 90 degrees to achieve maximum rejection of unwanted glare.<sup><a href="#ref-6">[6]</a></sup> The polarizer on the light source transmits light linearly polarized in one orientation. When this polarized light strikes a shiny surface, direct specular reflections keep their polarization orientation. They are absorbed by the analyzer filter on the lens, which is rotated 90 degrees. In contrast, light that penetrates the part surface and scatters diffusely is depolarized, allowing a portion of it to pass through the analyzer to form a clear, glare-free image.
-                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: colored glass filters and blue shift in interference filters</summary>
+                            <p>
+                                Colored glass filters are manufactured by doping glass materials with elements that selectively modify absorption and transmission spectra.<sup><a href="#ref-6">[6]</a></sup>
+                            </p>
+                            <p>
+                                Interference filters use thin dielectric layers to pass a narrow band of wavelengths, but they have an angle-dependent artifact. Increasing the angle of incidence increases the optical path length through the dielectric layers. That shifts transmission toward shorter wavelengths in an effect known as <strong>blue shift</strong>.<sup><a href="#ref-6">[6]</a></sup> For example, suppose you attach an interference filter to a wide-angle lens. Light at the edges of the field arrives at steep angles, which can shift the filter passband and create uneven illumination across the field.
+                            </p>
+                        </details>
 
-                        <h2 class="article-section-title">07. Strobing, overdriving, and timing control</h2>
+                        <h2 class="article-section-title">07. Flashing the light (strobing) to freeze motion</h2>
                         <p>
-                            LEDs that stay on continuously run hot, and heat speeds up their aging and dimming.
+                            Imagine parts moving quickly past your camera on a conveyor belt. If the LEDs stay on continuously, they run hot, and heat speeds up aging and dimming. Instead, factories flash the light in short bursts—called <strong>strobe mode</strong>—timed to the exact moment the camera takes a picture.
                         </p>
                         <p>
-                            To avoid this, industrial lighting is run in pulsed strobe mode. Operating machine vision lights in strobe mode generates less heat in the LEDs and slows down the aging process to increase operating life expectancy.<sup><a href="#ref-7">[7]</a></sup> Instead of staying on all the time, the light pulses on only while the camera is exposing. Because it is off for the rest of the cycle, the average power is much lower and the LEDs stay cooler.
+                            Running machine vision lights in strobe mode generates less heat in the LEDs and slows down aging to increase operating life expectancy.<sup><a href="#ref-7">[7]</a></sup> Instead of staying on all the time, the light pulses on only while the camera is exposing. Because it stays off for the rest of the cycle, average power is much lower and the LEDs stay cooler.
                         </p>
                         <p>
-                            Strobing also lets the lighting controller exceed the LEDs' continuous electrical ratings. Operating illumination in strobe mode allows overdriving LED lights up to 500 percent of nominal current rating to increase flash brightness.<sup><a href="#ref-7">[7]</a></sup> Because the current flows only for the short pulse, the LED can take up to five times its continuous rated current without overheating.
+                            Strobing also lets the lighting controller push past the LEDs&rsquo; continuous electrical limits. Operating illumination in strobe mode allows overdriving LED lights up to 500 percent of nominal current rating to increase flash brightness.<sup><a href="#ref-7">[7]</a></sup> Because current flows only during the short pulse, the LED can take up to five times its continuous rated current without overheating.
                         </p>
                         <p>
-                            The brighter flash lets the camera use a shorter exposure, and a short exposure freezes parts moving on a conveyor without stopping the belt.
+                            That brighter flash lets the camera use a shorter exposure. A short exposure freezes parts moving on a conveyor without stopping the belt.
                         </p>
                         <p>
-                            Strobing also helps cameras with rolling shutters. As discussed in <a href="robotics-7-1.html">7.1</a>, rolling shutters expose sensor rows sequentially, creating geometric distortion when imaging moving objects. Using flash lighting is recommended on rolling shutter cameras to prevent the rolling shutter distortion effect.<sup><a href="#ref-8">[8]</a></sup> In a darkened environment, an overdriven LED strobe can flash only during the brief window when all sensor rows expose at once. The flash then sets the exposure. The camera captures an instantaneous, undistorted snapshot of the moving object, enabling accurate robot picking and dimensional measurement.
+                            Strobing also solves a problem for cameras with rolling shutters. As discussed in <a href="robotics-7-1.html">7.1</a>, rolling shutters expose sensor rows one after another, creating geometric distortion when imaging moving objects. Using flash lighting is recommended on rolling shutter cameras to prevent the rolling shutter distortion effect.<sup><a href="#ref-8">[8]</a></sup> In a darkened environment, an overdriven LED strobe flashes only during the brief window when all sensor rows expose at once. The flash then sets the exposure. The camera captures an instantaneous, undistorted snapshot of the moving object for accurate robot picking and dimensional measurement.
                         </p>
 
                         <h2 class="article-section-title">08. Check your understanding</h2>
@@ -411,10 +438,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>
