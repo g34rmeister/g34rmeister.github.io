@@ -53,6 +53,12 @@
 		].concat(children));
 	}
 
+	/* True when a widget is too narrow for its wide drawing (phones). A widget that is not laid out yet
+	   (width 0, for example inside a closed box) falls back to the window width. */
+	function isNarrowWidget(root) {
+		return (root.getBoundingClientRect().width || window.innerWidth) < 460;
+	}
+
 	function plotFrame(w, hgt, label) {
 		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': 'widget-plot lesson-diagram', role: 'img', 'aria-label': label });
 		return svg;
@@ -8661,7 +8667,9 @@ function initLaunchTree(root) {
 // - Lines 350, 394: A real UR can run slower than planned due to speed scaling; swapping mock for a real UR changes only the hardware plugin.
 
 function initMoveitPipeline(root) {
-	var W = 560, H = 228;
+	// Wide screens: two rows of four stages. Phones: four rows of two, so the labels keep their size.
+	var narrow = isNarrowWidget(root);
+	var W = narrow ? 260 : 560, H = narrow ? 372 : 228;
 	var svg = plotFrame(W, H, 'MoveIt 2 motion planning pipeline from URDF/xacro, SRDF, move_group, and planning scene to planner, trajectory, ros2_control, and hardware');
 
 	var defs = s('defs', {});
@@ -8675,8 +8683,8 @@ function initMoveitPipeline(root) {
 	var selected = 'urdf';
 
 	var BOX_W = 118, BOX_H = 68;
-	var COLS = [11, 151, 291, 431];
-	var ROWS = [16, 144];
+	var COLS = narrow ? [8, 134] : [11, 151, 291, 431];
+	var ROWS = narrow ? [12, 104, 196, 288] : [16, 144];
 
 	var STAGES = [
 		{
@@ -8767,15 +8775,22 @@ function initMoveitPipeline(root) {
 		}
 	];
 
-	var ARROWS = [
-		{ type: 'line', x1: COLS[0] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[1] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[1] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[2] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[2] + BOX_W, y1: ROWS[0] + BOX_H / 2, x2: COLS[3] - 2, y2: ROWS[0] + BOX_H / 2 },
-		{ type: 'path', d: 'M ' + (COLS[3] + BOX_W / 2) + ',' + (ROWS[0] + BOX_H) + ' L ' + (COLS[3] + BOX_W / 2) + ',114 L ' + (COLS[0] + BOX_W / 2) + ',114 L ' + (COLS[0] + BOX_W / 2) + ',' + (ROWS[1] - 2) },
-		{ type: 'line', x1: COLS[0] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[1] - 2, y2: ROWS[1] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[1] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[2] - 2, y2: ROWS[1] + BOX_H / 2 },
-		{ type: 'line', x1: COLS[2] + BOX_W, y1: ROWS[1] + BOX_H / 2, x2: COLS[3] - 2, y2: ROWS[1] + BOX_H / 2 }
-	];
+	// Place the stages in reading order on the grid, then join each stage to the next: a straight arrow
+	// within a row, and an elbow down to the start of the next row.
+	STAGES.forEach(function (st, i) {
+		st.x = COLS[i % COLS.length];
+		st.y = ROWS[Math.floor(i / COLS.length)];
+	});
+	var ARROWS = [];
+	for (var ai = 0; ai < STAGES.length - 1; ai++) {
+		var a = STAGES[ai], b = STAGES[ai + 1];
+		if (a.y === b.y) {
+			ARROWS.push({ type: 'line', x1: a.x + BOX_W, y1: a.y + BOX_H / 2, x2: b.x - 2, y2: b.y + BOX_H / 2 });
+		} else {
+			var midY = (a.y + BOX_H + b.y) / 2;
+			ARROWS.push({ type: 'path', d: 'M ' + (a.x + BOX_W / 2) + ',' + (a.y + BOX_H) + ' L ' + (a.x + BOX_W / 2) + ',' + midY + ' L ' + (b.x + BOX_W / 2) + ',' + midY + ' L ' + (b.x + BOX_W / 2) + ',' + (b.y - 2) });
+		}
+	}
 
 	ARROWS.forEach(function (a) {
 		var el;
@@ -9815,7 +9830,7 @@ function initTroubleshootSteps(root) {
 				' The checks happen in the sending and receiving safety devices, not in the network between them. When the error is found, the receiver only uses substitute values: on the safe controller the substitute value “0” is used, so an emergency stop input is treated as if the emergency stop had been actuated. An output module that detects an error switches off all its safe outputs.';
 		}
 		function fit() {
-			var isNarrow = root.getBoundingClientRect().width < 460;
+			var isNarrow = isNarrowWidget(root);
 			if (isNarrow === narrow) return;
 			narrow = isNarrow;
 			var next = draw(isNarrow);
@@ -9823,7 +9838,7 @@ function initTroubleshootSteps(root) {
 			svg = next;
 			render();
 		}
-		narrow = root.getBoundingClientRect().width < 460;
+		narrow = isNarrowWidget(root);
 		svg = draw(narrow);
 		root.replaceChildren(frame('see which check catches each network error', [
 			h('p', { 'class': 'widget-note', text: 'Pick an error. The network in the middle is not part of the safety function; the checks sit in the two gold safety devices.' }),
@@ -9969,24 +9984,59 @@ function initTroubleshootSteps(root) {
 
 	function initNav2Bt(root) {
 		var i = 0;
-		var svg = plotFrame(560, 262, 'Nav2 default behavior tree: NavigateRecovery with the NavigateWithReplanning pipeline on the left and the RoundRobin recovery subtree on the right; the node for the current step is highlighted');
-		var N = {};
-		function link(x1, y1, x2, y2) { svg.appendChild(s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' })); }
-		link(280, 46, 135, 80); link(280, 46, 415, 80);
-		link(135, 120, 70, 152); link(135, 120, 195, 152); link(70, 192, 70, 214); link(195, 192, 200, 206);
-		link(415, 120, 305, 152); link(415, 120, 380, 152); link(415, 120, 450, 152); link(415, 120, 525, 152);
-		N.root = w73Box(svg, 180, 6, 200, 40, ['NavigateRecovery', 'RecoveryNode, 6 retries'], 'd-box');
-		N.pipe = w73Box(svg, 20, 80, 230, 40, ['NavigateWithReplanning', 'PipelineSequence'], 'd-box');
-		N.rate = w73Box(svg, 5, 152, 130, 40, ['RateController', '1 Hz'], 'd-box');
-		N.follow = w73Box(svg, 145, 152, 100, 40, ['FollowPath'], 'd-box');
-		N.plan = w73Box(svg, 5, 214, 130, 36, ['ComputePathToPose'], 'd-box');
-		N.local = w73Box(svg, 145, 206, 110, 44, ['Local', 'RecoveryNodes'], 'd-box');
-		N.rr = w73Box(svg, 290, 80, 250, 40, ['RoundRobin', 'recovery subtree'], 'd-box');
-		N.clear = w73Box(svg, 265, 152, 80, 52, ['Clear', 'both', 'costmaps'], 'd-box');
-		N.spin = w73Box(svg, 352, 152, 62, 52, ['Spin', '1.57 rad'], 'd-box');
-		N.wait = w73Box(svg, 421, 152, 62, 52, ['Wait', '5.0 s'], 'd-box');
-		N.back = w73Box(svg, 490, 152, 62, 52, ['BackUp', '0.30 m'], 'd-box');
-		var status = w73Text(svg, 400, 240, '', 'd-title');
+		var LABEL = 'Nav2 default behavior tree: NavigateRecovery with the NavigateWithReplanning pipeline on the left and the RoundRobin recovery subtree on the right; the node for the current step is highlighted';
+		var N = {}, svg, status;
+		if (isNarrowWidget(root)) {
+			// Phones: the same tree as an indented outline, one node per row, so the labels keep their size.
+			var OUTLINE = [
+				['root', 0, null, ['NavigateRecovery', 'RecoveryNode, 6 retries']],
+				['pipe', 1, 'root', ['NavigateWithReplanning', 'PipelineSequence']],
+				['rate', 2, 'pipe', ['RateController, 1 Hz']],
+				['plan', 3, 'rate', ['ComputePathToPose']],
+				['follow', 2, 'pipe', ['FollowPath']],
+				['local', 3, 'follow', ['Local RecoveryNodes']],
+				['rr', 1, 'root', ['RoundRobin', 'recovery subtree']],
+				['clear', 2, 'rr', ['Clear both costmaps']],
+				['spin', 2, 'rr', ['Spin 1.57 rad']],
+				['wait', 2, 'rr', ['Wait 5.0 s']],
+				['back', 2, 'rr', ['BackUp 0.30 m']]
+			];
+			var y = 6, pos = {}, rows = [];
+			OUTLINE.forEach(function (n) {
+				var x = 8 + n[1] * 20, hgt = n[3].length > 1 ? 40 : 28;
+				pos[n[0]] = { x: x, y: y, h: hgt };
+				rows.push([n, x, y, hgt]);
+				y += hgt + 8;
+			});
+			svg = plotFrame(260, y + 30, LABEL);
+			rows.forEach(function (r) {
+				var n = r[0];
+				if (n[2]) {
+					var par = pos[n[2]], lx = par.x + 8, my = r[2] + r[3] / 2;
+					svg.appendChild(s('path', { d: 'M ' + lx + ',' + (par.y + par.h) + ' L ' + lx + ',' + my + ' L ' + r[1] + ',' + my, fill: 'none', 'class': 'd-line' }));
+				}
+			});
+			rows.forEach(function (r) { N[r[0][0]] = w73Box(svg, r[1], r[2], 252 - r[1], r[3], r[0][3], 'd-box'); });
+			status = w73Text(svg, 130, y + 18, '', 'd-title');
+		} else {
+			svg = plotFrame(560, 262, LABEL);
+			var link = function (x1, y1, x2, y2) { svg.appendChild(s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' })); };
+			link(280, 46, 135, 80); link(280, 46, 415, 80);
+			link(135, 120, 70, 152); link(135, 120, 195, 152); link(70, 192, 70, 214); link(195, 192, 200, 206);
+			link(415, 120, 305, 152); link(415, 120, 380, 152); link(415, 120, 450, 152); link(415, 120, 525, 152);
+			N.root = w73Box(svg, 180, 6, 200, 40, ['NavigateRecovery', 'RecoveryNode, 6 retries'], 'd-box');
+			N.pipe = w73Box(svg, 20, 80, 230, 40, ['NavigateWithReplanning', 'PipelineSequence'], 'd-box');
+			N.rate = w73Box(svg, 5, 152, 130, 40, ['RateController', '1 Hz'], 'd-box');
+			N.follow = w73Box(svg, 145, 152, 100, 40, ['FollowPath'], 'd-box');
+			N.plan = w73Box(svg, 5, 214, 130, 36, ['ComputePathToPose'], 'd-box');
+			N.local = w73Box(svg, 145, 206, 110, 44, ['Local', 'RecoveryNodes'], 'd-box');
+			N.rr = w73Box(svg, 290, 80, 250, 40, ['RoundRobin', 'recovery subtree'], 'd-box');
+			N.clear = w73Box(svg, 265, 152, 80, 52, ['Clear', 'both', 'costmaps'], 'd-box');
+			N.spin = w73Box(svg, 352, 152, 62, 52, ['Spin', '1.57 rad'], 'd-box');
+			N.wait = w73Box(svg, 421, 152, 62, 52, ['Wait', '5.0 s'], 'd-box');
+			N.back = w73Box(svg, 490, 152, 62, 52, ['BackUp', '0.30 m'], 'd-box');
+			status = w73Text(svg, 400, 240, '', 'd-title');
+		}
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var prev = button('Previous step', function () { if (i > 0) { i--; render(); } });
 		var next = button('Next step', function () { if (i < BT_STEPS.length - 1) { i++; render(); } });
