@@ -69,7 +69,9 @@
 	function initPwm(root) {
 		var duty = slider('Duty cycle', 'pwm-duty', 0, 100, 1, 25, '%');
 		var volts = slider('Supply voltage', 'pwm-volts', 3, 24, 1, 12, ' V');
-		var W = 560, H = 150, top = 20, bottom = 120, periods = 4, left = 40, right = 540;
+		// Phones get a narrower drawing (three periods) so the labels stay readable.
+		var narrow = isNarrowWidget(root);
+		var W = narrow ? 300 : 560, H = 150, top = 20, bottom = 120, periods = narrow ? 3 : 4, left = 40, right = W - 20;
 		var svg = plotFrame(W, H, 'PWM waveform');
 		var wave = s('polyline', { 'class': 'plot-line', fill: 'none' });
 		var avg = s('line', { 'class': 'plot-ref', x1: left, x2: right });
@@ -114,7 +116,9 @@
 		var ppr = slider('Pulses per revolution (PPR)', 'enc-ppr', 4, 48, 4, 12, '');
 		var dia = slider('Wheel diameter', 'enc-dia', 20, 120, 5, 65, ' mm');
 		var count = 0, history = [];
-		var W = 560, H = 130, left = 40, right = 540, N = 32;
+		// Phones get a narrower drawing (fewer steps on screen) so the labels stay readable.
+		var narrow = isNarrowWidget(root);
+		var W = narrow ? 300 : 560, H = 130, left = 40, right = W - 20, N = narrow ? 20 : 32;
 		var svg = plotFrame(W, H, 'Encoder channels A and B');
 		var lineA = s('polyline', { 'class': 'plot-line', fill: 'none' });
 		var lineB = s('polyline', { 'class': 'plot-line plot-line-b', fill: 'none' });
@@ -198,7 +202,7 @@
 		var kd = slider('Kd', 'pid-kd', 0, 1, 0.01, 0, '');
 		var aw = h('input', { type: 'checkbox', id: 'pid-aw' });
 		var awRow = h('div', { 'class': 'widget-control widget-check' }, [aw, h('label', { 'for': 'pid-aw', text: 'Clamp the integral (anti-windup)' })]);
-		var W = 560, H = 220, left = 44, right = 548, top = 14, bottom = 190, yMax = 2;
+		var W = isNarrowWidget(root) ? 320 : 560, H = 220, left = 44, right = W - 12, top = 14, bottom = 190, yMax = 2; // narrower on phones so labels stay readable
 		var svg = plotFrame(W, H, 'Step response');
 		function y(v) { return bottom - (Math.max(-0.2, Math.min(yMax, v)) / yMax) * (bottom - top); }
 		svg.appendChild(s('line', { 'class': 'plot-axis', x1: left, y1: bottom, x2: right, y2: bottom }));
@@ -648,7 +652,7 @@
 		var qs = slider('Filter process noise Q', 'kf-q', 0.001, 0.1, 0.001, 0.01, ' m²');
 		var rs = slider('Filter measurement noise R', 'kf-r', 0.005, 0.5, 0.005, 0.05, ' m²');
 		var TRUE_Q = 0.01, TRUE_R = 0.05, U = 0.5, STEPS = 20;
-		var W = 560, H = 230, left = 46, right = 548, top = 14, bottom = 196, YM = 1;
+		var W = isNarrowWidget(root) ? 320 : 560, H = 230, left = 46, right = W - 12, top = 14, bottom = 196, YM = 1; // narrower on phones so labels stay readable
 		var svg = plotFrame(W, H, 'Position error over 20 steps for odometry alone, raw sensor readings and the Kalman estimate');
 		function X(k) { return left + (right - left) * k / STEPS; }
 		function Y(v) { return top + (bottom - top) * (YM - Math.max(-YM, Math.min(YM, v))) / (2 * YM); }
@@ -1030,8 +1034,10 @@
 		var W_CELLS = 32, H_CELLS = 24, TOTAL = W_CELLS * H_CELLS;
 		var CSIZE = 8;
 		var W_IMG = W_CELLS * CSIZE, H_IMG = H_CELLS * CSIZE;
-		var X_ORIG = 15, X_BIN = 305, Y_TOP = 26;
-		var svg = plotFrame(580, 230, 'Original grayscale image next to binary threshold result');
+		// Wide screens: the two images side by side. Phones: the binary result below the original.
+		var narrow = isNarrowWidget(root);
+		var X_ORIG = 15, Y_TOP = 26, X_BIN = narrow ? 15 : 305, Y_BIN = narrow ? Y_TOP + H_IMG + 34 : Y_TOP;
+		var svg = plotFrame(narrow ? 286 : 580, narrow ? Y_BIN + H_IMG + 10 : 230, 'Original grayscale image next to binary threshold result');
 
 		var raw = [];
 		for (var y = 0; y < H_CELLS; y++) {
@@ -1052,12 +1058,12 @@
 
 		var tOrig = s('text', { 'class': 'd-title', x: X_ORIG + W_IMG / 2, y: 18, 'text-anchor': 'middle' });
 		tOrig.textContent = 'Original grayscale';
-		var tBin = s('text', { 'class': 'd-title', x: X_BIN + W_IMG / 2, y: 18, 'text-anchor': 'middle' });
+		var tBin = s('text', { 'class': 'd-title', x: X_BIN + W_IMG / 2, y: Y_BIN - 8, 'text-anchor': 'middle' });
 		tBin.textContent = 'Binary result (cv.THRESH_BINARY)';
 		svg.appendChild(tOrig); svg.appendChild(tBin);
 
 		svg.appendChild(s('rect', { 'class': 'd-line', x: X_ORIG - 1, y: Y_TOP - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
-		svg.appendChild(s('rect', { 'class': 'd-line', x: X_BIN - 1, y: Y_TOP - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
+		svg.appendChild(s('rect', { 'class': 'd-line', x: X_BIN - 1, y: Y_BIN - 1, width: W_IMG + 2, height: H_IMG + 2, fill: 'none' }));
 
 		for (var i = 0; i < TOTAL; i++) {
 			var cx = i % W_CELLS, cy = Math.floor(i / W_CELLS);
@@ -1078,7 +1084,7 @@
 			var bx = j % W_CELLS, by = Math.floor(j / W_CELLS);
 			var bRect = s('rect', {
 				x: X_BIN + bx * CSIZE,
-				y: Y_TOP + by * CSIZE,
+				y: Y_BIN + by * CSIZE,
 				width: CSIZE,
 				height: CSIZE,
 				fill: '#000000'
@@ -1315,23 +1321,20 @@
 			valInput
 		]);
 
-		var svg = plotFrame(560, 70, 'Modbus request fields');
+		// Wide screens: the three request fields in one row. Phones: stacked, so the text keeps its size.
+		var narrowMb = isNarrowWidget(root);
+		var svg = plotFrame(narrowMb ? 260 : 560, narrowMb ? 190 : 70, 'Modbus request fields');
 		var codePre = h('pre', { 'class': 'article-code' });
 		var codeEl = h('code');
 		codePre.appendChild(codeEl);
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
-		var box1 = s('rect', { 'class': 'd-box', x: 10, y: 10, width: 170, height: 50, rx: 4 });
-		var t1Title = s('text', { 'class': 'd-title', x: 95, y: 31, 'text-anchor': 'middle' });
-		var t1Sub = s('text', { 'class': 'd-muted', x: 95, y: 49, 'text-anchor': 'middle' });
-
-		var box2 = s('rect', { 'class': 'd-box', x: 195, y: 10, width: 160, height: 50, rx: 4 });
-		var t2Title = s('text', { 'class': 'd-title', x: 275, y: 31, 'text-anchor': 'middle' });
-		var t2Sub = s('text', { 'class': 'd-muted', x: 275, y: 49, 'text-anchor': 'middle' });
-
-		var box3 = s('rect', { 'class': 'd-box', x: 370, y: 10, width: 180, height: 50, rx: 4 });
-		var t3Title = s('text', { 'class': 'd-title', x: 460, y: 31, 'text-anchor': 'middle' });
-		var t3Sub = s('text', { 'class': 'd-muted', x: 460, y: 49, 'text-anchor': 'middle' });
+		var FIELDS = narrowMb ? [[10, 10, 240], [10, 70, 240], [10, 130, 240]] : [[10, 10, 170], [195, 10, 160], [370, 10, 180]];
+		function fieldBox(f) { return s('rect', { 'class': 'd-box', x: f[0], y: f[1], width: f[2], height: 50, rx: 4 }); }
+		function fieldText(f, cls, dy) { return s('text', { 'class': cls, x: f[0] + f[2] / 2, y: f[1] + dy, 'text-anchor': 'middle' }); }
+		var box1 = fieldBox(FIELDS[0]), t1Title = fieldText(FIELDS[0], 'd-title', 21), t1Sub = fieldText(FIELDS[0], 'd-muted', 39);
+		var box2 = fieldBox(FIELDS[1]), t2Title = fieldText(FIELDS[1], 'd-title', 21), t2Sub = fieldText(FIELDS[1], 'd-muted', 39);
+		var box3 = fieldBox(FIELDS[2]), t3Title = fieldText(FIELDS[2], 'd-title', 21), t3Sub = fieldText(FIELDS[2], 'd-muted', 39);
 
 		[box1, t1Title, t1Sub, box2, t2Title, t2Sub, box3, t3Title, t3Sub].forEach(function (n) { svg.appendChild(n); });
 
