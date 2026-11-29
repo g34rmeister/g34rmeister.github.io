@@ -818,7 +818,7 @@
 		root.replaceChildren(frame('1D Kalman filter', [
 			h('p', { 'class': 'widget-note', text: 'The hallway robot from section 04: it starts at x = 2.00 m with P = 0.04 m², drives 0.50 m per step and reads a wall sensor. The simulated world uses Q = 0.01 and R = 0.05; the sliders set what the filter assumes, so you can see what mis-tuning does.' }),
 			qs.row, rs.row, btns, svg,
-			h('p', { 'class': 'widget-note', text: 'Each line is an error from the true position. Grey: odometry alone. Gold: raw sensor. Blue: Kalman estimate, with its ±2σ band.' }),
+			h('p', { 'class': 'widget-note', text: 'Each line is an error from the true position. Gray: odometry alone. Gold: raw sensor. Blue: Kalman estimate, with its ±2σ band.' }),
 			readout
 		]));
 		reset();
@@ -6511,7 +6511,7 @@ function initRobotArm3D(root) {
 
 		var msg;
 		if (Math.abs(f.rWrist) < 0.03) {
-			msg = '⚠️ Shoulder singularity: the wrist centre is on the J1 axis, so a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
+			msg = '⚠️ Shoulder singularity: the wrist center is on the J1 axis, so a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
 		} else if (Math.abs(q[2]) < 5) {
 			msg = '⚠️ Elbow (boundary) singularity: the upper arm and forearm are in line, so the wrist cannot move further out along the arm. The Jacobian loses rank here.';
 		} else {
@@ -8367,7 +8367,7 @@ function initCostmapInflation(root) {
 			? 'Global costmap: used by the planner to compute a global plan.'
 			: 'Local costmap: local view used by the controller and subscribed to by the behavior server.';
 
-		readout.textContent = 'Robot centre cell is ' + centreDesc + '. ' +
+		readout.textContent = 'Robot center cell is ' + centreDesc + '. ' +
 			'inflation_radius = ' + inflR.toFixed(1) + ' cells, robot_radius = ' + robR.toFixed(1) + ' cells. ' +
 			viewDesc;
 	}
@@ -8417,6 +8417,7 @@ function initLaunchTree(root) {
 	var paramSource = 'param_set'; // Panel 3: 'param_set' | 'yaml'
 	var restarted = false;         // Panel 3 restart state
 	var activePanel = 'mimic';     // 'mimic' | 'substitutions' | 'param'
+	var narrow = isNarrowWidget(root); // phones: stacked boxes (see drawMimicTreeNarrow and the two panels)
 
 	var svgMimic = plotFrame(560, 315, 'Launch tree diagram for turtlesim_mimic_launch.py');
 	var svgSub = plotFrame(560, 192, 'Launch arguments diagram for example_substitutions_launch.py');
@@ -8469,6 +8470,7 @@ function initLaunchTree(root) {
 			if (opts.anchor) attrs['text-anchor'] = opts.anchor;
 			if (opts.size) attrs['font-size'] = opts.size;
 			if (opts.fill) attrs.style = 'fill: ' + opts.fill + ';';
+			if (opts.style) attrs.style = (attrs.style || '') + opts.style;
 		}
 		var el = s('text', attrs);
 		el.textContent = text;
@@ -8499,6 +8501,8 @@ function initLaunchTree(root) {
 		addMarker(defs, 'lt-arrow', 'var(--wp-link)');
 		addMarker(defs, 'lt-arrow-muted', 'var(--wp-text-muted)');
 		svgMimic.appendChild(defs);
+		if (narrow) { drawMimicTreeNarrow(ns2, node2Full); mimicLabel(); return; }
+		svgMimic.setAttribute('viewBox', '0 0 560 315');
 
 		// Root launch file box
 		svgMimic.appendChild(s('rect', { 'class': 'd-box-gold', x: 90, y: 8, width: 380, height: 50, rx: 4 }));
@@ -8568,6 +8572,10 @@ function initLaunchTree(root) {
 			addSvgText(svgMimic, 'd-muted', 280, 302, 'Unique namespaces avoid name conflicts.', { anchor: 'middle', size: '12px' });
 		}
 
+		mimicLabel();
+	}
+
+	function mimicLabel() {
 		svgMimic.setAttribute('aria-label',
 			whatIfClash
 				? 'What-if collision in turtlesim_mimic_launch.py: both simulator nodes use namespace turtlesim1, clashing on /turtlesim1/sim and its topics. Unique namespaces avoid name conflicts.'
@@ -8575,73 +8583,128 @@ function initLaunchTree(root) {
 		);
 	}
 
+	/* Phones: the launch file on top, its three Node actions stacked under it on a branch line, and the
+	   remapped topics as downward arrows between the boxes. Same text as the wide tree. */
+	function drawMimicTreeNarrow(ns2, node2Full) {
+		var BX = 34, BW = 258, BH = 92, TOPS = [70, 220, 370];
+		svgMimic.appendChild(s('rect', { 'class': 'd-box-gold', x: 8, y: 8, width: 284, height: 50, rx: 4 }));
+		addSvgText(svgMimic, 'd-title', 150, 28, 'turtlesim_mimic_launch.py', { anchor: 'middle' });
+		addSvgText(svgMimic, 'd-muted', 150, 46, 'LaunchDescription (3 Node actions)', { anchor: 'middle' });
+		svgMimic.appendChild(s('line', { 'class': 'd-line', x1: 20, y1: 58, x2: 20, y2: TOPS[2] + 20 }));
+		var nodes = [
+			{ title: '/turtlesim1/sim', gold: whatIfClash, lines: ['ns: turtlesim1, name: sim', 'exec: turtlesim_node', 'arguments (log: info)', 'pkg: turtlesim'] },
+			{ title: 'mimic', gold: false, lines: ['ns: (none), name: mimic', 'exec: mimic', 'remaps /input/pose', 'remaps /output/cmd_vel'] },
+			{ title: node2Full, gold: whatIfClash, lines: ['ns: ' + ns2 + ', name: sim', 'exec: turtlesim_node', 'ros_arguments (log: warn)', 'pkg: turtlesim'] }
+		];
+		nodes.forEach(function (n, i) {
+			var y = TOPS[i];
+			svgMimic.appendChild(s('line', { 'class': 'd-line', x1: 20, y1: y + 20, x2: BX - 2, y2: y + 20, 'marker-end': 'url(#lt-arrow-muted)' }));
+			svgMimic.appendChild(s('rect', { 'class': n.gold ? 'd-box-gold' : 'd-box', x: BX, y: y, width: BW, height: BH, rx: 4 }));
+			addSvgText(svgMimic, 'd-title', BX + BW / 2, y + 22, n.title, { anchor: 'middle', fill: n.gold ? 'var(--wp-gold-text)' : null });
+			addSvgText(svgMimic, 'd-muted', BX + BW - 8, y + 16, 'Node', { anchor: 'end' });
+			n.lines.forEach(function (ln, k) { addSvgText(svgMimic, 'd-muted', BX + BW / 2, y + 41 + k * 15, ln, { anchor: 'middle' }); });
+		});
+		// Pose topic: /turtlesim1/sim -> mimic
+		svgMimic.appendChild(s('line', { 'class': 'd-strong', x1: 60, y1: TOPS[0] + BH, x2: 60, y2: TOPS[1] - 3, 'marker-end': 'url(#lt-arrow)' }));
+		addSvgText(svgMimic, 'd-title', 72, TOPS[0] + BH + 24, '/turtlesim1/turtle1/pose', { style: 'font-size: 13px;' });
+		addSvgText(svgMimic, 'd-muted', 72, TOPS[0] + BH + 40, 'remapped from /input/pose');
+		// cmd_vel topic: mimic -> /turtlesim2/sim (no such node in the what-if clash)
+		var cy = TOPS[1] + BH;
+		if (whatIfClash) {
+			svgMimic.appendChild(s('line', { 'class': 'd-line', 'stroke-dasharray': '4 4', x1: 60, y1: cy, x2: 60, y2: cy + 40 }));
+			addSvgText(svgMimic, 'd-title', 72, cy + 24, '/turtlesim2/turtle1/cmd_vel', { fill: 'var(--wp-gold-text)' });
+			addSvgText(svgMimic, 'd-muted', 72, cy + 40, 'no /turtlesim2/sim node');
+		} else {
+			svgMimic.appendChild(s('line', { 'class': 'd-strong', x1: 60, y1: cy, x2: 60, y2: TOPS[2] - 3, 'marker-end': 'url(#lt-arrow)' }));
+			addSvgText(svgMimic, 'd-title', 72, cy + 24, '/turtlesim2/turtle1/cmd_vel');
+			addSvgText(svgMimic, 'd-muted', 72, cy + 40, 'remapped from /output/cmd_vel');
+		}
+		var y = TOPS[2] + BH + 24;
+		if (whatIfClash) {
+			var tc = addSvgText(svgMimic, 'd-title', 150, y, 'What-if clash: both nodes use /turtlesim1/sim', { anchor: 'middle', fill: 'var(--wp-gold-text)' });
+			y += wrapSvgText(tc, 280, 18) * 18;
+		}
+		addSvgText(svgMimic, 'd-muted', 150, y, 'Unique namespaces avoid name conflicts.', { anchor: 'middle' });
+		svgMimic.setAttribute('viewBox', '0 0 300 ' + (y + 10));
+	}
+
 	function drawSubTree() {
 		svgSub.replaceChildren();
 		var defs = s('defs', {});
 		addMarker(defs, 'lt-sub-arrow', 'var(--wp-link)');
 		svgSub.appendChild(defs);
+		var gL = s('g', {}), gA = s('g', {}), gR = s('g', {});
+		svgSub.appendChild(gL); svgSub.appendChild(gA); svgSub.appendChild(gR);
 
 		var ns = (subMode === 'include') ? 'turtlesim2' : 'turtlesim1';
 		var fullNode = '/' + ns + '/sim';
 
 		// Left box: arguments and substitutions
-		svgSub.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 8, y: 12, width: 244, height: 146, rx: 4 }));
+		gL.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 8, y: 12, width: 244, height: 146, rx: 4 }));
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 58, 'DeclareLaunchArgument:', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 77, "turtlesim_ns = 'turtlesim1'", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 96, 'background_r default: 0 (XML)', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 118, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 142, 'Evaluated at launch execution', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', style: 'font-size: 13px;' }); // 15 px fills the 244-unit box
+			addSvgText(gL, 'd-muted', 130, 58, 'DeclareLaunchArgument:', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 77, "turtlesim_ns = 'turtlesim1'", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 96, 'background_r default: 0 (XML)', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 118, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 142, 'Evaluated at launch execution', { anchor: 'middle', size: '11px' });
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 58, "turtlesim_ns: 'turtlesim1' (default)", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-title', 130, 80, 'CLI: background_r:=255', { anchor: 'middle', size: '12px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 106, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 142, 'name:=value overrides default', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', style: 'font-size: 13px;' }); // 15 px fills the 244-unit box
+			addSvgText(gL, 'd-muted', 130, 58, "turtlesim_ns: 'turtlesim1' (default)", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 80, 'CLI: background_r:=255', { anchor: 'middle', size: '12px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 106, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 142, 'name:=value overrides default', { anchor: 'middle', size: '11px' });
 		} else {
-			addSvgText(svgSub, 'd-title', 130, 34, 'IncludeLaunchDescription', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 54, '-> example_substitutions_launch.py', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-title', 130, 78, "turtlesim_ns: 'turtlesim2'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 98, "use_provided_red: 'True'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 118, "new_background_r: '200'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 142, "colors = {'background_r': '200'}", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'IncludeLaunchDescription', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 130, 54, '-> example_substitutions_launch.py', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 78, "turtlesim_ns: 'turtlesim2'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 98, "use_provided_red: 'True'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 118, "new_background_r: '200'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 142, "colors = {'background_r': '200'}", { anchor: 'middle', size: '11px' });
 		}
 
 		// Arrow
-		svgSub.appendChild(s('line', {
-			'class': 'd-strong',
-			x1: 254, y1: 85, x2: 300, y2: 85,
-			'marker-end': 'url(#lt-sub-arrow)'
-		}));
-		addSvgText(svgSub, 'd-muted', 277, 74, 'Node', { anchor: 'middle', size: '11px' });
+		if (narrow) {
+			// Phones: the result box sits under the arguments box, joined by a downward arrow
+			gA.appendChild(s('line', { 'class': 'd-strong', x1: 130, y1: 160, x2: 130, y2: 188, 'marker-end': 'url(#lt-sub-arrow)' }));
+			addSvgText(gA, 'd-muted', 140, 179, 'Node', { size: '11px' });
+			gR.setAttribute('transform', 'translate(-298, 180)');
+		} else {
+			gA.appendChild(s('line', {
+				'class': 'd-strong',
+				x1: 254, y1: 85, x2: 300, y2: 85,
+				'marker-end': 'url(#lt-sub-arrow)'
+			}));
+			addSvgText(gA, 'd-muted', 277, 74, 'Node', { anchor: 'middle', size: '11px' });
+		}
 
 		// Right box: resulting turtlesim node
-		svgSub.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 306, y: 12, width: 246, height: 146, rx: 4 }));
-		addSvgText(svgSub, 'd-title', 429, 36, fullNode, { anchor: 'middle', size: '14px', fill: subMode === 'include' ? 'var(--wp-gold-text)' : null });
-		addSvgText(svgSub, 'd-muted', 429, 59, 'pkg: turtlesim, name: sim', { anchor: 'middle', size: '11px' });
-		addSvgText(svgSub, 'd-muted', 429, 78, 'exec: turtlesim_node', { anchor: 'middle', size: '11px' });
-		addSvgText(svgSub, 'd-muted', 429, 97, 'ns: ' + ns + ' (turtlesim_ns)', { anchor: 'middle', size: '11px', fill: subMode === 'include' ? 'var(--wp-link)' : null });
+		gR.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 306, y: 12, width: 246, height: 146, rx: 4 }));
+		addSvgText(gR, 'd-title', 429, 36, fullNode, { anchor: 'middle', size: '14px', fill: subMode === 'include' ? 'var(--wp-gold-text)' : null });
+		addSvgText(gR, 'd-muted', 429, 59, 'pkg: turtlesim, name: sim', { anchor: 'middle', size: '11px' });
+		addSvgText(gR, 'd-muted', 429, 78, 'exec: turtlesim_node', { anchor: 'middle', size: '11px' });
+		addSvgText(gR, 'd-muted', 429, 97, 'ns: ' + ns + ' (turtlesim_ns)', { anchor: 'middle', size: '11px', fill: subMode === 'include' ? 'var(--wp-link)' : null });
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-muted', 429, 119, 'background_r: 0 (default)', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 119, 'background_r: 0 (default)', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-title', 429, 119, 'background_r: 255 (CLI arg)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-title', 429, 119, 'background_r: 255 (CLI arg)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gR, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
 		} else {
-			addSvgText(svgSub, 'd-muted', 429, 119, 'new_background_r: 200 (passed)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'use_provided_red: True (passed)', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 119, 'new_background_r: 200 (passed)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gR, 'd-muted', 429, 142, 'use_provided_red: True (passed)', { anchor: 'middle', size: '11px' });
 		}
 
 		// Bottom caption
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'LaunchConfiguration evaluates at launch.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'LaunchConfiguration evaluates at launch.', { anchor: 'middle', size: '12px' }), 250, 15);
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'CLI name:=value overrides the argument.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'CLI name:=value overrides the argument.', { anchor: 'middle', size: '12px' }), 250, 15);
 		} else {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'IncludeLaunchDescription passes arguments.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'IncludeLaunchDescription passes arguments.', { anchor: 'middle', size: '12px' }), 250, 15);
 		}
 
+		svgSub.setAttribute('viewBox', narrow ? '0 0 262 388' : '0 0 560 192');
 		svgSub.setAttribute('aria-label',
 			subMode === 'defaults'
 				? 'example_substitutions_launch.py with default arguments: turtlesim_ns is turtlesim1 and background_r is 0, starting node /turtlesim1/sim.'
@@ -8656,48 +8719,58 @@ function initLaunchTree(root) {
 		var defs = s('defs', {});
 		addMarker(defs, 'lt-param-arrow', restarted ? 'var(--wp-link)' : 'var(--wp-text-muted)');
 		svgParam.appendChild(defs);
+		var gL = s('g', {}), gA = s('g', {}), gR = s('g', {});
+		svgParam.appendChild(gL); svgParam.appendChild(gA); svgParam.appendChild(gR);
 
 		// Left box: source of parameter change
-		svgParam.appendChild(s('rect', { 'class': 'd-box', x: 8, y: 10, width: 248, height: 102, rx: 4 }));
+		gL.appendChild(s('rect', { 'class': 'd-box', x: 8, y: 10, width: 248, height: 102, rx: 4 }));
 		if (paramSource === 'param_set') {
-			addSvgText(svgParam, 'd-title', 132, 32, 'Set with ros2 param set', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 132, 53, 'ros2 param set /turtlesim', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 71, 'background_r 150', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 95, 'Changes background color at once', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-title', 132, 32, 'Set with ros2 param set', { anchor: 'middle', size: '14px' });
+			addSvgText(gL, 'd-muted', 132, 53, 'ros2 param set /turtlesim', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 71, 'background_r 150', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 95, 'Changes background color at once', { anchor: 'middle', size: '12px' });
 		} else {
-			addSvgText(svgParam, 'd-title', 132, 32, 'Loaded from YAML at launch', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 132, 53, 'parameters=[turtlesim.yaml]', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 71, '/turtlesim2/sim: background_r: 150', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 95, 'Applied at node startup', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-title', 132, 32, 'Loaded from YAML at launch', { anchor: 'middle', size: '14px' });
+			addSvgText(gL, 'd-muted', 132, 53, 'parameters=[turtlesim.yaml]', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 71, '/turtlesim2/sim: background_r: 150', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 95, 'Applied at node startup', { anchor: 'middle', size: '12px' });
 		}
 
 		// Arrow
-		svgParam.appendChild(s('line', {
-			'class': restarted ? 'd-strong' : 'd-line',
-			x1: 258, y1: 61, x2: 298, y2: 61,
-			'marker-end': 'url(#lt-param-arrow)'
-		}));
-		addSvgText(svgParam, 'd-muted', 278, 49, restarted ? 'Restart' : 'State', { anchor: 'middle', size: '11px' });
-
-		// Right box: running or post-restart survival
-		svgParam.appendChild(s('rect', { 'class': restarted ? 'd-box-gold' : 'd-box', x: 304, y: 10, width: 248, height: 102, rx: 4 }));
-		if (!restarted) {
-			addSvgText(svgParam, 'd-title', 428, 32, 'Node state: Running', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'background_r = 150 is active', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 76, 'Parameter lifetime matches', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'the lifetime of the node.', { anchor: 'middle', size: '12px' });
-		} else if (paramSource === 'param_set') {
-			addSvgText(svgParam, 'd-title', 428, 32, 'After restart: Value LOST', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'Value set with ros2 param set', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 73, 'is lost when the node restarts.', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'Save with ros2 param dump.', { anchor: 'middle', size: '12px' });
+		if (narrow) {
+			// Phones: the node box sits under the source box, joined by a downward arrow
+			gA.appendChild(s('line', { 'class': restarted ? 'd-strong' : 'd-line', x1: 132, y1: 114, x2: 132, y2: 140, 'marker-end': 'url(#lt-param-arrow)' }));
+			addSvgText(gA, 'd-muted', 142, 132, restarted ? 'Restart' : 'State', { size: '11px' });
+			gR.setAttribute('transform', 'translate(-296, 134)');
 		} else {
-			addSvgText(svgParam, 'd-title', 428, 32, 'After restart: Value SURVIVES', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'YAML file is given at startup,', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 73, 'so launch reapplies', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'background_r: 150 on restart.', { anchor: 'middle', size: '12px' });
+			gA.appendChild(s('line', {
+				'class': restarted ? 'd-strong' : 'd-line',
+				x1: 258, y1: 61, x2: 298, y2: 61,
+				'marker-end': 'url(#lt-param-arrow)'
+			}));
+			addSvgText(gA, 'd-muted', 278, 49, restarted ? 'Restart' : 'State', { anchor: 'middle', size: '11px' });
 		}
 
+		// Right box: running or post-restart survival
+		gR.appendChild(s('rect', { 'class': restarted ? 'd-box-gold' : 'd-box', x: 304, y: 10, width: 248, height: 102, rx: 4 }));
+		if (!restarted) {
+			addSvgText(gR, 'd-title', 428, 32, 'Node state: Running', { anchor: 'middle', size: '14px' });
+			addSvgText(gR, 'd-muted', 428, 54, 'background_r = 150 is active', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 76, 'Parameter lifetime matches', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'the lifetime of the node.', { anchor: 'middle', size: '12px' });
+		} else if (paramSource === 'param_set') {
+			addSvgText(gR, 'd-title', 428, 32, 'After restart: Value LOST', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
+			addSvgText(gR, 'd-muted', 428, 54, 'Value set with ros2 param set', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 73, 'is lost when the node restarts.', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'Save with ros2 param dump.', { anchor: 'middle', size: '12px' });
+		} else {
+			addSvgText(gR, 'd-title', 428, 32, 'After restart: Value SURVIVES', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
+			addSvgText(gR, 'd-muted', 428, 54, 'YAML file is given at startup,', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 73, 'so launch reapplies', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'background_r: 150 on restart.', { anchor: 'middle', size: '12px' });
+		}
+
+		svgParam.setAttribute('viewBox', narrow ? '0 0 264 254' : '0 0 560 122');
 		svgParam.setAttribute('aria-label',
 			paramSource === 'param_set'
 				? (restarted ? 'After restarting the node, the value set with ros2 param set is lost.' : 'ros2 param set /turtlesim background_r 150 active while the node is running.')
@@ -9049,6 +9122,7 @@ function initMoveitPipeline(root) {
 function initLightingAngles(root) {
 	var W = 560, H = 320;
 	var svg = plotFrame(W, H, 'Side-view lighting geometry and simulated camera view');
+	var narrow = isNarrowWidget(root); // phones: the camera view goes under the side view (346 x 628)
 
 	var MODES = [
 		{
@@ -9156,6 +9230,7 @@ function initLightingAngles(root) {
 	function draw() {
 		svg.replaceChildren();
 		svg.setAttribute('aria-label', current.aria);
+		svg.setAttribute('viewBox', narrow ? '0 0 346 628' : '0 0 ' + W + ' ' + H);
 
 		var defs = addEl(svg, 'defs', {});
 		[
@@ -9267,10 +9342,11 @@ function initLightingAngles(root) {
 			drawArrow(svg, 198, 220, 244, 174, 'blocked');
 		}
 
-		// Right panel: simulated top-down camera view inset
-		addEl(svg, 'rect', { 'class': 'd-box', x: 348, y: 10, width: 204, height: 300, rx: 6 });
-		addEl(svg, 'text', { 'class': 'd-title', x: 450, y: 32, 'text-anchor': 'middle' }, 'Camera view');
-		addEl(svg, 'text', { 'class': 'd-muted', x: 450, y: 49, 'text-anchor': 'middle' }, 'Top-down sensor image');
+		// Right panel: simulated top-down camera view inset (on phones it sits under the side view)
+		var cam = narrow ? addEl(svg, 'g', { transform: 'translate(-277, 310)' }) : svg;
+		addEl(cam, 'rect', { 'class': 'd-box', x: 348, y: 10, width: 204, height: 300, rx: 6 });
+		addEl(cam, 'text', { 'class': 'd-title', x: 450, y: 32, 'text-anchor': 'middle' }, 'Camera view');
+		addEl(cam, 'text', { 'class': 'd-muted', x: 450, y: 49, 'text-anchor': 'middle' }, 'Top-down sensor image');
 
 		var bgCol = '#262626', partCol = '#b8b8b8', edgeCol = '#c8c8c8', edgeStroke = '#666666';
 		if (m === 'backlight') {
@@ -9287,11 +9363,11 @@ function initLightingAngles(root) {
 			bgCol = '#3b3b3b'; partCol = '#f2f2f2'; edgeCol = '#2b2b2b'; edgeStroke = '#555555';
 		}
 
-		addEl(svg, 'rect', {
+		addEl(cam, 'rect', {
 			x: 366, y: 60, width: 168, height: 146, rx: 3,
 			fill: bgCol, stroke: 'var(--wp-border)', 'stroke-width': '1.5'
 		});
-		addEl(svg, 'rect', {
+		addEl(cam, 'rect', {
 			x: 388, y: 94, width: 124, height: 78, rx: 2,
 			fill: partCol,
 			stroke: m === 'backlight' ? '#000000' : (m === 'darkfield' ? '#242424' : '#555555'),
@@ -9300,10 +9376,10 @@ function initLightingAngles(root) {
 
 		if (m === 'glancing') {
 			// Elongated shadow cast to the right of the raised edge
-			addEl(svg, 'rect', { x: 418, y: 94, width: 26, height: 78, fill: '#181818' });
+			addEl(cam, 'rect', { x: 418, y: 94, width: 26, height: 78, fill: '#181818' });
 		}
 		if (m !== 'backlight' && m !== 'darkfield') {
-			addEl(svg, 'rect', {
+			addEl(cam, 'rect', {
 				x: 406, y: 94, width: 12, height: 78,
 				fill: edgeCol, stroke: edgeStroke, 'stroke-width': '1'
 			});
@@ -9311,28 +9387,28 @@ function initLightingAngles(root) {
 
 		// Surface scratch in camera view
 		if (m === 'glancing') {
-			addEl(svg, 'path', { d: 'M 476,110 L 488,134 L 480,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2' });
-			addEl(svg, 'path', { d: 'M 473,110 L 485,134 L 477,156', fill: 'none', stroke: '#181818', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 476,110 L 488,134 L 480,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2' });
+			addEl(cam, 'path', { d: 'M 473,110 L 485,134 L 477,156', fill: 'none', stroke: '#181818', 'stroke-width': '2.5' });
 		} else if (m === 'darkfield') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5' });
 		} else if (m === 'coaxial') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#262626', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#262626', 'stroke-width': '2.5' });
 		} else if (m === 'dome') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#8c8c8c', 'stroke-width': '2' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#8c8c8c', 'stroke-width': '2' });
 		} else if (m === 'ring') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#7a7a7a', 'stroke-width': '2' });
-			addEl(svg, 'circle', {
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#7a7a7a', 'stroke-width': '2' });
+			addEl(cam, 'circle', {
 				cx: 450, cy: 133, r: 34,
 				fill: 'none', stroke: '#ffffff', 'stroke-width': '12', opacity: '0.92'
 			});
 		}
 
-		addEl(svg, 'text', {
+		addEl(cam, 'text', {
 			x: 366, y: 226,
 			'font-size': '13px', 'font-weight': '700', fill: 'var(--wp-text)'
 		}, 'What the camera sees:');
 		current.camLines.forEach(function (line, idx) {
-			addEl(svg, 'text', { 'class': 'd-muted', x: 366, y: 246 + idx * 19 }, line);
+			addEl(cam, 'text', { 'class': 'd-muted', x: 366, y: 246 + idx * 19 }, line);
 		});
 
 		readout.textContent = current.readout;
@@ -9402,6 +9478,13 @@ function initLightingAngles(root) {
 function initTroubleshootSteps(root) {
 	var W = 560, H = 320;
 	var svg = plotFrame(W, H, 'Seven-step robot cell troubleshooting workflow from hazardous energy control to documenting the repair');
+	// Phones: the steps form a two-column grid and the cards stack, with their text re-wrapped (same words)
+	var narrow = isNarrowWidget(root), cardY = 0;
+	var NARROW_POS = [[8, 10], [156, 10], [8, 68], [156, 68], [8, 126], [156, 126], [82, 184]];
+	function stepBox(idx) {
+		var st = STEPS[idx];
+		return narrow ? { x: NARROW_POS[idx][0], y: NARROW_POS[idx][1], w: 136, h: 44 } : { x: st.x, y: st.y, w: st.w, h: st.h };
+	}
 
 	var STEPS = [
 		{
@@ -9501,6 +9584,7 @@ function initTroubleshootSteps(root) {
 	}
 
 	function drawCard(x, y, w, hgt, isGold, titleText, lines, lineSize) {
+		if (narrow) { drawCardNarrow(isGold, titleText, lines, lineSize); return; }
 		svg.appendChild(s('rect', {
 			'class': isGold ? 'd-box-gold' : 'd-box',
 			x: x, y: y, width: w, height: hgt, rx: 4
@@ -9515,8 +9599,33 @@ function initTroubleshootSteps(root) {
 		});
 	}
 
+	/* The wide cards break their text by hand. On phones the lines of each item are joined again (an indented
+	   line continues the item above; a bullet or "N." starts a new one) and wrapped to the card's width. */
+	function drawCardNarrow(isGold, titleText, lines, lineSize) {
+		var items = [];
+		lines.forEach(function (line) {
+			var listStart = /^(• |\d+\. )/.test(line), cont = /^  /.test(line);
+			var last = items[items.length - 1];
+			if (last && (cont || (!listStart && !last.list))) last.text += ' ' + line.trim();
+			else items.push({ text: line.trim(), list: listStart });
+		});
+		var x = 8, w = 284, y = cardY;
+		var rect = s('rect', { 'class': isGold ? 'd-box-gold' : 'd-box', x: x, y: y, width: w, height: 10, rx: 4 });
+		svg.appendChild(rect);
+		var tt = addSvgText(svg, 'd-title', x + 12, y + 22, titleText, { style: 'font-size: 14px;' });
+		var ty = y + 22 + (wrapSvgText(tt, w - 24, 18) - 1) * 18 + 4;
+		items.forEach(function (it) {
+			ty += lineSize + 8;
+			var tl = addSvgText(svg, 'd-muted', x + 12, ty, it.text, { style: 'font-size: ' + lineSize + 'px; fill: var(--wp-text);' });
+			ty += (wrapSvgText(tl, w - 24, lineSize + 5) - 1) * (lineSize + 5);
+		});
+		rect.setAttribute('height', ty + 14 - y);
+		cardY = ty + 26;
+	}
+
 	function render() {
 		var st = STEPS[curStep];
+		cardY = 240;
 		progressLine.textContent = 'Step ' + (curStep + 1) + ' of ' + STEPS.length + ' — ' + st.title;
 
 		prevBtn.disabled = curStep === 0;
@@ -9553,7 +9662,12 @@ function initTroubleshootSteps(root) {
 		defs.appendChild(mkGold);
 		svg.appendChild(defs);
 
-		var connectors = [
+		var connectors = narrow ? STEPS.slice(0, -1).map(function (stp, i) {
+			var a = stepBox(i), b = stepBox(i + 1);
+			if (a.y === b.y) return { type: 'line', x1: a.x + a.w, y1: a.y + a.h / 2, x2: b.x - 2, y2: b.y + b.h / 2 };
+			var mid = a.y + a.h + 7;
+			return { type: 'path', d: 'M ' + (a.x + a.w / 2) + ' ' + (a.y + a.h) + ' L ' + (a.x + a.w / 2) + ' ' + mid + ' L ' + (b.x + b.w / 2) + ' ' + mid + ' L ' + (b.x + b.w / 2) + ' ' + (b.y - 2) };
+		}) : [
 			{ type: 'line', x1: 130, y1: 32, x2: 150, y2: 32 },
 			{ type: 'line', x1: 270, y1: 32, x2: 290, y2: 32 },
 			{ type: 'line', x1: 410, y1: 32, x2: 430, y2: 32 },
@@ -9578,7 +9692,7 @@ function initTroubleshootSteps(root) {
 		});
 
 		STEPS.forEach(function (step, idx) {
-			var isCur = idx === curStep;
+			var isCur = idx === curStep, bx = stepBox(idx);
 			var g = s('g', {
 				tabindex: '0',
 				role: 'button',
@@ -9588,14 +9702,14 @@ function initTroubleshootSteps(root) {
 			});
 			g.appendChild(s('rect', {
 				'class': isCur ? 'd-box-gold' : 'd-box',
-				x: step.x, y: step.y, width: step.w, height: step.h, rx: 4,
+				x: bx.x, y: bx.y, width: bx.w, height: bx.h, rx: 4,
 				style: isCur ? 'stroke-width: 2.5;' : ''
 			}));
-			addSvgText(g, 'd-title', step.x + step.w / 2, step.y + 18, step.short1, {
+			addSvgText(g, 'd-title', bx.x + bx.w / 2, bx.y + 18, step.short1, {
 				'text-anchor': 'middle',
 				style: 'font-size: 12px;'
 			});
-			addSvgText(g, 'd-muted', step.x + step.w / 2, step.y + 34, step.short2, {
+			addSvgText(g, 'd-muted', bx.x + bx.w / 2, bx.y + 34, step.short2, {
 				'text-anchor': 'middle',
 				style: 'font-size: 11px;'
 			});
@@ -9743,6 +9857,7 @@ function initTroubleshootSteps(root) {
 			], 13);
 			readout.textContent = 'Step 7 of 7 — Document root causes and repairs (Section 06): The final phase of the troubleshooting method, after the robot is moving again, is documenting the intervention in the plant maintenance management system. Record the symptom, the cause you found, and the fix. Maintenance records of faults, root causes and repairs speed up later troubleshooting and improve failure prediction.';
 		}
+		svg.setAttribute('viewBox', narrow ? '0 0 300 ' + (cardY - 16) : '0 0 ' + W + ' ' + H);
 	}
 
 	var navRow = h('div', { 'class': 'widget-buttons' }, [prevBtn, nextBtn, resetBtn]);
@@ -9791,7 +9906,43 @@ function initTroubleshootSteps(root) {
 		}
 		// PL boxes
 		var boxes = {};
-		Object.keys(BOX).forEach(function (pl) {
+		var narrow = isNarrowWidget(root);
+		if (narrow) {
+			// Phones: the same graph drawn top-down (root at the top, PL a to e in a row at the bottom), so the
+			// labels keep their size. Same paths (PLR_PATHS) and labels as the wide graph.
+			svg.setAttribute('viewBox', '0 0 280 380');
+			var NBX = { a: 8, b: 62, c: 116, d: 170, e: 224 }; // 48 wide, top at y 320
+			Object.keys(NBX).forEach(function (pl) {
+				var g = s('g', {});
+				g.appendChild(s('rect', { x: NBX[pl], y: 320, width: 48, height: 50, rx: 3, 'class': 'd-box' }));
+				var t = s('text', { x: NBX[pl] + 24, y: 351, 'class': 'd-title', 'text-anchor': 'middle' });
+				t.textContent = 'PL ' + pl; g.appendChild(t);
+				boxes[pl] = g; svg.appendChild(g);
+			});
+			var top0 = [140, 14];
+			['S1', 'S2'].forEach(function (sv, i) {
+				var sx = i ? 210 : 70;
+				seg(sv, top0[0], top0[1], sx, 90);
+				var ts = s('text', { x: sx + (i ? 8 : -8), y: 84, 'class': 'd-muted', 'text-anchor': i ? 'start' : 'end' });
+				ts.textContent = sv; svg.appendChild(ts);
+				['F1', 'F2'].forEach(function (fv, j) {
+					var fx = sx + (j ? 35 : -35);
+					seg(sv + fv, sx, 90, fx, 170);
+					var tf = s('text', { x: fx + (j ? 6 : -6), y: 164, 'class': 'd-muted', 'text-anchor': j ? 'start' : 'end' });
+					tf.textContent = fv; svg.appendChild(tf);
+					['P1', 'P2'].forEach(function (pv, k) {
+						var px = fx + (k ? 17 : -17);
+						var key = sv + fv + pv, pl = PLR_PATHS[key];
+						var tx = Math.max(NBX[pl] + 10, Math.min(NBX[pl] + 38, px));
+						seg(key, fx, 170, px, 250);
+						seg(key, px, 250, tx, 320);
+						var tp = s('text', { x: (fx + px) / 2 + (k ? 5 : -5), y: 214, 'class': 'd-muted', 'text-anchor': k ? 'start' : 'end' });
+						tp.textContent = pv; svg.appendChild(tp);
+					});
+				});
+			});
+			svg.appendChild(s('circle', { cx: top0[0], cy: top0[1], r: 5, 'class': 'd-fill' }));
+		} else Object.keys(BOX).forEach(function (pl) {
 			var g = s('g', {});
 			g.appendChild(s('rect', { x: 452, y: BOX[pl], width: 60, height: 56, rx: 3, 'class': 'd-box' }));
 			var t = s('text', { x: 482, y: BOX[pl] + 34, 'class': 'd-title', 'text-anchor': 'middle' });
@@ -9799,7 +9950,7 @@ function initTroubleshootSteps(root) {
 			boxes[pl] = g; svg.appendChild(g);
 		});
 		var root0 = [20, 150];
-		['S1', 'S2'].forEach(function (sv, i) {
+		if (!narrow) ['S1', 'S2'].forEach(function (sv, i) {
 			var sy = i ? 220 : 80;
 			seg(sv, root0[0], root0[1], 110, sy);
 			label(92, sy + (i ? 18 : -8), sv, 'd-muted');
@@ -9817,7 +9968,7 @@ function initTroubleshootSteps(root) {
 				});
 			});
 		});
-		svg.appendChild(s('circle', { cx: root0[0], cy: root0[1], r: 5, 'class': 'd-fill' }));
+		if (!narrow) svg.appendChild(s('circle', { cx: root0[0], cy: root0[1], r: 5, 'class': 'd-fill' }));
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var defs = h('ul', { 'class': 'widget-note' });
 		var groups = {};
