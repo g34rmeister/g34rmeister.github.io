@@ -3,7 +3,7 @@ import re
 import sys
 
 root = Path('.')
-pages = sorted(root.glob('robotics-[1-5]-*.html'))
+pages = sorted(p for p in root.glob('robotics-*-*.html') if re.fullmatch(r'robotics-\d+-\d+\.html', p.name))
 failures = []
 
 for page in pages:
@@ -26,4 +26,4 @@ if failures:
     for f in failures:
         print(f'  {f}')
     sys.exit(1)
-print(f'OK: All {len(pages)} lesson pages (Chapters 1 to 5) have perfectly balanced citations!')
+print(f'OK: All {len(pages)} lesson pages have balanced citations (every cited ref is listed and every listed ref is cited).')
