@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT18M",
+            "timeRequired": "PT20M",
             "teaches": [
                 "Arduino Uno",
                 "ATmega328P",
@@ -213,17 +213,35 @@
 
                         <article class="robotics-article-body">
 
-                            <h2 class="article-section-title">01. Microcontrollers at the physical frontier</h2>
+                            <h2 class="article-section-title">01. Why robots need a microcontroller</h2>
                             <p>
-                                High-level robotic architectures such as ROS 2 often run on single-board computers or PCs with a general-purpose operating system like Linux. A standard Linux kernel is not set up as a real-time operating system. The mainline kernel offers several preemption models, and only the "Fully Preemptible Kernel" model turns Linux into a real-time OS. Without it, a time-critical thread can be held up by other work, so its timing is not guaranteed.<sup><a href="#ref-1">[1]</a></sup>
+                                A robot needs tight, predictable timing when it talks directly to hardware. Switching a motor, counting encoder pulses, or timing an ultrasonic echo cannot wait for a busy computer. That is why robots split the work between a main computer and a small control chip.
                             </p>
                             <p>
-                                Closer to the hardware, robots need tight, predictable timing. Motor switching, quadrature encoder counting and ultrasonic echo measurements cannot tolerate long scheduling delays. For this low-level control, roboticists use microcontrollers: single chips that combine a processor core, program memory, working memory and input/output pins. The ATmega328P, for example, packs 32 KB of flash, 2 KB of SRAM, 1 KB of EEPROM and 23 general-purpose I/O lines into one device.<sup><a href="#ref-2">[2]</a></sup> The Arduino Uno, built around this chip, is a common starting point for prototyping robot control electronics.<sup><a href="#ref-3">[3]</a></sup>
+                                High-level robot software such as Robot Operating System 2 (ROS 2) often runs on single-board computers or personal computers (PCs) with a general-purpose operating system (OS) like Linux. A standard Linux kernel is not set up as a real-time OS. Without a real-time setup, a time-critical thread can be held up by other work, so its timing is not guaranteed.<sup><a href="#ref-1">[1]</a></sup>
                             </p>
+                            <p>
+                                Motor switching, quadrature encoder counting, and ultrasonic echo measurements cannot tolerate long scheduling delays. For this low-level control, roboticists use <strong>microcontrollers</strong>: single chips that combine a processor core, program memory, working memory, and input/output (I/O) pins. The ATmega328P is one example.<sup><a href="#ref-2">[2]</a></sup> The <strong>Arduino Uno</strong>, built around this chip, is a common starting point for prototyping robot control electronics.<sup><a href="#ref-3">[3]</a></sup>
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: Linux preemption and ATmega328P memory</summary>
+                                <p>
+                                    The mainline Linux kernel offers several preemption models, and only the &ldquo;Fully Preemptible Kernel&rdquo; model turns Linux into a real-time OS.<sup><a href="#ref-1">[1]</a></sup>
+                                </p>
+                                <p>
+                                    Inside the classic Arduino Uno, the ATmega328P packs 32 KB of flash (program memory), 2 KB of SRAM (working memory), 1 KB of EEPROM (data memory), and 23 general-purpose I/O lines into one device.<sup><a href="#ref-2">[2]</a></sup>
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">02. Hardware architecture: Arduino Uno R3 versus Uno R4</h2>
+                            <h2 class="article-section-title">02. Inside the Arduino Uno: R3 and R4</h2>
                             <p>
-                                When designing an embedded robot controller, the board generation sets the electrical limits and the computing power. The classic benchmark is the <strong>Arduino Uno R3</strong>, powered by the Microchip ATmega328P microcontroller,<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup> while newer designs often use the 32-bit <strong>Arduino Uno R4</strong>,<sup><a href="#ref-5">[5]</a></sup> powered by the Renesas RA4M1.<sup><a href="#ref-6">[6]</a></sup>
+                                Before you wire sensors or motors to an Arduino, you need to know what the board can handle. Two versions share the Arduino Uno name and shape: the classic <strong>Arduino Uno R3</strong> and the newer <strong>Arduino Uno R4</strong>. They fit the same add-on boards, but the R4 has a faster processor and much stricter pin current limits.
+                            </p>
+                            <p>
+                                When you design an embedded robot controller, the board generation sets both your electrical limits and your computing power. The classic benchmark is the <strong>Arduino Uno R3</strong>, powered by the Microchip ATmega328P microcontroller.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup> Newer designs often use the 32-bit <strong>Arduino Uno R4</strong>, powered by the Renesas RA4M1 microcontroller.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                            </p>
+                            <p>
+                                The table below compares the two boards side by side. Pay special attention to operating voltage, input voltage (VIN), and the direct current (DC) limit on each pin.
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -287,11 +305,11 @@
                                 </tbody>
                             </table>
                             <p>
-                                Each GPIO pin can supply only a small current, and the limit differs between boards. On the Uno R3, Arduino lists 20 mA per I/O pin, and the ATmega328P's absolute maximum rating is 40 mA per pin. The 20 mA figure is the datasheet's test condition at 5 V, not a safe target to run at continuously.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup> On the Uno R4, Arduino states that the RA4M1's GPIOs can handle up to 8 mA and warns never to connect devices that draw more current directly to a GPIO.<sup><a href="#ref-5">[5]</a></sup>
+                                Never power heavy parts straight from an Arduino pin. Each general-purpose input/output (GPIO) pin can supply only a small current, and the limit differs between boards. On the Uno R3, Arduino lists 20 mA per I/O pin, and the ATmega328P's absolute maximum rating is 40 mA per pin. The 20 mA figure is the datasheet's test condition at 5 V, not a safe target to run at continuously.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup> On the Uno R4, Arduino states that the RA4M1's GPIOs can handle up to 8 mA and warns never to connect devices that draw more current directly to a GPIO.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
 
                             <p>
-                                To understand how these specifications translate to physical hardware on an embedded robotics bench, inspect the interactive 3D model of the Arduino Uno R3 below. Drag to orbit, switch between perspective view presets, or click individual components to inspect their pinouts, voltage ratings, and subsystem roles.
+                                To see how these parts sit on a real board, inspect the interactive three-dimensional (3D) model of the Arduino Uno R3 below. Drag to orbit around the board, or switch between view presets. Click individual parts to see their pinouts, voltage ratings, and roles.
                             </p>
 
                             <div data-widget="arduino-uno-3d">
@@ -300,68 +318,95 @@
 
                             <div class="article-callout walkthrough-guide">
                                 <div class="article-callout-header"><i class="fas fa-compass"></i> Interactive Board Explorer Walkthrough</div>
-                                <p>Use the 3D viewport controls and component callout chips above to complete the following hardware inspection walkthrough:</p>
+                                <p>Use the 3D viewport controls and component callout chips above to inspect the board step by step:</p>
                                 <ol class="article-spec-list">
                                     <li class="article-spec-item">
                                         <span class="spec-label">1. Inspect the board in 3D:</span>
-                                        Use the floating toolbar presets (<strong>3/4</strong>, <strong>Top</strong>, <strong>Bottom</strong>, <strong>Front</strong>) or drag on the canvas to orbit around the PCB. Toggle the <strong>Rotate</strong> turntable button to observe the board from all angles. Note the standard Arduino form factor, the four M3 mounting holes used to fasten the board to robot chassis plates, and the dual rows of female header sockets along the top and bottom edges.
+                                        Use the floating presets (<strong>3/4</strong>, <strong>Top</strong>, <strong>Bottom</strong>, <strong>Front</strong>) or drag on the canvas to orbit around the printed circuit board (PCB). Toggle the <strong>Rotate</strong> button to spin the board automatically. Notice the four M3 mounting holes for bolting the board to a robot chassis and the two rows of female pin headers along the edges.
                                     </li>
                                     <li class="article-spec-item">
                                         <span class="spec-label">2. Trace the ATmega328P DIP package:</span>
-                                        Click callout chip <strong>1</strong> or select the large central IC to highlight the <strong>ATmega328P</strong> microcontroller. Observe the dual-in-line package (DIP-28) seated in its socket, complete with the semicircular orientation notch on pin 1. In robotics education and prototyping, a socketed DIP microcontroller offers a major advantage: if an accidental motor short-circuit or inductive spike damages the I/O circuitry, the chip can be pried out and replaced without discarding the entire board.
+                                        Click callout chip <strong>1</strong> or select the large central integrated circuit (IC) to highlight the <strong>ATmega328P</strong> microcontroller. This dual-in-line package (DIP-28) sits in a removable socket, with a semicircular notch marking pin 1. A socketed chip is handy for learning: if a motor short-circuit or voltage spike damages the I/O circuitry, you can pry out the chip and replace it without discarding the whole board.
                                     </li>
                                     <li class="article-spec-item">
                                         <span class="spec-label">3. Examine the power regulator and USB bridge:</span>
-                                        Locate callout chip <strong>3</strong> (Voltage Regulator) and callout chip <strong>4</strong> (DC Barrel Jack, 2.1 mm center-positive). External power from a 7&ndash;12 V battery or adapter enters through the barrel jack (or VIN pin) and is stepped down to 5 V by the onboard linear regulator. Next, inspect callout chip <strong>2</strong> (ATmega16U2 USB interface) adjacent to the sturdy silver USB-B port (callout chip <strong>5</strong>) and the 16 MHz quartz crystal. The dedicated ATmega16U2 chip translates USB packets from your development workstation into UART serial streams on digital pins 0 (RX) and 1 (TX), allowing seamless sketch uploading and serial telemetry without requiring the primary ATmega328P to run a software USB stack.
+                                        Find callout chip <strong>3</strong> (Voltage Regulator) and callout chip <strong>4</strong> (2.1 mm center-positive DC barrel jack). External power from a 7&ndash;12 V battery or adapter enters through the barrel jack (or VIN pin) and steps down to 5 V through the onboard linear regulator. Next, look at callout chip <strong>2</strong> (ATmega16U2 Universal Serial Bus, or USB, interface) beside the silver USB-B port (callout chip <strong>5</strong>) and the 16 MHz quartz crystal. The dedicated ATmega16U2 translates USB packets from your computer into Universal Asynchronous Receiver-Transmitter (UART) serial data on digital pins 0 (receive, RX) and 1 (transmit, TX). That lets you upload sketches and read serial telemetry while the main ATmega328P focuses on your code.
                                     </li>
                                     <li class="article-spec-item">
                                         <span class="spec-label">4. Explore pin limits and header groupings:</span>
-                                        Click callout chip <strong>6</strong> (Digital I/O Headers D0&ndash;D13) and callout chip <strong>7</strong> (Analog In Headers A0&ndash;A5). Note the tilde marks (<code>~</code>) indicating hardware PWM channels on pins 3, 5, 6, 9, 10, and 11. Remember the strict electrical ceiling: while the Uno R3 can source up to 20 mA per pin (with an absolute maximum of 40 mA), the total current across all I/O pins must never exceed 200 mA. By contrast, the 32-bit Uno R4 limits each GPIO to 8 mA. Finally, locate the tactile Reset button (callout chip <strong>8</strong>), which grounds the ATmega328P reset line to reboot the microcontroller and trigger the bootloader.
+                                        Click callout chip <strong>6</strong> (Digital I/O Headers D0&ndash;D13) and callout chip <strong>7</strong> (Analog In Headers A0&ndash;A5). Look for the tilde marks (<code>~</code>) that mark hardware Pulse Width Modulation (PWM) pins 3, 5, 6, 9, 10, and 11. Remember the strict electrical ceiling: while the Uno R3 can source up to 20 mA per pin (with an absolute maximum of 40 mA), the total current across all I/O pins must never exceed 200 mA. By contrast, the 32-bit Uno R4 limits each GPIO to 8 mA. Finally, find the Reset button (callout chip <strong>8</strong>), which grounds the reset line to reboot the chip and trigger the bootloader.
                                     </li>
                                 </ol>
                             </div>
 
-                            <h2 class="article-section-title">03. GPIO pin functions and input modes</h2>
+                            <h2 class="article-section-title">03. How Arduino pins read and send signals</h2>
                             <p>
-                                An Arduino Uno exposes 14 digital input/output pins (labeled 0 through 13) and 6 analog input pins (labeled A0 through A5).<sup><a href="#ref-3">[3]</a></sup> Understanding their electrical behavior prevents confusing software bugs:
+                                The pins along the edges of an Arduino board are how your code touches the physical world. Some pins send simple on-or-off signals, while others read smooth voltages from sensors. Knowing how each pin group behaves keeps you from chasing wiring problems that look like software bugs.
+                            </p>
+                            <p>
+                                An Arduino Uno exposes 14 digital input/output pins (labeled 0 through 13) and 6 analog input pins (labeled A0 through A5).<sup><a href="#ref-3">[3]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Digital Pins (0&ndash;13):</span> Read or output binary voltages: logic HIGH (5 V) or logic LOW (0 V / Ground). On the Uno R3, pins 0 (RX) and 1 (TX) are reserved for the serial link to the board's USB bridge chip (an ATmega16U2). This USB link is also how sketches are uploaded and how the Serial Monitor talks to the board.<sup><a href="#ref-4">[4]</a></sup> Connecting other hardware to pins 0 and 1 can therefore interfere with uploads and serial debugging.</li>
-                                <li class="article-spec-item"><span class="spec-label">PWM Output Pins (~):</span> On both the Uno R3 and the Uno R4, pins 3, 5, 6, 9, 10 and 11 support Pulse Width Modulation. These are the officially supported pins for <code>analogWrite()</code>.<sup><a href="#ref-9">[9]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Analog Input Pins (A0&ndash;A5):</span> Connect to the microcontroller's Analog-to-Digital Converter (ADC). On the Uno R3, <code>analogRead(pin)</code> maps voltages between 0 V and 5 V to an integer between 0 and 1023, so each step is about \(5\text{ V} / 1024 \approx 4.9\text{ mV}\).<sup><a href="#ref-8">[8]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Digital Pins (0&ndash;13):</span> Read or output binary voltages: logic HIGH (5 V) or logic LOW (0 V / Ground (GND)). On the Uno R3, pins 0 (RX) and 1 (TX) are reserved for the serial link to the board's ATmega16U2 USB bridge chip.<sup><a href="#ref-4">[4]</a></sup> Your computer uses this link to upload sketches and talk to the Serial Monitor.<sup><a href="#ref-4">[4]</a></sup> Connecting other hardware to pins 0 and 1 can therefore interfere with uploads and serial debugging.</li>
+                                <li class="article-spec-item"><span class="spec-label">PWM Output Pins (~):</span> On both the Uno R3 and the Uno R4, pins 3, 5, 6, 9, 10, and 11 support PWM. These are the officially supported pins for <code>analogWrite()</code>.<sup><a href="#ref-9">[9]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Analog Input Pins (A0&ndash;A5):</span> Connect to the microcontroller's Analog-to-Digital Converter (ADC). On the Uno R3, <code>analogRead(pin)</code> maps voltages between 0 V and 5 V to a whole number between 0 and 1023. Each step is about \(5\text{ V} / 1024 \approx 4.9\text{ mV}\).<sup><a href="#ref-8">[8]</a></sup></li>
                             </ul>
                             <p>
-                                When a digital pin is configured with <code>pinMode(pin, INPUT)</code> and nothing is connected to it, the pin is a <strong>floating input</strong>. In this high-impedance state it picks up electrical noise from its surroundings and reports seemingly random changes between HIGH and LOW.<sup><a href="#ref-11">[11]</a></sup>
+                                When you set a digital pin with <code>pinMode(pin, INPUT)</code> and leave nothing connected, the pin becomes a <strong>floating input</strong>. It picks up nearby electrical noise and reports random flips between HIGH and LOW.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <p>
-                                To prevent floating inputs when connecting mechanical switches or bumpers, roboticists configure the pin as <code>pinMode(pin, INPUT_PULLUP)</code>. This turns on a pull-up resistor inside the microcontroller (between 20 k\(\Omega\) and 50 k\(\Omega\) on most AVR-based boards), which holds the pin at HIGH when the switch is open.<sup><a href="#ref-11">[11]</a></sup> When the robot's bumper switch closes, it connects the pin to Ground and the pin reads LOW, so the logic is inverted: LOW means pressed.<sup><a href="#ref-11">[11]</a></sup>
+                                To stop floating inputs when you wire switches or bumpers, set the pin with <code>pinMode(pin, INPUT_PULLUP)</code>. This turns on an internal pull-up resistor inside the chip, holding the pin at HIGH while the switch is open.<sup><a href="#ref-11">[11]</a></sup> When the robot's bumper switch closes, it connects the pin to Ground and the pin reads LOW. That makes the logic inverted: LOW means pressed.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: high impedance and pull-up resistor values</summary>
+                                <p>
+                                    An unconnected pin set to <code>INPUT</code> sits in a high-impedance state, so stray electrical noise in its surroundings drives it between HIGH and LOW.<sup><a href="#ref-11">[11]</a></sup>
+                                </p>
+                                <p>
+                                    On most AVR-based Arduino boards, enabling <code>INPUT_PULLUP</code> connects an internal pull-up resistor between 20 k\(\Omega\) and 50 k\(\Omega\).<sup><a href="#ref-11">[11]</a></sup>
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">04. Actuator power: why microcontrollers cannot drive motors</h2>
+                            <h2 class="article-section-title">04. Why you cannot wire a motor straight to a pin</h2>
                             <p>
-                                A beginner mistake in robotics is wiring a DC motor or large hobby servo directly to an Arduino GPIO pin. Arduino's own documentation notes that a pin's current is not enough to run most relays, solenoids or motors. Short circuits or high-current loads on a pin can damage or destroy the pin or even the whole chip.<sup><a href="#ref-11">[11]</a></sup>
+                                An Arduino pin is built to send fast signals, not to push heavy mechanical loads. Wiring a DC motor or a large hobby servo straight to a GPIO pin is a common beginner mistake that can ruin your board. Two physical effects explain why you always need a driver circuit in between.
                             </p>
                             <p>
-                                Two physical effects explain why direct motor connection fails:
+                                Arduino's own documentation notes that a pin's current is not enough to run most relays, solenoids or motors. Short circuits or high-current loads on a pin can damage or destroy the pin or even the whole chip.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Current demands versus pin limits:</span> An Uno R3 pin is listed for 20 mA (absolute maximum 40 mA) and an Uno R4 pin for 8 mA.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-5">[5]</a></sup> Even small DC gearmotors need far more than this when running, and much more again when starting or stalled, so they must be fed from a driver circuit, not from a pin.<sup><a href="#ref-11">[11]</a></sup> Check the stall current on your motor's datasheet before choosing a driver.</li>
-                                <li class="article-spec-item"><span class="spec-label">Inductive kickback:</span> A motor winding is a coil, which is an inductor. An inductor resists sudden changes in current, so when a switch abruptly cuts the current, the coil produces a voltage spike that can damage the switching electronics. This is why datasheets for motor drivers such as the L298 require diodes to carry this current when inductive loads are driven.<sup><a href="#ref-12">[12]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Current demands versus pin limits:</span> An Uno R3 pin is listed for 20 mA (absolute maximum 40 mA) and an Uno R4 pin for 8 mA.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-5">[5]</a></sup> Even small DC gearmotors need far more than this when running, and much more again when starting or stalled, so they must be fed from a driver circuit, not from a pin.<sup><a href="#ref-11">[11]</a></sup> Always check the stall current on your motor's datasheet before choosing a driver.</li>
+                                <li class="article-spec-item"><span class="spec-label">Inductive kickback:</span> Inside a motor, the wire winding is a coil, which is an inductor. An inductor resists sudden changes in current, so when a switch abruptly cuts the current, the coil produces a voltage spike that can damage the switching electronics. This is why datasheets for motor drivers such as the L298 require diodes to carry this current when inductive loads are driven.<sup><a href="#ref-12">[12]</a></sup></li>
                             </ul>
 
-                            <h2 class="article-section-title">05. H-bridge motor drivers: L298N versus TB6612FNG</h2>
+                            <h2 class="article-section-title">05. Motor drivers: controlling speed and direction safely</h2>
                             <p>
-                                To protect the microcontroller while supplying high current to motors, roboticists use an <strong>H-bridge motor driver</strong>. This is an intermediate power stage that takes low-current control signals from the microcontroller and switches the much larger motor current from a separate supply.<sup><a href="#ref-12">[12]</a></sup> An H-bridge consists of four electronic switches arranged in an "H" shape around the motor. Closing diagonal pairs of switches sends current forward or backward through the motor, giving two directions of rotation. Switching them rapidly with a PWM signal sets the speed.<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-13">[13]</a></sup>
+                                Because an Arduino pin cannot power a motor directly, you put an <strong>H-bridge motor driver</strong> between the board and the motor. Think of it as an electronic power switch controlled by low-current signals from your Arduino. It lets your robot spin motors forward or backward and vary their speed using power from a separate battery.
                             </p>
                             <p>
-                                Two popular driver chips (often sold on breakout modules such as the "L298N" board) show how much driver technology has improved:
+                                An H-bridge is an intermediate power stage that takes low-current control signals from the microcontroller and switches the much larger motor current from a separate supply.<sup><a href="#ref-12">[12]</a></sup> Inside, four electronic switches form an &ldquo;H&rdquo; shape around the motor. Closing one diagonal pair of switches sends current forward, and closing the other pair sends it backward for reverse rotation. Switching them rapidly with a PWM signal sets the speed.<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-13">[13]</a></sup>
+                            </p>
+                            <p>
+                                Two popular driver chips, often sold on small breakout boards such as the &ldquo;L298N&rdquo; module, show how much driver technology has improved:
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">STMicroelectronics L298:</span> An older dual full-bridge driver rated for supply voltages up to 46 V, 2 A DC per bridge (2.5 A repetitive peak) and 4 A total.<sup><a href="#ref-12">[12]</a></sup> Its output transistors have a large saturation voltage drop: the datasheet gives a total drop (upper plus lower transistor) of 1.8 V typical and up to 3.2 V at 1 A, and up to 4.9 V at 2 A.<sup><a href="#ref-12">[12]</a></sup> At 2 A, a 4.9 V drop means about \(4.9 \times 2 \approx 10\) W turned into heat in one bridge, which is why L298 modules carry a large finned heatsink. The L298 also needs an external set of fast-recovery diodes with a short reverse recovery time (trr of 200 ns or less, measuring how quickly a diode turns off when the voltage reverses) when it drives inductive loads such as motors.<sup><a href="#ref-12">[12]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Toshiba TB6612FNG:</span> A newer dual driver whose output transistors use an LD MOS structure (a laterally diffused MOSFET design that reduces internal resistance and heat generation) with low on-resistance: 0.5 \(\Omega\) typical for the upper and lower transistors combined (at a motor supply of 5 V or more).<sup><a href="#ref-13">[13]</a></sup> At 1 A this is a drop of only about 0.5 V, so it runs much cooler than the L298 for the same current. It is rated for 1.2 A average and 4.2 A peak output current with a motor supply of up to 15 V, includes built-in regenerative diodes, and has a thermal shutdown circuit and a low-voltage detection circuit.<sup><a href="#ref-13">[13]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">STMicroelectronics L298:</span> An older dual full-bridge driver rated for motor supply voltages up to 46 V, 2 A DC per bridge, and 4 A total.<sup><a href="#ref-12">[12]</a></sup> Its output transistors lose a lot of voltage as heat, which is why L298 modules carry a large finned heatsink. The L298 also needs an external set of fast-recovery diodes when it drives inductive loads such as motors.<sup><a href="#ref-12">[12]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Toshiba TB6612FNG:</span> A newer dual driver rated for 1.2 A average and 4.2 A peak output current with a motor supply of up to 15 V.<sup><a href="#ref-13">[13]</a></sup> It wastes far less voltage as heat, so it runs much cooler than the L298 for the same current. It also includes built-in regenerative diodes, and has a thermal shutdown circuit and a low-voltage detection circuit.<sup><a href="#ref-13">[13]</a></sup></li>
                             </ul>
+                            <details class="deeper">
+                                <summary>For the curious: L298 versus TB6612FNG datasheet numbers</summary>
+                                <p>
+                                    Each L298 bridge is rated for 2 A DC (2.5 A repetitive peak). Its output transistors have a large saturation voltage drop: the datasheet gives a total drop (upper plus lower transistor) of 1.8 V typical and up to 3.2 V at 1 A, and up to 4.9 V at 2 A.<sup><a href="#ref-12">[12]</a></sup> At 2 A, a 4.9 V drop turns about \(4.9 \times 2 \approx 10\) W into heat in one bridge. Its external fast-recovery diodes need a short reverse recovery time (trr of 200 ns or less, measuring how quickly a diode turns off when the voltage reverses).<sup><a href="#ref-12">[12]</a></sup>
+                                </p>
+                                <p>
+                                    The TB6612FNG uses an LD MOS structure (a laterally diffused MOSFET design that reduces internal resistance and heat generation) with low on-resistance: 0.5 \(\Omega\) typical for the upper and lower transistors combined at a motor supply of 5 V or more.<sup><a href="#ref-13">[13]</a></sup> At 1 A this is a drop of only about 0.5 V.
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">06. Power architecture: the common ground rule</h2>
+                            <h2 class="article-section-title">06. Wiring two power sources: the common ground rule</h2>
+                            <p>
+                                A robot normally uses two separate power sources: one clean supply for the Arduino and a stronger battery for the motors. Even though their positive wires stay separate, their Ground (GND) wires must be tied together. Without that shared ground wire, your control signals have no reference and the motors can act unpredictably.
+                            </p>
                             <p>
                                 Power a DC motor in an Arduino robot <strong>from a separate battery through a motor driver, with grounds connected</strong>. Arduino's Servo library documentation gives the same advice for servos, which draw considerable power. It advises using a separate supply and connecting the grounds of the Arduino and the external supply together.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-14">[14]</a></sup>
                             </p>
@@ -370,13 +415,13 @@
                             </p>
                             <ol class="article-spec-list">
                                 <li><strong>The Logic Domain:</strong> The 5 V digital circuitry of the Arduino board, powered over USB or from a battery through the board's VIN input or a regulator.<sup><a href="#ref-3">[3]</a></sup></li>
-                                <li><strong>The Motor Power Domain:</strong> A battery pack (such as a 2S or 3S lithium polymer pack) powers the motors. It connects to the motor-supply terminal of the driver (VS on the L298, VM on the TB6612FNG).<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-13">[13]</a></sup></li>
+                                <li><strong>The Motor Power Domain:</strong> A battery pack (such as a two-cell, 2S, or three-cell, 3S, Lithium Polymer (LiPo) pack) powers the motors. It connects to the motor-supply terminal of the driver (VS on the L298, VM on the TB6612FNG).<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-13">[13]</a></sup></li>
                             </ol>
                             <p>
-                                Crucially, the Ground (GND) wire from the motor battery and the Ground (GND) pin on the Arduino <strong>must be connected together</strong>.<sup><a href="#ref-14">[14]</a></sup> If they are not connected, the logic signals float without a shared 0 V reference, causing erratic motor behavior or complete failure to switch.
+                                Always link the negative terminals of both domains before turning on power. Crucially, the Ground (GND) wire from the motor battery and the Ground (GND) pin on the Arduino <strong>must be connected together</strong>.<sup><a href="#ref-14">[14]</a></sup> If they are not connected, the logic signals float without a shared 0 V reference, causing erratic motor behavior or complete failure to switch.
                             </p>
                             <p>
-                                The reason is that voltage is not an absolute quantity: it is a difference in electrical potential between two points. When the Arduino sets digital pin 9 HIGH (5 V), that 5 V is measured relative to the Arduino's own Ground pin. If the motor driver's logic does not share that same Ground, it has no reference for deciding whether pin 9 is at 5 V or 0 V. Its control inputs effectively float, pick up noise and can switch unpredictably, just like the floating inputs described in Section 03.<sup><a href="#ref-11">[11]</a></sup>
+                                Here is why that single wire matters. Voltage is not an absolute number; it is the difference in electrical potential between two points. When the Arduino sets digital pin 9 HIGH (5 V), that 5 V is measured relative to the Arduino's own Ground pin. If the motor driver's logic does not share that same Ground, it has no reference to tell 5 V from 0 V. Its control inputs float, pick up noise, and can switch unpredictably, just like the floating inputs in Section 03.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
 
                             <figure class="lesson-diagram">
@@ -402,9 +447,12 @@
                                 <p>Charge LiPo packs only with a charger made for lithium packs that respects the 4.20 V per cell limit.<sup><a href="#ref-16">[16]</a></sup> Fit a low-voltage battery monitor or buzzer to your mobile robot so it warns you well before any cell approaches the 3.0 V floor.<sup><a href="#ref-15">[15]</a></sup> Follow the battery and charger makers' instructions on charging and storage locations, and never leave a charging pack unattended.</p>
                             </div>
 
-                            <h2 class="article-section-title">08. Sketch structure and non-blocking sensor timing</h2>
+                            <h2 class="article-section-title">08. Writing Arduino code that never freezes</h2>
                             <p>
-                                An Arduino program (called a "sketch") is written in C++ and compiled into machine code for the board's microcontroller. Every sketch has two core functions. First, <code>setup()</code> runs once after each power-up or reset; use it to set pin modes and start libraries. Then, <code>loop()</code> runs over and over so the program can respond to its inputs.<sup><a href="#ref-18">[18]</a></sup>
+                                Once your motors and sensors are wired, your Arduino code has to run them smoothly. A moving robot cannot freeze while it waits for a timer, because it still needs to watch for obstacles and stop commands. Structuring your sketch around a fast, non-blocking loop keeps your robot responsive at all times.
+                            </p>
+                            <p>
+                                An Arduino program (called a &ldquo;sketch&rdquo;) is written in C++ and compiled into machine code for the microcontroller. Every sketch has two core functions. First, <code>setup()</code> runs once after each power-up or reset, so you use it to set pin modes and start libraries. Then, <code>loop()</code> runs over and over so your robot can respond to its inputs.<sup><a href="#ref-18">[18]</a></sup>
                             </p>
                             <pre class="article-code"><code>void setup() {
     // Runs exactly once at hardware power-on or microcontroller reset.
@@ -419,10 +467,13 @@ void loop() {
     // Sample sensors, compute control laws, and update motor outputs.
 }</code></pre>
                             <p>
+                                In this starter sketch, <code>setup()</code> opens the serial monitor link, prepares pin 9 as a motor output, and sets pin 2 as a bumper-switch input.
+                            </p>
+                            <p>
                                 A classic beginner pitfall is using <code>delay(milliseconds)</code> to sequence robot movements. While <code>delay()</code> runs, no other reading of sensors, calculations or pin manipulation can happen in your sketch; only interrupts, incoming serial data and running PWM outputs carry on.<sup><a href="#ref-19">[19]</a></sup> If a robot is told to turn using <code>delay(1000)</code>, it cannot read its bumper switches, measure distance sensors or check for an emergency stop command during that entire second.
                             </p>
                             <p>
-                                The alternative, shown in Arduino's "Blink Without Delay" example, is <strong>non-blocking timing</strong>: the loop keeps running and checks <code>millis()</code> on every pass until enough time has elapsed.<sup><a href="#ref-19">[19]</a></sup> <code>millis()</code> returns the number of milliseconds since the program started as an <code>unsigned long</code>, and it wraps back to zero after about 49 days. For short intervals, <code>micros()</code> gives finer timing.<sup><a href="#ref-20">[20]</a></sup>
+                                The alternative, shown in Arduino's &ldquo;Blink Without Delay&rdquo; example, is <strong>non-blocking timing</strong>. Instead of pausing, your <code>loop()</code> keeps running and checks <code>millis()</code> on every pass until enough time has passed.<sup><a href="#ref-19">[19]</a></sup> <code>millis()</code> returns the number of milliseconds since the program started. For short intervals, <code>micros()</code> gives finer timing.<sup><a href="#ref-20">[20]</a></sup>
                             </p>
                             <pre class="article-code"><code>unsigned long previousMillis = 0;
 const unsigned long interval = 50; // Execute control loop at 20 Hz
@@ -438,12 +489,24 @@ void loop() {
     checkEmergencyStop();
 }</code></pre>
                             <p>
-                                A common first distance sensor for mobile robots is the <strong>HC-SR04 ultrasonic ranging module</strong>, which measures from about 2 cm to 4 m on a 5 V supply.<sup><a href="#ref-21">[21]</a></sup> To take a measurement, the microcontroller sends a 10-microsecond pulse on the Trigger pin. The module then sends eight cycles of 40 kHz ultrasound and holds its Echo pin HIGH for the time the sound takes to travel out and back.<sup><a href="#ref-21">[21]</a></sup>
+                                In the loop above, <code>updateRobotControl()</code> runs every 50 milliseconds, or 20 times per second (20 hertz, Hz). Meanwhile, <code>checkEmergencyStop()</code> runs on every single pass without waiting.
                             </p>
                             <p>
-                                In dry air at 20 &deg;C, sound travels at about <strong>343 meters per second</strong> (0.0343 centimeters per microsecond).<sup><a href="#ref-22">[22]</a></sup> Because the pulse travels to the obstacle and back, the distance is half of speed times echo time. The HC-SR04 datasheet expresses the same idea as "microseconds / 58 = centimeters".<sup><a href="#ref-21">[21]</a></sup><sup><a href="#ref-22">[22]</a></sup>
+                                To see how sensors fit into this loop, look at the <strong>HC-SR04 ultrasonic ranging module</strong>. It runs on a 5 V supply and measures distances from about 2 cm to 4 m.<sup><a href="#ref-21">[21]</a></sup> To take a reading, the Arduino sends a 10-microsecond pulse on the Trigger pin. The module then sends out eight cycles of 40 kilohertz (kHz) ultrasound and holds its Echo pin HIGH for the time the sound takes to travel out and back.<sup><a href="#ref-21">[21]</a></sup>
+                            </p>
+                            <p>
+                                In dry air at 20 &deg;C, sound travels at about <strong>343 meters per second</strong> (0.0343 centimeters per microsecond).<sup><a href="#ref-22">[22]</a></sup> Because the sound pulse travels to the obstacle and back, the distance is half of speed times echo time.<sup><a href="#ref-21">[21]</a></sup><sup><a href="#ref-22">[22]</a></sup>
                             </p>
                             <pre class="article-code"><code>distance_cm = (echo_time_microseconds * 0.0343) / 2.0;</code></pre>
+                            <details class="deeper">
+                                <summary>For the curious: millis() rollover and the divide-by-58 shortcut</summary>
+                                <p>
+                                    <code>millis()</code> returns its count as an <code>unsigned long</code>, and it wraps back to zero after about 49 days.<sup><a href="#ref-20">[20]</a></sup>
+                                </p>
+                                <p>
+                                    The HC-SR04 datasheet expresses the same distance math as &ldquo;microseconds / 58 = centimeters&rdquo;.<sup><a href="#ref-21">[21]</a></sup><sup><a href="#ref-22">[22]</a></sup>
+                                </p>
+                            </details>
 
                             <div data-widget="ultrasonic-distance">
                                 <p class="widget-note">The ultrasonic distance calculation needs JavaScript. With it on, you can change echo pulse duration and calculate obstacle distance.</p>
@@ -459,12 +522,19 @@ void loop() {
                             <div class="article-callout try-it">
                                 <div class="article-callout-header"><i class="fas fa-hand-pointer"></i> Try it</div>
                                 <ol>
-                                    <li>Wire an active-low bumper switch to digital pin 2 using <code>pinMode(2, INPUT_PULLUP)</code>. Connect the other terminal of the switch to GND. Use the Serial Monitor to verify that the pin reads 1 when open and 0 when pressed, with no floating.</li>
-                                    <li>Connect an HC-SR04 ultrasonic sensor to an Arduino, trigger a measurement pulse, and print the resulting distance in centimeters to the Serial Monitor at 115,200 baud. Test against flat cardboard targets at 10, 30, and 100 cm.</li>
-                                    <li>Wire a dual H-bridge driver (such as a TB6612FNG or L298N) to a separate battery and motor, ensuring the battery Ground and Arduino Ground pins are securely bridged. Test bidirectional motor rotation by toggling the direction pins.</li>
-                                    <li>Open the 3D interactive workbench at <a href="https://robotics-lab-app.vercel.app/#uno" target="_blank" rel="noopener noreferrer">robotics-lab-app.vercel.app/#uno</a> and complete the Arduino Uno breadboard wiring and assembly mission to practice component placement and pin routing in full 3D before wiring live power.</li>
+                                    <li>Wire an active-low bumper switch to digital pin 2 using <code>pinMode(2, INPUT_PULLUP)</code>, and connect the other switch terminal to GND. Open the Serial Monitor to check that the pin reads 1 when open and 0 when pressed, with no floating.</li>
+                                    <li>Connect an HC-SR04 ultrasonic sensor to an Arduino, trigger a measurement pulse, and print the distance in centimeters to the Serial Monitor at 115,200 baud. Test against flat cardboard targets at 10, 30, and 100 cm.</li>
+                                    <li>Wire a dual H-bridge driver (such as a TB6612FNG or L298N) to a separate battery and motor, making sure the battery Ground and Arduino Ground pins are securely bridged. Toggle the direction pins to test spinning the motor both ways.</li>
+                                    <li>Open the 3D interactive workbench at <a href="https://robotics-lab-app.vercel.app/#uno" target="_blank" rel="noopener noreferrer">robotics-lab-app.vercel.app/#uno</a> and finish the Arduino Uno breadboard wiring and assembly mission. You will practice placing parts and routing pins in 3D before wiring live power.</li>
                                 </ol>
                             </div>
+
+                            <!-- oss-note -->
+                            <div class="article-callout oss-note">
+                                <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
+                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#arduino-servo">Arduino Servo</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows its licence, where the code lives and how to make a first contribution.</p>
+                            </div>
+                            <!-- /oss-note -->
 
                             <h2 class="article-section-title">09. References</h2>
                             <p class="references-note">Source check (October 2026): 17 of 22 references match their source text; 1 supports only part of its sentence; 4 could not be opened (paywall, book or blocked site). How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
@@ -527,10 +597,10 @@ void loop() {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-            <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+            <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

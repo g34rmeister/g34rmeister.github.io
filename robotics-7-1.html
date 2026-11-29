@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT12M",
+            "timeRequired": "PT14M",
             "teaches": [
                 "CMOS sensor",
                 "global shutter",
@@ -210,48 +210,61 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. The machine vision camera: from photons to pixels</h2>
+                        <h2 class="article-section-title">01. How a machine vision camera turns light into pixels</h2>
                         <p>
-                            In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, we explored how robots use vision systems to locate parts that do not arrive in fixed fixtures. That lesson examined the robotic side of the work cell: mounting options such as eye-in-hand versus eye-to-hand, intrinsic and hand-eye calibration, and shifting taught points using vision results. In Chapter 7, we step back to examine the vision pipeline itself. Before any software algorithm can compute a part centroid or extract an edge, an industrial camera must capture incoming light and turn it into digital data.
+                            Before a robot can pick up a loose part, its camera has to turn incoming light into digital data a computer can read. Inside every industrial camera sits an electronic image sensor that captures that light and converts it into pixels. Only after this step can software find a part&rsquo;s center or edges.
                         </p>
                         <p>
-                            At the core of every industrial camera sits an electronic image sensor. Almost all machine vision sensors are one of two types: a charge-coupled device (CCD) or a complementary metal oxide semiconductor (CMOS) imager.<sup><a href="#ref-1">[1]</a></sup> A CCD moves each pixel's charge packet across the chip through shift registers to an output where the packets are converted one after another. Because every packet sees the same conversion, a CCD is very uniform from pixel to pixel, but the charge transfer limits its speed.<sup><a href="#ref-1">[1]</a></sup> CMOS sensors enable higher frame rates because pixel readout occurs more quickly than charge transfer in a CCD shift register.<sup><a href="#ref-1">[1]</a></sup></p>
+                            In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots use vision systems to locate parts that do not arrive in fixed fixtures. That lesson covered the robotic side of the work cell. You looked at mounting options such as eye-in-hand versus eye-to-hand, intrinsic and hand-eye calibration, and shifting taught points using vision results. In Chapter 7, you step back to examine the vision pipeline itself.
+                        </p>
+                        <p>
+                            Almost all machine vision sensors are one of two types: a charge-coupled device (CCD) or a complementary metal oxide semiconductor (CMOS) imager.<sup><a href="#ref-1">[1]</a></sup> CMOS sensors enable higher frame rates because pixel readout happens more quickly than in a CCD.<sup><a href="#ref-1">[1]</a></sup> A CMOS sensor also uses less power than an equivalent CCD.<sup><a href="#ref-1">[1]</a></sup> By contrast, a CCD is very uniform from pixel to pixel, though its readout design limits its speed.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            The two designs also behave differently under bright light. In a CCD, charge from an overfilled pixel can spill into its neighbors. This effect, called blooming, shows up as bright spots smearing across the image.<sup><a href="#ref-1">[1]</a></sup> A CMOS sensor can handle high light levels without blooming.<sup><a href="#ref-1">[1]</a></sup> On either sensor, you can reduce blooming from over-exposure by lowering the illumination or shortening the exposure.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: how CCD and CMOS readout designs differ</summary>
+                            <p>
+                                A CCD moves each pixel&rsquo;s charge packet across the chip through shift registers to an output where the packets are converted one after another. Because every packet sees the same conversion, a CCD is very uniform from pixel to pixel, but the charge transfer limits its speed.<sup><a href="#ref-1">[1]</a></sup> CMOS pixel readout occurs more quickly than charge transfer in a CCD shift register.<sup><a href="#ref-1">[1]</a></sup> Edmund Optics&rsquo; comparison also notes that CMOS has traditionally had a lower fill factor and more pixel-to-pixel variation, which lowers its signal-to-noise ratio.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                        </details>
 
-                            <p>The two designs also behave differently under bright light. In a CCD, charge from an overfilled pixel can spill into its neighbors. This effect, called blooming, shows up as bright spots smearing across the image.<sup><a href="#ref-1">[1]</a></sup> A CMOS sensor can handle high light levels without blooming and uses less power than an equivalent CCD. Edmund Optics' comparison also notes that CMOS has traditionally had a lower fill factor and more pixel-to-pixel variation, which lowers its signal-to-noise ratio.<sup><a href="#ref-1">[1]</a></sup> On either sensor, blooming from over-exposure can be reduced by lowering the illumination or shortening the exposure.<sup><a href="#ref-1">[1]</a></sup>
+                        <h2 class="article-section-title">02. Pixel size, resolution, and image detail</h2>
+                        <p>
+                            When you pick a camera for a robotic application, sensor resolution is typically the first specification you consider. Resolution tells you how fine a detail the sensor can sample across its surface. Yet squeezing more, smaller pixels onto a chip is not always better. Pixel size forces trade-offs between resolution, noise, and how much charge a pixel can hold.
                         </p>
+                        <p>
+                            A simple measure of sensor resolution is the number of pixels per millimeter.<sup><a href="#ref-1">[1]</a></sup> You find this sampling density by dividing the number of pixels along one sensor axis by the length of the active sensor area along that axis.
+                        </p>
+                        <p>
+                            Resolution is tied to the size of each pixel, and pixel size sets trade-offs in noise and dynamic range. Larger pixels generally hold more charge before they saturate and have better signal-to-noise ratios.<sup><a href="#ref-1">[1]</a></sup> Small pixels let camera makers pack millions of pixels into compact sensor formats. They make it easier to reach high resolution for a given sensor size, but pixel crosstalk can lower contrast at high spatial frequencies.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            To relate pixel resolution to the lens, engineers measure spatial frequency using alternating black and white bars. Optical resolution is defined as a spatial frequency measured in line pairs per millimeter, where one line pair is alternating black and white bars in object space.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        <p>
+                            Sampling these bars with discrete pixels sets a hard limit. To tell an alternating bar pattern apart, the sensor must place at least one pixel on the bright bar and at least one pixel on the dark bar. This highest spatial frequency a camera sensor can resolve is the Nyquist limit, which requires at least two pixels per line pair.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        <p>
+                            Sampling frequency alone does not guarantee a usable image. Your system must also preserve contrast. Contrast is defined as how well black can be distinguished from white at a given resolution.<sup><a href="#ref-3">[3]</a></sup> If contrast drops below the threshold needed by vision algorithms, edge detection and part inspection fail even when theoretical pixel counts appear sufficient.
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: how optical contrast is calculated</summary>
+                            <p>
+                                Contrast is quantified by the difference between maximum and minimum intensities divided by their sum.<sup><a href="#ref-3">[3]</a></sup>
+                            </p>
+                        </details>
 
-                        <h2 class="article-section-title">02. Pixel size, resolution, and sensor performance</h2>
+                        <h2 class="article-section-title">03. Global shutter versus rolling shutter for moving parts</h2>
                         <p>
-                            When selecting a camera for a robotic application, sensor resolution is typically the first specification considered. A simple measure of sensor resolution is the number of pixels per millimeter.<sup><a href="#ref-1">[1]</a></sup> For example, dividing the number of pixels along one sensor axis by the length of the active sensor area along that axis gives this sampling density.
+                            Imagine an eye-in-hand camera on a robot wrist snapping a photo while the arm is moving. If the sensor does not freeze the whole scene at the same instant, motion can warp the part&rsquo;s shape. How a camera handles motion depends on its electronic shutter. An electronic shutter controls when, and for how long, the pixel rows collect light, using either a global shutter or a rolling shutter.
                         </p>
                         <p>
-                            Resolution is tied to the size of each pixel, and pixel size sets trade-offs in noise and dynamic range. Larger pixels generally hold more charge before they saturate and have better signal-to-noise ratios.<sup><a href="#ref-1">[1]</a></sup>
+                            During image acquisition with a global shutter, all sensor pixels start and stop exposing at the same time.<sup><a href="#ref-4">[4]</a></sup> Because every pixel captures the scene during the same time window, global shutter cameras are particularly useful for fast-moving objects or when the camera moves rapidly during capture.<sup><a href="#ref-4">[4]</a></sup> For example, when an eye-in-hand camera on a robot wrist takes a snapshot while the arm is moving (see <a href="robotics-2-8.html">2.8</a>), a global shutter captures the moving part without spatial distortion.
                         </p>
                         <p>
-                            In contrast, small pixels allow camera manufacturers to pack millions of pixels into compact sensor formats. Small pixels make it easier to achieve high resolution for a given sensor size, but pixel crosstalk can lower contrast at high spatial frequencies.<sup><a href="#ref-1">[1]</a></sup>
-                        </p>
-                        <p>
-                            To relate pixel resolution to the lens, engineers measure spatial frequency. Optical resolution is defined as a spatial frequency measured in line pairs per millimeter, where one line pair represents alternating black and white bars in object space.<sup><a href="#ref-2">[2]</a></sup>
-                        </p>
-                        <p>
-                            Sampling these bars with discrete pixels sets a hard limit. The highest spatial frequency a camera sensor can resolve is the Nyquist limit, which requires at least two pixels per line pair.<sup><a href="#ref-2">[2]</a></sup> To distinguish an alternating bar pattern, the sensor must place at least one pixel on the bright bar and at least one pixel on the dark bar.
-                        </p>
-                        <p>
-                            Sampling frequency alone does not guarantee a usable image; the system must also preserve contrast. Contrast is defined as how well black can be distinguished from white at a given resolution, quantified by the difference between maximum and minimum intensities divided by their sum.<sup><a href="#ref-3">[3]</a></sup> If contrast drops below the threshold needed by vision algorithms, edge detection and part inspection fail even when theoretical pixel counts appear sufficient.
-                        </p>
-
-                        <h2 class="article-section-title">03. Shutter mechanisms: global shutter versus rolling shutter</h2>
-                        <p>
-                            An electronic shutter controls when, and for how long, the pixel rows collect light. Machine vision sensors use one of two shutter architectures: global shutter or rolling shutter.
-                        </p>
-                        <p>
-                            During image acquisition with a global shutter, all sensor pixels start and stop exposing at the same time.<sup><a href="#ref-4">[4]</a></sup>
-                        </p>
-                        <p>
-                            Because every pixel captures the scene during the same time window, global shutter cameras are particularly useful for capturing fast-moving objects or when the camera is moving rapidly during capture.<sup><a href="#ref-4">[4]</a></sup> For example, when an eye-in-hand camera mounted on a robot wrist takes a snapshot while the arm is moving (see <a href="robotics-2-8.html">2.8</a>), a global shutter captures the moving part without spatial distortion.
-                        </p>
-                        <p>
-                            In a rolling shutter sensor, exposure does not occur at a single instant across the array. A rolling shutter exposes the sensor's pixel rows one after another with a temporal offset from one row to the next.<sup><a href="#ref-4">[4]</a></sup> The camera begins exposing the top row; after a brief offset it begins exposing the second row, and so on down the sensor. Each row is then read out after its exposure, with the same time shift.
+                            In a rolling shutter sensor, exposure does not happen at a single instant across the array. A rolling shutter exposes the sensor&rsquo;s pixel rows one after another with a temporal offset from one row to the next.<sup><a href="#ref-4">[4]</a></sup> The camera begins exposing the top row. After a brief offset, it begins exposing the second row, and so on down the sensor. Each row is then read out after its exposure, with the same time shift.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 220" role="img" aria-label="Comparison of global shutter and rolling shutter row exposure timing over time" xmlns="http://www.w3.org/2000/svg">
@@ -292,88 +305,91 @@
                             <figcaption>Global shutter versus rolling shutter timing. Global shutters expose all pixel rows at the same time, while rolling shutters expose rows one after another with a temporal offset.<sup><a href="#ref-4">[4]</a></sup></figcaption>
                         </figure>
                         <p>
-                            Rolling shutters do have an advantage: ambient noise in an image captured with a rolling shutter is typically significantly lower than with the global shutter method.<sup><a href="#ref-4">[4]</a></sup>
+                            Rolling shutters do have an advantage. Ambient noise in an image captured with a rolling shutter is typically significantly lower than with the global shutter method.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            However, when relative motion exists during acquisition, the time offset between rows distorts the image. Fast relative motion between the camera and object during rolling shutter acquisition causes geometric image distortion known as the rolling shutter effect.<sup><a href="#ref-4">[4]</a></sup> For example, suppose an object moves horizontally across the field of view while rows are exposed from top to bottom. Lower rows then capture the object further along its path than upper rows. In robot guidance, this shear makes the vision system report wrong positions and orientations.
+                            However, relative motion during capture distorts the image because of the time offset between rows. Fast relative motion between the camera and object during rolling shutter acquisition causes geometric image distortion known as the rolling shutter effect.<sup><a href="#ref-4">[4]</a></sup> Suppose an object moves horizontally across the field of view while rows are exposed from top to bottom. Lower rows capture the object further along its path than upper rows. In robot guidance, this shear makes the vision system report wrong positions and orientations.
                         </p>
                         <p>
-                            When a rolling shutter camera has to image moving parts, lighting can work around this distortion. Using flash lighting is recommended on rolling shutter cameras to prevent the rolling shutter distortion effect.<sup><a href="#ref-4">[4]</a></sup> The brief flash, rather than the row-by-row scan, then sets the effective exposure, so the image is not distorted.
+                            When a rolling shutter camera has to image moving parts, lighting can work around this distortion. Using flash lighting is recommended on rolling shutter cameras to prevent the rolling shutter distortion effect.<sup><a href="#ref-4">[4]</a></sup> The brief flash, rather than the row-by-row scan, sets the effective exposure, so the image is not distorted.
                         </p>
 
-                        <h2 class="article-section-title">04. Lens optics: focal length and field of view</h2>
+                        <h2 class="article-section-title">04. Choosing a lens: focal length, field of view, and distortion</h2>
                         <p>
-                            An imaging lens collects diverging light rays originating from each object point and focuses them onto a corresponding conjugate point on the sensor plane. The most fundamental property of any imaging lens is its focal length, which describes how strongly it focuses or diverges light.<sup><a href="#ref-5">[5]</a></sup>
+                            A sensor alone cannot form a sharp picture; it needs an imaging lens to focus incoming light. When you mount a camera over a robot cell, you must pick a lens that frames the work area cleanly from your mounting height. An imaging lens collects diverging light rays from each object point and focuses them onto a conjugate point on the sensor plane. Its most fundamental property is focal length, which describes how strongly it focuses or diverges light.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Focal length sets how sharply the lens bends light. A lens with a large focal length bends light gradually, while a short focal length bends light at sharp angles.<sup><a href="#ref-5">[5]</a></sup> Because a short focal length lens bends rays steeply, it produces a wide angular field of view (AFOV). A long focal length lens bends rays gently over a longer distance, resulting in a narrow viewing angle and higher optical magnification.
+                            Focal length sets how sharply the lens bends light. A lens with a large focal length bends light gradually, while a short focal length bends light at sharp angles.<sup><a href="#ref-5">[5]</a></sup> Because a short focal length lens bends rays steeply, it produces a wide angular field of view (AFOV). A long focal length lens bends rays gently over a longer distance, giving a narrow viewing angle and higher optical magnification.
                         </p>
                         <p>
-                            In robotic work cell integration, two physical dimensions determine the required lens focal length: field of view (FOV) and working distance (WD). The field of view is the area being inspected, which must fill the camera sensor. Working distance is the clearance between the front of the lens and the inspected object. For example, for a given sensor format, increasing the working distance enlarges the field of view. Shortening the focal length gives a broad field of view within a compact space.
+                            In robotic work cell integration, two physical dimensions set the focal length you need: field of view (FOV) and working distance (WD). The field of view is the area being inspected, which must fill the camera sensor. Working distance is the clearance between the front of the lens and the inspected object. For a given sensor format, increasing the working distance enlarges the field of view. Shortening the focal length gives a broad field of view within a compact space.
                         </p>
                         <p>
-                            For a fixed focal length lens, three formulas tie these numbers together. With sensor width <em>H</em> and focal length <em>f</em>, the angular field of view is AFOV = 2 &times; arctan(<em>H</em> / 2<em>f</em>). At a working distance WD, the field of view is FOV = 2 &times; WD &times; tan(AFOV / 2). Solving for the lens gives <em>f</em> = <em>H</em> &times; WD / FOV.<sup><a href="#ref-5">[5]</a></sup> These are approximations. Focal length is measured from the lens&rsquo;s rear principal plane, which is rarely at its mechanical back. Treat the result as a starting point and pick the real lens from its specification table.<sup><a href="#ref-5">[5]</a></sup> As an example, a 35 mm lens on a 2/3&Prime; sensor (8.8 mm wide) gives an AFOV of roughly 14.5&deg;.<sup><a href="#ref-5">[5]</a></sup>
+                            For a fixed focal length lens, three formulas tie these numbers together. With sensor width <em>H</em> and focal length <em>f</em>, the angular field of view is AFOV = 2 &times; arctan(<em>H</em> / 2<em>f</em>). At a working distance WD, the field of view is FOV = 2 &times; WD &times; tan(AFOV / 2). Solving for the lens gives <em>f</em> = <em>H</em> &times; WD / FOV.<sup><a href="#ref-5">[5]</a></sup> These are approximations. Treat the result as a starting point and pick the real lens from its specification table.<sup><a href="#ref-5">[5]</a></sup> As an example, a 35 mm lens on a 2/3&Prime; sensor (8.8 mm wide) gives an AFOV of roughly 14.5&deg;.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <div data-widget="fov">
                             <p class="widget-note">The field-of-view calculator needs JavaScript. With it on, you can set the sensor width, focal length and working distance and see the angular and linear field of view.</p>
                         </div>
                         <p>
-                            However, real optical lenses do not project perfectly linear geometry. In <a href="robotics-2-8.html">2.8</a>, we observed that lenses introduce geometric distortions that must be modeled during intrinsic calibration. Distortion is an optical aberration that misplaces image information geometrically without blurring or discarding information, allowing it to be calibrated and corrected in software.<sup><a href="#ref-6">[6]</a></sup> Unlike chromatic or spherical aberrations that degrade optical resolution and blur sharp transitions, distortion alters only the spatial coordinates of imaged points.
+                            Real optical lenses do not project perfectly straight geometry across the whole image. In <a href="robotics-2-8.html">2.8</a>, you saw that lenses introduce geometric distortions that must be modeled during intrinsic calibration. Distortion is an optical aberration that misplaces image information geometrically without blurring or discarding information, allowing it to be calibrated and corrected in software.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Lens distortion follows predictable geometric patterns across the field of view. Optical distortion is classified into negative barrel distortion where points appear displaced toward the optical center, and positive pincushion distortion where points appear displaced away from the center.<sup><a href="#ref-6">[6]</a></sup> For example, short focal length, wide-angle lenses frequently exhibit barrel distortion, where straight rectangular outlines bow outward. Similarly, long focal length lenses tend toward pincushion distortion, pulling corners outward. Because distortion misplaces points without destroying image information, imaging algorithms can map calibration grids and unwarp distorted frames into geometrically rectified images.
+                            Lens distortion follows predictable geometric patterns across the field of view. Negative barrel distortion shifts points toward the optical center, while positive pincushion distortion shifts points away from the center.<sup><a href="#ref-6">[6]</a></sup> Short focal length, wide-angle lenses frequently show barrel distortion, where straight rectangular outlines bow outward. Long focal length lenses tend toward pincushion distortion, pulling corners outward. Because distortion misplaces points without destroying image information, vision software can map calibration grids and unwarp distorted frames into geometrically rectified images.
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: rear principal plane and other lens aberrations</summary>
+                            <p>
+                                The field-of-view formulas are approximations because focal length is measured from the lens&rsquo;s rear principal plane, which is rarely at its mechanical back.<sup><a href="#ref-5">[5]</a></sup> Also, unlike chromatic or spherical aberrations that degrade optical resolution and blur sharp transitions, distortion alters only the spatial coordinates of imaged points.
+                            </p>
+                        </details>
 
-                        <h2 class="article-section-title">05. Aperture and f-number: light throughput and depth of field</h2>
+                        <h2 class="article-section-title">05. Aperture and f-number: trading light for focus range</h2>
                         <p>
-                            Inside an imaging lens, an adjustable mechanical diaphragm—the iris aperture—regulates the cone of light rays permitted to pass through the optical elements to the sensor. The aperture setting trades light intensity against image sharpness.
+                            In robotic bin picking or packaging, parts often arrive at varying heights. You want parts at every height to stay sharp without refocusing the lens. Inside an imaging lens, an adjustable mechanical diaphragm&mdash;the iris aperture&mdash;controls the cone of light rays allowed through to the sensor. Changing that aperture trades light intensity against how deep a range stays in focus.
                         </p>
                         <p>
-                            The optical setting of the iris is quantified by its f-number. The f-number of a lens is defined as the ratio of its focal length to the effective aperture diameter.<sup><a href="#ref-7">[7]</a></sup> Written f/# or N, the f-number is a standard measure of light throughput that can be compared across lenses of very different focal lengths.
+                            The optical setting of the iris is measured by its f-number. The f-number of a lens is defined as the ratio of its focal length to the effective aperture diameter.<sup><a href="#ref-7">[7]</a></sup> Written f/# or N, the f-number is a standard measure of light throughput that you can compare across lenses of very different focal lengths.
                         </p>
                         <p>
-                            The standard iris markings follow from two links: diameter sets aperture area, and area sets light throughput. Increasing the f-number by a factor of the square root of two halves the aperture area and reduces lens light throughput by a factor of two.<sup><a href="#ref-7">[7]</a></sup> For example, each full stop increases the f-number by approximately 1.414 (the square root of two), cutting the circular aperture area in half.
+                            Standard iris markings follow from two links: diameter sets aperture area, and area sets light throughput. Increasing the f-number by a factor of the square root of two halves the aperture area and reduces lens light throughput by a factor of two.<sup><a href="#ref-7">[7]</a></sup> For example, each full stop increases the f-number by approximately 1.414 (the square root of two), cutting the circular aperture area in half.
                         </p>
 
                         <div data-widget="f-number-aperture">
                             <p class="widget-note">The f-number simulation needs JavaScript. With it on, you can select standard f-number stops to see effective aperture diameter, area, and light throughput.</p>
                         </div>
                         <p>
-                            The f-number setting places light throughput in direct competition with depth of field (DOF). Depth of field is the axial range of object distances over which features remain acceptably in focus without refocusing the lens. For example, when stopping down a lens to a higher f-number (such as moving from f/2.8 to f/8), the optical cone narrows. This narrower cone reduces the diameter of blur circles for objects positioned slightly in front of or behind the nominal focal plane, increasing depth of field. In robotic bin picking or packaging where parts arrive at varying heights, large depth of field is critical.
+                            The f-number setting puts light throughput in direct competition with depth of field (DOF). Depth of field is the axial range of object distances where features remain acceptably in focus without refocusing the lens. Stopping down a lens to a higher f-number, such as moving from f/2.8 to f/8, narrows the optical cone. This narrower cone reduces the diameter of blur circles for objects slightly in front of or behind the nominal focal plane, increasing depth of field. In robotic bin picking or packaging where parts arrive at varying heights, large depth of field is critical.
                         </p>
                         <p>
-                            However, increasing the f-number reduces light throughput by factors of two at each step. For example, to maintain proper pixel exposure at f/8, the vision system must either lengthen its exposure time or install auxiliary illumination. The engineer must carefully select an f-number that provides sufficient depth of field while allowing short exposure times under available factory lighting.
+                            However, increasing the f-number cuts light throughput by factors of two at each step. To keep proper pixel exposure at f/8, your vision system must either lengthen its exposure time or install auxiliary illumination. You must choose an f-number that gives enough depth of field while allowing short exposure times under available factory lighting.
                         </p>
 
-                        <h2 class="article-section-title">06. Telecentric lenses for precision gauging</h2>
+                        <h2 class="article-section-title">06. Telecentric lenses: measuring parts without size distortion</h2>
                         <p>
-                            Ordinary lenses, called entocentric lenses, change magnification with distance. Conventional lenses have an angular field of view, which introduces parallax error: perceived magnification changes with object distance.<sup><a href="#ref-8">[8]</a></sup> The angular field of view expands with distance. Because of this, an object closer to the lens appears larger on the sensor, while an identical object placed farther away appears smaller. For example, suppose a robotic gripper picks parts from a stack where height varies. An entocentric camera will see parts at the top of the stack as larger than parts at the bottom.
+                            Suppose a robotic gripper picks identical parts from a stack whose height changes as parts are removed. With an ordinary lens, parts at the top of the stack look larger than parts at the bottom because they are closer to the camera. That size shift is manageable for rough picking, but it ruins tight measurements. When a task calls for precision inspection across varying heights, engineers switch to telecentric optics.
                         </p>
                         <p>
-                            Angular perspective also distorts three-dimensional features away from the optical axis. For example, when an entocentric lens views cylindrical holes or vertical pins near the edge of its field of view, it views them at an oblique angle.
+                            Ordinary lenses, called entocentric lenses, change magnification with distance. Conventional lenses have an angular field of view, which introduces parallax error: perceived magnification changes with object distance.<sup><a href="#ref-8">[8]</a></sup> Because the angular field of view expands with distance, an object closer to the lens appears larger on the sensor while an identical object farther away appears smaller.
                         </p>
                         <p>
-                            To eliminate perspective error, precision inspection systems employ telecentric optics. Telecentric lenses eliminate parallax and perspective error by keeping magnification constant across working distance variations.<sup><a href="#ref-8">[8]</a></sup>
+                            Angular perspective also distorts three-dimensional features away from the optical axis. When an entocentric lens views cylindrical holes or vertical pins near the edge of its field of view, it sees them at an oblique angle.
                         </p>
                         <p>
-                            The chief rays of a telecentric lens run parallel to the optical axis. Because of this, an object's imaged dimensions stay constant even if the object moves closer to or farther from the lens within its telecentric depth of field. For example, a 20 mm shaft keeps the same image size whether it sits at the nominal working distance or shifts several millimeters along the optical axis.
+                            Telecentric lenses eliminate parallax and perspective error by keeping magnification constant across working distance variations.<sup><a href="#ref-8">[8]</a></sup> The main light rays (called chief rays) of a telecentric lens run parallel to the optical axis. Because of this, an object&rsquo;s imaged dimensions stay constant even if it moves closer to or farther from the lens within its telecentric depth of field. For example, a 20 mm shaft keeps the same image size whether it sits at the nominal working distance or shifts several millimeters along the optical axis.
                         </p>
                         <p>
                             Telecentric lenses also help when features drift slightly out of focus. Because telecentric lenses have no angular field of view component, they blur symmetrically as focus varies, so edges keep their centroid location.<sup><a href="#ref-8">[8]</a></sup> Because the blur spreads evenly on both sides of an edge, sub-pixel edge detection still finds the true edge position.
                         </p>
 
-                        <h2 class="article-section-title">07. Industrial camera interfaces and GenICam</h2>
+                        <h2 class="article-section-title">07. Connecting cameras to computers with GenICam</h2>
                         <p>
-                            Once an image sensor captures photons and converts them to digital pixels, the image must be sent over a physical interface to a host computer, such as an industrial PC, a vision controller, or a robot controller.
+                            Once an image sensor captures photons and converts them to digital pixels, the camera still has to send the image to a computer. It sends the data over a physical interface to a host computer, such as an industrial personal computer (PC), a vision controller, or a robot controller. Historically, each camera maker built its own proprietary protocols and drivers.
                         </p>
                         <p>
-                            Historically, each camera manufacturer developed proprietary communication protocols and device drivers. A vision application written for one brand could not talk to a camera from another manufacturer without a complete rewrite of low-level software. To end this vendor lock-in and let hardware from different makers work together, the machine vision industry created the GenICam standard.
+                            Under that old setup, a vision application written for one brand could not talk to a camera from another manufacturer without a complete rewrite of low-level software. To end this vendor lock-in and let hardware from different makers work together, the machine vision industry created the GenICam standard.
                         </p>
                         <p>
-                            The GenICam standard provides a generic programming interface for all camera types regardless of interface hardware.<sup><a href="#ref-9">[9]</a></sup> Hosted by the European Machine Vision Association (EMVA), GenICam separates vision application software from the hardware interface underneath it.
-                        </p>
-                        <p>
-                            Engineers can then swap camera models, sensor resolutions, or interface standards without changing the robot's vision and guidance software.
+                            Hosted by the European Machine Vision Association (EMVA), the GenICam standard provides a generic programming interface for all camera types regardless of interface hardware.<sup><a href="#ref-9">[9]</a></sup> GenICam separates vision application software from the hardware interface underneath it. You can then swap camera models, sensor resolutions, or interface standards without changing the robot&rsquo;s vision and guidance software.
                         </p>
 
                         <h2 class="article-section-title">08. Check your understanding</h2>
@@ -440,10 +456,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

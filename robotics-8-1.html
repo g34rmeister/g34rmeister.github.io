@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT14M",
             "teaches": [
                 "sinking",
                 "sourcing",
@@ -210,32 +210,38 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Discrete DC I/O: sinking and sourcing</h2>
+                        <h2 class="article-section-title">01. How DC inputs and outputs wire up: sinking and sourcing</h2>
                         <p>
-                            In <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a>, we examined how a robotic manipulator functions within an automated work cell. In that lesson, we saw that a cell controller coordinates equipment using handshake signals, while safety signals are kept separate. In <a href="robotics-2-5.html">Lesson 2.5 End-of-Arm Tooling and I/O</a>, we configured the digital inputs and digital outputs on the controller and tool flange that detect part presence and trigger pneumatic actuators. Before digital communication networks connected automated machines, every sensor and actuator communicated through dedicated electrical circuits. This lesson starts with those circuits: the direct current (DC) circuits that connect field devices to programmable logic controllers (PLCs).
+                            Before a robot cell uses a data cable, every sensor and air valve needs its own wire to the controller. Think of a part-presence sensor on a tool flange or a pneumatic solenoid valve on a gripper. When you wire those devices, current flows one way only, so you have to match which side sends power out and which side takes it back.
                         </p>
                         <p>
-                            In industrial automation, discrete input and output signals operate primarily on direct current. Sinking and sourcing terminology applies only to DC input and output circuits.<sup><a href="#ref-1">[1]</a></sup> Alternating current (AC) circuits reverse polarity continuously, so sinking and sourcing concepts do not apply to them. Direct current circuits maintain fixed positive and negative polarities. Sinking or sourcing input and output points can conduct current in one direction only.<sup><a href="#ref-1">[1]</a></sup> Wiring devices to a PLC or robot controller therefore means knowing which way current enters and leaves each terminal, because it flows in one direction through solid-state switches and optical isolators.
+                            You already saw the high-level pieces in earlier lessons. In <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a>, you saw how a cell controller coordinates equipment in an automated work cell. In that lesson, we saw that a cell controller coordinates equipment using handshake signals, while safety signals are kept separate. In <a href="robotics-2-5.html">Lesson 2.5 End-of-Arm Tooling and I/O</a>, you set up the digital inputs and digital outputs (I/O) on the controller and tool flange. Those signals detect part presence and trigger pneumatic actuators. Before digital networks connected machines, every sensor and actuator used its own electrical circuit. This lesson starts with those direct current (DC) circuits that connect field devices to programmable logic controllers (PLCs).
                         </p>
                         <p>
-                            The terms sinking and sourcing define how an electrical circuit provides a path relative to the power supply rails. Sinking provides a path to supply common (-).<sup><a href="#ref-1">[1]</a></sup> Sourcing provides a path to supply source (+).<sup><a href="#ref-1">[1]</a></sup> A sourcing circuit connects the positive supply rail to the load, driving conventional current out through the terminal. A sinking circuit connects the load down to the negative supply rail, pulling current into the terminal toward electrical common.
+                            Most on-off signals in industrial automation run on DC power. Sinking and sourcing terminology applies only to DC input and output circuits.<sup><a href="#ref-1">[1]</a></sup> Alternating current (AC) circuits reverse polarity continuously, so sinking and sourcing concepts do not apply to them. DC circuits maintain fixed positive and negative polarities. Sinking or sourcing input and output points can conduct current in one direction only.<sup><a href="#ref-1">[1]</a></sup> Current flows one way through solid-state switches and optical isolators. That means you must know which way current enters and leaves each terminal on a PLC or robot controller.
                         </p>
                         <p>
-                            To keep wiring simple and modules small, PLC I/O cards do not give each point its own isolated pair of positive and negative terminals. Most PLC input or output points are grouped together to share a return path called a common.<sup><a href="#ref-1">[1]</a></sup> For example, a card might have eight signal terminals and one common terminal for all eight. This saves enclosure space, because fewer return conductors run through the wire ducts.
+                            The terms sinking and sourcing describe which power rail a terminal connects to. Sinking provides a path to supply common (-).<sup><a href="#ref-1">[1]</a></sup> Sourcing provides a path to supply source (+).<sup><a href="#ref-1">[1]</a></sup> A sourcing circuit links the positive supply rail to the load and drives current out through the terminal. A sinking circuit links the load down to the negative supply rail and pulls current into the terminal toward electrical common.
                         </p>
                         <p>
-                            However, grouping the return lines concentrates current in the shared conductor. In output circuits sharing a common return path, the current flowing through the common terminal can reach several amperes.<sup><a href="#ref-1">[1]</a></sup> For example, when eight outputs on a card switch on at the same time to power pneumatic solenoid valves, the individual return currents combine at the single common terminal before returning to the power supply. Panel builders must size the common conductors to carry this combined current without overheating or dropping voltage along the return rail.
+                            To keep wiring simple and modules small, PLC I/O cards do not give each point its own isolated pair of positive and negative terminals. Most PLC input or output points are grouped together to share a return path called a common.<sup><a href="#ref-1">[1]</a></sup> For example, a card might have eight signal terminals and one common terminal for all eight. Fewer return wires run through the wire ducts, which saves enclosure space.
+                        </p>
+                        <p>
+                            Sharing one return wire also concentrates current in that shared conductor. In output circuits sharing a common return path, the current flowing through the common terminal can reach several amperes.<sup><a href="#ref-1">[1]</a></sup> Suppose all eight outputs on a card switch on at the same time to power pneumatic solenoid valves. The eight return currents combine at the single common terminal before returning to the power supply. Panel builders must size the common conductors to carry this combined current without overheating or dropping voltage along the return rail.
                         </p>
 
-                        <h2 class="article-section-title">02. Three-wire sensors: NPN and PNP field devices</h2>
+                        <h2 class="article-section-title">02. Three-wire sensors: NPN and PNP wiring</h2>
                         <p>
-                            Discrete sensors on automated machinery include inductive proximity switches, photoelectric sensors, and capacitive level detectors. While mechanical limit switches use two conductors to open or close a contact, electronic sensors require a three-wire interface. A three-wire field device has connections for a supply source (+), a supply common (-), and an output signal.<sup><a href="#ref-2">[2]</a></sup> The supply source wire connects to positive DC potential, and the supply common wire connects to DC negative common. Together they power the internal sensing circuitry continuously. The third conductor carries the switched digital output signal to the controller.
+                            Walk up to a robot cell and most sensors you see have three wires, not two. A mechanical limit switch only needs two wires to open or close a contact. Electronic sensors need steady power of their own, so they use a third wire for the signal. Common examples include inductive proximity switches, photoelectric sensors, and capacitive level detectors.
                         </p>
                         <p>
-                            The internal transistor configuration determines how the sensor switches this signal line. Sinking field devices use NPN transistor outputs and sourcing field devices use PNP outputs.<sup><a href="#ref-2">[2]</a></sup> An NPN sensor contains an internal transistor that switches the output signal line down to supply common (-). When the sensor detects a target, it sinks current from the signal line to common. A PNP sensor contains an internal transistor that switches the output signal line up to supply source (+). When active, it sources current from the positive supply rail out into the signal line.
+                            A three-wire field device has connections for a supply source (+), a supply common (-), and an output signal.<sup><a href="#ref-2">[2]</a></sup> The supply source wire connects to positive DC voltage. The supply common wire connects to DC negative common. Together, those two wires power the sensor's internal sensing circuitry continuously. The third conductor carries the switched digital output signal to the controller.
                         </p>
                         <p>
-                            For electrical current to flow, a closed circuit must exist between the positive supply rail and the negative common rail. An NPN sinking field device requires a PLC I/O module with a sourcing input.<sup><a href="#ref-2">[2]</a></sup> When an NPN sensor turns on, it opens a path to negative common, so the PLC sourcing input must supply positive current through its optical isolator into the sensor. Conversely, a PNP sourcing sensor outputs positive current, requiring a sinking PLC input that conducts the incoming current down to common.
+                            Inside the sensor, a transistor switches that signal wire either to negative common or to positive supply. Sinking field devices use NPN transistor outputs and sourcing field devices use PNP outputs.<sup><a href="#ref-2">[2]</a></sup> When an NPN sensor detects a target, its transistor connects the signal wire to supply common (-). That sinks current from the signal line down to common. When a PNP sensor detects a target, its transistor connects the signal wire to supply source (+). That sources current from the positive supply rail out into the signal line.
+                        </p>
+                        <p>
+                            For current to flow, the circuit must form a closed loop between positive supply and negative common. An NPN sinking field device requires a PLC I/O module with a sourcing input.<sup><a href="#ref-2">[2]</a></sup> When an NPN sensor turns on, it opens a path to negative common. The PLC sourcing input then supplies positive current through its optical isolator and into the sensor. A PNP sourcing sensor works the opposite way. It outputs positive current, so it needs a sinking PLC input that conducts that incoming current down to common.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 324" role="img" aria-label="Two stacked wiring sketches: an NPN sensor switches the signal line to common and needs a sourcing PLC input; a PNP sensor switches the signal line to the positive supply and needs a sinking PLC input" xmlns="http://www.w3.org/2000/svg">
@@ -244,62 +250,71 @@
                             <figcaption>Three-wire sensor wiring: NPN sensors switch the signal line to supply common (-), requiring a sourcing input; PNP sensors switch the signal line to supply source (+), requiring a sinking input.<sup><a href="#ref-2">[2]</a></sup></figcaption>
                         </figure>
                         <p>
-                            Many PLC input modules allow the shared common terminal to connect to either positive or negative voltage, accommodating either sensor type. Grouping still imposes a strict constraint. All I/O points sharing a common terminal on a sink/source module must be wired as only sinking or only sourcing.<sup><a href="#ref-2">[2]</a></sup> If an engineer connects a group's common terminal to positive supply potential to support NPN sinking sensors, every point in that group must be an NPN sensor. Mixing NPN and PNP sensors on the same shared common terminal prevents current from circulating through the opposing circuits.
+                            Many PLC input modules let you connect the shared common terminal to either positive or negative voltage. That way, one module can support either sensor type. Grouping still imposes a strict constraint. All I/O points sharing a common terminal on a sink/source module must be wired as only sinking or only sourcing.<sup><a href="#ref-2">[2]</a></sup> If you connect a group's common terminal to positive supply to support NPN sinking sensors, every point in that group must be an NPN sensor. Mixing NPN and PNP sensors on the same shared common terminal keeps current from circulating through the opposing circuits.
                         </p>
 
-                        <h2 class="article-section-title">03. Point-to-point wiring and fieldbus technology</h2>
+                        <h2 class="article-section-title">03. Replacing bundles of wires with a fieldbus</h2>
                         <p>
-                            In early automated facilities, point-to-point wiring was the standard method for connecting machinery to control enclosures. Every proximity sensor, push button, valve solenoid, and interlock switch required dedicated copper conductors routed directly back to input and output terminals in the PLC cabinet. In complex manufacturing cells, this created thick wiring bundles containing hundreds of individual conductors. Pulling these bundles through conduit and robot dress packs took substantial labor, and wires that broke under repeated flexing were hard to diagnose.
+                            Imagine wiring a work cell where every proximity sensor, push button, valve solenoid, and interlock switch needs its own cable back to the cabinet. In a complex cell, that creates thick bundles holding hundreds of copper wires. Pulling those bundles through conduit and robot dress packs takes substantial labor. If a wire breaks from repeated flexing, finding it inside the bundle is hard.
                         </p>
                         <p>
-                            To get past these limits, automation manufacturers developed digital networks. Fieldbus technology replaced point-to-point wiring for connecting sensors and field devices to PLCs.<sup><a href="#ref-3">[3]</a></sup> Rather than running individual wires from every device back to the main cabinet, fieldbus networks connect multiple field devices using a single shared digital cable. Remote I/O blocks mounted directly on the machine gather local sensor signals, digitize them, and transmit them to the central controller across this shared communication bus.
+                            In early automated facilities, this point-to-point wiring was the standard way to connect machinery to control enclosures. Every field device ran straight back to input and output terminals inside the PLC cabinet.
                         </p>
                         <p>
-                            The first fieldbuses used simple serial links. Serial fieldbus networks originally dominated because early Ethernet was expensive and non-deterministic.<sup><a href="#ref-3">[3]</a></sup> Non-deterministic means the network cannot guarantee how long a message takes to arrive.
+                            Automation manufacturers developed digital networks to get past these limits. Fieldbus technology replaced point-to-point wiring for connecting sensors and field devices to PLCs.<sup><a href="#ref-3">[3]</a></sup> Instead of running wires from every device back to the main cabinet, a fieldbus links many field devices over a single shared digital cable. Remote I/O blocks mounted right on the machine gather local sensor signals, digitize them, and send them to the central controller across that shared cable.
+                        </p>
+                        <p>
+                            The first fieldbuses used simple serial links rather than Ethernet. Serial fieldbus networks originally dominated because early Ethernet was expensive and non-deterministic.<sup><a href="#ref-3">[3]</a></sup> Non-deterministic means the network cannot guarantee how long a message takes to arrive.
                         </p>
                         <p>
                             Industrial automation cannot tolerate unpredictable delivery times. If a robot arm moves at high speed, input signals from limit switches or interlocks must arrive within a guaranteed time window. Several of those early serial protocols became the DeviceNet, PROFIBUS DP and CANopen protocols still used today.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">04. The shift to industrial Ethernet</h2>
+                        <h2 class="article-section-title">04. Moving from serial fieldbuses to industrial Ethernet</h2>
                         <p>
-                            As manufacturing automation expanded, the data requirements of production equipment outgrew serial fieldbus bandwidth. Industrial versions of standard Ethernet hardware, such as managed and unmanaged switches, helped: they improved speed and determinism and reduced data collisions.<sup><a href="#ref-3">[3]</a></sup>
+                            As factories expanded, production equipment needed to send more data than serial fieldbuses could carry. You can think of industrial Ethernet as a rugged upgrade of office Ethernet built to handle heavy data on time. That lets one cable on a robot controller coordinate motion, report plant numbers, and take setup changes at the same time.
                         </p>
                         <p>
-                            Industrial Ethernet allows multiple distinct protocols to operate simultaneously across the same physical cable.<sup><a href="#ref-3">[3]</a></sup>
+                            Office Ethernet hardware originally struggled with unpredictable delays on the factory floor. Industrial versions of standard Ethernet hardware, such as managed and unmanaged switches, helped: they improved speed and determinism and reduced data collisions.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            This lets one network cable serve multiple plant functions. For example, a single Ethernet cable connected to a robot controller can carry real-time cyclic control data to the PLC, deliver supervisory production statistics through OPC UA, and transmit configuration commands from an engineering workstation. By running multiple protocols over standard cabling, manufacturing plants simplified their network architecture and linked machine controllers directly to plant information systems.
-                        </p>
-
-                        <h2 class="article-section-title">05. Cyclic and acyclic communication</h2>
-                        <p>
-                            To support both real-time machine control and background data collection, industrial communication protocols split data exchange into two modes: cyclic and acyclic. The split ensures that administrative tasks do not delay time-sensitive machine operations.
+                            Just as important, one cable can carry several kinds of traffic at once. Industrial Ethernet allows multiple distinct protocols to operate simultaneously across the same physical cable.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            In manufacturing automation, controllers require regular, predictable updates to coordinate moving machinery. Inputs and outputs are transferred between a controller and I/O devices cyclically at a defined update cycle time.<sup><a href="#ref-4">[4]</a></sup> At each update interval, the controller transmits output commands to actuators and reads input states from field sensors. 
-                        </p>
-                        <p>
-                            In contrast, other types of operational information are exchanged only occasionally. Acyclic communication transmits diagnostic data on an as-needed basis rather than adhering to a fixed cyclic update schedule.<sup><a href="#ref-4">[4]</a></sup> For example, an operator might upload an error log from a motor drive, modify a controller parameter, or read temperature trends. These actions happen only when an operator requests them or a fault event triggers them. These requests are answered when they arrive instead of on a fixed schedule.
+                            For example, one Ethernet cable plugged into a robot controller can serve three plant jobs together. It can send real-time cyclic control data to the PLC. It can also deliver supervisory production statistics through Open Platform Communications Unified Architecture (OPC UA), and carry configuration commands from an engineering workstation. Running multiple protocols over standard cabling simplifies plant wiring and links machine controllers straight to plant information systems.
                         </p>
 
-                        <h2 class="article-section-title">06. Network topologies and Device Level Ring resilience</h2>
+                        <h2 class="article-section-title">05. Scheduled vs. on-demand data: cyclic and acyclic communication</h2>
                         <p>
-                            The way cables and network nodes are arranged in a facility is the network topology. Industrial networks support multiple physical topologies including line, ring, and star configurations.<sup><a href="#ref-4">[4]</a></sup> Each one balances installation effort and fault tolerance differently:
+                            Not every message on a factory network has the same urgency. A command telling a robot gripper to close needs to arrive right on schedule, while reading a motor drive's error log or temperature trend can wait. Industrial networks handle both by splitting traffic into two modes: cyclic and acyclic. This split keeps background tasks from delaying time-sensitive machine motion.
+                        </p>
+                        <p>
+                            Controllers need regular, predictable updates to coordinate moving machinery. Inputs and outputs are transferred between a controller and I/O devices cyclically at a defined update cycle time.<sup><a href="#ref-4">[4]</a></sup> At each update interval, the controller sends output commands to actuators and reads input states from field sensors.
+                        </p>
+                        <p>
+                            Other operational information only needs to move occasionally. Acyclic communication transmits diagnostic data on an as-needed basis rather than adhering to a fixed cyclic update schedule.<sup><a href="#ref-4">[4]</a></sup> For example, you might upload an error log from a motor drive, change a controller parameter, or read temperature trends. Those actions happen only when an operator asks for them or a fault triggers them. The network answers those requests as they arrive instead of on a fixed timer.
+                        </p>
+
+                        <h2 class="article-section-title">06. Cable layouts and how a Device Level Ring survives a break</h2>
+                        <p>
+                            How you route cables around a work cell decides what happens when a wire gets crushed or unplugged. You can connect every device straight to a central switch, chain them from one device to the next, or close that chain into a loop. A Device Level Ring (DLR) turns that loop into a self-healing path that recovers from a broken cable in a few thousandths of a second.
+                        </p>
+                        <p>
+                            The way cables and network nodes are arranged in a facility is the network topology. Industrial networks support multiple physical topologies including line, ring, and star configurations.<sup><a href="#ref-4">[4]</a></sup> Each layout trades installation effort against fault tolerance:
                         </p>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item"><span class="spec-label">Star topology:</span> Every node connects via an individual cable directly to a central switch. If one cable is damaged, only that single node loses communication. However, star topologies require extensive cabling runs converging on central enclosures.</li>
-                            <li class="article-spec-item"><span class="spec-label">Line topology:</span> Nodes connect sequentially from one device to the next using two-port embedded switches. This daisy-chain approach minimizes cable lengths and eliminates external switches. However, if any cable is broken or a device powers off, communication to all downstream nodes is lost.</li>
-                            <li class="article-spec-item"><span class="spec-label">Ring topology:</span> The last device in a line topology connects back to the start, closing the loop. This configuration provides a redundant physical path while keeping cabling runs shorter than a star configuration.</li>
+                            <li class="article-spec-item"><span class="spec-label">Star topology:</span> Every node connects with its own cable directly to a central switch. If one cable breaks, only that single node loses communication. However, star topologies need long cable runs converging on central cabinets.</li>
+                            <li class="article-spec-item"><span class="spec-label">Line topology:</span> Nodes connect in a chain from one device to the next using two-port embedded switches. This daisy-chain layout keeps cable runs short and avoids external switches. However, if any cable breaks or a device powers off, every node downstream loses communication.</li>
+                            <li class="article-spec-item"><span class="spec-label">Ring topology:</span> You connect the last device in a line back to the start to close the loop. This gives traffic a backup physical path while keeping cable runs shorter than a star layout.</li>
                         </ul>
                         <p>
-                            In standard Ethernet, a cable loop creates a broadcast storm: broadcast packets circulate endlessly and disable the network. To use ring topologies safely, industrial protocols implement media redundancy management. Device Level Ring (DLR) is an EtherNet/IP protocol defined by ODVA.<sup><a href="#ref-5">[5]</a></sup> In a DLR network, one device is configured as the active ring supervisor, while the remaining devices act as ring nodes. The active ring supervisor transmits beacon frames through both of its ring ports to monitor network health.<sup><a href="#ref-5">[5]</a></sup>
+                            In standard Ethernet, plugging switches into a loop causes a broadcast storm: broadcast packets circle endlessly and disable the network. To use ring topologies safely, industrial protocols implement media redundancy management. Device Level Ring (DLR) is an EtherNet/IP protocol defined by the standards group ODVA.<sup><a href="#ref-5">[5]</a></sup> In a DLR network, one device works as the active ring supervisor and the remaining devices act as ring nodes. The active ring supervisor transmits beacon frames through both of its ring ports to monitor network health.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            During normal operation, one of the supervisor's ring ports is blocked, so the ring behaves like a line with no loop.<sup><a href="#ref-5">[5]</a></sup> The supervisor continuously sends beacon frames out of both ports to confirm ring continuity. If a cable breaks or a node loses power, beacon frames stop arriving at the opposite supervisor port. The supervisor then unblocks its blocked port so traffic can reach every node through the remaining path.
+                            During normal operation, one of the supervisor's ring ports is blocked, so the ring behaves like a line with no loop.<sup><a href="#ref-5">[5]</a></sup> Even so, the supervisor keeps sending beacon frames out of both ports to verify the loop is intact. If a cable breaks or a node loses power, beacon frames stop arriving at the opposite supervisor port. The supervisor then unblocks its blocked port so traffic can reach every node through the remaining path.
                         </p>
                         <p>
-                            Recovery must be fast so that a damaged cable does not stop the automated process. A copper Device Level Ring network achieves a worst-case recovery time of 2890 µs using default beacon settings.<sup><a href="#ref-5">[5]</a></sup>
+                            Recovery must be fast so a damaged cable does not stop the automated process. A copper Device Level Ring network achieves a worst-case recovery time of 2890 µs using default beacon settings.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
 
                         <div data-widget="dlr-ring-recovery">
@@ -309,7 +324,30 @@
                             Keeping that recovery speed means limiting network size. Rockwell Automation recommends limiting a Device Level Ring network to 50 or fewer nodes to avoid degraded recovery time and network performance.<sup><a href="#ref-5">[5]</a></sup> Too many ring nodes make multiple faults more likely and slow down fault detection and recovery, so larger installations are split into separate rings.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">07. Check your understanding</h2>
+                        <h2 class="article-section-title">07. Four industrial Ethernet protocols you will meet</h2>
+                        <p>
+                            In a factory cell, robots, motor drives, and PLCs rarely all come from one vendor. Each brand tends to favor its own industrial Ethernet protocol, even though they can share one Ethernet cable as Section 04 described. Here are four protocols you will meet, described by the groups that look after them.
+                        </p>
+                        <p>
+                            EtherNet/IP is an industrial Ethernet protocol managed by ODVA. It uses standard Ethernet and Transmission Control Protocol / Internet Protocol (TCP/IP) together with the Common Industrial Protocol (CIP) for automation communication.<sup><a href="#ref-6">[6]</a></sup> It is not the same thing as plain Ethernet, because CIP adds the industrial communication services on top.<sup><a href="#ref-6">[6]</a></sup> ODVA says its User Datagram Protocol (UDP) support is what enables real-time cyclic data transmission.<sup><a href="#ref-6">[6]</a></sup> ODVA also lists star, linear, and device level ring as topologies it supports.<sup><a href="#ref-6">[6]</a></sup>
+                        </p>
+                        <p>
+                            PROFINET is the protocol looked after by PROFIBUS &amp; PROFINET International (PI). PI lists parallel TCP/IP communication, large configuration limits, and high speed among its value-added functions.<sup><a href="#ref-7">[7]</a></sup> PI also says its topology views make documentation uncomplicated and error location easier.<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        <p>
+                            EtherCAT, maintained by the EtherCAT Technology Group, works differently from standard switched Ethernet. Think of one train passing every station in a line instead of each station sending its own message. Its main device is the only node in a segment allowed to send an EtherCAT frame. Every other node just forwards frames downstream, which the Technology Group says prevents unpredictable delays.<sup><a href="#ref-8">[8]</a></sup> Each sub-device reads its own data without stopping the frame. In the group's words, it reads the data addressed to it &ldquo;on the fly&rdquo; and inserts its own data into the same frame as the frame passes.<sup><a href="#ref-8">[8]</a></sup> Besides this cyclic data, further datagrams can carry asynchronous or event-driven communication.<sup><a href="#ref-8">[8]</a></sup> The group states its design aims as cycle times of 100 &micro;s or less and jitter of 1 &micro;s or less.<sup><a href="#ref-8">[8]</a></sup>
+                        </p>
+                        <p>
+                            Modbus is published by the Modbus Organization as several documents. The application protocol document describes the function codes used in Modbus transactions.<sup><a href="#ref-9">[9]</a></sup> The Modbus TCP guide aims to make devices that use Modbus messaging interoperate.<sup><a href="#ref-9">[9]</a></sup> The Modbus Security protocol wraps Modbus packets in Transport Layer Security (TLS). That gives authentication and message-integrity protection.<sup><a href="#ref-9">[9]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: how EtherCAT keeps clocks and data consistent</summary>
+                            <p>
+                                EtherCAT distributes the time of the first distributed-clock sub-device cyclically to all the other devices.<sup><a href="#ref-8">[8]</a></sup> The main device can also check a working counter in the frames to confirm cyclically that all nodes are working with consistent data.<sup><a href="#ref-8">[8]</a></sup>
+                            </p>
+                        </details>
+
+                        <h2 class="article-section-title">08. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">In direct current I/O circuits, what electrical paths do sinking and sourcing provide, and what type of PLC input module is required for an NPN field device?<details class="check-answer"><summary>Show answer</summary><p>Sinking provides a path to supply common (-), and sourcing provides a path to supply source (+). An NPN field device requires a PLC I/O module with a sourcing input. <span class="check-answer-src">(Sections 01 and 02)</span></p></details></li>
                             <li class="article-spec-item">What is the functional difference between cyclic and acyclic communication on an industrial network, and what types of data does each mode carry?<details class="check-answer"><summary>Show answer</summary><p>Cyclic communication transfers inputs and outputs between a controller and I/O devices at a defined update cycle time: at each interval the controller sends output commands to actuators and reads input states from field sensors. Acyclic communication transmits diagnostic data on an as-needed basis rather than on a fixed schedule, for example uploading an error log from a motor drive, modifying a controller parameter or reading temperature trends. <span class="check-answer-src">(Section 05)</span></p></details></li>
@@ -325,14 +363,18 @@
                                 </ol>
                             </div>
 
-                        <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (October 2026): 5 of 5 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <h2 class="article-section-title">09. References</h2>
+                        <p class="references-note">Source check (November 2026): 9 of 9 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">AutomationDirect, &ldquo;Sinking and Sourcing Concepts.&rdquo; <a href="https://cdn.automationdirect.com/static/specs/sinksource.pdf" target="_blank" rel="noopener noreferrer">cdn.automationdirect.com/static/specs/sinksource.pdf</a>.</li>
                             <li id="ref-2">AutomationDirect, &ldquo;PLC Input Modules: Connecting 3-wire Sinking &amp; Sourcing Devices.&rdquo; <a href="https://library.automationdirect.com/3-wire-sinking-sourcing-devices-plc-input-modules/" target="_blank" rel="noopener noreferrer">library.automationdirect.com/3-wire-sinking-sourcing-devices-plc-input-modules/</a>.</li>
                             <li id="ref-3">AutomationDirect, &ldquo;Ethernet in Machine Automation.&rdquo; <a href="https://library.automationdirect.com/ethernet-machine-automation/" target="_blank" rel="noopener noreferrer">library.automationdirect.com/ethernet-machine-automation/</a>.</li>
                             <li id="ref-4">PROFIBUS &amp; PROFINET International, &ldquo;PROFINET Technology Description: PROFINET.&rdquo; <a href="https://www.profinet.com/technology/" target="_blank" rel="noopener noreferrer">profinet.com/technology/</a>.</li>
                             <li id="ref-5">Rockwell Automation, &ldquo;EtherNet/IP Device Level Ring Application Technique.&rdquo; <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/at/enet-at007_-en-p.pdf" target="_blank" rel="noopener noreferrer">literature.rockwellautomation.com/idc/groups/literature/documents/at/enet-at007_-en-p.pdf</a>.</li>
+                            <li id="ref-6">ODVA, &ldquo;EtherNet/IP.&rdquo; <a href="https://www.odva.org/technology-standards/key-technologies/ethernet-ip/" target="_blank" rel="noopener noreferrer">odva.org/technology-standards/key-technologies/ethernet-ip/</a>.</li>
+                            <li id="ref-7">PROFIBUS &amp; PROFINET International, &ldquo;PROFINET.&rdquo; <a href="https://www.profibus.com/technology/profinet/" target="_blank" rel="noopener noreferrer">profibus.com/technology/profinet/</a>.</li>
+                            <li id="ref-8">EtherCAT Technology Group, &ldquo;EtherCAT - the Ethernet Fieldbus.&rdquo; <a href="https://www.ethercat.org/en/technology.html" target="_blank" rel="noopener noreferrer">ethercat.org/en/technology.html</a>.</li>
+                            <li id="ref-9">Modbus Organization, &ldquo;Modbus Specifications.&rdquo; <a href="https://www.modbus.org/modbus-specifications" target="_blank" rel="noopener noreferrer">modbus.org/modbus-specifications</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -369,10 +411,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>
