@@ -1,0 +1,15 @@
+# Step 69: moved and reworded passages in robotics-10-5.html
+
+01. Why this lab | Added plain-first opener explaining the lab goal without hardware and expanded ROS 2 on first use; simplified chapter recap and active-voice phrasing | [1]
+02. What you need and how to install it | Added plain-first opener emphasizing home-folder install without sudo; simplified micromamba and command explanations; split RoboStack conflict caution into shorter sentences | [2], [3], [4]
+02. What you need and how to install it | Moved exact recorded-run details (Ubuntu 26.04.1 LTS with Long Term Support expansion, micromamba 2.10.0, Python 3.14.10, "fully statically linked, self-contained executable", 11-second cached create time, `~/.local/share/robosstics-lab`, `ROS_DOMAIN_ID=77`, `ROS_LOCALHOST_ONLY=1`, and lesson 4.1 link) into `<details class="deeper">` | [4]
+03. What the loopback simulator is | Added plain-first opener before physics-engine comparisons; expanded AMCL on first use; split long sentences while keeping quotes ("frictionless plane", "Laser scan will be populated using map data") and static-layer note | [1]
+04. Start Nav2 | Added plain-first two-terminal opener in "you" voice; expanded SSH on first use; split composed-bringup and lifecycle explanations into shorter sentences while keeping `use_rviz` quote and all log output intact | [5], [6]
+05. Tell Nav2 where the robot is | Added plain-first opener explaining why Nav2 needs a starting spot before defining initial pose; split timeout and exploratory `(0, 0)` vs `(-2.0, -0.5)` explanations into shorter sentences; kept all commands, error logs, and diagram intact | [1]
+06. Look before you drive | Added plain-first opener before inspecting lifecycle states, actions, and transforms; split `Node not found` recorded-run note into shorter sentences; kept all 18 actions, parameters note, and command outputs intact | [7]
+07. Send a goal from the command line | Added plain-first opener before defining feedback message and goal tolerance; expanded CLI and BT on first use; split goal tolerance and feedback explanations into shorter sentences; kept all output, math formula, and numbers intact | [7], [8]
+08. The same task from Python | Added plain-first opener before introducing `nav2_simple_commander`; expanded API on first use; simplified step-by-step code walkthrough and comparison with Nav2's example script into shorter sentences; kept Python code and output byte for byte | [9], [10], [11]
+09. Stop Nav2 | Added plain-first two-sentence opener and simplified daemon shutdown prose; kept command and output byte for byte | (none)
+10. From here to a contribution | Added plain-first opener and split the README filename mismatch and bug-reporting sentences into shorter active sentences | (none)
+Try it | Split long sentences and simplified wording in items 1-4 while keeping every task, coordinate, command, and 0.25-meter tolerance | (none)
+11. Check your understanding | Split long answer sentences (especially item 3 on `localizer='robot_localization'`) into shorter sentences while keeping all facts and numbers intact | (none)

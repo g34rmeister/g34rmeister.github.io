@@ -1,0 +1,13 @@
+# Step 69: moved and reworded passages in robotics-7-2.html
+
+01. Why lighting comes first | Reworded heading from "01. Why illumination comes first in machine vision"; added plain-first opener with conveyor belt and dark part example; expanded LED on first use; split long sentences and used active voice | [1], [2]
+01. Why lighting comes first | Moved photometric unit specification (footcandles, lux, and 0.0929 conversion) into `<details class="deeper">` | [1]
+02. Backlighting: turning parts into sharp silhouettes | Reworded heading from "02. Backlighting: silhouetting and edge contrast"; added plain-first opener using stamped sheet metal and glass vial examples; expanded 2D on first use; split long sentences | [1], [3]
+03. Front lighting: ring, glancing, and darkfield | Reworded heading from "03. Directional, glancing, and darkfield illumination"; added plain-first opener; added plain clarifications for specular reflections, alphanumeric characters, and aperture; split long sentences | [1]
+03. Front lighting: ring, glancing, and darkfield | Moved the formal optical description of darkfield light entering translucent objects perpendicular to the lens axis into `<details class="deeper">` | [1]
+04. Diffuse dome lights for curved, shiny parts | Reworded heading from "04. Diffuse dome lights for curved specular objects"; added plain-first opener with cylinder, chrome ball bearing, and circuit board solder joints; explained omnidirectional and specular in plain words; split long sentences | [4]
+05. Coaxial lighting: shining light straight down the lens | Reworded heading from "05. Coaxial and in-line illumination"; added plain-first opener with flat specular examples; expanded CCDs on first use; kept diagram and `lighting-angles` widget intact; split long sentences | [1], [5]
+05. Coaxial lighting: shining light straight down the lens | Moved the telecentric optics note for in-line illumination into `<details class="deeper">` | [5]
+06. Filters, colored light, and blocking glare | Reworded heading from "06. Optical filters, wavelength selection, and cross-polarization"; added plain-first opener; paired plain explanations with monochrome, semi-specular, and linear polarization; split long sentences | [6]
+06. Filters, colored light, and blocking glare | Moved colored glass doping manufacturing details and interference filter blue shift (with wide-angle lens example) into `<details class="deeper">` | [6]
+07. Flashing the light (strobing) to freeze motion | Reworded heading from "07. Strobing, overdriving, and timing control"; added plain-first opener with fast conveyor belt example; kept 500 percent / five times current and rolling shutter flash details; split long sentences | [7], [8]

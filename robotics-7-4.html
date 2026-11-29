@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "point cloud",
                 "disparity",
@@ -211,23 +211,26 @@
 
                         <article class="robotics-article-body">
 
-                            <h2 class="article-section-title">01. Direct 3D sensing versus 2D inference</h2>
+                            <h2 class="article-section-title">01. Measuring 3D depth directly versus 2D inference</h2>
                             <p>
-                                In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, we compared 2D and 3D guidance. Planar 2D vision works effectively when workpieces lie flat on a known, flat surface at a constant height. However, factories increasingly need robots to handle parts jumbled inside deep storage totes, overlapping boxes on pallets, or unoriented castings in shipping containers. In these unstructured environments, cameras must measure depth and 3D orientation as well as horizontal and vertical position.
+                                Imagine a robot arm reaching into a deep tote full of jumbled parts. A flat picture from above only tells the robot left, right, up, and down. It does not tell the robot how far down each part sits or how it is tilted. To grab parts reliably in cluttered spaces, a robot needs three-dimensional (3D) vision.
                             </p>
                             <p>
-                                Industrial 3D perception follows one of two approaches: direct physical sensing or learned visual inference. Direct 3D sensing resolves range in hardware, using LiDAR pulses for optical precision or radar waves to penetrate dust, rain, and fog.<sup><a href="#ref-1">[1]</a></sup> These sensors measure distance directly, either by timing an emitted signal or by triangulation.
+                                In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, we compared two-dimensional (2D) and 3D guidance. Planar 2D vision works effectively when workpieces lie flat on a known, flat surface at a constant height. However, factories increasingly need robots to handle parts jumbled inside deep storage totes, overlapping boxes on pallets, or unoriented castings in shipping containers. In these unstructured environments, cameras must measure depth and 3D orientation as well as horizontal and vertical position.
                             </p>
                             <p>
-                                Structured light and stereo vision qualify as 3D sensing because they calculate depth through deterministic geometry from a calibrated physical baseline. Neural network inference, by contrast, predicts 3D structure from 2D images without geometric anchors.<sup><a href="#ref-1">[1]</a></sup> When an algorithm infers depth from a single 2D image, it guesses distance based on learned patterns like shading and perspective cues. That can work well on scenes like the ones it was trained on, but an unfamiliar object or lighting change can throw the estimate off.
+                                Industrial 3D perception follows one of two approaches: direct physical sensing or learned visual inference. Direct 3D sensing resolves range in hardware, using Light Detection and Ranging (LiDAR) pulses for optical precision or radar waves to penetrate dust, rain, and fog.<sup><a href="#ref-1">[1]</a></sup> These sensors measure distance directly, either by timing an emitted signal or by triangulation (measuring angles from two viewpoints).
+                            </p>
+                            <p>
+                                Structured light and stereo vision qualify as 3D sensing because they calculate depth through deterministic geometry from a calibrated physical baseline (a fixed, measured spacing built into the sensor). Neural network inference, by contrast, predicts 3D structure from 2D images without geometric anchors.<sup><a href="#ref-1">[1]</a></sup> When an algorithm infers depth from a single 2D image, it guesses distance based on learned patterns like shading and perspective cues. That works well on scenes like the ones it was trained on, but an unfamiliar object or a lighting change can throw the estimate off.
                             </p>
 
-                            <h2 class="article-section-title">02. Stereo vision principles and disparity calculation</h2>
+                            <h2 class="article-section-title">02. How stereo cameras measure depth from disparity</h2>
                             <p>
-                                Stereo vision mimics biological depth perception by mounting two calibrated cameras separated by a fixed horizontal distance, known as the physical baseline. When both cameras capture the same object, the object appears at slightly different horizontal pixel positions in the left and right sensor frames. This horizontal shift between corresponding image points is called <strong>disparity</strong>.
+                                Stereo vision copies how biological depth perception works. You mount two calibrated cameras side by side, separated by a fixed horizontal distance called the physical baseline. Because the two cameras sit in different spots, the same object appears at slightly different horizontal pixel positions in the left and right sensor frames. This horizontal shift between corresponding image points is called <strong>disparity</strong>.
                             </p>
                             <p>
-                                Disparity and depth are linked by simple geometry. In stereo vision triangulation, depth Z is inversely proportional to disparity according to the relationship disparity equals baseline B times focal length f divided by depth Z.<sup><a href="#ref-2">[2]</a></sup> Expressed algebraically:
+                                Disparity and depth are linked by simple geometry. In stereo vision triangulation, depth <code>Z</code> is inversely proportional to disparity: as depth goes up, disparity goes down. Specifically, disparity equals baseline <code>B</code> times focal length <code>f</code> divided by depth <code>Z</code>.<sup><a href="#ref-2">[2]</a></sup> Expressed algebraically:
                             </p>
                             <pre class="article-code"><code>disparity = (baseline * f) / depth
 depth = (baseline * f) / disparity</code></pre>
@@ -236,44 +239,59 @@ depth = (baseline * f) / disparity</code></pre>
                                 <p class="widget-note">The stereo disparity calculator needs JavaScript. With it on, you can adjust baseline, focal length, and object depth to calculate pixel disparity.</p>
                             </div>
                             <p>
-                                When a part is situated very close to the stereo camera, the horizontal shift between the two camera views is large, resulting in a large disparity value. As the part moves farther away toward infinity, the light rays entering the lenses become nearly parallel, and disparity approaches zero.
+                                Try picturing a part close to the camera and then far away. When a part sits very close to the stereo camera, the horizontal shift between the two camera views is large, giving a large disparity value. As the part moves farther away toward infinity, the light rays entering the lenses become nearly parallel, and disparity approaches zero.
                             </p>
                             <p>
-                                To generate a complete depth map, stereo matching algorithms compare rectangular pixel blocks across scanlines in the left and right images. However, matching fails if a surface is completely smooth and featureless, such as unpainted polished sheet metal. In OpenCV stereo block matching, <code>texture_threshold</code> discards regions that lack sufficient texture to support reliable correspondence calculation.<sup><a href="#ref-2">[2]</a></sup> Leaving those regions empty is better than filling them with guessed depths.
+                                To build a depth map, the software matches small patches between the left and right images. Matching fails if a surface is completely smooth and featureless, such as unpainted polished sheet metal. Leaving those regions empty is better than filling them with guessed depths.
                             </p>
                             <p>
-                                System designers must trade measurement depth range against computation time. Increasing the number of disparities in stereo matching expands the range of visible scene depths at the expense of requiring more computation.<sup><a href="#ref-2">[2]</a></sup> Searching across more disparity steps enables the vision system to reconstruct objects that sit both very close to and far from the sensor. However, every additional disparity level requires more pixel matching calculations, increasing latency on the robot controller.
+                                System designers also trade measurement depth range against computation time. Searching across more disparity steps lets the vision system see objects that sit both very close to and far from the sensor. However, every extra disparity level adds more pixel-matching math, which increases delay (latency) on the robot controller.
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: OpenCV stereo block-matching parameters</summary>
+                                <p>
+                                    To generate a complete depth map, stereo matching algorithms compare rectangular pixel blocks across scanlines in the left and right images. In Open Source Computer Vision Library (OpenCV) stereo block matching, <code>texture_threshold</code> discards regions that lack sufficient texture to support reliable correspondence calculation.<sup><a href="#ref-2">[2]</a></sup>
+                                </p>
+                                <p>
+                                    Increasing the number of disparities in stereo matching expands the range of visible scene depths at the expense of requiring more computation.<sup><a href="#ref-2">[2]</a></sup> Every additional disparity level requires more pixel matching calculations, increasing latency on the robot controller.
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">03. Point cloud filtering: pass-through, voxel grids, and outlier removal</h2>
+                            <h2 class="article-section-title">03. Cleaning up a 3D point cloud</h2>
                             <p>
-                                The primary output of direct 3D sensing devices—whether stereo cameras, structured light projectors, or laser line scanners—is a <strong>point cloud</strong>. A point cloud is a set of points in 3D space, each an <code>(x, y, z)</code> coordinate on a surface the sensor saw. Before these spatial points can guide a robot manipulator, the raw point cloud must be cleaned up with a library such as the Point Cloud Library (PCL).
+                                Direct 3D sensors—such as stereo cameras, structured light projectors, and laser line scanners—output a <strong>point cloud</strong>. Think of a point cloud as a 3D cloud of dots, where each dot is an <code>(x, y, z)</code> coordinate on a surface the sensor saw. Before these points can guide a robot manipulator, you must clean up the raw cloud using a library such as the Point Cloud Library (PCL).
                             </p>
                             <p>
-                                The first conditioning stage removes points outside the robot work volume. Cameras in a cell also see fences, the floor and other equipment. The PCL <code>PassThrough</code> filter discards point cloud data whose coordinates along a specified axis fall outside user-defined minimum and maximum limits.<sup><a href="#ref-3">[3]</a></sup> By setting strict bounds along the X, Y, and Z axes, the vision software trims away background structures. It isolates only the bin or conveyor zone where parts arrive.
+                                First, you trim away points outside the robot work volume. Cameras in a cell also see fences, the floor, and other equipment. The PCL <code>PassThrough</code> filter discards point cloud data whose coordinates along a specified axis fall outside user-defined minimum and maximum limits.<sup><a href="#ref-3">[3]</a></sup> Setting strict bounds along the X, Y, and Z axes removes background structures and isolates only the bin or conveyor zone where parts arrive.
                             </p>
                             <p>
-                                A 3D camera can return a point for nearly every pixel, so one frame can hold hundreds of thousands of points. Every later step slows down with that many points. The PCL <code>VoxelGrid</code> filter downsamples point clouds by partitioning 3D space into voxel boxes and replacing all points inside each box with their centroid.<sup><a href="#ref-4">[4]</a></sup> A voxel represents a volumetric cube in 3D space. By calculating the center of mass of all points inside each voxel cube, the filter preserves the underlying physical shape of the object while cutting the number of points.
+                                Second, you shrink the point count so later steps stay fast. A 3D camera can return a point for nearly every pixel, so one frame can hold hundreds of thousands of points. The PCL <code>VoxelGrid</code> filter downsamples point clouds by partitioning 3D space into voxel boxes (volumetric cubes) and replacing all points inside each box with their centroid, or center of mass.<sup><a href="#ref-4">[4]</a></sup> This preserves the physical shape of the object while cutting the number of points.
                             </p>
                             <p>
-                                The voxel size sets how much the cloud is reduced. In the PCL <code>VoxelGrid</code> filter, the <code>setLeafSize</code> method configures the physical length, width, and height of the 3D voxel boxes used for spatial downsampling.<sup><a href="#ref-4">[4]</a></sup> Setting a leaf size of 0.01 meters, for example, creates 1 cm cubic bins, producing an evenly spaced, lightweight point cloud suitable for fast spatial calculations.
+                                Third, you remove stray floating points. Reflections, dust, and sensor noise add outlier points that hover above or below actual workpiece surfaces. Outlier filtering checks how close each point sits to its neighbors and discards isolated noise artifacts so only clean part surfaces remain.
                             </p>
-                            <p>
-                                Reflections, dust and sensor noise add stray points that float above or below actual workpiece surfaces. PCL <code>StatisticalOutlierRemoval</code> computes the mean distance from each point to its neighbors and trims points falling outside an interval defined by the global mean and standard deviation.<sup><a href="#ref-5">[5]</a></sup> The algorithm models point neighbor distances as a Gaussian distribution. Any point whose average neighbor distance exceeds the normal threshold is identified as an isolated noise artifact and discarded.
-                            </p>
-                            <p>
-                                Two parameters control the filter. In PCL <code>StatisticalOutlierRemoval</code>, <code>setMeanK</code> sets the neighborhood sample size and <code>setStddevMulThresh</code> sets the standard deviation threshold for removing noise.<sup><a href="#ref-5">[5]</a></sup> Increasing <code>setMeanK</code> evaluates a wider local neighborhood, while adjusting the standard deviation multiplier controls how aggressively isolated points are pruned from the dataset.
-                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: PCL filter parameters and noise math</summary>
+                                <p>
+                                    In the PCL <code>VoxelGrid</code> filter, the <code>setLeafSize</code> method configures the physical length, width, and height of the 3D voxel boxes used for spatial downsampling.<sup><a href="#ref-4">[4]</a></sup> Setting a leaf size of 0.01 meters, for example, creates 1 centimeter (cm) cubic bins, producing an evenly spaced, lightweight point cloud suitable for fast spatial calculations.
+                                </p>
+                                <p>
+                                    PCL <code>StatisticalOutlierRemoval</code> computes the mean distance from each point to its neighbors and trims points falling outside an interval defined by the global mean and standard deviation.<sup><a href="#ref-5">[5]</a></sup> The algorithm models point neighbor distances as a Gaussian distribution. Any point whose average neighbor distance exceeds the normal threshold is identified as an isolated noise artifact and discarded.
+                                </p>
+                                <p>
+                                    In PCL <code>StatisticalOutlierRemoval</code>, <code>setMeanK</code> sets the neighborhood sample size and <code>setStddevMulThresh</code> sets the standard deviation threshold for removing noise.<sup><a href="#ref-5">[5]</a></sup> Increasing <code>setMeanK</code> evaluates a wider local neighborhood, while adjusting the standard deviation multiplier controls how aggressively isolated points are pruned from the dataset.
+                                </p>
+                            </details>
 
-                            <h2 class="article-section-title">04. Planar segmentation and table surface extraction</h2>
+                            <h2 class="article-section-title">04. Removing the table surface with RANSAC</h2>
                             <p>
-                                In many industrial pick-and-place tasks, workpieces rest on top of a flat table, conveyor belt, or bin bottom. Before an algorithm can isolate individual parts, it must separate the supporting planar surface from the objects lying on top of it.
+                                In many industrial pick-and-place tasks, workpieces rest on a flat table, conveyor belt, or bin bottom. Before an algorithm can isolate individual parts, it must separate that flat supporting surface from the objects on top of it. Without this step, parts resting on the table would all stay joined to the table and to each other during clustering.
                             </p>
                             <p>
-                                PCL finds the plane with Random Sample Consensus (RANSAC). In PCL <code>SACSegmentation</code>, <code>setModelType</code> specifies geometric shapes like <code>SACMODEL_PLANE</code> while <code>setDistanceThreshold</code> defines how close points must be to the model to qualify as inliers.<sup><a href="#ref-6">[6]</a></sup> RANSAC iteratively selects random points, estimates the plane's coefficients, and counts how many points fall within the defined distance threshold.
+                                PCL finds the flat plane with Random Sample Consensus (RANSAC). RANSAC repeatedly picks random points, estimates the plane's coefficients, and counts how many points fall within a set distance threshold (called inliers). Once the dominant table plane is found, its inlier points are extracted and subtracted from the scene, leaving only the elevated workpieces.
                             </p>
                             <p>
-                                Once the dominant table plane is determined, its inlier points are extracted and subtracted from the scene. Removing the supporting plane leaves an isolated cloud containing only the elevated workpieces. Without this step, parts resting on the table would all be joined to it and to each other in the clustering step.
+                                The C++ snippet below shows how to configure this search in PCL. In PCL <code>SACSegmentation</code>, <code>setModelType</code> specifies geometric shapes like <code>SACMODEL_PLANE</code> while <code>setDistanceThreshold</code> defines how close points must be to the model to qualify as inliers.<sup><a href="#ref-6">[6]</a></sup> Here, setting the threshold to <code>0.01</code> meters (1 centimeter, or cm) groups points within 1 cm of the fitted plane into the table surface.
                             </p>
                             <pre class="article-code"><code>// C++ snippet demonstrating planar RANSAC segmentation in PCL
 pcl::SACSegmentation&lt;pcl::PointXYZ&gt; seg;
@@ -288,37 +306,49 @@ seg.setDistanceThreshold(0.01); // 1 cm distance threshold
 seg.setInputCloud(filtered_cloud);
 seg.segment(*inliers, *coefficients);</code></pre>
 
-                            <h2 class="article-section-title">05. Euclidean cluster extraction for object segmentation</h2>
+                            <h2 class="article-section-title">05. Splitting the remaining points into separate objects</h2>
                             <p>
-                                After removing supporting table planes and noise artifacts, the remaining point cloud contains points belonging to multiple separate parts. The vision pipeline must segment these unorganized points into distinct clusters, where each cluster corresponds to one physical object.
+                                After you remove the table plane and noise artifacts, only the parts remain in the cloud. However, those points are still one unorganized list belonging to multiple separate items. To pick one part at a time, the vision pipeline must group these points into distinct clusters, where each cluster is one physical object.
                             </p>
                             <p>
-                                To partition 3D space, PCL provides spatial clustering algorithms. Euclidean cluster extraction segments unorganized point clouds into distinct object clusters using nearest-neighbor searches structured similar to a flood fill algorithm.<sup><a href="#ref-7">[7]</a></sup> It keeps expanding the cluster until no further neighbors are found within the defined radius, so each separate item ends up in its own cluster.
+                                PCL groups nearby points using Euclidean cluster extraction. It segments unorganized point clouds into distinct object clusters using nearest-neighbor searches structured similar to a flood fill algorithm.<sup><a href="#ref-7">[7]</a></sup> Starting at one point, it keeps expanding the cluster until no more neighbors are found within the set radius, putting each separate item in its own cluster.
                             </p>
                             <p>
-                                Cluster extraction behavior is controlled by distance and volume bounds. In PCL <code>EuclideanClusterExtraction</code>, <code>setClusterTolerance</code> defines spatial proximity for grouping points while <code>setMinClusterSize</code> and <code>setMaxClusterSize</code> discard clusters outside valid point count bounds.<sup><a href="#ref-7">[7]</a></sup> If two parts are separated by a physical gap larger than the cluster tolerance, they are recognized as distinct items. Furthermore, rejecting clusters that have fewer points than <code>setMinClusterSize</code> eliminates remaining sensor noise, while capping <code>setMaxClusterSize</code> keeps large leftover structures from being treated as parts.
+                                Distance and size bounds keep the clusters accurate. Two parts separated by a gap wider than the search radius become distinct items. Rejecting clusters with too few points clears remaining noise, while capping maximum cluster size keeps large leftover structures from being treated as parts.
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: PCL Euclidean cluster parameters</summary>
+                                <p>
+                                    In PCL <code>EuclideanClusterExtraction</code>, <code>setClusterTolerance</code> defines spatial proximity for grouping points while <code>setMinClusterSize</code> and <code>setMaxClusterSize</code> discard clusters outside valid point count bounds.<sup><a href="#ref-7">[7]</a></sup>
+                                </p>
+                                <p>
+                                    If two parts are separated by a physical gap larger than the cluster tolerance, they are recognized as distinct items. Rejecting clusters that have fewer points than <code>setMinClusterSize</code> eliminates remaining sensor noise, while capping <code>setMaxClusterSize</code> keeps large leftover structures from being treated as parts.
+                                </p>
+                            </details>
+
+                            <h2 class="article-section-title">06. Speed and gripper needs for bin picking and piece picking</h2>
+                            <p>
+                                Grouping an object's points is only half the task. The robot also needs a pick pose it can reach without collisions. On a busy factory or warehouse line, the vision system must finish this math fast enough that the robot arm never waits idle.
+                            </p>
+                            <p>
+                                Vision guidance systems use 3D point clouds for object segmentation and robot picking pose estimation via computer-aided design (CAD) model matching or geometry matching.<sup><a href="#ref-8">[8]</a></sup> The vision software aligns a pre-loaded CAD model against a cluster or checks local surface geometry. It then chooses a grasp point and reports the target's six degrees of freedom (6-DoF) pose <code>(X, Y, Z, Roll, Pitch, Yaw)</code> to the robot controller.
+                            </p>
+                            <p>
+                                Deep bins give the camera a larger time budget. In industrial random bin picking, robot cycles generally range from 10 to 15 seconds, allowing camera time budgets between 700 milliseconds (ms) and 1500 ms.<sup><a href="#ref-8">[8]</a></sup> Because the arm must reach into a deep bin and clear its walls, the 3D vision system gets up to 1.5 seconds to capture high-density scans and compute collision-free grasp trajectories.
+                            </p>
+                            <p>
+                                Warehouse piece picking runs much faster. In robotic piece picking applications, robot cycles typically range between 3 and 4 seconds, achieving throughput rates exceeding 1,000 items per hour per robot.<sup><a href="#ref-9">[9]</a></sup> To keep this pace, the camera and vision computer must capture and process point clouds while the robot arm returns from its previous drop-off location.
+                            </p>
+                            <p>
+                                That faster pace shrinks the time allowed for scanning and processing. The allocated camera vision acquisition and processing time budget in automated piece picking typically ranges from 350 ms to 700 ms.<sup><a href="#ref-9">[9]</a></sup> If 3D scanning or point cloud filtering exceeds 700 ms, the robot can end up waiting at its approach pose, lowering hourly throughput.
+                            </p>
+                            <p>
+                                Piece picking also handles varied items, from flexible plastic polybags to shiny packaging and deformable cardboard cartons. Suction cup grippers are commonly chosen in piece picking because their mechanical compliance tolerates point cloud inaccuracies and prevents collision damage.<sup><a href="#ref-9">[9]</a></sup> A rigid mechanical finger gripper might collide or fail to seat if a point cloud has minor depth errors or holes. A flexible suction cup deforms against an uneven surface and can still seal, making up for small perception errors.
                             </p>
 
-                            <h2 class="article-section-title">06. Industrial bin picking and piece picking requirements</h2>
+                            <h2 class="article-section-title">07. Putting the whole 3D picking pipeline together</h2>
                             <p>
-                                In picking, the goal of 3D vision is a pick pose the robot can reach without collisions. Vision guidance systems use 3D point clouds for object segmentation and robot picking pose estimation via CAD model matching or geometry matching.<sup><a href="#ref-8">[8]</a></sup> The vision software aligns a pre-loaded CAD model against an extracted cluster or analyzes local surface geometry. It then chooses a grasp point and reports the target's 6-DoF pose <code>(X, Y, Z, Roll, Pitch, Yaw)</code> to the robot controller.
-                            </p>
-                            <p>
-                                In industrial random bin picking, robot cycles generally range from 10 to 15 seconds, allowing camera time budgets between 700 ms and 1500 ms.<sup><a href="#ref-8">[8]</a></sup> The longer cycle, with the arm reaching into a deep bin and clearing its walls, gives the 3D vision system up to 1.5 seconds to capture high-density scans and compute collision-free grasp trajectories.
-                            </p>
-                            <p>
-                                Warehouse piece picking runs much faster. In robotic piece picking applications, robot cycles typically range between 3 and 4 seconds, achieving throughput rates exceeding 1,000 items per hour per robot.<sup><a href="#ref-9">[9]</a></sup> To sustain this rapid picking pace, the camera and vision computer must acquire and process point cloud data while the robot arm is returning from its previous drop-off location.
-                            </p>
-                            <p>
-                                That pace shortens the time allowed for image acquisition and point cloud processing. The allocated camera vision acquisition and processing time budget in automated piece picking typically ranges from 350 ms to 700 ms.<sup><a href="#ref-9">[9]</a></sup> If 3D scanning or point cloud filtering exceeds 700 ms, the robot can end up waiting at its approach pose, which lowers hourly throughput.
-                            </p>
-                            <p>
-                                Piece picking must also handle a wide variety of items, from flexible plastic polybags to shiny packaging and deformable cardboard cartons. Suction cup grippers are commonly chosen in piece picking because their mechanical compliance tolerates point cloud inaccuracies and prevents collision damage.<sup><a href="#ref-9">[9]</a></sup> When a point cloud has minor depth errors or holes, a rigid mechanical finger gripper might collide or fail to seat properly. A flexible suction cup deforms against an uneven surface and can still seal, which makes up for small perception errors.
-                            </p>
-
-                            <h2 class="article-section-title">07. The complete 3D vision guidance workflow</h2>
-                            <p>
-                                The diagram below illustrates the end-to-end processing sequence from raw physical sensing to robot trajectory execution.
+                                Every step in this lesson links together into one repeatable loop from camera scan to robot pick. Each stage cleans or narrows the data so the next stage stays fast and accurate. The diagram below shows the end-to-end processing sequence from raw physical sensing to robot trajectory execution.
                             </p>
 
                             <figure class="lesson-diagram">
@@ -370,7 +400,7 @@ seg.segment(*inliers, *coefficients);</code></pre>
                             </figure>
 
                             <p>
-                                The final stage links directly to the kinematic concepts introduced in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>. Once CAD model matching or surface geometry fitting determines the target workpiece pose in camera coordinates, the transform is mapped into the robot base coordinate frame via hand-eye calibration. The robot controller plans a collision-free approach vector, drives the end-effector to the target pose, activates suction, and transfers the item, repeating the cycle thousands of times per shift.
+                                The final stage links directly to the kinematic concepts introduced in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>. First, CAD model matching or surface geometry fitting finds the target workpiece pose in camera coordinates. Next, hand-eye calibration maps that transform into the robot base coordinate frame. The robot controller then plans a collision-free approach vector and drives the end-effector to the target pose. Finally, it activates suction and transfers the item, repeating the cycle thousands of times per shift.
                             </p>
 
                             <h2 class="article-section-title">08. Check your understanding</h2>
@@ -445,10 +475,10 @@ seg.segment(*inliers, *coefficients);</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-            <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+            <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT9M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "IO-Link",
                 "OPC UA",
@@ -210,15 +210,18 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. The industrial communication hierarchy: bridging OT and IT</h2>
+                        <h2 class="article-section-title">01. Connecting the plant floor to business IT</h2>
                         <p>
-                            A factory has two kinds of networks. Operational technology (OT) runs the machines: the PLC, robot and I/O networks from <a href="robotics-8-1.html">8.1</a> to <a href="robotics-8-4.html">8.4</a>. Information technology (IT) runs the business systems that plan production and store records.
+                            Imagine a robot welding cell on a factory floor. The arm needs fast, steady signals to move safely and hit every weld. Meanwhile, the company's office computers want to know how many parts the cell made today and whether any machine needs attention.
                         </p>
                         <p>
-                            IT systems need data from the machines, such as part counts, alarms and machine health, but they must not disturb the time-critical traffic on the machine networks.
+                            To handle both jobs, a factory has two kinds of networks. Operational technology (OT) runs the machines: the programmable logic controller (PLC), robot, and input/output (I/O) networks from <a href="robotics-8-1.html">8.1</a> to <a href="robotics-8-4.html">8.4</a>. Information technology (IT) runs the business systems that plan production and store records.
                         </p>
                         <p>
-                            This lesson covers four technologies that sit at different levels. IO-Link works at the sensor level. OPC UA and MQTT deliver machine data to IT systems. Finally, ROS 2 serves as a robot software framework that connects to all of them.
+                            IT systems need data from the machines, such as part counts, alarms, and machine health. However, IT traffic must not disturb the time-critical signals running on the machine networks.
+                        </p>
+                        <p>
+                            This lesson covers four technologies that sit at different levels. IO-Link works at the sensor level. OPC Unified Architecture (OPC UA) and MQTT deliver machine data to IT systems. Finally, ROS 2 serves as a robot software framework that connects to all of them.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 230" role="img" aria-label="The industrial communication hierarchy from device-level IO-Link to control-level industrial Ethernet and IT-level OPC UA and MQTT" xmlns="http://www.w3.org/2000/svg">
@@ -256,101 +259,113 @@
                             <figcaption>The industrial communication hierarchy bridging operational technology (OT) and information technology (IT), from device-level sensors up to the business systems.</figcaption>
                         </figure>
 
-                        <h2 class="article-section-title">02. Device-level intelligence with IO-Link</h2>
+                        <h2 class="article-section-title">02. Getting smarter data from shop-floor sensors with IO-Link</h2>
                         <p>
-                            The sensors in <a href="robotics-8-1.html">8.1</a> send one on/off signal. They cannot report a fault or accept new settings.
+                            A basic factory sensor only tells a controller yes or no—for example, whether a part is present. It cannot tell you why it is failing, and you cannot send it new settings over the cable. If you want to tune a sensor or diagnose a problem, you usually have to visit the machine in person.
                         </p>
                         <p>
-                            IO-Link is the first globally standardized IO technology under IEC 61131-9 for communicating with sensors and actuators.<sup><a href="#ref-1">[1]</a></sup> IO-Link is not a fieldbus but an evolutionary development of connection technology for sensors and actuators.<sup><a href="#ref-1">[1]</a></sup> IO-Link communication is point-to-point and based on the established 3-wire sensor and actuator connection without additional cable material requirements.<sup><a href="#ref-1">[1]</a></sup> IO-Link relies on standards such as M12, M8 or M5 connectors and three-wire cables.<sup><a href="#ref-1">[1]</a></sup>
+                            The sensors in <a href="robotics-8-1.html">8.1</a> work this way. They send one on/off signal, and they cannot report a fault or accept new settings.
                         </p>
                         <p>
-                            Each device connects to a port on an IO-Link master. IO-Link is fieldbus-independent and can be integrated into all fieldbuses.<sup><a href="#ref-1">[1]</a></sup>
+                            IO-Link upgrades that simple cable into a two-way digital connection. It is the first globally standardized IO technology under IEC 61131-9 for talking to sensors and actuators.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            IO-Link establishes bidirectional digital communication over the three-wire connection. IO-Link features three communication speeds of 4.8 kBaud, 38.4 kBaud, and 230.4 kBaud.<sup><a href="#ref-1">[1]</a></sup> The communication runs in both directions, which allows extended diagnostics of sensors and actuators and fast parameter setting.<sup><a href="#ref-1">[1]</a></sup>
+                            Each sensor or actuator plugs into a port on a hub called an IO-Link master. The link is point-to-point and reuses the standard 3-wire sensor and actuator cable, with no extra cable material needed.<sup><a href="#ref-1">[1]</a></sup> Because IO-Link is fieldbus-independent, you can integrate an IO-Link master into any fieldbus.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            To integrate devices into engineering software, manufacturers supply description packages. The IO Device Description is delivered as a compressed ZIP file containing essential data about an IO-Link device.<sup><a href="#ref-1">[1]</a></sup> The IODD gives details such as the manufacturer, serial number, article number and operating states.<sup><a href="#ref-1">[1]</a></sup>
+                            Over that three-wire cable, IO-Link carries bidirectional digital data at three speeds: 4.8 kBaud, 38.4 kBaud, and 230.4 kBaud.<sup><a href="#ref-1">[1]</a></sup> Because data travels in both directions, you get extended diagnostics for sensors and actuators plus fast parameter setting.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            To set up a device in engineering software, manufacturers supply a description package called an IO Device Description (IODD). It ships as a compressed ZIP file holding essential data about the IO-Link device.<sup><a href="#ref-1">[1]</a></sup> Inside the IODD, you find details such as the manufacturer, serial number, article number, and operating states.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
                             Safety sensors can use IO-Link too. IO-Link Safety Masters implement communication in higher-level systems such as PROFIsafe, CIP Safety, or FSoE.<sup><a href="#ref-1">[1]</a></sup> Those are the safety protocols from <a href="robotics-8-4.html">8.4</a>.
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: IO-Link connectors and fieldbus history</summary>
+                            <p>
+                                IO-Link is not a fieldbus; it is an evolutionary development of connection technology for sensors and actuators.<sup><a href="#ref-1">[1]</a></sup> It relies on standards such as M12, M8, or M5 connectors and three-wire cables.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                        </details>
 
-                        <h2 class="article-section-title">03. Structured industrial data: OPC Unified Architecture</h2>
+                        <h2 class="article-section-title">03. Organizing machine data with OPC UA</h2>
                         <p>
-                            Unlike Classic OPC which was based on DCOM and linked to Windows, OPC UA was designed for arbitrary platforms and programming languages.<sup><a href="#ref-2">[2]</a></sup>
+                            Once a robot or PLC gathers sensor data, higher-level software needs a clean way to read it. Without a shared structure, a controller only offers raw register numbers with no labels or units. You want organized, self-describing data—like a <code>RobotArm</code> folder containing <code>Joint1</code> through <code>Joint6</code>, each with labeled speeds, positions, and commands.
                         </p>
                         <p>
-                            The OPC UA specifications are publicly accessible and available as the IEC 62541 international standard series.<sup><a href="#ref-2">[2]</a></sup>
+                            OPC UA gives factories that structured, cross-platform way to share data. Classic OPC was based on DCOM and linked to Windows. By contrast, OPC UA was designed for arbitrary platforms and programming languages.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            OPC UA Client-Server communications use an optimized TCP-based binary protocol for data exchange over IANA registered port 4840.<sup><a href="#ref-2">[2]</a></sup>
+                            In client-server mode, OPC UA exchanges data using an optimized TCP-based binary protocol over port 4840.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            OPC UA organizes data into an object-oriented information model rather than flat numeric registers. All nodes in the OPC UA address space can be reached via the hierarchy and can have references among each other.<sup><a href="#ref-2">[2]</a></sup>
+                            Instead of flat numeric registers, OPC UA organizes data into an object-oriented information model. All nodes in the OPC UA address space sit in a hierarchy and can hold references to one another.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Nodes represent objects, variables, and executable methods. References connect nodes into an address space graph. For example, a robot controller's OPC UA server could model an arm as a parent Object node named <code>RobotArm</code> containing child Object nodes for each axis (<code>Joint1</code> through <code>Joint6</code>). In that model, each joint provides Variable nodes for position and velocity with engineering units, alongside Method nodes to trigger calibration routines.
+                            Nodes represent objects, variables, and executable methods. References connect those nodes into an address space graph. For example, a robot controller's OPC UA server could model an arm as a parent Object node named <code>RobotArm</code>. Inside it sit child Object nodes for each axis (<code>Joint1</code> through <code>Joint6</code>). Each joint provides Variable nodes for position and velocity with engineering units, plus Method nodes to trigger calibration routines.
                         </p>
                         <p>
-                            Security is part of OPC UA itself. The OPC UA SecurityPolicy specifies which encryption algorithms are used; current options include RSA and AES.<sup><a href="#ref-2">[2]</a></sup>
+                            Security is built directly into OPC UA. An OPC UA SecurityPolicy sets which encryption algorithms protect the traffic.<sup><a href="#ref-2">[2]</a></sup> Both sides also check each other's identity over secure connections using digital certificates.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Authentication ensures only authorized entities communicate. OPC UA sets up secure connections, in which each side checks the other, using Public Key Infrastructure with standard X.509v3 certificates.<sup><a href="#ref-2">[2]</a></sup>
+                            The information model is the heart of OPC UA. Its object-oriented design lets you model and extend even complex multi-level structures.<sup><a href="#ref-3">[3]</a></sup> OPC UA defines core models, and other groups build more specific models on top of them and expose that data with OPC UA.<sup><a href="#ref-3">[3]</a></sup> That idea powers the companion specifications in the next section.
                         </p>
                         <p>
-                            The information model is the core of OPC UA. Its object-oriented capabilities let even the most complex multi-level structures be modeled and extended.<sup><a href="#ref-3">[3]</a></sup> OPC UA defines core models, and other organizations build their more specific models on top of them, exposing that information with OPC UA.<sup><a href="#ref-3">[3]</a></sup> This is the idea behind the companion specifications in the next section.
+                            Client-server is not the only way to move data. In client-server communication, each notification goes to a single client with guaranteed delivery.<sup><a href="#ref-3">[3]</a></sup> When many listeners need updates at once, OPC UA offers publish-subscribe (PubSub), which is optimized for many-to-many setups.<sup><a href="#ref-3">[3]</a></sup> Publishers send messages to message-oriented middleware without knowing which subscribers are listening, if any.<sup><a href="#ref-3">[3]</a></sup> The PubSub part of the standard covers sending data and events from an OPC UA source to observers inside a device network and in IT and analytics cloud systems.<sup><a href="#ref-4">[4]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: OPC UA standards, port registration, and encryption</summary>
+                            <p>
+                                The OPC UA specifications are publicly accessible as the IEC 62541 international standard series.<sup><a href="#ref-2">[2]</a></sup> Port 4840 is registered with IANA for OPC UA TCP-based binary communication.<sup><a href="#ref-2">[2]</a></sup> For authentication, OPC UA uses Public Key Infrastructure with standard X.509v3 certificates, and current SecurityPolicy encryption options include RSA and AES.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                        </details>
+
+                        <h2 class="article-section-title">04. Speaking one language across robot brands: VDMA 40010</h2>
+                        <p>
+                            OPC UA gives you folders and variables, but it does not say what robot makers must name them. Imagine buying two robots from different manufacturers. Without shared naming rules, each controller lays out its address space differently.
                         </p>
                         <p>
-                            Client-server is not the only way to get data out. In client-server communication, each notification is for a single client with guaranteed delivery.<sup><a href="#ref-3">[3]</a></sup> OPC UA also offers publish-subscribe (PubSub), which has been optimized for many-to-many configurations.<sup><a href="#ref-3">[3]</a></sup> With PubSub, publishers send messages to a message-oriented middleware without knowing which subscribers there may be, if any.<sup><a href="#ref-3">[3]</a></sup> The PubSub part of the standard describes distributing data and events from an OPC UA information source to observers inside a device network and in IT and analytics cloud systems.<sup><a href="#ref-4">[4]</a></sup>
+                            For example, one controller might store joint angles under <code>Axis_1/Pos</code>, while another uses <code>Joint_A/ActualAngle</code>. An integrator connecting both robots to one supervisory system would still need custom software for each brand.
+                        </p>
+                        <p>
+                            To solve that problem, industry working groups publish shared templates called companion specifications. The OPC UA Companion Specification for Robotics defines a standard information model that presents robot data in a uniform way regardless of manufacturer.<sup><a href="#ref-5">[5]</a></sup>
+                        </p>
+                        <p>
+                            Part 1 of that specification supports asset management, condition monitoring, preventive maintenance, and vertical integration across any robot brand or type.<sup><a href="#ref-5">[5]</a></sup> It was released as VDMA Specification number 40010 (VDMA 40010).<sup><a href="#ref-5">[5]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">04. Standardized robot models: VDMA companion specifications</h2>
+                        <h2 class="article-section-title">05. Streaming sensor and status updates with MQTT</h2>
                         <p>
-                            While OPC UA defines how to build information models, it does not specify how particular industrial machines must structure their nodes. Without coordination, two robot makers would organize their address spaces differently. One controller might store joint angles under <code>Axis_1/Pos</code>, while another uses <code>Joint_A/ActualAngle</code>. An integrator connecting both robots to one supervisory system would still need custom software for each manufacturer.
+                            Suppose a fleet of warehouse carts needs to send battery levels and delivery alerts to a central dashboard every few seconds. Asking every cart one by one adds needless back-and-forth traffic. A publish-subscribe tool lets each cart send its updates to one central post office, so any dashboard can listen in.
                         </p>
                         <p>
-                            To standardize these models, industry working groups create companion specifications. The OPC UA Companion Specification for Robotics provides a standardized information model capable of presenting robot-related data in a uniform manner regardless of manufacturer.<sup><a href="#ref-5">[5]</a></sup>
+                            OPC UA's client-server model fits reading structured machine data and calling methods. For sending many small readings from many devices, a publish-subscribe protocol is often used instead.
                         </p>
                         <p>
-                            Part 1 of the OPC UA Robotics specification permits asset management, condition monitoring, preventive maintenance, and vertical integration independent of robot brand or type.<sup><a href="#ref-5">[5]</a></sup>
+                            MQTT is a client-server publish/subscribe messaging transport protocol built to be lightweight, open, and easy to implement.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            The OPC UA Robotics companion specification was released as VDMA Specification number 40010 (VDMA 40010).<sup><a href="#ref-5">[5]</a></sup>
-                        </p>
-
-                        <h2 class="article-section-title">05. Publish-subscribe telemetry with MQTT</h2>
-                        <p>
-                            OPC UA's client/server model suits reading structured machine data and calling methods. For sending many small readings from many devices, a publish/subscribe protocol is often used instead.
+                            Publishers and subscribers never connect to each other directly. Instead, clients publish messages to a server (often called a broker) under a topic name such as <code>plant/cell_2/robot_1/temperature</code>. The server then forwards each message to the clients subscribed to that topic. Every MQTT application message carries a Topic Name and a Quality of Service (QoS).<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            MQTT is a Client Server publish/subscribe messaging transport protocol designed to be lightweight, open, and easy to implement.<sup><a href="#ref-6">[6]</a></sup>
+                            Underneath, MQTT needs a transport that provides an ordered, lossless stream of bytes between client and server, which in practice is standard TCP/IP.<sup><a href="#ref-6">[6]</a></sup> TCP ports 1883 and 8883 are registered with IANA for non-TLS and TLS MQTT communication respectively.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Every MQTT application message has a Topic Name and a Quality of Service.<sup><a href="#ref-6">[6]</a></sup> Clients publish messages to the server (often called a broker) under a topic name such as <code>plant/cell_2/robot_1/temperature</code>, and the server forwards them to the clients that subscribed to that topic. Publishers and subscribers never connect to each other directly.
-                        </p>
-                        <p>
-                            The MQTT protocol requires an underlying transport that provides an ordered, lossless stream of bytes between Client and Server.<sup><a href="#ref-6">[6]</a></sup> In practice, MQTT runs over standard TCP/IP.
-                        </p>
-                        <p>
-                            TCP ports 1883 and 8883 are registered with IANA for non-TLS and TLS MQTT communication respectively.<sup><a href="#ref-6">[6]</a></sup>
-                        </p>
-                        <p>
-                            MQTT defines three qualities of service for message delivery: At most once, At least once, and Exactly once.<sup><a href="#ref-6">[6]</a></sup>
+                            You can also choose how hard MQTT tries to deliver each message. MQTT defines three qualities of service: At most once, At least once, and Exactly once.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item"><span class="spec-label">At most once (QoS 0):</span> Each message is sent once, with best-effort delivery and no acknowledgment. Packets can be lost if connections drop. This mode minimizes traffic and fits high-frequency sensor readings.</li>
                             <li class="article-spec-item"><span class="spec-label">At least once (QoS 1):</span> The recipient acknowledges message delivery. If no acknowledgment returns within a set time, the sender retransmits. Packets arrive reliably, though duplicates can occur.</li>
-                            <li class="article-spec-item"><span class="spec-label">Exactly once (QoS 2):</span> The sender and receiver exchange a four-step handshake to ensure each message arrives without loss or duplication. This level suits high-priority alarms, batch completion flags, and production counts.</li>
+                            <li class="article-spec-item"><span class="spec-label">Exactly once (QoS 2):</span> The sender and receiver exchange a four-step handshake so each message arrives without loss or duplication. This level fits high-priority alarms, batch completion flags, and production counts.</li>
                         </ul>
                         <p>
-                            For example, an automated guided vehicle (AGV) transporting parts between cells publishes its battery voltage to topic <code>agv_3/battery</code> every ten seconds with QoS 0. It publishes batch completion notices to topic <code>agv_3/completed</code> on port 8883 with QoS 2, so that the inventory database records the delivery without duplicates.
+                            For example, consider an automated guided vehicle (AGV) hauling parts between cells. It publishes its battery voltage to <code>agv_3/battery</code> every ten seconds with QoS 0. When a batch finishes, it publishes a notice to <code>agv_3/completed</code> on port 8883 with QoS 2, so the inventory database logs the delivery without duplicates.
                         </p>
                         <p>
-                            A broker can also remember the last value on a topic. If a publisher sets the retain flag, the broker replaces any older retained message for that topic and stores the new one, so it can be delivered to future subscribers whose subscriptions match.<sup><a href="#ref-7">[7]</a></sup> The specification says retained messages are useful where publishers send state messages on an irregular basis, because a new subscriber receives the most recent state.<sup><a href="#ref-7">[7]</a></sup> A dashboard that starts late can therefore show the last reported state straight away instead of waiting for the next message.
+                            What if a dashboard restarts and misses the latest update? A broker can remember the last value on a topic. If a publisher sets the retain flag, the broker replaces any older retained message for that topic and stores the new one. That way, the broker can deliver it to future subscribers whose subscriptions match.<sup><a href="#ref-7">[7]</a></sup> Retained messages help when publishers send state messages irregularly, because a new subscriber gets the most recent state right away instead of waiting.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            A client can also leave a message to be sent if it disappears. When it connects, it can ask the broker to store a Will Message for its session.<sup><a href="#ref-7">[7]</a></sup> The broker publishes that message when something goes wrong, such as an I/O error or network failure detected by the server, or a client that fails to communicate within the Keep Alive time.<sup><a href="#ref-7">[7]</a></sup> This lets other subscribers learn that a device has dropped off.
+                            A client can also leave a message to be sent if it disappears unexpectedly. When connecting, it can ask the broker to store a Will Message for its session.<sup><a href="#ref-7">[7]</a></sup> The broker publishes that message if something goes wrong, such as an I/O error or network failure detected by the server. It also sends the message if a client fails to communicate within the Keep Alive time.<sup><a href="#ref-7">[7]</a></sup> That lets other subscribers learn that a device has dropped off.
                         </p>
                         <details class="deeper">
                             <summary>For the curious: when the will is not sent</summary>
@@ -359,30 +374,33 @@
                             </p>
                         </details>
 
-                        <h2 class="article-section-title">06. Advanced robotics and IT: ROS 2 and ros2_control</h2>
+                        <h2 class="article-section-title">06. Connecting ROS 2 robot software to the plant</h2>
                         <p>
-                            Chapter 4 introduced ROS 2, and <a href="robotics-4-6.html">4.6</a> had you write a ROS 2 package. A common question when connecting plant systems is how ROS 2 interacts with PLCs, fieldbuses, and enterprise networks.
+                            In a vision-guided sorting cell, a ROS 2 computer plans how the arm reaches each part. At the same time, shop-floor controllers expect steady joint commands, and factory dashboards want part counts. How does ROS 2 fit alongside PLCs, fieldbuses, and enterprise IT networks?
+                        </p>
+                        <p>
+                            Chapter 4 introduced ROS 2, and <a href="robotics-4-6.html">4.6</a> had you write a ROS 2 package.
                         </p>
                         <p>
                             In this course, ROS 2 is treated as robot software that connects to the plant networks, not as a fieldbus or a safety system. Safety signals stay on the safety protocols from <a href="robotics-8-4.html">8.4</a>.
                         </p>
                         <p>
-                            To connect ROS 2 motion planning to industrial robot controllers, the robotics community uses the <code>ros2_control</code> framework. In the ros2_control framework, the Controller Manager connects the controllers and hardware-abstraction sides of the framework.<sup><a href="#ref-8">[8]</a></sup>
+                            To link ROS 2 motion planning to industrial robot controllers, the robotics community uses the <code>ros2_control</code> framework. Inside <code>ros2_control</code>, the Controller Manager connects the controllers to the hardware-abstraction side of the framework.<sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <p>
-                            The control loop runs in the Controller Manager's <code>update()</code> method.<sup><a href="#ref-8">[8]</a></sup> The Resource Manager stands for the hardware, and its <code>read()</code> and <code>write()</code> methods talk to the hardware components during each loop.<sup><a href="#ref-8">[8]</a></sup>
+                            The control loop runs in the Controller Manager's <code>update()</code> method.<sup><a href="#ref-8">[8]</a></sup> Meanwhile, the Resource Manager stands for the hardware, using its <code>read()</code> and <code>write()</code> methods to talk to hardware components during each loop.<sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <p>
-                            The part that runs all this is the Controller Manager, the main component in the ros2_control framework. It manages the lifecycle of controllers, access to the hardware interfaces and offers services to the ROS world.<sup><a href="#ref-9">[9]</a></sup> You set how often the loop runs with the <code>update_rate</code> parameter. Each pass of this real-time loop reads states from hardware, updates the controllers and writes commands back to hardware.<sup><a href="#ref-9">[9]</a></sup>
+                            The Controller Manager is the main component in <code>ros2_control</code>. It manages controller lifecycles, controls access to hardware interfaces, and offers services to the ROS world.<sup><a href="#ref-9">[9]</a></sup> You set how fast the loop runs with the <code>update_rate</code> parameter. Each pass of this real-time loop reads states from hardware, updates the controllers, and writes commands back to hardware.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
                             Controllers can fail. The Controller Manager lets you name fallback controllers, which are activated as a fallback strategy when the running controllers fail by returning <code>return_type::ERROR</code> during the update cycle.<sup><a href="#ref-9">[9]</a></sup> The docs recommend testing the fallback strategy in simulation before deploying it on the real robot.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            For example, consider a vision-guided sorting cell. A ROS 2 computer can plan the arm's motions through ros2_control. Meanwhile, a separate node on the same computer reads part pick counts and publishes those metrics to factory dashboards over MQTT or OPC UA.
+                            In our vision-guided sorting cell, a ROS 2 computer can plan the arm's motions through <code>ros2_control</code>. Meanwhile, a separate node on the same computer reads part pick counts and sends those metrics to factory dashboards over MQTT or OPC UA.
                         </p>
                         <p>
-                            In short: deterministic fieldbuses handle motion, IO-Link connects sensors, OPC UA standardizes machine-to-machine modeling, MQTT streams enterprise telemetry, and ROS 2 handles advanced perception and path planning.
+                            In short, each tool has its own job. Deterministic fieldbuses handle motion, and IO-Link connects sensors. OPC UA standardizes machine-to-machine models, MQTT streams enterprise telemetry, and ROS 2 handles advanced perception and path planning.
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -456,7 +474,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

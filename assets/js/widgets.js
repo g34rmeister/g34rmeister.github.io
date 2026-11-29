@@ -9721,7 +9721,319 @@ function initTroubleshootSteps(root) {
 		render();
 	}
 
+// ---- step 73 widgets: bc-checks, maint-strategy, rev-counter, nav2-bt, nav2-pick ----
+// Shared helpers for these five: a labelled box (g > rect + lines of text) and a toggle-button group.
+	function w73Box(svg, x, y, w, hgt, lines, cls) {
+		var g = s('g', {});
+		g.appendChild(s('rect', { x: x, y: y, width: w, height: hgt, rx: 3, 'class': cls || 'd-box' }));
+		var step = 15, y0 = y + hgt / 2 - (lines.length - 1) * step / 2 + 4;
+		lines.forEach(function (ln, i) {
+			var t = s('text', { x: x + w / 2, y: y0 + i * step, 'class': 'd-muted', 'text-anchor': 'middle' });
+			t.textContent = ln; g.appendChild(t);
+		});
+		svg.appendChild(g);
+		return g;
+	}
+	function w73Text(svg, x, y, t, cls, anchor) {
+		var n = s('text', { x: x, y: y, 'class': cls || 'd-muted', 'text-anchor': anchor || 'middle' });
+		n.textContent = t; svg.appendChild(n); return n;
+	}
+	function w73Group(name, items, current, onPick) {
+		var btns = items.map(function (it) {
+			var b = button(it.label, function () { onPick(it.key); }, name + ': ' + it.label);
+			b.setAttribute('data-v', it.key);
+			return b;
+		});
+		function mark(cur) { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === cur)); }); }
+		mark(current);
+		var row = h('div', { 'class': 'widget-buttons', role: 'group', 'aria-label': name }, [h('span', { text: name + ': ' })].concat(btns));
+		return { row: row, mark: mark };
+	}
+
+// ---- bc-checks (lesson 8-4) ----
+// Placeholder text: The black-channel widget needs JavaScript. With it on, you can pick a network error and see which check in the safety devices catches it.
+// Facts used (robotics-8-4.html):
+// - 02: "The checks happen in the sending and receiving safety devices, so the switches and cables in between are not part of the safety function."
+// - 02: Phoenix Contact list "repetition, loss, addition, incorrect sequence, corruption, delay and incorrect addressing of telegrams".
+// - 02: Counter = correct sequence; Checksum (CRC) = data corruption; Watchdog = delays.
+// - 02: substitute value "0", emergency stop input assumed as if actuated; output module switches all safe outputs off.
+// - 03: F-address checks the authenticity of the connection (SEW-EURODRIVE); 04: production identifier makes sure the message arrives at the correct receiver.
+	var BC_ERRORS = [
+		{ key: 'sequence', label: 'Incorrect sequence', short: 'sequence', measure: 'Counter',
+		  how: 'A consecutive telegram counter ensures the correct sequence.' },
+		{ key: 'corruption', label: 'Corruption', short: 'corruption', measure: 'Checksum (CRC)',
+		  how: 'Checksums are used to catch data corruption.' },
+		{ key: 'delay', label: 'Delay', short: 'delay', measure: 'Watchdog',
+		  how: 'The watchdog is a timer that is triggered with each new telegram, to detect delays.' },
+		{ key: 'address', label: 'Incorrect addressing', short: 'wrong address', measure: 'F-address / production identifier',
+		  how: 'The F-address is the unique address of a safe communication node, used to check the authenticity of the connection (PROFIsafe). Each CIP Safety transmission carries a production identifier, which makes sure the message arrives at the correct receiver.' }
+	];
+
+	function initBcChecks(root) {
+		var cur = 'sequence';
+		var svg = plotFrame(560, 150, 'Black channel: a sender and a receiver safety device with a standard network between them; the chosen error happens in the network and the receiver goes to its safe state');
+		w73Box(svg, 10, 40, 120, 60, ['Sender', '(safety device)'], 'd-box-gold');
+		var chan = w73Box(svg, 180, 40, 200, 60, ['Black channel:', 'standard cables, switches'], 'd-box');
+		var recv = w73Box(svg, 430, 40, 120, 60, ['Receiver', '(safety device)'], 'd-box-gold');
+		svg.appendChild(s('line', { x1: 130, y1: 70, x2: 180, y2: 70, 'class': 'd-line' }));
+		svg.appendChild(s('line', { x1: 380, y1: 70, x2: 430, y2: 70, 'class': 'd-line' }));
+		w73Text(svg, 280, 24, '', 'd-title');
+		var errLabel = svg.lastChild;
+		w73Text(svg, 280, 122, '', 'd-muted');
+		var measLabel = svg.lastChild;
+		w73Text(svg, 490, 122, '', 'd-muted');
+		var safeLabel = svg.lastChild;
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var also = h('p', { 'class': 'widget-note', text: 'Also on Phoenix Contact’s list of communication errors, with no check paired to them in this lesson: repetition, loss and addition.' });
+		var group = w73Group('Network error', BC_ERRORS.map(function (e) { return { key: e.key, label: e.label }; }), cur, function (k) { cur = k; render(); });
+		function render() {
+			var e = BC_ERRORS.filter(function (x) { return x.key === cur; })[0];
+			group.mark(cur);
+			errLabel.textContent = 'Error: ' + e.short;
+			measLabel.textContent = 'caught by: ' + e.measure;
+			safeLabel.textContent = 'safe state: value 0';
+			readout.textContent = e.label + ' is caught by the ' + (e.key === 'address' ? 'F-address or production identifier' : e.measure.toLowerCase() + ' check') + '. ' + e.how +
+				' The checks happen in the sending and receiving safety devices, not in the network between them. When the error is found, the receiver only uses substitute values: on the safe controller the substitute value “0” is used, so an emergency stop input is treated as if the emergency stop had been actuated. An output module that detects an error switches off all its safe outputs.';
+		}
+		root.replaceChildren(frame('see which check catches each network error', [
+			h('p', { 'class': 'widget-note', text: 'Pick an error. The network in the middle is not part of the safety function; the checks sit in the two gold safety devices.' }),
+			group.row, svg, readout, also
+		]));
+		render();
+	}
+
+// ---- maint-strategy (lesson 9-1) ----
+// Placeholder text: The maintenance strategy widget needs JavaScript. With it on, you can compare reactive, preventive and predictive maintenance.
+// Facts used (robotics-9-1.html section 01): definitions and the DOE car/oil example, copied from the lesson sentences; statistics from ref 1 as the lesson states them.
+	var MAINT = {
+		reactive: {
+			label: 'Reactive', sub: 'run-to-failure',
+			trigger: 'Maintenance done after equipment has failed or stopped. Nothing is done until something breaks.',
+			example: 'The US Department of Energy guide calls it basically the “run it till it breaks” maintenance mode.',
+			stat: 'On average, 45.7 percent of manufacturing machinery maintenance is reactive maintenance. Establishments relying most heavily on it experience 3.3 times more downtime than those relying on it least.'
+		},
+		preventive: {
+			label: 'Preventive', sub: 'planned schedule',
+			trigger: 'Maintenance that is scheduled, timed, or based on an operating cycle. The work is done on schedule whether or not the machine shows a problem.',
+			example: 'Time-based activities such as changing lubricant are based on calendar time or equipment run time. Changing oil by distance driven is the preventive case.',
+			stat: ''
+		},
+		predictive: {
+			label: 'Predictive', sub: 'observed data',
+			trigger: 'Initiated based on predictions of failure made using observed data such as temperature, noise, and vibration. Instead of a calendar, the trigger is a measurement that suggests a part is wearing out.',
+			example: 'Having the oil analyzed to determine its actual condition and lubrication properties is the predictive case. For machines, it means periodically monitoring for excessive vibration, temperature and/or lubrication degradation.',
+			stat: 'Among plants relying primarily on planned maintenance, leading adopters of predictive maintenance achieved fifteen percent less downtime and an eighty-seven percent lower defect rate.'
+		}
+	};
+
+	function initMaintStrategy(root) {
+		var cur = 'reactive', order = ['reactive', 'preventive', 'predictive'];
+		var svg = plotFrame(360, 90, 'Three maintenance strategies side by side: reactive, preventive and predictive; the chosen one is highlighted');
+		var boxes = {};
+		order.forEach(function (k, i) {
+			var m = MAINT[k];
+			boxes[k] = w73Box(svg, 5 + i * 120, 10, 110, 70, [m.label, m.sub], 'd-box');
+		});
+		var group = w73Group('Strategy', order.map(function (k) { return { key: k, label: MAINT[k].label }; }), cur, function (k) { cur = k; render(); });
+		var list = h('ul', { 'class': 'widget-note' });
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		function render() {
+			var m = MAINT[cur];
+			group.mark(cur);
+			order.forEach(function (k) { boxes[k].classList.toggle('d-active', k === cur); });
+			var items = [h('li', { text: 'Example: ' + m.example })];
+			if (m.stat) items.push(h('li', { text: 'In the data: ' + m.stat }));
+			list.replaceChildren.apply(list, items);
+			readout.textContent = 'Trigger \u2014 ' + m.label + ' maintenance (' + m.sub + '): ' + m.trigger;
+		}
+		root.replaceChildren(frame('compare the three maintenance strategies', [
+			h('p', { 'class': 'widget-note', text: 'Pick a strategy to see what triggers the work and the lesson’s example of it.' }),
+			group.row, svg, readout, list
+		]));
+		render();
+	}
+
+// ---- rev-counter (lesson 9-5) ----
+// Placeholder text: The revolution counter widget needs JavaScript. With it on, you can switch the controller power and battery state and see what the lesson says about the revolution counters.
+// Facts used (robotics-9-5.html section 01, ABB examples, refs 1 and 2):
+// - "The controller also depends on a backup battery while the robot is switched off."
+// - "...battery low alert (38213 Battery charge low) is displayed when remaining backup capacity (robot powered off) is less than 2 months."
+// - "...keep the power to the controller turned on until the battery is to be replaced." (to avoid an unsynchronized robot)
+// - "Typical lifetime of a new battery is 36 months if the robot is powered off 2 days/week or 18 months if powered off 16 h/day."
+// - "The last step of that manual's battery replacement procedure is 'Update the revolution counters.'"
+// - Update steps and when an update is necessary: the three sentences before the battery paragraph.
+	function initRevCounter(root) {
+		var st = { power: 'on', battery: 'ok' };
+		var svg = plotFrame(400, 110, 'ABB controller, backup battery and revolution counters; the power and battery toggles change what each box says');
+		var ctl = w73Box(svg, 5, 15, 120, 80, ['Controller', ''], 'd-box');
+		var bat = w73Box(svg, 140, 15, 120, 80, ['Backup battery', ''], 'd-box');
+		var cnt = w73Box(svg, 275, 15, 120, 80, ['Revolution', 'counters', ''], 'd-box');
+		svg.appendChild(s('line', { x1: 125, y1: 55, x2: 140, y2: 55, 'class': 'd-line' }));
+		svg.appendChild(s('line', { x1: 260, y1: 55, x2: 275, y2: 55, 'class': 'd-line' }));
+		function setLine(g, i, t) { g.querySelectorAll('text')[i].textContent = t; }
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var steps = h('ol', { 'class': 'widget-note' });
+		var gPower = w73Group('Controller power', [{ key: 'on', label: 'On' }, { key: 'off', label: 'Off' }], st.power, function (k) { st.power = k; render(); });
+		var gBat = w73Group('Battery', [{ key: 'ok', label: 'Charged' }, { key: 'low', label: 'Low' }, { key: 'swap', label: 'Being replaced' }], st.battery, function (k) { st.battery = k; render(); });
+		var UPDATE = ['Move the robot and positioner axes to their respective zero positions at the synchronization marking.',
+			'On the FlexPendant, in the service window, tap Calibration, select the mechanical unit, tap Revolution Counters, and tap Update Rev. Counters.'];
+		function render() {
+			gPower.mark(st.power); gBat.mark(st.battery);
+			var off = st.power === 'off', msg = [];
+			setLine(ctl, 1, off ? 'switched off' : 'switched on');
+			setLine(bat, 1, st.battery === 'ok' ? 'charged' : st.battery === 'low' ? 'alert 38213' : 'being replaced');
+			setLine(cnt, 2, st.battery === 'swap' ? 'update needed' : off ? 'rely on battery' : 'no update needed');
+			if (st.battery === 'swap') {
+				msg.push('The last step of the battery replacement procedure is “Update the revolution counters.”');
+			} else if (off) {
+				msg.push('The controller depends on the backup battery while the robot is switched off.');
+				if (st.battery === 'low') msg.push('The battery low alert (38213 Battery charge low) is displayed when the remaining backup capacity (robot powered off) is less than 2 months.');
+				else msg.push('A new battery typically lasts 36 months if the robot is powered off 2 days/week, or 18 months if it is powered off 16 h/day.');
+			} else {
+				msg.push('The recommendation to avoid an unsynchronized robot is to keep the power to the controller turned on until the battery is to be replaced.');
+				if (st.battery === 'low') msg.push('The 38213 alert counts the remaining backup capacity with the robot powered off: less than 2 months.');
+			}
+			msg.push('Updating the revolution counters is also necessary when calibration values have been entered manually or an axis revolution counter must be updated against the synchronization position.');
+			readout.textContent = msg.join(' ');
+			if (st.battery === 'swap') steps.replaceChildren.apply(steps, UPDATE.map(function (t) { return h('li', { text: t }); }));
+			else steps.replaceChildren();
+			steps.hidden = st.battery !== 'swap';
+		}
+		root.replaceChildren(frame('what keeps the revolution counters valid (ABB example)', [
+			h('p', { 'class': 'widget-note', text: 'This follows the ABB IRB 120 manual as the lesson uses it. Always follow the manual for your own robot.' }),
+			gPower.row, gBat.row, svg, readout, steps
+		]));
+		render();
+	}
+
+// ---- nav2-bt (lesson 10-4) ----
+// Placeholder text: The Nav2 behavior tree widget needs JavaScript. With it on, you can step through the default navigation tree and see which node is active.
+// Facts used (robotics-10-4.html section 03, "Concrete Nav2 Behavior Tree walkthrough", and the node-type sentences in section 02):
+// - Walkthrough paragraphs: Top-level Recovery Loop (NavigateRecovery, number_of_retries 6), Continuous Pipelined Replanning (RateController 1 Hz, ComputePathToPose, FollowPath),
+//   Contextual Server Recoveries (local RecoveryNode, ClearEntireCostmap), Escalating Recovery Subtree (RoundRobin: clear both costmaps, spin 1.57 rad, wait 5.0 s, back up 0.30 m).
+// - Section 02: action nodes "return RUNNING while the server works, and resolve to SUCCESS or FAILURE when the sub-task completes".
+// - Only statuses the text states are shown; steps with no stated status show "not stated".
+	var BT_STEPS = [
+		{ node: 'root', status: 'not stated', title: 'Top-level recovery loop',
+		  text: 'The root element is a RecoveryNode named NavigateRecovery with number_of_retries="6". Its first child is the entire operational navigation pipeline (NavigateWithReplanning). Its second child is the system recovery subtree executed if the navigation pipeline fails.' },
+		{ node: 'rate', status: 'not stated', title: 'Pipelined replanning: RateController',
+		  text: 'Inside NavigateWithReplanning, a PipelineSequence controls two concurrent actions. First, RateController hz="1.0" throttles the planner: once every second, it checks if an existing path remains valid, and if not, calls ComputePathToPose to update the {path} on the blackboard.' },
+		{ node: 'plan', status: 'RUNNING', title: 'ComputePathToPose',
+		  text: 'ComputePathToPose is an action node (it queries the planner server). Action nodes return RUNNING while the server works, and resolve to SUCCESS or FAILURE when the sub-task completes.' },
+		{ node: 'follow', status: 'RUNNING', title: 'FollowPath runs concurrently',
+		  text: 'Second, FollowPath runs concurrently, reading {path} and dispatching velocity commands to the base. It is an action node (it queries the controller server), so it returns RUNNING while the server works.' },
+		{ node: 'local', status: 'FAILURE', title: 'Contextual server recovery',
+		  text: 'If ComputePathToPose or FollowPath fails, their local RecoveryNode intercepts the failure and attempts a quick contextual recovery (e.g. ClearEntireCostmap) before escalating up the tree.' },
+		{ node: 'pipe', status: 'FAILURE', title: 'Escalate to the recovery subtree',
+		  text: 'If contextual fixes fail and NavigateWithReplanning returns FAILURE, the second branch of NavigateRecovery executes.' },
+		{ node: 'clear', status: 'not stated', title: 'Recovery 1: clear both costmaps',
+		  text: 'RoundRobin attempts progressively more assertive actions: first clearing both local and global costmaps,' },
+		{ node: 'spin', status: 'not stated', title: 'Recovery 2: spin',
+		  text: 'then spinning 90 degrees (1.57 rad) to clear sensor blind spots,' },
+		{ node: 'wait', status: 'not stated', title: 'Recovery 3: wait',
+		  text: 'waiting 5.0 seconds for dynamic obstacles to walk away,' },
+		{ node: 'back', status: 'not stated', title: 'Recovery 4: back up',
+		  text: 'and backing up 0.30 meters out of tight corners.' }
+	];
+
+	function initNav2Bt(root) {
+		var i = 0;
+		var svg = plotFrame(560, 262, 'Nav2 default behavior tree: NavigateRecovery with the NavigateWithReplanning pipeline on the left and the RoundRobin recovery subtree on the right; the node for the current step is highlighted');
+		var N = {};
+		function link(x1, y1, x2, y2) { svg.appendChild(s('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'd-line' })); }
+		link(280, 46, 135, 80); link(280, 46, 415, 80);
+		link(135, 120, 70, 152); link(135, 120, 195, 152); link(70, 192, 70, 214); link(195, 192, 200, 206);
+		link(415, 120, 305, 152); link(415, 120, 380, 152); link(415, 120, 450, 152); link(415, 120, 525, 152);
+		N.root = w73Box(svg, 180, 6, 200, 40, ['NavigateRecovery', 'RecoveryNode, 6 retries'], 'd-box');
+		N.pipe = w73Box(svg, 20, 80, 230, 40, ['NavigateWithReplanning', 'PipelineSequence'], 'd-box');
+		N.rate = w73Box(svg, 5, 152, 130, 40, ['RateController', '1 Hz'], 'd-box');
+		N.follow = w73Box(svg, 145, 152, 100, 40, ['FollowPath'], 'd-box');
+		N.plan = w73Box(svg, 5, 214, 130, 36, ['ComputePathToPose'], 'd-box');
+		N.local = w73Box(svg, 145, 206, 110, 44, ['Local', 'RecoveryNodes'], 'd-box');
+		N.rr = w73Box(svg, 290, 80, 250, 40, ['RoundRobin', 'recovery subtree'], 'd-box');
+		N.clear = w73Box(svg, 265, 152, 80, 52, ['Clear', 'both', 'costmaps'], 'd-box');
+		N.spin = w73Box(svg, 352, 152, 62, 52, ['Spin', '1.57 rad'], 'd-box');
+		N.wait = w73Box(svg, 421, 152, 62, 52, ['Wait', '5.0 s'], 'd-box');
+		N.back = w73Box(svg, 490, 152, 62, 52, ['BackUp', '0.30 m'], 'd-box');
+		var status = w73Text(svg, 400, 240, '', 'd-title');
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var prev = button('Previous step', function () { if (i > 0) { i--; render(); } });
+		var next = button('Next step', function () { if (i < BT_STEPS.length - 1) { i++; render(); } });
+		var reset = button('Reset', function () { i = 0; render(); });
+		function render() {
+			var st = BT_STEPS[i];
+			Object.keys(N).forEach(function (k) {
+				var on = k === st.node;
+				N[k].classList.toggle('d-active', on);
+			});
+			status.textContent = 'Status: ' + st.status;
+			prev.disabled = i === 0; next.disabled = i === BT_STEPS.length - 1;
+			readout.textContent = 'Step ' + (i + 1) + ' of ' + BT_STEPS.length + ' — ' + st.title + ' (status: ' + (st.status === 'not stated' ? 'the walkthrough does not state one' : st.status) + '). ' + st.text;
+		}
+		root.replaceChildren(frame('step through the Nav2 default behavior tree', [
+			h('p', { 'class': 'widget-note', text: 'Each step follows one sentence of the walkthrough. The status is shown only where the lesson states it.' }),
+			h('div', { 'class': 'widget-buttons' }, [prev, next, reset]), svg, readout
+		]));
+		render();
+	}
+
+// ---- nav2-pick (lesson 10-3) ----
+// Placeholder text: The Nav2 chooser needs JavaScript. With it on, you can pick a drivetrain and see the planner and controller the lesson ties to it.
+// Facts used (robotics-10-3.html):
+// - 02: NavFn "assumes the robot is a holonomic point mass"; Smac 2D "Ideal for circular differential-drive and omnidirectional robots";
+//   Smac Hybrid-A* "for non-holonomic, car-like (Ackermann) and industrial mobile robots constrained by a physical minimum_turning_radius"; table row "Typical Drivetrain".
+// - 04: Regulated Pure Pursuit "designed specifically for industrial service robots and AMRs"; MPPI "motion models (DiffDrive, Omni, Ackermann)".
+// - Not in the lesson, so not shown: any choice by round or non-circular footprint; any drivetrain for DWB.
+	var PICK_DRIVES = [
+		{ key: 'diff', label: 'Differential drive', planners: ['navfn', 'smac2d'], controllers: ['mppi'] },
+		{ key: 'omni', label: 'Omnidirectional', planners: ['navfn', 'smac2d'], controllers: ['mppi'] },
+		{ key: 'ack', label: 'Ackermann (car-like)', planners: ['hybrid'], controllers: ['mppi'] },
+		{ key: 'amr', label: 'Industrial AMR', planners: ['hybrid'], controllers: ['rpp'] }
+	];
+	var PICK_WHY = {
+		navfn: 'NavFn: the table lists differential and omnidirectional as its typical drivetrains. It assumes the robot is a holonomic point mass, and it is fast but tends to cut corners closely around obstacles.',
+		smac2d: 'Smac Planner 2D: ideal for circular differential-drive and omnidirectional robots. Its cost_travel_multiplier penalizes traveling through inflated costmap cells, naturally guiding the robot down corridor centerlines.',
+		hybrid: 'Smac Planner Hybrid-A*: a kinematically feasible SE(2) planner for non-holonomic, car-like (Ackermann) and industrial mobile robots constrained by a physical minimum_turning_radius.',
+		mppi: 'MPPI: its rollouts are forward-simulated through kinematically verified motion models (DiffDrive, Omni, Ackermann).',
+		rpp: 'Regulated Pure Pursuit: a geometric tracking algorithm designed specifically for industrial service robots and AMRs.'
+	};
+	var PICK_NAMES = { navfn: 'NavFn', smac2d: 'Smac 2D', hybrid: 'Smac Hybrid-A*', mppi: 'MPPI', rpp: 'Regulated Pure Pursuit', dwb: 'DWB' };
+
+	function initNav2Pick(root) {
+		var cur = 'diff';
+		var svg = plotFrame(400, 190, 'Nav2 planners and controllers; the ones the lesson ties to the chosen drivetrain are highlighted');
+		w73Text(svg, 5, 16, 'Global planner', 'd-muted', 'start');
+		w73Text(svg, 5, 106, 'Local controller', 'd-muted', 'start');
+		var P = {}, C = {};
+		[['navfn', ['NavFn']], ['smac2d', ['Smac 2D']], ['hybrid', ['Smac', 'Hybrid-A*']]].forEach(function (p, n) { P[p[0]] = w73Box(svg, 5 + n * 132, 24, 126, 56, p[1], 'd-box'); });
+		[['dwb', ['DWB']], ['rpp', ['Regulated', 'Pure Pursuit']], ['mppi', ['MPPI']]].forEach(function (p, n) { C[p[0]] = w73Box(svg, 5 + n * 132, 114, 126, 56, p[1], 'd-box'); });
+		var group = w73Group('Drivetrain', PICK_DRIVES.map(function (d) { return { key: d.key, label: d.label }; }), cur, function (k) { cur = k; render(); });
+		var list = h('ul', { 'class': 'widget-note' });
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		function render() {
+			var d = PICK_DRIVES.filter(function (x) { return x.key === cur; })[0];
+			group.mark(cur);
+			Object.keys(P).forEach(function (k) { P[k].classList.toggle('d-active', d.planners.indexOf(k) >= 0); });
+			Object.keys(C).forEach(function (k) { C[k].classList.toggle('d-active', d.controllers.indexOf(k) >= 0); });
+			var items = d.planners.concat(d.controllers).map(function (k) { return h('li', { text: PICK_WHY[k] }); });
+			items.push(h('li', { text: 'The lesson does not tie DWB to a particular drivetrain.' }));
+			list.replaceChildren.apply(list, items);
+			readout.textContent = d.label + ': the planner table lists ' + d.planners.map(function (k) { return PICK_NAMES[k]; }).join(' or ') + '. On the controller side, the lesson mentions ' +
+				d.controllers.map(function (k) { return PICK_NAMES[k]; }).join(' or ') + ' in connection with this drivetrain (see the reasons below); it makes no controller recommendation.';
+		}
+		root.replaceChildren(frame('match a Nav2 planner and controller to a drivetrain', [
+			h('p', { 'class': 'widget-note', text: 'Pick a drivetrain. Highlighted boxes are the ones the lesson ties to it; the lines below quote its reasons. Other plugins can still work, so treat this as a starting point.' }),
+			group.row, svg, readout, list
+		]));
+		render();
+	}
+
 	var INIT = {
+		'bc-checks': initBcChecks,
+		'maint-strategy': initMaintStrategy,
+		'rev-counter': initRevCounter,
+		'nav2-bt': initNav2Bt,
+		'nav2-pick': initNav2Pick,
 		'plr-risk-graph': initPlrRiskGraph,
 		'costmap-inflation': initCostmapInflation,
 		'launch-tree': initLaunchTree,

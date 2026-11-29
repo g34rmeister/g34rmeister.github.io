@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT7M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "continuity testing",
                 "pulse stretcher",
@@ -212,95 +212,125 @@
 
                         <h2 class="article-section-title">01. Power supplies and multimeter safety</h2>
                         <p>
-                            Many cell faults are electrical: a sensor that does not switch, a missing supply voltage, or a network link that drops. This lesson builds on the I/O in <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a> and the wiring in <a href="robotics-8-1.html">8.1 From Wires to Networks</a>.
+                            When a robot cell stops working, the problem is often electrical. A 24 V proximity sensor might stop switching, a power supply might shut off, or a network link might drop. Finding that kind of fault means checking voltages, wires, and controller signals one step at a time. This lesson builds on the inputs and outputs (I/O) in <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a> and the wiring in <a href="robotics-8-1.html">8.1 From Wires to Networks</a>.
                         </p>
                         <p>
-                            Before opening an enclosure, apply the lockout/tagout steps from 9.2; measurements on live circuits are only for people trained and authorized to make them.
+                            Electrical cabinets carry dangerous voltages, so put safety first. Before opening an enclosure, apply the lockout/tagout steps from 9.2; measurements on live circuits are only for people trained and authorized to make them.
                         </p>
                         <p>
-                            The main tool is a digital multimeter (DMM). Technicians should ohm out multimeter test leads before testing to verify the resistance measurement is close to zero.<sup><a href="#ref-1">[1]</a></sup> To do this, set the meter to resistance and touch the probe tips together.
+                            Your main troubleshooting tool is a digital multimeter (DMM), a meter that checks voltage and resistance. Before you trust any reading, make sure the test leads themselves are intact. Technicians should ohm out multimeter test leads before testing to verify the resistance measurement is close to zero.<sup><a href="#ref-1">[1]</a></sup> To do this, set the meter to resistance and touch the probe tips together.
                         </p>
                         <p>
-                            Control panels use DC power supplies fed from the AC mains. If devices lose power, Fluke's procedure starts by checking the AC input. Measuring AC input voltage on a DC power supply requires placing the black probe on neutral and the red probe on line.<sup><a href="#ref-1">[1]</a></sup> The meter should show the input AC voltage (120V or 240V), within the range the supply accepts.<sup><a href="#ref-1">[1]</a></sup>
+                            Inside a control panel, power supplies turn alternating current (AC) from the mains into direct current (DC) for sensors and controllers. If devices lose power, start by checking whether AC power is reaching the supply. Fluke, a test-tool maker, publishes a step-by-step procedure for checking DC supplies. Measuring AC input voltage on a DC power supply requires placing the black probe on neutral and the red probe on line.<sup><a href="#ref-1">[1]</a></sup> The meter should show the input AC voltage (120V or 240V), within the range the supply accepts.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Then check the DC output. Disconnecting or powering off devices attached to a DC power supply output prevents sudden voltage spikes during measurement.<sup><a href="#ref-1">[1]</a></sup>
+                            Next, check the DC output leaving the supply. You should isolate the supply from attached loads before probing it. Disconnecting or powering off devices attached to a DC power supply output prevents sudden voltage spikes during measurement.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            A DMM has limits. Digital multimeters take snapshots in time and cannot detect transient events, electrical noise, or waveform variations without an oscilloscope.<sup><a href="#ref-1">[1]</a></sup> A supply can read correctly on a DMM and still have short dips that upset the devices it feeds.
+                            Keep in mind that a DMM only shows what the voltage is at one instant. Digital multimeters take snapshots in time and cannot detect transient events, electrical noise, or waveform variations without an oscilloscope.<sup><a href="#ref-1">[1]</a></sup> Because of that, a supply can read normally on a DMM while short dips still upset the devices it feeds.
                         </p>
+                        <p>
+                            If too many devices draw power at once, an overloaded supply may switch itself off and keep trying to restart. For example, Beckhoff's PS2001 24 V supply enters a "hiccup mode" during a heavy overload, turning off and automatically retrying until you clear the overload.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: hiccup mode timing and temperature limits</summary>
+                        <p>
+                            In Beckhoff's PS2001 data sheet, a heavy overload happens when the output voltage drops below 13V. In hiccup mode, it provides continuous output current for 2s, and the output is then switched off for about 18 seconds before a new switch-on attempt is automatically made.<sup><a href="#ref-2">[2]</a></sup> This cycle is repeated as long as the overload persists, and after the overload has been rectified the device will operate normally.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        <p>
+                            The same data sheet says its continuous current is permissible up to an ambient temperature of +45°C. Above +45°C, that current is for a maximum duty cycle of 10%, i.e. no more than 1 minute every 10 minutes.<sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        </details>
 
                         <h2 class="article-section-title">02. Measuring DC voltages and testing continuity</h2>
                         <p>
-                            When setting up a multimeter for DC voltage measurements, the black probe connects to COM, the red probe connects to the V&Omega; jack, and probes are removed in reverse order.<sup><a href="#ref-2">[2]</a></sup> "Reverse order" means the red probe comes out first, then the black.<sup><a href="#ref-2">[2]</a></sup>
+                            Once your leads pass inspection, you can use the meter in two main ways. You can measure DC voltage on a live circuit to see if 24 V power is arriving. Or, with power turned off, you can test whether a wire or fuse still forms a complete path.
                         </p>
                         <p>
-                            Touching modern digital multimeter test probes to opposite polarity terminals displays a negative symbol without damaging the meter.<sup><a href="#ref-2">[2]</a></sup>
+                            Always plug the probes into the meter in the right order, starting with the common (COM) jack and the voltage-and-resistance (V&Omega;) jack. When setting up a multimeter for DC voltage measurements, the black probe connects to COM, the red probe connects to the V&Omega; jack, and probes are removed in reverse order.<sup><a href="#ref-3">[3]</a></sup> "Reverse order" means the red probe comes out first, then the black.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            Using the wrong jacks is dangerous. Plugging test probes into current jacks rather than voltage jacks will create a short circuit when attempting to measure voltage.<sup><a href="#ref-2">[2]</a></sup>
+                            Do not worry if you touch the probe tips to a DC circuit backward. Touching modern digital multimeter test probes to opposite polarity terminals displays a negative symbol without damaging the meter.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            A continuity test checks for an unbroken path, such as an intact wire. Continuity testing must be performed on de-energized circuits with the component isolated from other circuit components.<sup><a href="#ref-3">[3]</a></sup>
+                            Using the wrong jacks is dangerous. Plugging test probes into current jacks rather than voltage jacks will create a short circuit when attempting to measure voltage.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            A functioning electrical fuse displays continuity when tested with a digital multimeter.<sup><a href="#ref-3">[3]</a></sup> A blown fuse shows no continuity; fix whatever caused the overcurrent before replacing it.
+                            When you suspect a broken wire or a blown fuse, run a continuity test to check for an unbroken path. You must turn off power and disconnect the part first. Continuity testing must be performed on de-energized circuits with the component isolated from other circuit components.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            A digital multimeter triggers an audible continuity beep when component resistance drops below a threshold such as 40 ohms on a 400 ohm range setting.<sup><a href="#ref-3">[3]</a></sup>
-                        </p>
-
-                        <h2 class="article-section-title">03. Field sensor wiring and protection limitations</h2>
-                        <p>
-                            Sensors are a common fault point. <a href="robotics-8-1.html">8.1 From Wires to Networks</a> explains sinking (NPN) and sourcing (PNP) sensors and why the input module has to match.
+                            A functioning electrical fuse displays continuity when tested with a digital multimeter.<sup><a href="#ref-4">[4]</a></sup> A blown fuse shows no continuity. Always find and fix whatever caused the overcurrent before replacing a blown fuse.
                         </p>
                         <p>
-                            Most industrial sensor failures come from incorrect wiring, in which the sensor output is connected directly to the power supply or AC line.<sup><a href="#ref-4">[4]</a></sup>
-                        </p>
-                        <p>
-                            Fuses will not save a sensor from a wiring mistake. Fast-acting fuses and electronic current-limiting circuits operate too slowly to protect solid-state sensors from short circuits or reverse polarity wiring.<sup><a href="#ref-4">[4]</a></sup>
-                        </p>
-                        <p>
-                            So check a replacement sensor's wiring against its data sheet before switching the power back on.
-                        </p>
-                        <p>
-                            A wiring mistake can also be a polarity mismatch. AutomationDirect, a PLC maker, defines the two words this way: sinking provides a path to supply common (-), and sourcing provides a path to supply source (+).<sup><a href="#ref-5">[5]</a></sup> Those words apply only to DC circuits, so they do not describe AC inputs.<sup><a href="#ref-5">[5]</a></sup>
+                            You can also listen for the meter's tone instead of watching the screen. A digital multimeter triggers an audible continuity beep when component resistance drops below a threshold such as 40 ohms on a 400 ohm range setting.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">04. Solid-state switching, leakage, and signal timing</h2>
+                        <h2 class="article-section-title">03. Sensor wiring mistakes and protection limits</h2>
                         <p>
-                            Some sensors switch AC with a solid-state device called a TRIAC.
+                            Sensors on a robot cell, such as a 24 V proximity sensor, are a common fault point. Often a sensor fails right after someone wires or replaces it. Checking the wiring rules before you turn power back on prevents most of those failures. Lesson <a href="robotics-8-1.html">8.1 From Wires to Networks</a> explains sinking (NPN) and sourcing (PNP) sensors and why the input module has to match.
                         </p>
                         <p>
-                            A switched-off TRIAC still lets a little current through. High off-state leakage current exceeding 1 mA makes TRIAC outputs unsuitable as inputs for programmable logic controllers.<sup><a href="#ref-4">[4]</a></sup> The input may then never see the sensor turn off.
+                            Most industrial sensor failures come from incorrect wiring, in which the sensor output is connected directly to the power supply or AC line.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Two-wire sensors take their power through the load circuit, which limits how they can be combined. Their higher voltage drops and operating power requirements typically limit a series connection to two two-wire sensors.<sup><a href="#ref-4">[4]</a></sup>
+                            Do not rely on a panel fuse to save a sensor from a wiring mistake. Fast-acting fuses and electronic current-limiting circuits operate too slowly to protect solid-state sensors from short circuits or reverse polarity wiring.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            A very short sensor pulse can also be missed if it starts and ends between two PLC scans. High-speed sensors often include an off-delay pulse stretcher, which keeps a fast signal on long enough for the slower PLC scan cycle to detect it.<sup><a href="#ref-4">[4]</a></sup>
+                            Always check a replacement sensor's wiring against its data sheet before switching the power back on.
+                        </p>
+                        <p>
+                            A wiring mistake can also happen when the sensor and the programmable logic controller (PLC) expect opposite DC polarities. AutomationDirect, a PLC maker, defines the two words this way: sinking provides a path to supply common (-), and sourcing provides a path to supply source (+).<sup><a href="#ref-6">[6]</a></sup> Those words apply only to DC circuits, so they do not describe AC inputs.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">05. Controller I/O capacity, isolation, and noise mitigation</h2>
+                        <h2 class="article-section-title">04. Sensor switching, leakage, and missed pulses</h2>
                         <p>
-                            The robot controller's own I/O has limits too.
+                            Even a correctly wired sensor can confuse a PLC input. An input might stay stuck on when nothing is in front of the sensor, or it might miss a very brief signal. Knowing how different sensors switch helps you spot these mismatches quickly.
                         </p>
                         <p>
-                            When adding devices, check the current budget. The controller's internal 24V supply supports up to 2A of total I/O current consumption, whereas an external power supply can deliver up to 6A.<sup><a href="#ref-6">[6]</a></sup> If the internal supply is not enough, UR says an external supply can be connected; the user manual gives the details.<sup><a href="#ref-6">[6]</a></sup>
+                            Some sensors switch AC with a solid-state device called a TRIAC. Even when switched off, a TRIAC still lets a tiny current leak through. High off-state leakage current exceeding 1 mA makes TRIAC outputs unsuitable as inputs for programmable logic controllers.<sup><a href="#ref-5">[5]</a></sup> Because of that leakage, the PLC input may never see the sensor turn off.
                         </p>
                         <p>
-                            Noise from other equipment can also cause false signals.
+                            Two-wire sensors cause a different limit when you connect several in a row. Because they take their operating power through the load circuit, each sensor leaves less voltage for the next one. Their higher voltage drops and operating power requirements typically limit a series connection to two two-wire sensors.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Electrical noise from external equipment can be reduced with galvanic isolation through an intermediate relay.<sup><a href="#ref-6">[6]</a></sup> Galvanic isolation means there is no direct electrical connection between the two circuits. In UR's example, a robot digital output drives a relay, and the relay's contact switches a signal from an external power supply to a frequency converter.<sup><a href="#ref-6">[6]</a></sup>
+                            Fast events can cause the opposite fault: a pulse that starts and ends between two PLC scans gets missed completely. To catch it, high-speed sensors often include an off-delay pulse stretcher, which keeps a fast signal on long enough for the slower PLC scan cycle to detect it.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Noise also enters through the cables themselves. The PROFINET installation guideline says that, to minimize pickup of electromagnetic interference, PROFINET cables should be laid separately from other plant wiring.<sup><a href="#ref-7">[7]</a></sup> Generally, the risk of disturbances decreases when the spacing between the cables increases and when the parallel cable paths get shorter.<sup><a href="#ref-7">[7]</a></sup>
+                            The PLC input type matters as well as the sensor. Pepperl+Fuchs, a sensor maker, groups digital inputs into three types: type 1, type 2, and type 3.<sup><a href="#ref-7">[7]</a></sup> Type 1 inputs are for mechanical contacts and three-wire sensors, while type 2 inputs are built for two-wire sensors.<sup><a href="#ref-7">[7]</a></sup> Type 3 inputs use less power and accept two-wire sensors only if those sensors have a low off-state current.<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: input types 1, 2, and 3 in detail</summary>
+                        <p>
+                            Pepperl+Fuchs states that sensors with two-wire function cannot be connected to type 1 inputs.<sup><a href="#ref-7">[7]</a></sup> Type 2 inputs have an increased current consumption of up to 30 mA for two-wire sensors per channel, so they are more suited for PLC modules with a lower channel density.<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        <p>
+                            Type 3 inputs have lower power consumption, and two-wire sensors work on them if their off-state residual current is low.<sup><a href="#ref-7">[7]</a></sup> For that case, Pepperl+Fuchs makes two-wire sensors with a capital "L" in the output description (such as "Z4L" or "Z8L"), where "L" stands for "Low", i.e., low residual current.<sup><a href="#ref-7">[7]</a></sup> Their residual current via the open contact is between 100 µA and 200 µA, compared to 0.4 mA to 0.6 mA for its conventional two-wire sensors.<sup><a href="#ref-7">[7]</a></sup> Mechanical contacts have a related need: because of contact resistance and the risk of oxidation of the contact surface, a certain minimum current is necessary.<sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+                        </details>
+
+                        <h2 class="article-section-title">05. Controller I/O limits, isolation, and noise</h2>
+                        <p>
+                            Once your sensors and field wires check out, look at the robot controller's own I/O limits. Drawing too much current from the controller trips an overload fault. Nearby power equipment can also inject electrical noise into I/O cables and trigger false signals.
+                        </p>
+                        <p>
+                            When adding devices, check the current budget on your robot controller. On a Universal Robots (UR) controller, the internal 24V supply supports up to 2A of total I/O current consumption.<sup><a href="#ref-8">[8]</a></sup> An external power supply can deliver up to 6A instead.<sup><a href="#ref-8">[8]</a></sup> If the internal supply is not enough, UR says an external supply can be connected, and its user manual gives the details.<sup><a href="#ref-8">[8]</a></sup>
+                        </p>
+                        <p>
+                            Universal Robots' error list shows what an overloaded output looks like. Code C749A1, "Digital output load error", means a fault has been detected on the C15-C0 terminals.<sup><a href="#ref-9">[9]</a></sup> The listed actions are to reduce the load current and let the system cool off, and, for load currents above 600mA, the inductive clamping energy must be limited to 0.3 Joule.<sup><a href="#ref-9">[9]</a></sup>
+                        </p>
+                        <p>
+                            A missing I/O supply has its own code. C314A7 says the IO voltage is missing or below the threshold, and that a fuse may be blown or removed.<sup><a href="#ref-10">[10]</a></sup> The listed action is to ensure the IO Power Connector on the Safety Control Board is connected to the 24VDC and the fuse is in working condition.<sup><a href="#ref-10">[10]</a></sup>
+                        </p>
+                        <p>
+                            Noise from external equipment can also cause false signals. You can block that noise with galvanic isolation through an intermediate relay.<sup><a href="#ref-8">[8]</a></sup> Galvanic isolation means there is no direct electrical connection between the two circuits. In UR's example, a robot digital output drives a relay, and the relay's contact switches a signal from an external power supply to a frequency converter.<sup><a href="#ref-8">[8]</a></sup>
+                        </p>
+                        <p>
+                            Noise also enters through the cables themselves. The PROFINET installation guideline explains how to keep electrical noise out of network cables. To minimize pickup of electromagnetic interference, PROFINET cables should be laid separately from other plant wiring.<sup><a href="#ref-11">[11]</a></sup> Generally, the risk of disturbances decreases when the spacing between the cables increases and when the parallel cable paths get shorter.<sup><a href="#ref-11">[11]</a></sup>
                         </p>
                         <details class="deeper">
                             <summary>For the curious: cable shields and bonding</summary>
                         <p>
-                            The same guideline says cable shields that are not connected to the common bonding network, or are only connected at one end, do not provide for active shielding against magnetic fields.<sup><a href="#ref-8">[8]</a></sup> It also says a closely meshed equipotential bonding exhibits only small voltage differences, which reduces the size of equalizing currents that can flow through cable shields.<sup><a href="#ref-8">[8]</a></sup> This is the guideline for PROFINET; check your own device's manual before grounding a shield.
+                            The same guideline says cable shields that are not connected to the common bonding network, or are only connected at one end, do not provide for active shielding against magnetic fields.<sup><a href="#ref-12">[12]</a></sup> It also says a closely meshed equipotential bonding exhibits only small voltage differences, which reduces the size of equalizing currents that can flow through cable shields.<sup><a href="#ref-12">[12]</a></sup> This is the guideline for PROFINET; check your own device's manual before grounding a shield.
                         </p>
                         </details>
 
@@ -308,27 +338,27 @@
                                 <svg viewBox="0 0 400 168" role="img" aria-label="A robot digital output drives the coil of a relay. On the other side of the relay, its contact switches a signal from an external power supply to a frequency converter. A dashed line through the relay shows there is no electrical connection between the two sides" xmlns="http://www.w3.org/2000/svg">
                                     <defs><marker id="arrow-9-4-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-fill"/></marker></defs><rect class="d-box" x="8" y="48" width="112" height="56" rx="4"/><text class="d-text" x="64" y="72" text-anchor="middle">Robot digital</text><text class="d-text" x="64" y="90" text-anchor="middle">output</text><rect class="d-box-gold" x="150" y="30" width="100" height="92" rx="4"/><text class="d-title" x="200" y="22" text-anchor="middle">Relay</text><text class="d-muted" x="175" y="80" text-anchor="middle">coil</text><text class="d-muted" x="226" y="80" text-anchor="middle">contact</text><line class="d-line" stroke-dasharray="5 4" x1="200" y1="36" x2="200" y2="116"/><line class="d-line" x1="120" y1="76" x2="150" y2="76" marker-end="url(#arrow-9-4-1)"/><rect class="d-box" x="280" y="10" width="112" height="44" rx="4"/><text class="d-text" x="336" y="37" text-anchor="middle">External supply</text><rect class="d-box" x="280" y="98" width="112" height="56" rx="4"/><text class="d-text" x="336" y="122" text-anchor="middle">Frequency</text><text class="d-text" x="336" y="140" text-anchor="middle">converter</text><path class="d-line" d="M 280,32 L 262,32 L 262,60 L 250,60"/><path class="d-line" d="M 250,96 L 262,96 L 262,126 L 280,126" marker-end="url(#arrow-9-4-1)"/><text class="d-muted" x="200" y="142" text-anchor="middle">no electrical connection</text><text class="d-muted" x="200" y="158" text-anchor="middle">between the two sides</text>
                                 </svg>
-                                <figcaption>Universal Robots&rsquo; example of galvanic isolation: the robot output only drives the relay, and the relay&rsquo;s contact switches a signal from an external supply to the frequency converter.<sup><a href="#ref-6">[6]</a></sup></figcaption>
+                                <figcaption>Universal Robots&rsquo; example of galvanic isolation: the robot output only drives the relay, and the relay&rsquo;s contact switches a signal from an external supply to the frequency converter.<sup><a href="#ref-8">[8]</a></sup></figcaption>
                             </figure>
 
-                        <h2 class="article-section-title">06. Diagnosing network and fieldbus faults</h2>
+                        <h2 class="article-section-title">06. Finding network and fieldbus faults</h2>
                         <p>
-                            <a href="robotics-8-3.html">8.3 Lab: Connecting a Robot to a PLC</a> showed Modbus TCP, and <a href="robotics-8-6.html">8.6 Network Design, Security and Diagnostics</a> showed how to watch traffic in Wireshark.
+                            Many robot cells link the controller and PLC over an industrial network instead of individual 24 V wires. When a network drops, you check timers, status lights, and error counters rather than probing single wires. Earlier lessons cover these networks in detail: <a href="robotics-8-3.html">8.3 Lab: Connecting a Robot to a PLC</a> showed Modbus TCP, and <a href="robotics-8-6.html">8.6 Network Design, Security and Diagnostics</a> showed how to watch traffic in Wireshark.
                         </p>
                         <p>
-                            A watchdog is a timer that raises an error when expected messages stop arriving. Modbus TCP communication watchdogs time out when program execution stops on signals configured with zero hertz update frequency.<sup><a href="#ref-9">[9]</a></sup>
+                            A watchdog is a timer that raises an error when expected messages stop arriving. On Modbus TCP, communication watchdogs time out when program execution stops on signals configured with zero hertz update frequency.<sup><a href="#ref-13">[13]</a></sup>
                         </p>
                         <p>
-                            For EtherCAT, the ETG's diagnosis guide starts with the status lights. An unlit Link/Activity LED indicates a permanent interruption of the physical network link to an industrial Ethernet device.<sup><a href="#ref-10">[10]</a></sup> Check the cable, connector and the power to the neighboring device.
+                            For EtherCAT, the EtherCAT Technology Group (ETG) diagnosis guide starts with the status lights on each port. An unlit Link/Activity light-emitting diode (LED) indicates a permanent interruption of the physical network link to an industrial Ethernet device.<sup><a href="#ref-14">[14]</a></sup> Check the cable, the connector, and the power to the neighboring device.
                         </p>
                         <p>
-                            Intermittent drops are harder to see. EtherCAT slave hardware has dedicated Lost Link Counter registers that increment whenever the physical link is interrupted.<sup><a href="#ref-10">[10]</a></sup> They are registers <code>0x0310</code> to <code>0x0313</code>, one per port, so reading them shows which port lost its link.<sup><a href="#ref-10">[10]</a></sup>
+                            Brief drops that come right back are harder to spot by watching an LED. To catch them, EtherCAT slave hardware has dedicated Lost Link Counter registers that increment whenever the physical link is interrupted.<sup><a href="#ref-14">[14]</a></sup> They are registers <code>0x0310</code> to <code>0x0313</code>, one per port, so reading them shows which port lost its link.<sup><a href="#ref-14">[14]</a></sup>
                         </p>
                         <p>
-                            In EtherCAT networks, an unexpected Working Counter in a returned frame indicates a slave communication failure, and the master discards the input data.<sup><a href="#ref-10">[10]</a></sup>
+                            EtherCAT also checks whether every slave on the line processed each frame. An unexpected Working Counter in a returned frame indicates a slave communication failure, and the master discards the input data.<sup><a href="#ref-14">[14]</a></sup>
                         </p>
                         <p>
-                            PROFINET has a similar first step. The PROFINET commissioning guideline says you should also check any other available displays, such as LEDs.<sup><a href="#ref-11">[11]</a></sup> The indicators allow checking that the device is powered, operational and whether it is connected to the PROFINET network.
+                            PROFINET's commissioning guideline recommends a similar first step. You should check any other available displays, such as LEDs.<sup><a href="#ref-15">[15]</a></sup> Those indicators show whether the device is powered, operational, and connected to the PROFINET network.
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -349,19 +379,23 @@
                             </div>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (November 2026): 11 of 11 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 15 of 15 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">Fluke, &ldquo;How to Troubleshoot DC Power Supplies Using a Digital Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/predictive-maintenance/troubleshooting-dc-power-supply-with-digital-multimeter" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/predictive-maintenance/troubleshooting-dc-power-supply-with-digital-multimeter</a>.</li>
-                            <li id="ref-2">Fluke, &ldquo;How to Measure DC Voltage with a Digital Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter</a>.</li>
-                            <li id="ref-3">Fluke, &ldquo;A Guide to Continuity Testing with a Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity</a>.</li>
-                            <li id="ref-4">Rockwell Automation, &ldquo;Sensor Technology and Application Basics.&rdquo; <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf" target="_blank" rel="noopener noreferrer">literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf</a>.</li>
-                            <li id="ref-5">AutomationDirect, &ldquo;Sinking and Sourcing Concepts.&rdquo; <a href="https://cdn.automationdirect.com/static/specs/sinksource.pdf" target="_blank" rel="noopener noreferrer">cdn.automationdirect.com/static/specs/sinksource.pdf</a>.</li>
-                            <li id="ref-6">Universal Robots, &ldquo;Connecting Internal Inputs and Outputs (I/O) on the robot's controller.&rdquo; <a href="https://www.universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/</a>.</li>
-                            <li id="ref-7">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Assembling Guideline&rdquo; (Order No. 8.072, V2.12, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Assembling_8072_V212_Sept22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Assembling_8072_V212_Sept22.pdf</a>.</li>
-                            <li id="ref-8">PROFIBUS &amp; PROFINET International (PI), &ldquo;Functional Bonding and Shielding of PROFIBUS and PROFINET&rdquo; (Order No. 8.102, V3.1, 2022). <a href="https://it.profibus.com/fileadmin/media/downloadsection/installation_guide/Earthing-Shielding_8102_V31_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/Earthing-Shielding_8102_V31_Sep22.pdf</a>.</li>
-                            <li id="ref-9">Universal Robots, &ldquo;Modbus client troubleshooting.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/</a>.</li>
-                            <li id="ref-10">EtherCAT Technology Group, &ldquo;EtherCAT Diagnosis For Users.&rdquo; <a href="https://www.ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf" target="_blank" rel="noopener noreferrer">ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf</a>.</li>
-                            <li id="ref-11">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Commissioning Guideline&rdquo; (Order No. 8.082, V1.53, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Commissioning_8082_V153_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Commissioning_8082_V153_Sep22.pdf</a>.</li>
+                            <li id="ref-2">Beckhoff, &ldquo;PS2001-2420-0000 | Power supply 24 V DC, 20 A, 1 phase, AC 100-240 V.&rdquo; <a href="https://infosys.beckhoff.com/content/1033/ps2001-2420-0000/8909449739.html" target="_blank" rel="noopener noreferrer">infosys.beckhoff.com/content/1033/ps2001-2420-0000/8909449739.html</a>.</li>
+                            <li id="ref-3">Fluke, &ldquo;How to Measure DC Voltage with a Digital Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-dc-voltage-with-a-digital-multimeter</a>.</li>
+                            <li id="ref-4">Fluke, &ldquo;A Guide to Continuity Testing with a Multimeter.&rdquo; <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity" target="_blank" rel="noopener noreferrer">fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-for-continuity</a>.</li>
+                            <li id="ref-5">Rockwell Automation, &ldquo;Sensor Technology and Application Basics.&rdquo; <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf" target="_blank" rel="noopener noreferrer">literature.rockwellautomation.com/idc/groups/literature/documents/rm/c117-rm001_-en-p.pdf</a>.</li>
+                            <li id="ref-6">AutomationDirect, &ldquo;Sinking and Sourcing Concepts.&rdquo; <a href="https://cdn.automationdirect.com/static/specs/sinksource.pdf" target="_blank" rel="noopener noreferrer">cdn.automationdirect.com/static/specs/sinksource.pdf</a>.</li>
+                            <li id="ref-7">Pepperl+Fuchs, &ldquo;Inductive Sensors | Fault Repair/FAQ.&rdquo; <a href="https://www.pepperl-fuchs.com/en/gp28650" target="_blank" rel="noopener noreferrer">pepperl-fuchs.com/en/gp28650</a>.</li>
+                            <li id="ref-8">Universal Robots, &ldquo;Connecting Internal Inputs and Outputs (I/O) on the robot's controller.&rdquo; <a href="https://www.universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/connecting-internal-inputs-and-outputs-io-on-the-robots-controller/</a>.</li>
+                            <li id="ref-9">Universal Robots, &ldquo;C749 Safety output circuit&rdquo; (error codes, software 10.12.1). <a href="https://www.universal-robots.com/manuals/EN/HTML/SW10_12_1/Content/prod-err-codes/topics/CODE_749.html" target="_blank" rel="noopener noreferrer">universal-robots.com/manuals/EN/HTML/SW10_12_1/&hellip;/CODE_749.html</a>.</li>
+                            <li id="ref-10">Universal Robots, &ldquo;C314 SPI IO&rdquo; (error codes, software 10.12.1). <a href="https://www.universal-robots.com/manuals/EN/HTML/SW10_12_1/Content/prod-err-codes/topics/CODE_314.html" target="_blank" rel="noopener noreferrer">universal-robots.com/manuals/EN/HTML/SW10_12_1/&hellip;/CODE_314.html</a>.</li>
+                            <li id="ref-11">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Assembling Guideline&rdquo; (Order No. 8.072, V2.12, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Assembling_8072_V212_Sept22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Assembling_8072_V212_Sept22.pdf</a>.</li>
+                            <li id="ref-12">PROFIBUS &amp; PROFINET International (PI), &ldquo;Functional Bonding and Shielding of PROFIBUS and PROFINET&rdquo; (Order No. 8.102, V3.1, 2022). <a href="https://it.profibus.com/fileadmin/media/downloadsection/installation_guide/Earthing-Shielding_8102_V31_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/Earthing-Shielding_8102_V31_Sep22.pdf</a>.</li>
+                            <li id="ref-13">Universal Robots, &ldquo;Modbus client troubleshooting.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/modbus-client-troubleshooting/</a>.</li>
+                            <li id="ref-14">EtherCAT Technology Group, &ldquo;EtherCAT Diagnosis For Users.&rdquo; <a href="https://www.ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf" target="_blank" rel="noopener noreferrer">ethercat.org/download/documents/EtherCAT_Diagnosis_For_Users.pdf</a>.</li>
+                            <li id="ref-15">PROFIBUS &amp; PROFINET International (PI), &ldquo;PROFINET Commissioning Guideline&rdquo; (Order No. 8.082, V1.53, 2022). <a href="https://se.profibus.com/fileadmin/media/downloadsection/installation_guide/PROFINET_Commissioning_8082_V153_Sep22.pdf" target="_blank" rel="noopener noreferrer">profibus.com/&hellip;/PROFINET_Commissioning_8082_V153_Sep22.pdf</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -398,7 +432,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT8M",
+            "timeRequired": "PT10M",
             "teaches": [
                 "revolution counter",
                 "fine calibration",
@@ -210,100 +210,106 @@
 
                     <article class="robotics-article-body">
 
-                        <h2 class="article-section-title">01. Revolution counters and axis synchronization</h2>
+                        <h2 class="article-section-title">01. How a robot keeps track of joint positions</h2>
                         <p>
-                            A robot only knows where its joints are if its position sensors and its stored calibration data agree with the real arm (<a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a> covers the joints). After some repairs that agreement is lost and has to be restored. This lesson uses ABB's and Universal Robots' procedures as examples; always follow the manual for your own robot.
+                            Every time a robot moves, it needs to know the exact angle of each joint. If it loses that tracking after a repair or power loss, the arm will not move to the right spot. You have to reset its reference point before running jobs again.
                         </p>
                         <p>
-                            On ABB robots, each motor has a resolver that measures its angle, and the controller also counts whole motor turns (the revolution counter).
+                            A robot only knows where its joints are if its position sensors and its stored calibration data agree with the real arm (<a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a> covers the joints). After some repairs, that agreement is lost and has to be restored. This lesson uses ABB and Universal Robots (UR) procedures as examples. Always follow the manual for your own robot.
                         </p>
                         <p>
-                            Updating the revolution counter is necessary when calibration values have been entered manually or an axis revolution counter must be updated against the synchronization position.<sup><a href="#ref-1">[1]</a></sup>
+                            On ABB robots, each motor has a resolver that measures its angle. The controller also counts whole motor turns with a revolution counter.
                         </p>
                         <p>
-                            The first step when updating the revolution counter is to move the robot and positioner axes to their respective zero positions at the synchronization marking.<sup><a href="#ref-1">[1]</a></sup>
+                            Updating the revolution counter is necessary when you enter calibration values manually, or when an axis revolution counter must be updated against the synchronization position.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Then update the counters on the FlexPendant: in the service window, tap <code>Calibration</code>, select the mechanical unit, tap <code>Revolution Counters</code>, and tap <code>Update Rev. Counters</code>.<sup><a href="#ref-1">[1]</a></sup>
-                        </p>
-
-                        <p>
-                            The controller also depends on a backup battery while the robot is switched off. On the ABB IRB 120, the battery low alert (38213 Battery charge low) is displayed when remaining backup capacity (robot powered off) is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> The recommendation to avoid an unsynchronized robot is to keep the power to the controller turned on until the battery is to be replaced.<sup><a href="#ref-2">[2]</a></sup>
+                            The first step is to move the robot and positioner axes to their zero positions at the synchronization marking.<sup><a href="#ref-1">[1]</a></sup> Then you update the counters on the FlexPendant. In the service window, tap <code>Calibration</code>, select the mechanical unit, tap <code>Revolution Counters</code>, and tap <code>Update Rev. Counters</code>.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
                         <p>
-                            The typical lifetime of a new battery is 36 months if the robot is powered off 2 days/week or 18 months if the robot is powered off 16 h/day.<sup><a href="#ref-2">[2]</a></sup> The last step of that manual&rsquo;s battery replacement procedure is &ldquo;Update the revolution counters.&rdquo;<sup><a href="#ref-2">[2]</a></sup>
+                            A backup battery keeps those turn counts alive while the robot is switched off. On the ABB IRB 120, an alert warns you when remaining backup capacity with the robot powered off is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> To avoid an unsynchronized robot, keep power to the controller turned on until you replace the battery.<sup><a href="#ref-2">[2]</a></sup> After replacing it, you update the counters again. The last step of that manual&rsquo;s battery replacement procedure is &ldquo;Update the revolution counters.&rdquo;<sup><a href="#ref-2">[2]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">02. Resolver calibration and fine calibration</h2>
+                        <details class="deeper">
+                            <summary>For the curious: ABB IRB 120 battery alert code and lifetimes</summary>
+                            <p>
+                                On the ABB IRB 120, the battery low alert (<code>38213 Battery charge low</code>) appears when remaining backup capacity (robot powered off) is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> The typical lifetime of a new battery is 36 months if the robot is powered off 2 days/week, or 18 months if the robot is powered off 16 h/day.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                        </details>
+
+                        <div data-widget="rev-counter">
+                            <p class="widget-note">The revolution counter widget needs JavaScript. With it on, you can switch the controller power and the battery state and see when the revolution counters must be updated.</p>
+                        </div>
+                        <h2 class="article-section-title">02. When you need resolver or fine calibration</h2>
                         <p>
-                            Updating the revolution counter is different from changing the calibration values themselves.
+                            Updating the revolution counter only resets the whole-turn count at the zero mark. It is different from changing the calibration values stored in the controller. You only change those deeper calibration values in special cases.
                         </p>
                         <p>
                             Manual setting of calibration values is only necessary if the robot system has lost its resolver calibration values.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            Cells can also have external axes, such as a turntable or a linear track.
-                        </p>
-                        <p>
-                            Fine calibration is necessary when an external axis has no calibration values, but should not be used on an axis that already has them.<sup><a href="#ref-1">[1]</a></sup>
+                            Robot cells can also include external axes, such as a turntable or a linear track. Fine calibration is necessary when an external axis has no calibration values. However, you should not use it on an axis that already has them.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">03. Tool center point and load data</h2>
+                        <h2 class="article-section-title">03. Setting the tool center point and load</h2>
                         <p>
-                            After a tool is changed or repaired, its tool center point (TCP) and load data must be checked (see <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a>).
+                            A robot tracks its wrist unless you tell it where the tip of your welder or gripper sits. It also needs to know how heavy the tool and workpiece are so it can move smoothly and detect bumps. After a tool is changed or repaired, you must check its tool center point (TCP) and load data (see <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a>).
                         </p>
                         <p>
-                            A TCP is taught by touching a fixed point from several directions. Defining a TCP uses a 5-point method when the robot weaves during welding; without weaving, a 4-point method is sufficient.<sup><a href="#ref-1">[1]</a></sup>
+                            You teach a TCP by touching a fixed point in the workspace from several different directions. On ABB robots, defining a TCP uses a 5-point method when the robot weaves during welding. Without weaving, a 4-point method is sufficient.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            The tool data also includes the load: its mass and center of gravity.
-                        </p>
-                        <p>
-                            A correct tool load in the tool data matters most when collision detection is used.<sup><a href="#ref-1">[1]</a></sup> 9.3 showed the same point for UR: wrong payload settings are a common cause of protective stops.
+                            The tool data also includes the load: its mass and center of gravity. Getting that weight right keeps the controller&rsquo;s safety checks accurate. A correct tool load in the tool data matters most when collision detection is used.<sup><a href="#ref-1">[1]</a></sup> 9.3 showed the same point for UR: wrong payload settings are a common cause of protective stops.
                         </p>
 
                         <p>
-                            On a UR robot you can let PolyScope calculate the TCP position. Choose a fixed point in the robot&rsquo;s workspace. Then use the position arrows to move the TCP from at least three different angles and save the corresponding positions of the tool output flange.<sup><a href="#ref-3">[3]</a></sup> The positions must be sufficiently diverse for the calculation to work correctly. If they are not sufficiently diverse, the status LED above the buttons turns red.<sup><a href="#ref-3">[3]</a></sup> Though three positions are sufficient to determine the TCP, a fourth position can be used to further verify the calculation is correct.<sup><a href="#ref-3">[3]</a></sup>
+                            On a UR robot, you can let PolyScope calculate the TCP position for you. Choose a fixed point in the robot&rsquo;s workspace. Then use the position arrows to move the TCP from at least three different angles, and save the matching positions of the tool output flange.<sup><a href="#ref-3">[3]</a></sup> Those positions must be sufficiently diverse for the calculation to work correctly. If they are not diverse enough, the status light-emitting diode (LED) above the buttons turns red.<sup><a href="#ref-3">[3]</a></sup> Though three positions are sufficient to determine the TCP, a fourth position lets you further verify the calculation is correct.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
 
                         <p>
-                            For the load, UR says you must set the Payload, the CoG (center of gravity) and the inertia for the robot to perform optimally.<sup><a href="#ref-4">[4]</a></sup> You can define multiple Payloads, and switch between them in your program. This is useful in Pick and Place applications, for example, where the robot picks up and releases an object.<sup><a href="#ref-4">[4]</a></sup>
+                            For the load, UR says you must set the Payload, the center of gravity (CoG), and the inertia so the robot performs optimally.<sup><a href="#ref-4">[4]</a></sup> You can define multiple Payloads and switch between them in your program. This helps in Pick and Place tasks, for example, where the robot picks up and releases an object.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
 
                         <details class="deeper">
                             <summary>For the curious: UR payload estimation</summary>
                             <p>
-                                PolyScope can help find the payload. Setting the four positions requires moving the robot arm into four different positions, and the load of the payload is measured at each position.<sup><a href="#ref-4">[4]</a></sup> UR&rsquo;s guidelines for best results: ensure the TCP positions are as different as possible from each other; perform the measurements within a short timespan; avoid pulling on the tool and/or attached payload before and during estimation; and robot mounting and angle must be correctly defined in the installation.<sup><a href="#ref-4">[4]</a></sup>
+                                PolyScope can help find the payload. You move the robot arm into four different positions, and the load of the payload is measured at each position.<sup><a href="#ref-4">[4]</a></sup> UR gives four guidelines for best results:<sup><a href="#ref-4">[4]</a></sup>
                             </p>
+                            <ul class="article-spec-list">
+                                <li>Ensure the TCP positions are as different as possible from each other.</li>
+                                <li>Perform the measurements within a short timespan.</li>
+                                <li>Avoid pulling on the tool and/or attached payload before and during estimation.</li>
+                                <li>Make sure robot mounting and angle are correctly defined in the installation.</li>
+                            </ul>
                         </details>
 
-                        <h2 class="article-section-title">04. Joint replacement and type validation</h2>
+                        <h2 class="article-section-title">04. Replacing a joint and checking it matches</h2>
                         <p>
-                            On a UR robot, a failed joint can be replaced as a whole unit.
+                            If a single joint wears out on a UR robot, you do not need to replace the whole arm. A failed joint can be replaced as a whole unit. Before the arm can move again, the controller checks that the new joint matches the robot.
                         </p>
                         <p>
                             The replacement must match the robot model. Replacing robot joints with joints from a different robot model can trigger error <code>C364A1</code>, which indicates a robot type disagreement in the joints when attempting to release the brakes.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            UR's joint validation procedure is a service-technician task. Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
+                            After fitting a matching joint, the controller needs a validation step before normal work. UR's joint validation procedure is a service-technician task. Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
                         </p>
 
-                        <h2 class="article-section-title">05. Workspace recalibration and program correction</h2>
+                        <h2 class="article-section-title">05. Fixing program accuracy after a joint swap</h2>
                         <p>
-                            A replaced joint also changes the arm's geometry slightly, so old programs may miss their positions.
+                            Even a matching replacement joint changes the arm's geometry slightly. Because of that small shift, old programs may miss their positions. You can fix this either by recalibrating the whole workspace or by adjusting the program itself.
                         </p>
                         <p>
-                            Dual Robot Calibration calibrates the robot across its full workspace so it can resume production after joint replacement without modifying program waypoints.<sup><a href="#ref-6">[6]</a></sup>
+                            The first option is Dual Robot Calibration. Dual Robot Calibration calibrates the robot across its full workspace so it can resume production after joint replacement without modifying program waypoints.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Each new UR robot is Dual Robot Calibrated as part of final assembly. Repeating it after a repair needs two robots of the same size and generation, plus UR&rsquo;s Dual Robot Calibration tooling.<sup><a href="#ref-6">[6]</a></sup> If you do not have a second matching robot, that leaves the other option: correcting the program.
+                            Each new UR robot is Dual Robot Calibrated as part of final assembly. Repeating it after a repair needs two robots of the same size and generation, plus UR&rsquo;s Dual Robot Calibration tooling.<sup><a href="#ref-6">[6]</a></sup> If you do not have a second matching robot, you use the other option: correcting the program.
                         </p>
                         <p>
                             Program Correction by Key Waypoints adjusts waypoints when transferring programs between robots or making programs work following joint replacements.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Program Correction by Key Waypoints supports only fixed waypoints and does not support Move nodes configured with <code>Use Joint Angles</code>.<sup><a href="#ref-6">[6]</a></sup> Those moves have to be checked and re-taught by hand.
+                            However, Program Correction by Key Waypoints supports only fixed waypoints. It does not support Move nodes configured with <code>Use Joint Angles</code>.<sup><a href="#ref-6">[6]</a></sup> You have to check and re-teach those moves by hand.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 335" role="img" aria-label="Flowchart of robot calibration sequence: revolution counters, resolver and fine calibration, tool data, and workspace recalibration or program correction." xmlns="http://www.w3.org/2000/svg">
@@ -332,50 +338,56 @@
                             <figcaption>The calibration order: revolution counters, resolver and fine calibration, tool data, and workspace recalibration or program correction.</figcaption>
                         </figure>
 
-                        <h2 class="article-section-title">06. Controller backups and storage recovery</h2>
+                        <h2 class="article-section-title">06. Backing up and restoring the controller</h2>
                         <p>
-                            Programs, settings and calibration data live on the controller's storage card.
+                            A robot&rsquo;s programs, settings, and calibration data live on a storage card inside the control box. That card can be a flashcard, a Universal Serial Bus (USB) drive, or a Secure Digital (SD) card. Making a clean backup before any repair or software update protects your work if the card fails.
                         </p>
                         <p>
-                            The flashcard, USB drive or SD card is the robot's hard drive, and it must never be removed while power is on, to avoid corrupting the operating system.<sup><a href="#ref-7">[7]</a></sup>
+                            Always turn off controller power before touching internal storage media. The flashcard, USB drive or SD card is the robot's hard drive, and it must never be removed while power is on, to avoid corrupting the operating system.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Back up the old storage media before replacing it, because all files, including joint calibration data, can be permanently lost.<sup><a href="#ref-7">[7]</a></sup> Reflashing an SD card or USB stick deletes all robot programs and calibration files, so make a full backup before reinstalling the image.<sup><a href="#ref-7">[7]</a></sup>
+                            Back up the old storage media before replacing it. Otherwise, all files, including joint calibration data, can be permanently lost.<sup><a href="#ref-7">[7]</a></sup> Reflashing an SD card or USB stick deletes all robot programs and calibration files, so make a full backup before reinstalling the image.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            Universal Robots magic files automatically back up data to a USB stick, copying programs, installation files, and configuration files.<sup><a href="#ref-6">[6]</a></sup>
+                            On UR robots, magic files make backups fast and automatic. Universal Robots magic files automatically back up data to a USB stick, copying programs, installation files, and configuration files.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
                             Running a magic file takes four steps:<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <ol class="article-spec-list">
                             <li>Download the magic file from UR&rsquo;s support site and save it to the root folder of a USB stick.</li>
-                            <li>Insert the stick into the USB slot in the control box. A red <code>!USB!</code> sign appears on the screen; do not remove the stick.</li>
+                            <li>Insert the stick into the USB slot in the control box. A red <code>!USB!</code> sign appears on the screen. Do not remove the stick.</li>
                             <li>Wait for the green USB sign. Large files, such as the history log, can take up to two minutes.</li>
                             <li>When the last magic file has finished, remove the stick. The backup is in a folder named with the robot&rsquo;s serial number.</li>
                         </ol>
                         <p>
-                            If several magic files are on the stick, they run one after another, and each gets its own numbered folder. If nothing happens when you insert the stick, check the security settings: from PolyScope 5.11 on, running magic files can be turned off there.<sup><a href="#ref-6">[6]</a></sup> Whatever method you use, back up the program and installation files before every software update.<sup><a href="#ref-6">[6]</a></sup>
+                            If several magic files are on the stick, they run one after another, and each gets its own numbered folder. If nothing happens when you insert the stick, check the security settings. From PolyScope 5.11 on, running magic files can be turned off there.<sup><a href="#ref-6">[6]</a></sup> Whatever method you use, back up the program and installation files before every software update.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Manual backup of the SD card <code>datafs</code> partition requires copying the programs directory, root serial and log files, and the urcontrol calibration files.<sup><a href="#ref-6">[6]</a></sup> The <code>datafs</code> partition contains the <code>programs/</code> directory (holding all application and installation scripts), <code>root/ur-serial</code>, <code>root/log_history.txt</code>, and the <code>.urcontrol/</code> configuration directory containing <code>calibration.conf</code> and <code>calibration.log</code>.<sup><a href="#ref-6">[6]</a></sup>
+                            You can also back up the SD card by hand by copying its <code>datafs</code> partition. Manual backup of the SD card <code>datafs</code> partition requires copying the programs directory, root serial and log files, and the urcontrol calibration files.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            If internal storage is damaged, a bootable storage device lets you boot the control box with a new robot image and recover.<sup><a href="#ref-6">[6]</a></sup>
+                            UR&rsquo;s manuals do not all agree on <code>.urcontrol</code>, so check the newest one for your robot. UR&rsquo;s current Robot Image guide lists the <code>.urcontrol</code> folder among the data to back up on CB2 and CB3 robots, but not among the e-Series and UR Series data.<sup><a href="#ref-8">[8]</a></sup> In plain words, for e-Series and UR Series robots, that data stays in the joints, and restoring an old folder stops PolyScope from starting. The guide adds a notice: &ldquo;Previous versions of this manual recommended backing up .urcontrol. Do not back it up. The data is preserved in the joints, and restoring it prevents PolyScope from starting.&rdquo;<sup><a href="#ref-8">[8]</a></sup>
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: exact files inside the datafs partition</summary>
+                            <p>
+                                The <code>datafs</code> partition contains the <code>programs/</code> directory (holding all application and installation scripts), <code>root/ur-serial</code>, <code>root/log_history.txt</code>, and the <code>.urcontrol/</code> configuration directory containing <code>calibration.conf</code> and <code>calibration.log</code>.<sup><a href="#ref-6">[6]</a></sup>
+                            </p>
+                        </details>
                         <p>
-                            A PolyScope system backup requires a USB drive with at least 4 GB capacity and can be restored if the software must be downgraded below version 5.8.<sup><a href="#ref-6">[6]</a></sup>
+                            If internal storage is damaged, a bootable storage device lets you boot the control box with a new robot image and recover.<sup><a href="#ref-6">[6]</a></sup> A PolyScope system backup requires a USB drive with at least 4 gigabytes (GB) capacity. You can restore it if the software must be downgraded below version 5.8.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
 
                         <p>
-                            On PolyScope, your settings live in an installation file that is separate from the program. You can have several installation files for a robot. Programs created load and use the active installation automatically.<sup><a href="#ref-8">[8]</a></sup> Save your installation for use after powering down the robot.<sup><a href="#ref-8">[8]</a></sup> Save All saves the current Program and Installation immediately, without the system prompting to save to a different location or different name.<sup><a href="#ref-8">[8]</a></sup>
+                            During daily work, PolyScope keeps your robot settings in an installation file separate from your program. You can have several installation files for a robot. Programs created load and use the active installation automatically.<sup><a href="#ref-9">[9]</a></sup> Save your installation for use after powering down the robot.<sup><a href="#ref-9">[9]</a></sup> Save All saves the current Program and Installation immediately, without prompting you to save to a different location or different name.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">What is the difference between a 4-point and a 5-point method when defining a tool center point (TCP), and when does a correct tool load matter most?<details class="check-answer"><summary>Show answer</summary><p>A 5-point method is used when the robot weaves during welding; without weaving, a 4-point method is sufficient. A correct tool load in the tool data matters most when collision detection is used. <span class="check-answer-src">(Section 03)</span></p></details></li>
                             <li class="article-spec-item">What error code appears when a UR joint from a different robot model is fitted, and why must the storage card be backed up before it is replaced or reflashed?<details class="check-answer"><summary>Show answer</summary><p>Error C364A1 appears; it indicates a robot type disagreement in the joints when the brakes are released. The storage card must be backed up first because all files, including joint calibration data, can be permanently lost, and reflashing deletes all robot programs and calibration files. <span class="check-answer-src">(Sections 04 and 06)</span></p></details></li>
-                            <li class="article-spec-item">What data must be copied during a manual backup of the SD card <code>datafs</code> partition, and why must storage media never be removed while controller power is on?<details class="check-answer"><summary>Show answer</summary><p>A manual backup of the datafs partition requires copying the programs directory, the root serial and log files, and the urcontrol calibration files. The media must never be removed while power is on because the flashcard, USB drive or SD card is the robot&rsquo;s hard drive, and removing it could corrupt the operating system. <span class="check-answer-src">(Section 06)</span></p></details></li>
+                            <li class="article-spec-item">What data must be copied during a manual backup of the SD card <code>datafs</code> partition, and why must storage media never be removed while controller power is on?<details class="check-answer"><summary>Show answer</summary><p>A manual backup of the datafs partition requires copying the programs directory, the root serial and log files, and the urcontrol calibration files (but UR&rsquo;s current Robot Image guide says not to back up <code>.urcontrol</code> on e-Series and UR Series robots). The media must never be removed while power is on because the flashcard, USB drive or SD card is the robot&rsquo;s hard drive, and removing it could corrupt the operating system. <span class="check-answer-src">(Section 06)</span></p></details></li>
                         </ul>
 
                             <div class="article-callout try-it">
@@ -388,7 +400,7 @@
                             </div>
 
                         <h2 class="article-section-title">08. References</h2>
-                        <p class="references-note">Source check (November 2026): 8 of 8 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                        <p class="references-note">Source check (November 2026): 9 of 9 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">ABB, &ldquo;System Settings: Welding Robot Station M2004, IRC5.&rdquo; <a href="https://library.e.abb.com/public/0dd781963d32811dc125766d003a238c/3HEA802352-001_revA_en.pdf" target="_blank" rel="noopener noreferrer">library.e.abb.com/.../3HEA802352-001_revA_en.pdf</a>.</li>
                             <li id="ref-2">ABB, &ldquo;Product manual IRB 120.&rdquo; <a href="https://library.e.abb.com/public/35c8d30aebad4d13b945a1943e354ac5/3HAC035728%20PM%20IRB%20120-en.pdf" target="_blank" rel="noopener noreferrer">library.e.abb.com/.../3HAC035728 PM IRB 120-en.pdf</a>.</li>
@@ -397,7 +409,8 @@
                             <li id="ref-5">Universal Robots, &ldquo;Validation after Joint Replacement.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_25/Content/prod-serv-man/UR20/serv-man-validation-joint.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../serv-man-validation-joint.htm</a>.</li>
                             <li id="ref-6">Universal Robots, &ldquo;Service Handbook.&rdquo; <a href="https://www.universal-robots.com/manuals/EN/PDF/Shared/service-manual_ur-series/Service_Manual_UR-Series_en.pdf" target="_blank" rel="noopener noreferrer">universal-robots.com/.../Service_Manual_UR-Series_en.pdf</a>.</li>
                             <li id="ref-7">Universal Robots, &ldquo;How to replace flashcard in CB3 and E-series robots.&rdquo; <a href="https://www.universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/robot-care-maintenance/how-to-replace-flashcard-in-cb3-and-e-series-robots/</a>.</li>
-                            <li id="ref-8">Universal Robots, &ldquo;Program and Installation Manager.&rdquo; PolyScope 5.21 manual. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_21/Content/prod-usr-man/software/PolyScope/content/filemanager_g5/program_and_installation_manager_en.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../program_and_installation_manager_en.htm</a>.</li>
+                            <li id="ref-8">Universal Robots, &ldquo;Robot Image&rdquo; (PolyScope 5/X Software Guide). <a href="https://www.universal-robots.com/manuals/EN/PDF/Shared/guide-RobotImageInstall_online/000-000-00_Robot%20Image_User_Manual_en_Global.pdf" target="_blank" rel="noopener noreferrer">universal-robots.com/.../Robot Image_User_Manual_en_Global.pdf</a>.</li>
+                            <li id="ref-9">Universal Robots, &ldquo;Program and Installation Manager.&rdquo; PolyScope 5.21 manual. <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_21/Content/prod-usr-man/software/PolyScope/content/filemanager_g5/program_and_installation_manager_en.htm" target="_blank" rel="noopener noreferrer">universal-robots.com/.../program_and_installation_manager_en.htm</a>.</li>
                         </ol>
 
                         <!-- Footer Navigation -->
@@ -434,9 +447,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>

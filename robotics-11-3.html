@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT24M",
+            "timeRequired": "PT28M",
             "teaches": [
                 "H-bridge",
                 "TB6612FNG",
@@ -215,10 +215,13 @@
 
                             <h2 class="article-section-title">01. What you will build and why</h2>
                             <p>
-                                In this capstone you build a small machine that holds a wheel at a speed you choose, in revolutions per minute (RPM), and keeps it there when the load changes. An Arduino reads a quadrature encoder on a DC gearmotor, works out the wheel speed, and runs a PID loop that sets the PWM duty cycle sent to an H-bridge driver. A state machine wraps the loop. The wheel ramps up gently, runs under PID control, and ramps back down. It drops into a FAULT state if something goes wrong, such as a stalled shaft or a lost encoder signal.
+                                Imagine a wheel spinning on your workbench that keeps its exact speed even when something drags against it. That is what you build in this capstone. You choose a target speed in revolutions per minute (RPM), and a small microcontroller adjusts motor power automatically whenever the load changes.
                             </p>
                             <p>
-                                Every closed-loop axis has the same parts, from a hobby robot's drive wheel to a joint inside an industrial arm (see the nested servo loops in <a href="robotics-6-4.html">6.4</a>). It needs a sensor that measures motion and a controller that compares it with a target. It also needs a power stage to drive the motor, and supervisory logic that decides when the loop may run at all. Lessons in Chapter 6 taught these parts one at a time. Here you join them, measure how well the result works, and write up what you learned.
+                                Under the hood, an Arduino reads a quadrature encoder (a rotation sensor) on a direct current (DC) gearmotor and works out the wheel speed. It then runs a proportional-integral-derivative (PID) control loop that sets the pulse-width modulation (PWM) duty cycle sent to an H-bridge driver, the power chip that switches current to the motor. A state machine wraps the loop so the wheel starts and stops safely. The wheel ramps up gently, runs under PID control, and ramps back down. It drops into a FAULT state if something goes wrong, such as a stalled shaft or a lost encoder signal.
+                            </p>
+                            <p>
+                                Every closed-loop axis has the same parts, from a hobby robot's drive wheel to a joint inside an industrial arm (see the nested servo loops in <a href="robotics-6-4.html">6.4</a>). It needs a sensor that measures motion and a controller that compares it with a target. It also needs a power stage to drive the motor. Finally, it needs supervisory logic that decides when the loop may run at all. Lessons in Chapter 6 taught these parts one at a time. Here you join them, measure how well the result works, and write up what you learned.
                             </p>
                             <p>
                                 This page is a project brief, not a lecture. It follows Virginia Tech&rsquo;s advice on assessing project work: the rubric is shared at the start. The work is split into graded milestones such as a plan, a prototype and a progress briefing.<sup><a href="#ref-1">[1]</a></sup> You hand in evidence at each milestone, so problems surface early instead of the night before the final demo.
@@ -227,7 +230,10 @@
                                 By the end you should be able to show a plot of measured RPM against the setpoint, explain every number in your sketch, and show that the FAULT state stops the motor when you hold the wheel or unplug the encoder.
                             </p>
 
-                            <h2 class="article-section-title">02. Prerequisites</h2>
+                            <h2 class="article-section-title">02. What to review before you start</h2>
+                            <p>
+                                You do not have to invent any of the building blocks for this controller from scratch. Every skill you need—wiring the motor driver, reading wheel pulses, tuning a speed loop, and organizing code into states—appeared in earlier lessons. Taking time to review them now keeps you from guessing when hardware is on the bench.
+                            </p>
                             <p>
                                 The project builds directly on six Chapter 6 lessons. Reread the parts listed here before Milestone 1:
                             </p>
@@ -240,12 +246,15 @@
                                 <li class="article-spec-item"><span class="spec-label"><a href="robotics-6-9.html">6.9 Motion Profiles</a>:</span> why a ramped setpoint is gentler on mechanics than a step.</li>
                             </ul>
                             <p>
-                                You should also be comfortable with the basic safety ideas from <a href="robotics-5-4.html">5.4 Making a Robot Cell Safe</a>: a small motor on a bench is not a robot cell, but the habits of planning for faults and keeping a way to cut power apply at every scale.
+                                Good safety habits also carry over from industrial robotics to your workbench. You should also be comfortable with the basic safety ideas from <a href="robotics-5-4.html">5.4 Making a Robot Cell Safe</a>: a small motor on a bench is not a robot cell, but the habits of planning for faults and keeping a way to cut power apply at every scale.
                             </p>
 
                             <h2 class="article-section-title">03. Equipment and software</h2>
                             <p>
-                                The software is free: the Arduino IDE, the PJRC Encoder library and Brett Beauregard's Arduino PID Library (MIT license).<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup> You can also rehearse tuning in the interactive PID simulation in <a href="robotics-6-4.html">6.4</a> before you touch hardware. The parts below are one combination whose numbers were checked on paper; similar parts work if you redo the numbers.
+                                Before ordering parts or wiring a board, you need a matched set of hardware and free software. Every program and library used here is free to download, and you can practice tuning in a browser simulation before touching any hardware. The hardware table below lists one tested combination whose numbers were checked on paper. Similar parts work too, as long as you redo the numbers for your own parts.
+                            </p>
+                            <p>
+                                You will use the Arduino Integrated Development Environment (IDE), the PJRC Encoder library, and Brett Beauregard's Arduino PID Library (MIT license).<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup> You can also rehearse tuning in the interactive PID simulation in <a href="robotics-6-4.html">6.4</a> before you touch hardware.
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -289,16 +298,24 @@
                                 </tbody>
                             </table>
                             <p>
-                                <strong>Why the TB6612FNG and not the L298N?</strong> The TB6612FNG uses MOSFET outputs. Third-party guides describe the drop across it as small, roughly 0.2&ndash;0.5 V,<sup><a href="#ref-8">[8]</a></sup> against about 1.4 V for the bipolar L298N.<sup><a href="#ref-9">[9]</a></sup> ST's L298 datasheet gives a total drop of 1.8 to 3.2 V per bridge at 1 A.<sup><a href="#ref-10">[10]</a></sup> These figures vary between sources, so treat them as rough. On a 12 V supply, losing several volts in the driver leaves noticeably less for the motor. The L298 does handle more: ST rates it for supplies up to 46 V and up to 4 A total DC current.<sup><a href="#ref-11">[11]</a></sup> <a href="robotics-6-1.html">6.1</a> compares the two chips from their datasheets.
+                                <strong>Why the TB6612FNG and not the L298N?</strong> Some motor drivers waste a noticeable share of your supply voltage as heat, leaving less voltage to spin the wheel. On a 12 V supply, the TB6612FNG loses very little voltage, whereas the older L298N loses several volts and leaves noticeably less for the motor. <a href="robotics-6-1.html">6.1</a> compares the two chips from their datasheets.
+                            </p>
+                            <details class="deeper"><summary>For the curious: voltage drop and rating numbers for TB6612FNG vs. L298N</summary>
+                                <p>
+                                    The TB6612FNG uses metal-oxide-semiconductor field-effect transistor (MOSFET) outputs. Third-party guides describe the drop across it as small, roughly 0.2&ndash;0.5 V,<sup><a href="#ref-8">[8]</a></sup> against about 1.4 V for the bipolar L298N.<sup><a href="#ref-9">[9]</a></sup> STMicroelectronics (ST) gives a total drop of 1.8 to 3.2 V per bridge at 1 A in its L298 datasheet.<sup><a href="#ref-10">[10]</a></sup> These figures vary between sources, so treat them as rough. The L298 does handle higher voltage and current: ST rates it for supplies up to 46 V and up to 4 A total DC current.<sup><a href="#ref-11">[11]</a></sup>
+                                </p>
+                            </details>
+                            <p>
+                                <strong>The current mismatch you must design around.</strong> If something blocks the wheel so the shaft cannot turn, the motor pulls its maximum current, called stall current, which can overheat the driver. The 37D motor draws 5.5 A at stall.<sup><a href="#ref-5">[5]</a></sup> That is far above the TB6612FNG carrier's 1 A continuous and 3 A peak rating.<sup><a href="#ref-6">[6]</a></sup> Every 12 V variant of this motor family stalls at 5.5 A, whatever the gear ratio.<sup><a href="#ref-12">[12]</a></sup> So the project must either prevent long stalls (the FAULT state does this in software), limit current at the supply, choose a smaller motor, or use a driver with a higher current rating. Write down which option you chose in your Milestone 0 plan.
                             </p>
                             <p>
-                                <strong>The current mismatch you must design around.</strong> The 37D motor draws 5.5 A at stall.<sup><a href="#ref-5">[5]</a></sup> That is far above the TB6612FNG carrier's 1 A continuous and 3 A peak rating.<sup><a href="#ref-6">[6]</a></sup> Every 12 V variant of this motor family stalls at 5.5 A, whatever the gear ratio.<sup><a href="#ref-12">[12]</a></sup> So the project must either prevent long stalls (the FAULT state does this in software), limit current at the supply, choose a smaller motor, or use a driver with a higher current rating. Write down which option you chose in your Milestone 0 plan.
-                            </p>
-                            <p>
-                                Part specifications and prices in this table come from search summaries of vendor pages that could not be opened while this course was written. Check them against the current product pages before you buy.
+                                Part specifications and prices in this table come from search summaries of vendor pages. Those pages could not be opened while this course was written, so check them against the current product pages before you buy.
                             </p>
 
                             <h2 class="article-section-title">04. Electrical and mechanical safety</h2>
+                            <p>
+                                Before you connect power to the wheel, take a moment to set up a safe workbench. Even a small desktop motor has enough force to pinch skin or throw a loose part, and a wiring mistake can burn out a driver chip in seconds. A few simple precautions let you test freely without hurting yourself or your parts.
+                            </p>
                             <p>
                                 A 12 V gearmotor looks harmless, but a geared output shaft is strong enough to trap a finger or fling a loose wheel, and a stalled motor can overheat its driver and wiring. These are standard bench practices; your lab's own rules come first.
                             </p>
@@ -317,7 +334,10 @@
 
                             <h2 class="article-section-title">05. Milestones and what to hand in</h2>
                             <p>
-                                The same Virginia Tech guidance recommends splitting complex work into milestones and collecting individual evidence, such as contribution statements or progress notes, alongside the team result.<sup><a href="#ref-1">[1]</a></sup> One engineering capstone used milestone evaluations to hold each team member accountable to the group.<sup><a href="#ref-13">[13]</a></sup> The table gives five milestones for this project. If you work in a team, each milestone also needs a short contribution statement from every member.
+                                Building a working speed controller takes several stages, from choosing pins to testing faults. Splitting the job into five checkpoints keeps you from debugging wiring, speed math, and state logic all at once. Each milestone below has one main goal and a small item to hand in.
+                            </p>
+                            <p>
+                                The same Virginia Tech guidance recommends splitting complex work into milestones. It also advises collecting individual evidence, such as contribution statements or progress notes, alongside the team result.<sup><a href="#ref-1">[1]</a></sup> One engineering capstone used milestone evaluations to hold each team member accountable to the group.<sup><a href="#ref-13">[13]</a></sup> The table gives five milestones for this project. If you work in a team, each milestone also needs a short contribution statement from every member.
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -361,13 +381,13 @@
 
                             <h2 class="article-section-title">06. Milestone 1: measure speed with the encoder</h2>
                             <p>
-                                <strong>Pins.</strong> Connect encoder channels A and B to pins 2 and 3, the two interrupt pins on an Uno.<sup><a href="#ref-4">[4]</a></sup> The PJRC Encoder library "counts pulses from quadrature encoded signals" and uses interrupts by default; it performs best when both pins are interrupt pins.<sup><a href="#ref-14">[14]</a></sup><sup><a href="#ref-15">[15]</a></sup> Pin 3 is also a PWM pin, but you have just used it for the encoder, so put the motor PWM on another PWM-capable pin such as 5, 6, 9 or 10.<sup><a href="#ref-16">[16]</a></sup> Power the encoder as the motor's documentation describes and check its supply voltage range before you connect it.
+                                Before your controller can hold a steady speed, it has to measure how fast the wheel is actually turning. The encoder on the motor shaft sends electrical pulses as the wheel spins, and your Arduino counts those pulses to work out the RPM. In this first milestone, you wire the encoder and check its counts by hand before turning on motor power.
                             </p>
                             <p>
-                                <strong>Counts.</strong> The library's API is short: <code>Encoder enc(pin1, pin2);</code>, then <code>enc.read()</code> returns a 32-bit count and <code>enc.write(0)</code> resets it.<sup><a href="#ref-14">[14]</a></sup> The encoder on the 37D gives 64 counts per motor-shaft revolution when both edges of both channels are counted, and the output-shaft CPR is 64 times the gear ratio.<sup><a href="#ref-7">[7]</a></sup> The PJRC library counts both edges of both channels, so for the 30:1 motor you should see 64 &times; 30 = 1920 counts per output revolution.<sup><a href="#ref-5">[5]</a></sup>
+                                <strong>Pins.</strong> Connect encoder channels A and B to pins 2 and 3. Those are the two external interrupt pins on an Arduino Uno.<sup><a href="#ref-4">[4]</a></sup> In plain words, the PJRC Encoder library watches those pins automatically in the background; its documentation states that it &ldquo;counts pulses from quadrature encoded signals&rdquo; and uses interrupts by default.<sup><a href="#ref-14">[14]</a></sup> It performs best when both pins are interrupt pins.<sup><a href="#ref-15">[15]</a></sup> Pin 3 can also produce PWM, but you need it for the encoder here. Put the motor PWM on another PWM-capable pin instead, such as 5, 6, 9 or 10.<sup><a href="#ref-16">[16]</a></sup> Power the encoder as the motor's documentation describes and check its supply voltage range before you connect it.
                             </p>
                             <p>
-                                If you write your own interrupt service routine (ISR) instead, follow the Arduino rules. Attach it with <code>attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)</code>, where mode is LOW, CHANGE, RISING or FALLING. Keep it short, and declare any variable shared with <code>loop()</code> as <code>volatile</code>. Inside an ISR, <code>delay()</code> does not work and <code>millis()</code> does not advance.<sup><a href="#ref-4">[4]</a></sup> A multi-byte count can change halfway through being copied, so copy it between <code>noInterrupts()</code> and <code>interrupts()</code>. The library handles this for you.
+                                <strong>Counts.</strong> The library gives you a short application programming interface (API) with three main calls. You create the encoder object with <code>Encoder enc(pin1, pin2);</code>, call <code>enc.read()</code> to get a 32-bit count, and call <code>enc.write(0)</code> to reset it.<sup><a href="#ref-14">[14]</a></sup> On the 37D gearmotor, the encoder gives 64 counts per motor-shaft revolution when both edges of both channels are counted. Because the gearbox slows the shaft down, the output-shaft CPR is 64 times the gear ratio.<sup><a href="#ref-7">[7]</a></sup> The PJRC library counts both edges of both channels, so for the 30:1 motor you should see 64 &times; 30 = 1920 counts per output revolution.<sup><a href="#ref-5">[5]</a></sup> The library handles all the low-level interrupt code for you.
                             </p>
                             <p>
                                 <strong>From counts to RPM.</strong> Every sample period, take the change in count and divide by the output CPR and the elapsed time:
@@ -376,28 +396,36 @@
                                 <p>\[\text{RPM} = \frac{\Delta\text{counts}}{\text{CPR}_{\text{output}}} \times \frac{60\,000}{\Delta t_{\text{ms}}}\]</p>
                             </div>
                             <p>
-                                Worked example: at the 30:1 motor's no-load speed of about 330 RPM,<sup><a href="#ref-5">[5]</a></sup> the output turns 5.5 times per second. The encoder therefore produces about 5.5 &times; 1920 = 10&nbsp;560 counts per second, or about 1056 counts in a 100 ms sample. One count in a 100 ms window is worth 60&nbsp;000 / (1920 &times; 100) = 0.3125 RPM, which is the resolution of your speed reading. With a 10 ms window, one count would be worth 3.125 RPM, so short windows give coarse, jumpy speed readings.
+                                Worked example: at the 30:1 motor's no-load speed of about 330 RPM, the wheel turns 5.5 times per second.<sup><a href="#ref-5">[5]</a></sup> That produces about 5.5 &times; 1920 = 10&nbsp;560 counts per second, or about 1056 counts in a 100 ms sample. One count in a 100 ms window is worth 60&nbsp;000 / (1920 &times; 100) = 0.3125 RPM. That number is the resolution of your speed reading. With a 10 ms window, one count would be worth 3.125 RPM, so short windows give coarse, jumpy speed readings.
                             </p>
                             <p>
                                 <strong>M1 check.</strong> Mark the wheel, reset the count, turn the wheel exactly one revolution by hand with the motor supply off, and read the count. It should be close to &plusmn;1920. Then turn it the way you will call "forward" and confirm the count goes up. If it goes down, swap the A and B wires (or the pin order in the constructor).
                             </p>
+                            <details class="deeper"><summary>For the curious: writing your own interrupt service routine (ISR)</summary>
+                                <p>
+                                    If you write your own interrupt service routine (ISR) instead of using the library, follow the Arduino rules. Attach it with <code>attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)</code>, where mode is LOW, CHANGE, RISING or FALLING. Keep it short, and declare any variable shared with <code>loop()</code> as <code>volatile</code>. Inside an ISR, <code>delay()</code> does not work and <code>millis()</code> does not advance.<sup><a href="#ref-4">[4]</a></sup> A multi-byte count can change halfway through being copied, so copy it between <code>noInterrupts()</code> and <code>interrupts()</code>.
+                                </p>
+                            </details>
 
                             <h2 class="article-section-title">07. Milestone 2: open-loop drive, then the PID speed loop</h2>
                             <p>
-                                <strong>Open loop first.</strong> Before adding feedback, drive the motor with fixed duty cycles and record the speed. <code>analogWrite()</code> takes values from 0 to 255. On an Uno or Nano, pins 9 and 10 run at 490 Hz and pins 5 and 6 at 980 Hz.<sup><a href="#ref-16">[16]</a></sup> Step through values such as 50, 100, 150, 200 and 255 and note the RPM each time. This table shows you the dead zone (the PWM below which the motor does not turn) and how nearly linear the motor is. It also gives you a sanity check for the PID output later.
+                                Once your encoder reports speed accurately, you are ready to spin the wheel under power. First, you run the motor open loop by sending fixed power levels and recording how fast it spins without feedback. Then, you switch on the PID loop so the Arduino adjusts PWM automatically to hold your target speed when the load changes.
                             </p>
                             <p>
-                                <strong>The PID library.</strong> Beauregard's library uses the constructor <code>PID(&amp;Input, &amp;Output, &amp;Setpoint, Kp, Ki, Kd, DIRECT)</code> with methods <code>SetMode(AUTOMATIC)</code>, <code>Compute()</code>, <code>SetTunings()</code>, <code>SetSampleTime()</code> and <code>SetOutputLimits()</code>.<sup><a href="#ref-2">[2]</a></sup> Several details of its source code matter for this project:<sup><a href="#ref-3">[3]</a></sup>
+                                <strong>Open loop first.</strong> Before adding feedback, drive the motor with fixed duty cycles and record the speed. <code>analogWrite()</code> takes values from 0 to 255. On an Uno or Nano, pins 9 and 10 run at 490 Hz and pins 5 and 6 at 980 Hz.<sup><a href="#ref-16">[16]</a></sup> Step through values such as 50, 100, 150, 200 and 255 and note the RPM each time. This table shows you the dead zone, which is the PWM level below which the motor does not turn. It also shows how nearly linear the motor is and gives you a sanity check for the PID output later.
+                            </p>
+                            <p>
+                                <strong>The PID library.</strong> Instead of writing the PID math by hand, you pass your measured speed, output command, target speed, and three gains to Beauregard's library. It uses the constructor <code>PID(&amp;Input, &amp;Output, &amp;Setpoint, Kp, Ki, Kd, DIRECT)</code> with methods <code>SetMode(AUTOMATIC)</code>, <code>Compute()</code>, <code>SetTunings()</code>, <code>SetSampleTime()</code> and <code>SetOutputLimits()</code>.<sup><a href="#ref-2">[2]</a></sup> Several details of its source code matter for this project:<sup><a href="#ref-3">[3]</a></sup>
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">Fixed sample time:</span> the default is 100 ms, and <code>Compute()</code> only calculates when that much time has passed according to <code>millis()</code>. Call it on every pass of <code>loop()</code> and let it decide.</li>
                                 <li class="article-spec-item"><span class="spec-label">Output limits:</span> the default range is 0&ndash;255. For a motor that can drive both ways, set <code>SetOutputLimits(-255, 255)</code> and use the sign to choose the direction pins.</li>
                                 <li class="article-spec-item"><span class="spec-label">Anti-windup:</span> the integral sum is clamped to the output limits, which limits integral windup.</li>
                                 <li class="article-spec-item"><span class="spec-label">No derivative kick:</span> the derivative term acts on the measurement, not the error, so a setpoint change does not cause a spike.</li>
-                                <li class="article-spec-item"><span class="spec-label">Bumpless transfer:</span> matching the controller's internal state across a mode change, so that switching from MANUAL to AUTOMATIC re-initializes the controller and the output does not jump.</li>
+                                <li class="article-spec-item"><span class="spec-label">Bumpless transfer:</span> the library matches the controller's internal state across a mode change. Switching from MANUAL to AUTOMATIC re-initializes the controller so the output does not jump.</li>
                             </ul>
                             <p>
-                                The sketch below shows the measurement and control core. It is an example to test, not proven code. Try your gains in the 6.4 simulation first, then run it with the wheel free, the supply current-limited and the PWM limit set low. Pin numbers for the direction inputs are placeholders; check your driver carrier's documentation for its pin names and any enable or standby input.
+                                The sketch below shows the measurement and control core. It is an example to test, not proven code. Try your gains in the 6.4 simulation first, then run it with the wheel free, the supply current-limited and the PWM limit set low. Pin numbers for the direction inputs are placeholders. Check your driver carrier's documentation for its pin names and any enable or standby input.
                             </p>
                             <pre class="article-code"><code>#include &lt;Encoder.h&gt;
 #include &lt;PID_v1.h&gt;
@@ -442,12 +470,20 @@ void setup() {
   Serial.begin(115200);
 }</code></pre>
                             <p>
-                                <strong>Tuning.</strong> Start with proportional gain only and a fixed setpoint such as 150 RPM. You will see a steady-state error: the wheel settles below the target, because a pure P controller needs some error to produce any output. Add integral gain slowly until the error disappears without large overshoot, as described in <a href="robotics-6-4.html">6.4</a>. The library pre-scales Ki and Kd by the sample time, and <code>SetSampleTime()</code> rescales them when you change the period, so your gains keep their meaning.<sup><a href="#ref-3">[3]</a></sup> A shorter period still makes the speed reading coarser (Section 06), so check the response again after changing it. A speed loop usually needs little or no derivative gain. The speed reading from Section 06 changes in whole steps rather than smoothly, because of the encoder&rsquo;s resolution, and that makes the derivative term noisy.
+                                In this code, <code>measureSpeed()</code> checks the encoder every 100 ms and updates <code>rpm</code>. <code>driveMotor()</code> turns the signed PID command into direction pin states and a positive PWM value.
                             </p>
+                            <p>
+                                <strong>Tuning.</strong> Start with proportional gain only and a fixed setpoint such as 150 RPM. You will see a steady-state error where the wheel settles below the target. That happens because a pure P controller needs some error to produce any output. Add integral gain slowly until the error disappears without large overshoot, as described in <a href="robotics-6-4.html">6.4</a>. A speed loop usually needs little or no derivative gain. Because of the encoder&rsquo;s resolution, the speed reading from Section 06 changes in whole steps rather than smoothly, which makes the derivative term noisy.
+                            </p>
+                            <details class="deeper"><summary>For the curious: how the PID library scales gains when you change sample time</summary>
+                                <p>
+                                    The library pre-scales Ki and Kd by the sample time, and <code>SetSampleTime()</code> rescales them when you change the period, so your gains keep their meaning.<sup><a href="#ref-3">[3]</a></sup> A shorter period still makes the speed reading coarser (Section 06), so check the response again after changing it.
+                                </p>
+                            </details>
 
                             <h2 class="article-section-title">08. Milestone 3: the state machine, ramps and FAULT</h2>
                             <p>
-                                The PID loop should not run all the time. A supervisory state machine (see <a href="robotics-6-7.html">6.7</a>) decides when the motor may move. Use five states:
+                                You do not want the wheel to jerk straight to full speed the moment you power on, or keep pushing if something jams. A supervisory state machine acts like a traffic controller that decides when the PID loop may run (see <a href="robotics-6-7.html">6.7</a>). Instead of one jump from stopped to full speed, your code steps cleanly through five states:
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">IDLE:</span> PWM is 0 and the PID is in MANUAL. Pressing START moves to RAMP_UP.</li>
@@ -465,7 +501,7 @@ void setup() {
                             </figure>
 
                             <p>
-                                <strong>Detecting a stall or a lost encoder.</strong> Both look the same from the controller's point of view: the commanded PWM is high but the measured speed is about zero. Start a timer when that condition becomes true and clear it when it stops being true. If it stays true longer than a limit you choose (a few hundred milliseconds is a reasonable starting point), go to FAULT. Choose the PWM threshold from your open-loop table: it should be clearly above the dead zone. Given the stall current, this check is what protects the driver, so test it in M3.
+                                Your code also needs an automatic way to catch trouble whenever the wheel is supposed to be turning. <strong>Detecting a stall or a lost encoder.</strong> Both look the same from the controller's point of view: the commanded PWM is high but the measured speed is about zero. Start a timer when that condition becomes true and clear it when it stops being true. If it stays true longer than a limit you choose (a few hundred milliseconds is a reasonable starting point), go to FAULT. Choose the PWM threshold from your open-loop table: it should be clearly above the dead zone. Given the stall current, this check is what protects the driver, so test it in M3.
                             </p>
                             <p>
                                 The sketch below continues the code from Section 07. It is also an example to test with the wheel free and the supply current-limited before you rely on it. It uses <code>millis()</code> for all timing and never calls <code>delay()</code>, so the loop keeps running in every state.
@@ -528,10 +564,13 @@ void loop() {
   if (state != IDLE) { speedPid.Compute(); driveMotor(pwmCmd); }
 }</code></pre>
                             <p>
-                                You write <code>startPressed()</code>, <code>stopPressed()</code> and <code>resetPressed()</code> yourself, with debouncing, as in <a href="robotics-6-7.html">6.7</a>. Add the "STOP held down" trigger for FAULT as well. Log the state name with the speed so your plots show when each transition happened.
+                                On every pass, <code>loop()</code> updates the speed reading, runs the current state, checks the stall timer, and calls <code>speedPid.Compute()</code> whenever the wheel is not in IDLE. You write <code>startPressed()</code>, <code>stopPressed()</code> and <code>resetPressed()</code> yourself, with debouncing, as in <a href="robotics-6-7.html">6.7</a>. Add the "STOP held down" trigger for FAULT as well. Log the state name with the speed so your plots show when each transition happened.
                             </p>
 
                             <h2 class="article-section-title">09. Testing, verification and common problems</h2>
+                            <p>
+                                Spinning the wheel once on the bench only shows that your wires are connected, not that the controller handles load changes or stops safely when something breaks. Writing pass-or-fail tests in advance lets you check each behavior one piece at a time. When a test fails, the symptom usually points straight to one of the common wiring or tuning mistakes listed below.
+                            </p>
                             <p>
                                 Write your test plan in M0, before you know the results, and give each test a pass condition. Log time, state, setpoint, RPM and PWM every 100 ms over serial, then paste the log into a spreadsheet to plot. A suggested set:
                             </p>
@@ -544,11 +583,11 @@ void loop() {
                                 <li class="article-spec-item"><span class="spec-label">T6 Reset behavior:</span> show that FAULT does not clear by itself and that the motor stays stopped until you press RESET and then START.</li>
                             </ul>
                             <p>
-                                When something goes wrong, these are the usual causes:
+                                If a test fails or the wheel behaves strangely, work through this troubleshooting list from top to bottom. When something goes wrong, these are the usual causes:
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">Speed runs away or the wheel spins at full speed:</span> the encoder counts the wrong way, so feedback is positive. Swap A and B, or invert the controller direction.</li>
-                                <li class="article-spec-item"><span class="spec-label">Noisy or jumping counts:</span> use short wires, twisted or shielded if possible, keep them away from the motor leads, and add pull-ups if your encoder needs them.</li>
+                                <li class="article-spec-item"><span class="spec-label">Noisy or jumping counts:</span> use short wires, twisted or shielded if possible. Keep them away from the motor leads, and add pull-ups if your encoder needs them.</li>
                                 <li class="article-spec-item"><span class="spec-label">Counts miss or the PWM misbehaves:</span> check that the motor PWM is not on pin 3 while the encoder uses pins 2 and 3.<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-16">[16]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Big overshoot at startup:</span> integral windup. Use the ramp, keep the PID in MANUAL while idle so the integral does not build up, and rely on the library's clamped integral.<sup><a href="#ref-3">[3]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Control gets worse when you add debug output:</span> <code>Serial.print</code> slows the loop. Print once per sample, use a fast baud rate, and keep messages short.</li>
@@ -559,7 +598,7 @@ void loop() {
 
                             <h2 class="article-section-title">10. Grading rubric, reflection and stretch goals</h2>
                             <p>
-                                The rubric uses four levels with no neutral middle, following an engineering-technology capstone that rated projects from 1 ("Not Acceptable") to 4 ("Exemplary"). The scale was a deliberate choice, so that the instructor has to make a clear decision about whether expectations were met.<sup><a href="#ref-17">[17]</a></sup> This course uses the same four labels. Capstone research also warns that very detailed rubrics can narrow students' creativity,<sup><a href="#ref-18">[18]</a></sup> so the rows describe outcomes, not one correct design.
+                                This final section shows how your finished project is graded, what to reflect on for Milestone 4, and optional extras if you finish early. The rubric uses four levels from 1 to 4 with no neutral middle, so each score makes a clear call on whether expectations were met. Its rows describe outcomes rather than one rigid design, leaving you free to choose your own wiring and code structure.
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -642,6 +681,18 @@ void loop() {
                                     <li>List your three biggest risks (electrical, mechanical and software) and the measure and test that covers each.</li>
                                 </ol>
                             </div>
+                            <details class="deeper"><summary>For the curious: why the rubric uses four levels and outcome-based rows</summary>
+                                <p>
+                                    The rubric uses four levels with no neutral middle, following an engineering-technology capstone that rated projects from 1 (&ldquo;Not Acceptable&rdquo;) to 4 (&ldquo;Exemplary&rdquo;). The scale was a deliberate choice, so that the instructor has to make a clear decision about whether expectations were met.<sup><a href="#ref-17">[17]</a></sup> This course uses the same four labels. Capstone research also warns that very detailed rubrics can narrow students' creativity,<sup><a href="#ref-18">[18]</a></sup> so the rows describe outcomes, not one correct design.
+                                </p>
+                            </details>
+
+                            <!-- oss-note -->
+                            <div class="article-callout oss-note">
+                                <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
+                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#arduino-pid-library">Arduino PID Library</a> and <a href="robotics-oss-map.html#pjrc-encoder">PJRC Encoder</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows each project&rsquo;s licence, where the code lives and how to make a first contribution.</p>
+                            </div>
+                            <!-- /oss-note -->
 
                             <h2 class="article-section-title">11. References</h2>
                             <p class="references-note">Source check (October 2026): 18 of 18 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-11-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
@@ -700,7 +751,7 @@ void loop() {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 

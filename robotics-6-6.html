@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT16M",
+            "timeRequired": "PT19M",
             "teaches": [
                 "odometry",
                 "dead reckoning",
@@ -213,44 +213,64 @@
 
                         <article class="robotics-article-body">
 
-                            <h2 class="article-section-title">01. Dead reckoning and mobile robot pose</h2>
+                            <h2 class="article-section-title">01. Dead reckoning: how a wheeled robot tracks its pose</h2>
                             <p>
-                                Before an autonomous mobile robot can plan a collision-free path or drive to a target room, it must answer a basic question: <em>Where am I?</em> Outdoors, a GPS receiver can supply global coordinates, but GPS is a poor fit for indoor robots. The U.S. government's GPS site reports that GPS-enabled smartphones are typically accurate to within a 4.9 m radius under open sky.<sup><a href="#ref-1">[1]</a></sup> That accuracy worsens near buildings, bridges and trees. In addition, signal blockage and indoor or underground use are common causes of wrong positions.<sup><a href="#ref-1">[1]</a></sup> An error of several meters is far too coarse for driving down a hallway.
+                                Before a mobile robot can plan a collision-free path or drive to a target room, it must answer a basic question: <em>Where am I?</em> Outdoors, a Global Positioning System (GPS) receiver can give global coordinates. Indoors, GPS is a poor fit and far too coarse for driving down a hallway. To solve this, wheeled robots track their own motion by counting how far their wheels turn.
                             </p>
                             <p>
-                                Indoor mobile robots therefore rely heavily on <strong>odometry</strong>: estimating the current position and orientation by adding up the motion of the wheels over time, as counted by wheel encoders.<sup><a href="#ref-2">[2]</a></sup> Odometry is a form of <strong>dead reckoning</strong>. Borenstein and colleagues trace that term to the &ldquo;deduced reckoning&rdquo; of sailing days. In sailing, this was a simple procedure for working out a vessel's present location from a known starting point, its speed, heading and elapsed time.<sup><a href="#ref-2">[2]</a></sup> Their survey notes that the vast majority of land-based mobile robots rely on dead reckoning as the backbone of their navigation.<sup><a href="#ref-2">[2]</a></sup> Odometry serves this role because it is self-contained and needs no outside signals.<sup><a href="#ref-2">[2]</a></sup>
+                                The U.S. government's GPS site reports that GPS-enabled smartphones are typically accurate to within a 4.9 m radius under open sky.<sup><a href="#ref-1">[1]</a></sup> That accuracy worsens near buildings, bridges, and trees. In addition, signal blockage and indoor or underground use are common causes of wrong positions.<sup><a href="#ref-1">[1]</a></sup> An error of several meters is far too coarse for driving down a hallway.
                             </p>
                             <p>
-                                On a flat floor, the robot's position and orientation together are called its <strong>pose</strong> \(\mathbf{p}\), written in a fixed global (world) coordinate frame:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup>
+                                Indoor mobile robots rely heavily on <strong>odometry</strong> instead. Odometry means estimating the robot's current position and orientation by adding up the motion of the wheels over time, as counted by wheel encoders.<sup><a href="#ref-2">[2]</a></sup> It is a form of <strong>dead reckoning</strong>. The vast majority of land-based mobile robots rely on dead reckoning as the backbone of their navigation.<sup><a href="#ref-2">[2]</a></sup> Odometry serves this role because it is self-contained and needs no outside signals.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                            <p>
+                                Borenstein and colleagues trace the term dead reckoning to the &ldquo;deduced reckoning&rdquo; of sailing days. In sailing, this was a simple procedure for working out a vessel's present location from a known starting point, its speed, heading, and elapsed time.<sup><a href="#ref-2">[2]</a></sup>
+                            </p>
+                            <p>
+                                On a flat floor, the robot's position and orientation together are called its <strong>pose</strong> \(\mathbf{p}\). You write the pose in a fixed global (world) coordinate frame:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[\mathbf{p} = \begin{bmatrix} x \\ y \\ \theta \end{bmatrix}\]</p>
                             </div>
                             <p>
-                                Here \(x\) and \(y\) are the position of the point midway between the drive wheels, in meters, and \(\theta\) is the heading angle in radians. In this lesson \(\theta\) is measured counter-clockwise from the positive \(X\)-axis, which is the usual mathematical convention. ROS uses the same convention. Frames are right-handed with \(x\) pointing forward, while yaw increases as the robot turns counter-clockwise. Lengths and angles are given in meters and radians.<sup><a href="#ref-4">[4]</a></sup>
+                                Here \(x\) and \(y\) are the position of the point midway between the drive wheels, in meters. The angle \(\theta\) is the heading angle in radians. In this lesson, \(\theta\) is measured counter-clockwise from the positive \(X\)-axis, which is the usual mathematical convention. The Robot Operating System (ROS) uses the same convention.<sup><a href="#ref-4">[4]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: ROS coordinate frame conventions</summary>
+                                <p>In ROS, coordinate frames are right-handed with \(x\) pointing forward, while yaw increases as the robot turns counter-clockwise. Lengths and angles are given in meters and radians.<sup><a href="#ref-4">[4]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">02. Differential-drive forward kinematics</h2>
+                            <h2 class="article-section-title">02. Differential drive: turning wheel counts into distance</h2>
                             <p>
-                                This lesson uses the <strong>differential-drive robot</strong>, the design assumed in the odometry equations of Borenstein and colleagues and in common course notes on odometry.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> A differential-drive robot has two independently driven wheels on a common axle, with an encoder on each drive motor counting wheel revolutions.<sup><a href="#ref-2">[2]</a></sup> Most small robots of this kind also have one or two passive caster wheels that carry weight and roll freely; they do not appear in the odometry equations.
+                                Before you can update a robot's pose, you need to know how far each wheel rolled on the floor. Many small indoor robots roll on two powered wheels placed across from each other, one on the left and one on the right. Sensors on the motors count how many small steps each wheel turns. From those counts and the wheel diameter, you can calculate the distance rolled by each wheel.
                             </p>
                             <p>
-                                The geometry that matters for odometry is captured by two constants:<sup><a href="#ref-2">[2]</a></sup>
+                                This lesson uses the <strong>differential-drive robot</strong>, the design assumed in the odometry equations of Borenstein and colleagues and in common course notes on odometry.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> It has two independently driven wheels on a common axle, with an encoder on each drive motor counting wheel revolutions.<sup><a href="#ref-2">[2]</a></sup> Most small robots of this kind also have one or two passive caster wheels that carry weight and roll freely. Those caster wheels do not appear in the odometry equations.
+                            </p>
+                            <p>
+                                Two constants capture the robot geometry that matters for odometry:<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">Wheel diameter (\(D\)):</span> The nominal outer diameter of the drive wheels in meters (with wheel radius \(r = D / 2\)).</li>
                                 <li class="article-spec-item"><span class="spec-label">Wheelbase / Track width (\(b\)):</span> The distance between the points where the two drive wheels touch the floor.</li>
                             </ul>
                             <p>
-                                Over each short sampling interval \(\Delta t\) (for example 20 milliseconds), the encoders register count increments \(\Delta\text{ticks}_L\) and \(\Delta\text{ticks}_R\). Borenstein and colleagues convert pulses to distance with a conversion factor built from the nominal wheel diameter, the encoder resolution and the gear ratio.<sup><a href="#ref-2">[2]</a></sup> Let CPR be the number of counts per <em>wheel</em> revolution after any gearing. Quadrature decoding also raises the resolution of an incremental encoder.<sup><a href="#ref-2">[2]</a></sup> With CPR known, the distance rolled by each wheel is:
+                                Over each short sampling interval \(\Delta t\) (for example 20 milliseconds), the encoders register count increments \(\Delta\text{ticks}_L\) and \(\Delta\text{ticks}_R\). Let counts per <em>wheel</em> revolution (CPR) be the number of counts after any gearing. With CPR known, the distance rolled by each wheel is:
                             </p>
                             <div class="article-callout">
                                 <p>\[d_L = \left(\frac{\Delta\text{ticks}_L}{\text{CPR}}\right) \times (\pi \cdot D), \quad d_R = \left(\frac{\Delta\text{ticks}_R}{\text{CPR}}\right) \times (\pi \cdot D)\]</p>
                             </div>
+                            <details class="deeper">
+                                <summary>For the curious: how CPR combines encoder resolution and gearing</summary>
+                                <p>Borenstein and colleagues convert pulses to distance with a conversion factor built from the nominal wheel diameter, the encoder resolution, and the gear ratio.<sup><a href="#ref-2">[2]</a></sup> Quadrature decoding also raises the resolution of an incremental encoder.<sup><a href="#ref-2">[2]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">03. The kinematic update equations: displacement and rotation</h2>
+                            <h2 class="article-section-title">03. Finding forward movement and turning angle</h2>
                             <p>
-                                Because both wheels are fixed to the same chassis, their two distances determine how the robot's midpoint moves. The distance traveled by the midpoint, \(d_{center}\), is the average of the two wheel distances:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup>
+                                Once you know how far the left and right wheels rolled, you can work out how the whole robot moved. Because both wheels are fixed to the same chassis, their two distances control both forward travel and turning. When both wheels roll the same distance, the robot goes straight. When one wheel rolls farther than the other, the robot turns.
+                            </p>
+                            <p>
+                                The distance traveled by the robot's midpoint, \(d_{center}\), is the average of the two wheel distances:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[d_{center} = \frac{d_R + d_L}{2}\]</p>
@@ -262,22 +282,22 @@
                                 <p>\[d\theta = \frac{d_R - d_L}{b}\]</p>
                             </div>
                             <p>
-                                (Some course notes write the denominator as \(2L\), where \(L\) is half the wheelbase; this is the same formula.<sup><a href="#ref-5">[5]</a></sup>) Reading this equation shows the basic behaviors of a differential drive:
+                                Reading this equation shows the basic behaviors of a differential drive:
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Straight-Line Driving:</span> When both wheels travel the exact same distance (\(d_R = d_L\)), the numerator is zero: \(d\theta = 0\). The heading remains unchanged, and the robot drives in a straight line.</li>
-                                <li class="article-spec-item"><span class="spec-label">Leftward Counter-Clockwise Turn:</span> When the right wheel travels farther than the left wheel (\(d_R &gt; d_L\)), \(d\theta\) is positive, so the robot turns to its left.</li>
-                                <li class="article-spec-item"><span class="spec-label">Rightward Clockwise Turn:</span> When the left wheel travels farther than the right wheel (\(d_L &gt; d_R\)), \(d\theta\) is negative, so the robot turns to its right.</li>
-                                <li class="article-spec-item"><span class="spec-label">Spinning in Place:</span> When the wheels spin in equal and opposite directions (\(d_R = -d_L\)), the center displacement is zero (\(d_{center} = 0\)). The robot rotates in place about its midpoint with zero net translation.</li>
+                                <li class="article-spec-item"><span class="spec-label">Straight-Line Driving:</span> Both wheels travel the exact same distance (\(d_R = d_L\)). The numerator is zero, so \(d\theta = 0\). The heading remains unchanged, and the robot drives in a straight line.</li>
+                                <li class="article-spec-item"><span class="spec-label">Leftward Counter-Clockwise Turn:</span> The right wheel travels farther than the left wheel (\(d_R &gt; d_L\)). Then \(d\theta\) is positive, so the robot turns to its left.</li>
+                                <li class="article-spec-item"><span class="spec-label">Rightward Clockwise Turn:</span> The left wheel travels farther than the right wheel (\(d_L &gt; d_R\)). Then \(d\theta\) is negative, so the robot turns to its right.</li>
+                                <li class="article-spec-item"><span class="spec-label">Spinning in Place:</span> The wheels spin in equal and opposite directions (\(d_R = -d_L\)). The center displacement is zero (\(d_{center} = 0\)). The robot rotates in place about its midpoint with zero net translation.</li>
                             </ul>
                             <p>
-                                Worked example (this lesson's own numbers): in one update the left wheel travels 0.10 m and the right wheel 0.14 m on a robot with a 0.20 m wheelbase. What is \(d\theta\)? Applying the equation gives:
+                                Let us check this with a worked example (this lesson's own numbers). In one update, the left wheel travels 0.10 m and the right wheel travels 0.14 m on a robot with a 0.20 m wheelbase. What is \(d\theta\)? Applying the equation gives:
                             </p>
                             <div class="article-callout">
                                 <p>\[d\theta = \frac{d_R - d_L}{b} = \frac{0.14\text{ m} - 0.10\text{ m}}{0.20\text{ m}} = \frac{0.04\text{ m}}{0.20\text{ m}} = 0.20\text{ radians}\]</p>
                             </div>
                             <p>
-                                Because the right wheel traveled farther than the left, \(d\theta = +0.20\text{ rad}\), representing a counter-clockwise left turn.
+                                Because the right wheel traveled farther than the left, \(d\theta = +0.20\text{ rad}\). That positive angle means a counter-clockwise left turn.
                             </p>
 
                             <figure class="lesson-diagram">
@@ -286,13 +306,17 @@
                                 </svg>
                                 <figcaption>The two wheel distances fix both how far the robot's midpoint moves and how much it turns. Here the right wheel rolls farther, so the robot curves to the left.</figcaption>
                             </figure>
+                            <details class="deeper">
+                                <summary>For the curious: alternative wheelbase notation</summary>
+                                <p>Some course notes write the denominator of the \(d\theta\) formula as \(2L\), where \(L\) is half the wheelbase. This is the same formula.<sup><a href="#ref-5">[5]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">04. Numerical integration: Euler forward versus midpoint Runge-Kutta</h2>
+                            <h2 class="article-section-title">04. Updating x, y, and heading step by step</h2>
                             <p>
-                                Once \(d_{center}\) and \(d\theta\) are known for a step, the robot must turn this local motion into a change of \(x\) and \(y\) in the global frame.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup>
+                                Now you have the robot's local step: how far its center moved (\(d_{center}\)) and how much it turned (\(d\theta\)). Next, you must turn that local motion into a change of \(x\) and \(y\) in the global frame.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> Because a robot often curves during a step, the angle you pick for that step changes how accurate your estimate is.
                             </p>
                             <p>
-                                The simplest approach is <strong>Euler forward integration</strong>, which assumes the heading stays at its starting value \(\theta[k]\) for the whole step:
+                                The simplest approach is <strong>Euler forward integration</strong>. It assumes the heading stays at its starting value \(\theta[k]\) for the whole step:
                             </p>
                             <div class="article-callout">
                                 <p>\[x[k+1] = x[k] + d_{center} \cos(\theta[k])\]</p>
@@ -300,10 +324,10 @@
                                 <p>\[\theta[k+1] = \theta[k] + d\theta\]</p>
                             </div>
                             <p>
-                                (Borenstein and colleagues' report uses the closely related form that projects the step along the <em>new</em> heading \(\theta[k+1]\) instead.<sup><a href="#ref-2">[2]</a></sup>) When the robot drives along a curve, however, its heading changes during the step. Because of this change, using only the start heading (or only the end heading) puts each step slightly off the true arc. The error is small for short steps but adds up on every curve.
+                                When the robot drives along a curve, however, its heading changes during the step. Using only the start heading puts each step slightly off the true arc. The error is small for short steps, yet it adds up on every curve.
                             </p>
                             <p>
-                                A better method is <strong>midpoint integration (second-order Runge-Kutta)</strong>, the form given in Siegwart and colleagues' textbook and in course notes built on it.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-5">[5]</a></sup> Midpoint integration evaluates the trigonometry at the average heading halfway through the step, and the ROS 2 driver for the TurtleBot3 teaching robot uses exactly this form:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                A better method is <strong>midpoint integration (second-order Runge-Kutta)</strong>. Instead of using the start angle, it evaluates the trigonometry at the average heading halfway through the step. The ROS 2 driver for the TurtleBot3 teaching robot uses exactly this form:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[x[k+1] = x[k] + d_{center} \cos\left(\theta[k] + \frac{d\theta}{2}\right)\]</p>
@@ -311,18 +335,26 @@
                                 <p>\[\theta[k+1] = \theta[k] + d\theta\]</p>
                             </div>
                             <p>
-                                The \(\frac{d\theta}{2}\) term points each step along the chord of the arc the robot actually drove, which is why the midpoint form is more accurate on turns. The heading angle \(\theta\) keeps accumulating over time. For this reason, it is also common practice to wrap the heading back into the range \(-\pi\) to \(\pi\) radians after each update, for example with the standard atan2 function:
+                                The \(\frac{d\theta}{2}\) term points each step along the chord of the arc the robot actually drove. That is why the midpoint form is more accurate on turns.
+                            </p>
+                            <p>
+                                Over time, the heading angle \(\theta\) keeps accumulating past a full turn. For this reason, it is common practice to wrap the heading back into the range \(-\pi\) to \(\pi\) radians after each update. You can do this with the standard <code>atan2</code> function:
                             </p>
                             <div class="article-callout">
                                 <p>\[\theta = \text{atan2}(\sin\theta, \cos\theta)\]</p>
                             </div>
-                            <p>
-                                Production code often goes one step further and integrates the exact circular arc: \(x \mathrel{+}= \frac{d_{center}}{d\theta}(\sin\theta_{new} - \sin\theta_{old})\) and \(y \mathrel{-}= \frac{d_{center}}{d\theta}(\cos\theta_{new} - \cos\theta_{old})\). When \(d\theta\) is almost zero, it switches to the straight-line form to avoid dividing by zero. The current ROS 2 <code>diff_drive_controller</code> works this way and marks its older midpoint (second-order Runge-Kutta) function as deprecated.<sup><a href="#ref-6">[6]</a></sup> WPILib, the software library used in the FIRST Robotics Competition, also moves its pose along the exact arc. It does this with a function called the pose exponential. This function calculates the exact change in position and heading along a circular arc of constant curvature.<sup><a href="#ref-8">[8]</a></sup>
-                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: textbook variants and exact circular-arc integration</summary>
+                                <p>Borenstein and colleagues' report uses the closely related Euler form that projects the step along the <em>new</em> heading \(\theta[k+1]\) instead of \(\theta[k]\).<sup><a href="#ref-2">[2]</a></sup> Using only the start heading or only the end heading puts each curved step slightly off the true arc. Midpoint integration (second-order Runge-Kutta) is the form given in Siegwart and colleagues' textbook and in course notes built on it.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-5">[5]</a></sup></p>
+                                <p>Production code often goes one step further and integrates the exact circular arc: \(x \mathrel{+}= \frac{d_{center}}{d\theta}(\sin\theta_{new} - \sin\theta_{old})\) and \(y \mathrel{-}= \frac{d_{center}}{d\theta}(\cos\theta_{new} - \cos\theta_{old})\). When \(d\theta\) is almost zero, it switches to the straight-line form to avoid dividing by zero. The current ROS 2 <code>diff_drive_controller</code> works this way and marks its older midpoint (second-order Runge-Kutta) function as deprecated.<sup><a href="#ref-6">[6]</a></sup> WPILib, the software library used in the FIRST Robotics Competition, also moves its pose along the exact arc. It does this with a function called the pose exponential. This function calculates the exact change in position and heading along a circular arc of constant curvature.<sup><a href="#ref-8">[8]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">05. Embedded odometry implementation in C++</h2>
+                            <h2 class="article-section-title">05. Writing odometry code in C++</h2>
                             <p>
-                                The following Arduino C++ example (written for this lesson; the constants are sample values, not a specific robot) runs odometry on a fixed timer without blocking. It briefly disables interrupts while copying the encoder counts, so an encoder interrupt cannot change a count halfway through the read:
+                                Once you have the equations, you can put them into embedded code on a robot controller. The Arduino C++ example below runs odometry on a fixed timer at 50 times per second (50 Hz), updating the pose every 20 milliseconds without blocking. It was written for this lesson, and the constants are sample values rather than a specific robot.
+                            </p>
+                            <p>
+                                Before doing the math, the code briefly disables interrupts while copying the encoder counts. That stops an encoder interrupt from changing a count halfway through the read.
                             </p>
                             <pre class="article-code"><code>const float WHEEL_DIAMETER = 0.065;   // Wheel diameter in meters
 const float WHEELBASE      = 0.150;   // Track width in meters
@@ -371,27 +403,47 @@ void loop() {
     }
     // High-level navigation and motor control logic runs concurrently
 }</code></pre>
+                            <p>
+                                Each part of the code maps directly to the math in sections 02 through 04:
+                            </p>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><span class="spec-label">Constants:</span> <code>M_PER_TICK</code> converts one encoder count into meters using \(\pi \times \text{WHEEL\_DIAMETER} / \text{CPR}\).</li>
+                                <li class="article-spec-item"><span class="spec-label"><code>updateOdometry()</code>:</span> Pauses interrupts with <code>noInterrupts()</code> to copy <code>leftTicks</code> and <code>rightTicks</code>, turns them back on with <code>interrupts()</code>, computes <code>dL</code> and <code>dR</code>, finds <code>dCenter</code> and <code>dTheta</code>, updates <code>x</code>, <code>y</code>, and <code>theta</code>, and normalizes <code>theta</code> with <code>atan2</code>.</li>
+                                <li class="article-spec-item"><span class="spec-label"><code>loop()</code>:</span> Checks <code>millis() - lastUpdate &gt;= 20</code> so <code>updateOdometry()</code> runs every 20 milliseconds while navigation and motor control logic run concurrently.</li>
+                            </ul>
 
-                            <h2 class="article-section-title">06. Error propagation: why heading error dominates position error</h2>
+                            <h2 class="article-section-title">06. Why odometry drifts and why heading error hurts most</h2>
                             <p>
-                                The main weakness of dead reckoning is <strong>cumulative error growth</strong>. Each step updates the pose relative to the previous estimate, so any error made in one step is carried into every later position. With nothing outside the robot to pull the estimate back to the truth, the position error of odometry grows without bound.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> ROS describes the same behavior for the odom frame, which is built from odometry. A robot's pose in that frame can drift over time without any bounds. However, it still changes smoothly with no sudden jumps.<sup><a href="#ref-9">[9]</a></sup> WPILib's documentation gives the same warning to student robot teams, adding that the drift is worse when the robot is bumped by other robots.<sup><a href="#ref-10">[10]</a></sup>
+                                Wheel odometry works well over short distances, but it has one major weakness: its errors pile up over time. Each step updates the pose relative to the previous estimate. Any mistake made in one step stays in every later position. Worse, even a small error in which way the robot thinks it is pointing throws off every meter it drives afterward.
                             </p>
                             <p>
-                                Heading errors are especially harmful. Over a 50-meter trip, a 1-degree heading error causes far more position drift than a 1-centimeter wheel diameter calibration error. This happens because <strong>heading errors rotate the entire subsequent coordinate frame</strong>. As a result, <strong>lateral position error grows in proportion to the total distance traveled</strong>. Borenstein and Feng describe orientation errors as the main concern because, once incurred, they grow without bound into lateral position errors. The &ldquo;Where am I?&rdquo; report says the same.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-11">[11]</a></sup> Course notes make the same point: errors perpendicular to the direction of travel grow much larger.<sup><a href="#ref-5">[5]</a></sup>
+                                This weakness is called <strong>cumulative error growth</strong>. With nothing outside the robot to pull the estimate back to the truth, odometry position error grows without bound.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> ROS describes the same behavior for the <code>odom</code> frame, which is built from odometry. A robot's pose in that frame can drift over time without any bounds, though it still changes smoothly with no sudden jumps.<sup><a href="#ref-9">[9]</a></sup> WPILib's documentation gives the same warning to student robot teams, adding that drift is worse when the robot is bumped by other robots.<sup><a href="#ref-10">[10]</a></sup>
                             </p>
                             <p>
-                                Worked example (this lesson's own numbers): suppose a calibration error makes the computed wheel distance 1% too large. The resulting error along the direction of travel is simply 1% of the distance (0.50 m after 50 m). Now suppose instead that an early turn leaves the heading estimate off by \(\epsilon_\theta = 1.0^\circ\) (0.0175 radians). Every later forward step is then projected along the wrong angle:
+                                Heading errors are especially harmful. Over a 50-meter trip, a 1-degree heading error causes far more position drift than a 1-centimeter wheel diameter calibration error. This happens because <strong>heading errors rotate the entire subsequent coordinate frame</strong>. As a result, <strong>lateral position error grows in proportion to the total distance traveled</strong>.
+                            </p>
+                            <p>
+                                Borenstein and Feng describe orientation errors as the main concern because, once incurred, they grow without bound into lateral position errors. The &ldquo;Where am I?&rdquo; report says the same.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-11">[11]</a></sup> Course notes make the same point: errors perpendicular to the direction of travel grow much larger.<sup><a href="#ref-5">[5]</a></sup>
+                            </p>
+                            <p>
+                                Let us compare two errors in a worked example (this lesson's own numbers). Suppose a calibration error makes the computed wheel distance 1% too large. After 50 m, the error along the direction of travel is simply 1% of the distance (0.50 m).
+                            </p>
+                            <p>
+                                Now suppose instead that an early turn leaves the heading estimate off by \(\epsilon_\theta = 1.0^\circ\) (0.0175 radians). Every later forward step is then projected along the wrong angle:
                             </p>
                             <div class="article-callout">
                                 <p>\[\Delta y_{lateral}(s) \approx s \times \sin(\epsilon_\theta) \approx s \times \epsilon_\theta\]</p>
                             </div>
                             <p>
-                                After \(s = 50\text{ meters}\), that 1-degree offset produces a sideways (cross-track) error of about \(50 \times 0.0175 = 0.875\text{ meters}\). This is nearly a full meter of error, even if every wheel distance after the turn was measured perfectly. Unlike the 1% distance error, a heading error usually keeps growing, because each later turn can add a little more.
+                                After \(s = 50\text{ meters}\), that 1-degree offset produces a sideways (cross-track) error of about \(50 \times 0.0175 = 0.875\text{ meters}\). That is nearly a full meter of error, even if every wheel distance after the turn was measured perfectly. Unlike the 1% distance error, a heading error usually keeps growing, because each later turn can add a little more.
                             </p>
 
-                            <h2 class="article-section-title">07. Borenstein and Feng's error taxonomy</h2>
+                            <h2 class="article-section-title">07. Two kinds of odometry error: repeatable vs. unpredictable</h2>
                             <p>
-                                In a 1996 paper in <em>IEEE Transactions on Robotics and Automation</em>, Johann Borenstein and Liqiang Feng of the University of Michigan sorted odometry errors into two categories:<sup><a href="#ref-11">[11]</a></sup>
+                                Before you can reduce odometry drift, you need to know what causes it. Some errors come from the robot itself, such as slightly mismatched wheel sizes, and happen the same way on every run. Other errors come from the floor, such as uneven surfaces or wheel slippage, and change from run to run. Sorting errors into these two groups tells you which ones software calibration can fix and which ones need other sensors.
+                            </p>
+                            <p>
+                                Johann Borenstein and Liqiang Feng sorted odometry errors into these two categories:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -415,45 +467,73 @@ void loop() {
                                 </tbody>
                             </table>
                             <p>
-                                Borenstein and Feng single out <strong>unequal wheel diameters</strong> and <strong>uncertainty about the effective wheelbase</strong> as the two most notorious systematic error sources for differential-drive robots.<sup><a href="#ref-11">[11]</a></sup> Unequal diameters make a robot that is commanded to drive straight follow a slight curve. In addition, a wrong wheelbase value makes the robot over-rotate or under-rotate during turns.<sup><a href="#ref-11">[11]</a></sup>
+                                Borenstein and Feng single out <strong>unequal wheel diameters</strong> and <strong>uncertainty about the effective wheelbase</strong> as the two most notorious systematic error sources for differential-drive robots.<sup><a href="#ref-11">[11]</a></sup> Unequal diameters make a robot curve slightly even when you command it to drive straight. A wrong wheelbase value makes the robot over-rotate or under-rotate during turns.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
+                            <details class="deeper">
+                                <summary>For the curious: source paper for the error taxonomy</summary>
+                                <p>Johann Borenstein and Liqiang Feng of the University of Michigan published this two-category classification in a 1996 paper in the Institute of Electrical and Electronics Engineers (IEEE) journal <em>IEEE Transactions on Robotics and Automation</em>.<sup><a href="#ref-11">[11]</a></sup></p>
+                            </details>
 
-                            <h2 class="article-section-title">08. Calibration in practice: the UMBmark benchmark</h2>
+                            <h2 class="article-section-title">08. Calibrating wheel size and wheelbase with a square test</h2>
                             <p>
-                                To measure and correct these systematic errors, Borenstein and Feng created the <strong>University of Michigan Benchmark (UMBmark)</strong>.<sup><a href="#ref-11">[11]</a></sup>
+                                Systematic errors repeat the same way on every run, so you can measure them and correct them in software. The tricky part is telling the two main errors apart. If a robot drifts off course after four 90-degree turns, did the wrong wheelbase make each turn too big, or did unequal wheel diameters make the straight paths curve? Driving a square path in both directions separates the two causes.
+                            </p>
+                            <p>
+                                To measure and correct systematic errors, Borenstein and Feng created the <strong>University of Michigan Benchmark (UMBmark)</strong>.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <p>
                                 The UMBmark procedure is a bidirectional square-path test:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <ol class="article-spec-list">
-                                <li>The robot drives a 4 m by 4 m square <strong>Clockwise (CW)</strong>, making four on-the-spot 90&deg; turns and returning to the start. This run is repeated five times.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li>The robot drives a 4 m by 4 m square <strong>Clockwise (CW)</strong>, making four on-the-spot 90&deg; turns and returning to the start. You repeat this run five times.<sup><a href="#ref-11">[11]</a></sup></li>
                                 <li>The robot drives the same 4 m by 4 m square five times <strong>Counter-Clockwise (CCW)</strong>.<sup><a href="#ref-11">[11]</a></sup></li>
-                                <li>After every run, the robot's actual stopping position is measured and compared with the position its odometry reports.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li>After every run, you measure the robot's actual stopping position and compare it with the position its odometry reports.<sup><a href="#ref-11">[11]</a></sup></li>
                             </ol>
                             <p>
-                                Running in both directions separates the two dominant errors. Borenstein and Feng call a wheelbase error a <em>Type A</em> error. It reduces (or increases) the total amount of rotation in <em>both</em> the CW and CCW runs. Unequal wheel diameters cause a <em>Type B</em> error. The robot's slight curve adds to its turns in one direction and subtracts from them in the other.<sup><a href="#ref-11">[11]</a></sup> Comparing the CW and CCW results therefore lets each error be estimated and corrected with scaling factors. In their experiments, the correction improved odometric accuracy with respect to systematic errors by at least one order of magnitude. In the main example, the largest systematic error fell from 317 mm to 21 mm, about 15 times smaller.<sup><a href="#ref-11">[11]</a></sup>
+                                Running in both directions separates the two dominant errors. A wheelbase error reduces (or increases) the total amount of rotation in <em>both</em> the CW and CCW runs. By contrast, unequal wheel diameters make the robot curve slightly, which adds to its turns in one direction and subtracts from them in the other.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
+                            <p>
+                                Comparing the CW and CCW results lets you estimate each error and fix it with scaling factors. In Borenstein and Feng's experiments, this correction improved odometric accuracy with respect to systematic errors by at least one order of magnitude. In the main example, the largest systematic error fell from 317 mm to 21 mm, about 15 times smaller.<sup><a href="#ref-11">[11]</a></sup>
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: Type A and Type B errors in UMBmark</summary>
+                                <p>Borenstein and Feng call a wheelbase error a <em>Type A</em> error because it reduces or increases the total amount of rotation in both the CW and CCW runs. They call unequal wheel diameters a <em>Type B</em> error because the robot's slight curve adds to its turns in one direction and subtracts from them in the other.<sup><a href="#ref-11">[11]</a></sup></p>
+                            </details>
 
                             <div data-widget="odometry">
                                 <p class="widget-note">The odometry simulator needs JavaScript. With it on, you can add wheel and wheelbase errors and watch the UMBmark square drift.</p>
                             </div>
 
-                            <h2 class="article-section-title">09. Multi-sensor fusion: limiting slip with IMU gyroscopes</h2>
+                            <h2 class="article-section-title">09. Combining wheel odometry with a gyroscope</h2>
                             <p>
-                                Systematic errors can be calibrated away, but non-systematic errors such as wheel slip on smooth floors cannot.<sup><a href="#ref-11">[11]</a></sup> Encoders count wheel rotation, not chassis motion. When a wheel slips, such as during hard acceleration or a fast turn, the encoders still register rotation. Odometry then records motion that did not fully happen. Because the error is locked into every later pose, one bad slip during a turn can spoil the estimate for the rest of the run.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-11">[11]</a></sup>
+                                Calibration can fix unequal wheels and a wrong wheelbase, but it cannot stop a wheel from slipping on a smooth floor.<sup><a href="#ref-11">[11]</a></sup> Encoders only count wheel rotation, not chassis motion. If a wheel slips during a fast turn, the encoders still count and make odometry record motion that did not fully happen. To catch that slip, robots pair wheel odometry with a gyroscope that senses rotation without touching the floor.
                             </p>
                             <p>
-                                For this reason robots often pair wheel odometry with other sensors. Borenstein and colleagues' survey of positioning methods lists odometry and inertial navigation as its first two groups of techniques.<sup><a href="#ref-2">[2]</a></sup> Their report also describes heading sensors such as gyroscopes as able to help compensate for the foremost weakness of odometry.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-12">[12]</a></sup> A MEMS gyroscope, often part of an <strong>Inertial Measurement Unit (IMU)</strong>, measures angular rate (\(\omega_z\)) using the Coriolis acceleration acting on a tiny resonating mass. Because of this operating principle, its reading does not depend on how well the wheels grip the floor.<sup><a href="#ref-13">[13]</a></sup>
+                                When a wheel slips during hard acceleration or a fast turn, the encoders still register rotation. Odometry then records motion that did not fully happen. Because that error is locked into every later pose, one bad slip during a turn can spoil the estimate for the rest of the run.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <p>
-                                In simple embedded firmware, the heading change from the wheel difference can be replaced by integrating the gyroscope rate over the step. WPILib's odometry is built this way. It takes the heading from the gyroscope and the distances from the left and right encoders. Its update then uses the gyro angle instead of the turn rate worked out from the wheels.<sup><a href="#ref-8">[8]</a></sup><sup><a href="#ref-10">[10]</a></sup> The TurtleBot3 driver does the same when its <code>use_imu</code> option is on: it takes the heading change from the IMU and only the forward distance from the wheels.<sup><a href="#ref-7">[7]</a></sup> The step is:
+                                For this reason, robots often pair wheel odometry with other sensors. Heading sensors such as gyroscopes help compensate for the foremost weakness of odometry.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-12">[12]</a></sup> A micro-electromechanical system (MEMS) gyroscope, often part of an <strong>Inertial Measurement Unit (IMU)</strong>, measures angular rate (\(\omega_z\)). Its reading does not depend on how well the wheels grip the floor.<sup><a href="#ref-13">[13]</a></sup>
+                            </p>
+                            <p>
+                                In simple embedded firmware, you can replace the wheel-based heading change by integrating the gyroscope rate over each step:
                             </p>
                             <div class="article-callout">
                                 <p>\[d\theta_{gyro} = \omega_z \times \Delta t\]</p>
                             </div>
                             <p>
-                                If the wheels spin on a slick patch but the chassis does not turn, the gyroscope reports (close to) zero rotation. By contrast, the wheel-based estimate would report a turn. In practice the gyroscope is combined with wheel odometry rather than used alone. Borenstein and Feng proposed one early way to do this, a method they called gyrodometry for combining data from gyros and odometry.<sup><a href="#ref-14">[14]</a></sup> In ROS 2 systems, the <code>robot_localization</code> package can fuse wheel odometry and IMU data with an <strong>Extended Kalman Filter (EKF)</strong> (<code>ekf_node</code>) or an Unscented Kalman Filter. The Nav2 setup guide notes that a usual robot has at least wheel encoders and an IMU as odometry sources.<sup><a href="#ref-15">[15]</a></sup> ROS names the trade-off directly. Odometry defines the odom frame, which is smooth but drifts. Meanwhile, localization against a map defines the map frame, which does not drift but can jump.<sup><a href="#ref-9">[9]</a></sup> Sensor fusion is explored further in Lesson 6.8.
+                                If the wheels spin on a slick patch while the chassis does not turn, the gyroscope reports (close to) zero rotation. By contrast, the wheel-based estimate would report a turn. WPILib's odometry is built this way. It takes the distances from the left and right encoders and uses the gyroscope angle instead of the turn rate worked out from the wheels.<sup><a href="#ref-8">[8]</a></sup><sup><a href="#ref-10">[10]</a></sup> The TurtleBot3 driver does the same when its <code>use_imu</code> option is on. It takes the heading change from the IMU and only the forward distance from the wheels.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
+                            <p>
+                                In practice, the gyroscope is combined with wheel odometry rather than used alone. Borenstein and Feng proposed an early way to do this, a method they called gyrodometry for combining data from gyros and odometry.<sup><a href="#ref-14">[14]</a></sup> In ROS 2 systems, the <code>robot_localization</code> package can fuse wheel odometry and IMU data with an <strong>Extended Kalman Filter (EKF)</strong> (<code>ekf_node</code>) or an Unscented Kalman Filter. The Nav2 setup guide notes that a usual robot has at least wheel encoders and an IMU as odometry sources.<sup><a href="#ref-15">[15]</a></sup>
+                            </p>
+                            <p>
+                                ROS names the trade-off directly. Odometry defines the <code>odom</code> frame, which is smooth but drifts. Meanwhile, localization against a map defines the <code>map</code> frame, which does not drift but can jump.<sup><a href="#ref-9">[9]</a></sup> Sensor fusion is explored further in Lesson 6.8.
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: positioning survey groups and how a MEMS gyro senses rotation</summary>
+                                <p>Borenstein and colleagues' survey of positioning methods lists odometry and inertial navigation as its first two groups of techniques.<sup><a href="#ref-2">[2]</a></sup></p>
+                                <p>A MEMS gyroscope measures angular rate (\(\omega_z\)) using the Coriolis acceleration acting on a tiny resonating mass.<sup><a href="#ref-13">[13]</a></sup></p>
+                            </details>
 
                             <div class="article-callout try-it">
                                 <div class="article-callout-header"><i class="fas fa-hand-pointer"></i> Try it</div>
@@ -467,7 +547,7 @@ void loop() {
                             <!-- oss-note -->
                             <div class="article-callout oss-note">
                                 <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
-                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#ros2-control">ros2_control</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows its licence, where the code lives and how to make a first contribution.</p>
+                                <p>Projects used or discussed here: <a href="robotics-oss-map.html#ros2-control">ros2_control</a>, <a href="robotics-oss-map.html#wpilib">WPILib</a> and <a href="robotics-oss-map.html#turtlebot3">TurtleBot3</a>. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows each project&rsquo;s licence, where the code lives and how to make a first contribution.</p>
                             </div>
                             <!-- /oss-note -->
 
@@ -525,9 +605,9 @@ void loop() {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+            <script src="assets/js/course-data.js?v=76d547ac" defer></script>
             <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
-            <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+            <script src="assets/js/widgets.js?v=87ee242c" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
 
     </body>

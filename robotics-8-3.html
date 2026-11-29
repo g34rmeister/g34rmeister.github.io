@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "ModbusTcpClient",
                 "holding register",
@@ -212,53 +212,84 @@
 
                         <h2 class="article-section-title">01. Connecting robots to cell PLCs</h2>
                         <p>
-                            A robot arm usually works inside a cell run by a programmable logic controller (PLC). <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a> showed how the PLC and the robot coordinate through handshake signals, and why safety signals travel on a separate, safety-rated path. <a href="robotics-2-5.html">Lesson 2.5 End-of-Arm Tooling and I/O</a> showed the digital I/O on the controller and tool flange. This lab moves those signals onto a network.
+                            Picture a robot arm working inside a factory cell run by a programmable logic controller (PLC). The PLC and the robot need to trade on/off handshake signals as well as numbers like recipe numbers, part counts, and error codes. Running a separate wire for each signal quickly stops being practical once numbers enter the picture. This lab shows you how to move those signals onto a network instead.
                         </p>
                         <p>
-                            Robot controllers also offer network interfaces. Once a cell needs to exchange numbers (recipe numbers, part counts, error codes) as well as on/off signals, separate wires for each signal stop being practical.
+                            Before you move cell signals onto a network, keep in mind that safety wiring stays separate. <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a> showed how the PLC and the robot coordinate through handshake signals, and why safety signals travel on a separate, safety-rated path. <a href="robotics-2-5.html">Lesson 2.5 End-of-Arm Tooling and I/O</a> showed the digital input and output (I/O) on the controller and tool flange. This lab moves those non-safety signals onto a network.
                         </p>
                         <p>
-                            Universal Robots controllers support common industrial Ethernet protocols to link directly into plant networks. On EtherNet/IP networks, Universal Robots controllers only support EtherNet/IP Class 1 implicit I/O messaging and do not support Class 3 explicit messaging.<sup><a href="#ref-1">[1]</a></sup> Class 1 implicit messaging provides time-scheduled, cyclic transport for real-time I/O updates between a scanner and an adapter. The robot reserves the lower range of its general-purpose boolean, integer, and float registers for the PLC fieldbus interface.<sup><a href="#ref-1">[1]</a></sup>
+                            Universal Robots controllers support common industrial Ethernet protocols so they can link directly into plant networks. On EtherNet/IP networks, Universal Robots controllers only support EtherNet/IP Class 1 implicit I/O messaging and do not support Class 3 explicit messaging.<sup><a href="#ref-1">[1]</a></sup> Class 1 implicit messaging gives you time-scheduled, cyclic transport for real-time I/O updates between a scanner and an adapter, as <a href="robotics-8-2.html">Lesson 8.2</a> introduced. To support that link, the robot reserves the lower range of its general-purpose boolean (true or false), integer, and float (decimal) registers for the PLC fieldbus interface.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            The Universal Robots PROFINET interface provides 10 pluggable modules, with seven modules to read data and three modules to set data.<sup><a href="#ref-2">[2]</a></sup> The PLC reads robot data through the read modules and sends commands through the set modules.
+                            Universal Robots controllers also support PROFINET. The PLC reads robot data through read modules and sends commands back through set modules.
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: PROFINET module layout</summary>
+                            <p>The Universal Robots PROFINET interface provides 10 pluggable modules, with seven modules to read data and three modules to set data.<sup><a href="#ref-2">[2]</a></sup></p>
+                        </details>
 
-                        <h2 class="article-section-title">02. Modbus TCP server architecture</h2>
+                        <h2 class="article-section-title">02. How the robot acts as a Modbus TCP server</h2>
                         <p>
-                            As <a href="robotics-8-2.html">8.2</a> covered, Modbus TCP messages carry a 7-byte MBAP header over TCP port 502.<sup><a href="#ref-3">[3]</a></sup> Its data model has four tables (discrete inputs, coils, input registers and holding registers), with values sent big-endian.<sup><a href="#ref-4">[4]</a></sup> The function codes below work on the two 16-bit register tables: input registers are read-only, while holding registers can be read and written.
+                            Suppose a cell PLC, an operator touch panel, and an engineering workstation all need to check on the robot at once. Through an Ethernet switch, all three can talk to the robot at the same time using Modbus Transmission Control Protocol (TCP). In this setup, the robot listens as a server, and those devices connect as clients to read or update data.
                         </p>
                         <p>
-                            The Universal Robots controller acts as a Modbus TCP server on port 502 to receive standard Modbus requests from clients.<sup><a href="#ref-5">[5]</a></sup> Several clients can connect to the robot Modbus server at the same time.<sup><a href="#ref-5">[5]</a></sup> So a cell PLC, an operator touch panel and an engineering workstation can all communicate with the robot at once through an Ethernet switch.
+                            As <a href="robotics-8-2.html">8.2</a> covered, Modbus TCP messages carry a 7-byte Modbus Application Protocol (MBAP) header over TCP port 502.<sup><a href="#ref-3">[3]</a></sup> Its data model has four tables: discrete inputs, coils, input registers, and holding registers. Values are sent in big-endian byte order.<sup><a href="#ref-4">[4]</a></sup> The function codes below work on the two 16-bit register tables. Input registers are read-only, while holding registers can be both read and written.
                         </p>
                         <p>
-                            The Universal Robots Modbus server uses 0-based addressing.<sup><a href="#ref-5">[5]</a></sup> The Unit Identifier (Slave ID) value is ignored by the robot Modbus server.<sup><a href="#ref-5">[5]</a></sup> External clients interact with the robot using standard Modbus function codes:
+                            The Universal Robots controller acts as a Modbus TCP server on port 502 to receive standard Modbus requests from clients.<sup><a href="#ref-5">[5]</a></sup> Several clients can connect to the robot Modbus server at the same time.<sup><a href="#ref-5">[5]</a></sup> Because of that, a cell PLC, an operator touch panel, and an engineering workstation can all talk to the robot at once through an Ethernet switch.
+                        </p>
+                        <p>
+                            External clients interact with the robot&rsquo;s registers using standard Modbus function codes:
                         </p>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item"><span class="spec-label">Reading data:</span> The Modbus server responds to function code 0x03 to read holding registers and 0x04 to read input registers.<sup><a href="#ref-5">[5]</a></sup></li>
-                            <li class="article-spec-item"><span class="spec-label">Writing data:</span> The Modbus server responds to function code 0x06 to write a single register and 0x10 to write multiple registers.<sup><a href="#ref-5">[5]</a></sup></li>
-                            <li class="article-spec-item"><span class="spec-label">Error handling:</span> The server responds to errors with exception codes 0x01 for illegal function code, 0x02 for illegal data access, and 0x03 for illegal data value.<sup><a href="#ref-5">[5]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label">Reading data:</span> The Modbus server responds to function code <code>0x03</code> to read holding registers and <code>0x04</code> to read input registers.<sup><a href="#ref-5">[5]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label">Writing data:</span> The Modbus server responds to function code <code>0x06</code> to write a single register and <code>0x10</code> to write multiple registers.<sup><a href="#ref-5">[5]</a></sup></li>
                         </ul>
+                        <details class="deeper">
+                            <summary>For the curious: addressing, Slave ID, and error codes</summary>
+                            <p>The Universal Robots Modbus server uses 0-based addressing (counting from 0).<sup><a href="#ref-5">[5]</a></sup> It ignores the Unit Identifier (Slave ID) value in incoming requests.<sup><a href="#ref-5">[5]</a></sup> When a request fails, the server responds with exception codes <code>0x01</code> for illegal function code, <code>0x02</code> for illegal data access, and <code>0x03</code> for illegal data value.<sup><a href="#ref-5">[5]</a></sup></p>
+                        </details>
 
-                        <h2 class="article-section-title">03. Register mapping and bit packing</h2>
+                        <h2 class="article-section-title">03. Register mapping: packing signals into one register</h2>
                         <p>
-                            The Universal Robots Modbus TCP server provides 128 general-purpose 16-bit registers at addresses 128 to 255.<sup><a href="#ref-6">[6]</a></sup> These registers can carry recipe numbers, part counters and handshaking flags.
+                            In a robot cell, you often need to trade both numbers and simple yes/no flags. Instead of spending a separate Modbus address on every single on/off signal, you can pack up to 16 of them into one 16-bit register. That lets the PLC read or write the cell&rsquo;s whole handshake state in one message.
+                        </p>
+                        <p>
+                            The Universal Robots Modbus TCP server provides 128 general-purpose 16-bit registers at addresses 128 to 255.<sup><a href="#ref-6">[6]</a></sup> You can use these registers to carry recipe numbers, part counters, and handshaking flags.
                         </p>
 
                         <div data-widget="modbus">
                             <p class="widget-note">The Modbus request explorer needs JavaScript. With it on, you can explore function codes, register addresses and Python pymodbus calls.</p>
                         </div>
                         <p>
-                            In many automation cells, the main information exchanged is simple binary status flags. Up to 16 binary on/off signals can be consolidated into a single 16-bit register instead of using a separate address for each.<sup><a href="#ref-6">[6]</a></sup>
+                            In many automation cells, most of the information exchanged is simple binary status flags. You can consolidate up to 16 binary on/off signals into a single 16-bit register instead of using a separate address for each.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            For example, an integrator can map the discrete handshake signals from <a href="robotics-1-7.html">Lesson 1.7</a> directly into the 16 bits of register 128. Bit 0 represents "Robot Ready", bit 1 represents "Cycle Start", bit 2 confirms "Part Clamped", and bit 3 indicates "Robot Working". The remaining upper bits can indicate task completion flags or error codes. Instead of sending several separate requests, the supervisory PLC can read or write the whole cell handshake state in a single 16-bit transaction.
+                            For example, you can map the discrete handshake signals from <a href="robotics-1-7.html">Lesson 1.7</a> directly into the 16 bits of register 128:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><span class="spec-label">Bit 0:</span> &ldquo;Robot Ready&rdquo;</li>
+                            <li class="article-spec-item"><span class="spec-label">Bit 1:</span> &ldquo;Cycle Start&rdquo;</li>
+                            <li class="article-spec-item"><span class="spec-label">Bit 2:</span> &ldquo;Part Clamped&rdquo;</li>
+                            <li class="article-spec-item"><span class="spec-label">Bit 3:</span> &ldquo;Robot Working&rdquo;</li>
+                        </ul>
+                        <p>
+                            The remaining upper bits can hold task completion flags or error codes. Instead of sending several separate requests, the supervisory PLC can read or write the whole cell handshake state in a single 16-bit transaction.
                         </p>
                         <p>
-                            Within a running robot program, local scripts can access these registers directly. Registers can be read from a robot program using <code>read_port_register</code>, which returns an integer value between 0 and 65535.<sup><a href="#ref-6">[6]</a></sup> The URScript command <code>integer_to_binary_list</code> converts an integer into a list of True and False values.<sup><a href="#ref-6">[6]</a></sup> The converted binary list uses little-endian notation so the first element represents the least significant bit.<sup><a href="#ref-6">[6]</a></sup>
+                            Within a running robot program, local scripts can access these registers directly. You can read a register using <code>read_port_register</code>, which returns an integer value between 0 and 65535.<sup><a href="#ref-6">[6]</a></sup> To inspect individual bits, the URScript command <code>integer_to_binary_list</code> converts that integer into a list of <code>True</code> and <code>False</code> values.<sup><a href="#ref-6">[6]</a></sup> The converted binary list uses little-endian notation, so the first element represents the least significant bit.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            For example, if register 128 contains integer value 5, <code>integer_to_binary_list(5)</code> returns a 16-element boolean list where index 0 is True (representing value 1), index 1 is False (value 2), index 2 is True (value 4), and all higher elements are False. The robot script can inspect or change any signal by accessing list indices, such as setting <code>sample_list[3] = True</code>. Before updating a server register, the binary list must be converted back to an integer using <code>binary_list_to_integer</code>.<sup><a href="#ref-6">[6]</a></sup> The script then passes the calculated integer back to the register port.
+                            For example, suppose register 128 holds the integer value <code>5</code>. Calling <code>integer_to_binary_list(5)</code> returns a 16-element boolean list:
+                        </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><span class="spec-label">Index 0:</span> <code>True</code> (representing value 1)</li>
+                            <li class="article-spec-item"><span class="spec-label">Index 1:</span> <code>False</code> (representing value 2)</li>
+                            <li class="article-spec-item"><span class="spec-label">Index 2:</span> <code>True</code> (representing value 4)</li>
+                            <li class="article-spec-item"><span class="spec-label">Higher elements:</span> all <code>False</code></li>
+                        </ul>
+                        <p>
+                            Your robot script can inspect or change any signal by index, such as setting <code>sample_list[3] = True</code>. Before updating a server register, you must convert the binary list back to an integer using <code>binary_list_to_integer</code>.<sup><a href="#ref-6">[6]</a></sup> The script then passes that integer back to the register port.
                         </p>
 
                             <figure class="lesson-diagram">
@@ -268,33 +299,39 @@
                                 <figcaption>This lesson&rsquo;s example layout for register 128. With &ldquo;Robot Ready&rdquo; and &ldquo;Part Clamped&rdquo; on, the register holds 1 + 4 = 5; up to 16 on/off signals fit in one 16-bit register.<sup><a href="#ref-6">[6]</a></sup></figcaption>
                             </figure>
 
-                        <h2 class="article-section-title">04. Python communication with pymodbus</h2>
+                        <h2 class="article-section-title">04. Talking to Modbus from Python with pymodbus</h2>
                         <p>
-                            Python is handy for testing a cell from a laptop. The lab uses <code>pymodbus</code>, a Python library that implements Modbus clients and servers.
+                            You do not need a PLC on your desk just to test a robot&rsquo;s Modbus connection. Python is handy for testing a cell right from a laptop. This lab uses <code>pymodbus</code>, a Python library that implements Modbus clients and servers. You create a client, connect to the target address, and call Python methods instead of building packets by hand.
                         </p>
                         <p>
-                            In pymodbus, a client object is created with <code>ModbusTcpClient</code> and connects to the target device using the <code>connect</code> method.<sup><a href="#ref-7">[7]</a></sup> By default, the pymodbus <code>ModbusTcpClient</code> connects using socket framing on default port 502.<sup><a href="#ref-7">[7]</a></sup> When created, the client accepts the target host IP address and network port, then opens a TCP socket to the server.
+                            In <code>pymodbus</code>, you create a client object with <code>ModbusTcpClient</code> and connect to the target device using the <code>connect</code> method.<sup><a href="#ref-7">[7]</a></sup> You pass the target host Internet Protocol (IP) address and network port, and the client opens a TCP socket to the server. By default, <code>ModbusTcpClient</code> connects using socket framing on default port 502.<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <p>
-                            The client library offers dedicated methods for reading and writing data tables. The pymodbus client provides <code>write_register</code> to write one register, <code>write_registers</code> to write several, and <code>read_holding_registers</code> to read holding registers.<sup><a href="#ref-8">[8]</a></sup> The library builds the MBAP header and function code for each call.
+                            The library builds the MBAP header and function code for each call. It gives you dedicated methods for reading and writing holding registers:
                         </p>
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><span class="spec-label"><code>write_register</code>:</span> writes a single register.<sup><a href="#ref-8">[8]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label"><code>write_registers</code>:</span> writes several registers at once.<sup><a href="#ref-8">[8]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label"><code>read_holding_registers</code>:</span> reads one or more holding registers.<sup><a href="#ref-8">[8]</a></sup></li>
+                        </ul>
                         <p>
-                            Each communication call returns a response object that the client script checks. In pymodbus client responses, <code>isError</code> indicates device problems, <code>rr.registers</code> provides register data, and <code>rr.bits</code> provides coil data.<sup><a href="#ref-7">[7]</a></sup> Calling <code>rr.isError()</code> lets an application catch network errors or device rejections before it parses the response data.
+                            Each call returns a response object that your script should check. In <code>pymodbus</code> client responses, <code>isError</code> indicates device problems, <code>rr.registers</code> provides register data, and <code>rr.bits</code> provides coil data.<sup><a href="#ref-7">[7]</a></sup> Calling <code>rr.isError()</code> lets your program catch network errors or device rejections before it reads the response data.
                         </p>
-                        <p>
-                            The pymodbus client is not thread safe, so multi-threaded applications must ensure all calls are serialized.<sup><a href="#ref-7">[7]</a></sup> If background threads log robot data while an operator interface sends setpoints, access to the client instance must be serialized with thread locks or command queues.
-                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: using pymodbus from multiple threads</summary>
+                            <p>The <code>pymodbus</code> client is not thread safe, so multi-threaded applications must ensure all calls are serialized.<sup><a href="#ref-7">[7]</a></sup> If background threads log robot data while an operator interface sends setpoints, you must serialize access to the client instance with thread locks or command queues.</p>
+                        </details>
 
                         <h2 class="article-section-title">05. Lab: Talk to a Modbus server from Python</h2>
                         <p>
-                            In this lab, you will connect a Python client to a local Modbus TCP server. On a physical manufacturing line, an actual Universal Robots controller runs a Modbus TCP server on port 502, exposing general-purpose registers 128 to 255. Because no physical hardware is assumed for this course, you will run <code>fake_ur_server.py</code>, a stand-in server on port 5020 with holding registers 0 to 255, then run <code>client.py</code>.
+                            In this lab, you will connect a Python client to a local Modbus TCP server. On a factory line, an actual Universal Robots controller runs a Modbus TCP server on port 502 and exposes general-purpose registers 128 to 255. Because this course assumes no physical hardware, you will run <code>fake_ur_server.py</code> as a stand-in server on port 5020 with holding registers 0 to 255. Then you will connect to it with <code>client.py</code>.
                         </p>
                         <p>
-                            To begin, install the required library version in your Python environment:
+                            First, install the exact library version in your Python environment:
                         </p>
                         <pre class="article-code"><code>pip install pymodbus==3.16.1</code></pre>
                         <p>
-                            Create the stand-in server script named <code>fake_ur_server.py</code>. This script allocates 256 holding registers initialized to zero and binds a TCP server to localhost port 5020:
+                            Next, create the stand-in server script named <code>fake_ur_server.py</code>. It creates 256 holding registers initialized to zero and binds a TCP server to <code>localhost</code> port 5020:
                         </p>
                         <pre class="article-code"><code>"""A stand-in for a robot's Modbus TCP server: 256 holding registers, all zero."""
 from pymodbus.datastore import ModbusDeviceContext, ModbusSequentialDataBlock, ModbusServerContext
@@ -311,7 +348,7 @@ context = ModbusServerContext(devices=device, single=True)
 print("Modbus server listening on port 5020 (Ctrl+C to stop)")
 StartTcpServer(context=context, address=("127.0.0.1", 5020))</code></pre>
                         <p>
-                            Next, create the client script named <code>client.py</code>. This script connects to the stand-in server, writes values to general-purpose registers 128, 129, and 130, and reads them back:
+                            Now create the client script named <code>client.py</code>. It connects to the stand-in server, writes values to general-purpose registers 128, 129, and 130, and reads them back:
                         </p>
                         <pre class="article-code"><code>"""Write and read general-purpose registers on a Modbus TCP server."""
 from pymodbus.client import ModbusTcpClient
@@ -347,15 +384,18 @@ client.close()</code></pre>
                             </li>
                         </ol>
                         <p>
-                            The client wrote value 1 to register 128 with function code 0x06. It then wrote values 250 and 7 to registers 129 and 130 with function code 0x10. Finally, it verified the writes by reading all three registers back with function code 0x03.
+                            Here is what happened during that run. First, the client wrote value <code>1</code> to register 128 with function code <code>0x06</code>. Next, it wrote values <code>250</code> and <code>7</code> to registers 129 and 130 with function code <code>0x10</code>. Finally, it verified the writes by reading all three registers back with function code <code>0x03</code>.
                         </p>
 
-                        <h2 class="article-section-title">06. Modbus exceptions and offline simulation</h2>
+                        <h2 class="article-section-title">06. Handling Modbus errors and trying a robot simulator</h2>
                         <p>
-                            Applications on industrial networks must recognize and handle rejected requests. When a Modbus server cannot carry out a request, its exception response uses the request function code plus 0x80.<sup><a href="#ref-4">[4]</a></sup> For example, if a client submits a read holding registers request using function code 0x03, an exception response carries function code 0x83 (calculated as 0x03 + 0x80 = 131 in decimal notation).
+                            What happens if your Python script asks for a register address that does not exist? Programs on industrial networks must recognize and handle rejected requests instead of trusting missing data. Modbus tells your client when a request fails by sending back an exception response.
                         </p>
                         <p>
-                            Modbus exception code 02 is ILLEGAL DATA ADDRESS: the address in the request is not allowed for the server.<sup><a href="#ref-4">[4]</a></sup> In our stand-in server script, the holding register block is defined for addresses 0 to 255. Register 256 is outside this valid range.
+                            When a Modbus server cannot carry out a request, its exception response uses the request function code plus <code>0x80</code>.<sup><a href="#ref-4">[4]</a></sup> Suppose your client asks to read holding registers using function code <code>0x03</code>. An exception response carries function code <code>0x83</code> (calculated as <code>0x03 + 0x80 = 131</code> in decimal notation).
+                        </p>
+                        <p>
+                            Modbus exception code 02 is <code>ILLEGAL DATA ADDRESS</code>: the address in the request is not allowed for the server.<sup><a href="#ref-4">[4]</a></sup> In our stand-in server script, the holding register block covers addresses 0 to 255. Register 256 sits outside that valid range.
                         </p>
                         <p>
                             To see exception handling in practice, try to read or write register address 256. For example, this snippet tests an out-of-range read:
@@ -378,10 +418,10 @@ client.close()</code></pre>
 Function code: 131
 Exception code: 2</code></pre>
                         <p>
-                            Run against the stand-in server, the request is rejected with exception code 2 (ILLEGAL DATA ADDRESS). In pymodbus, this result appears as an <code>ExceptionResponse</code> with <code>function_code=131</code> (0x03 + 0x80) and <code>exception_code=2</code>. Similarly, attempting to write to register 256 triggers an <code>ExceptionResponse</code> with exception code 2, confirming that the server rejected the unmapped address.
+                            When you run this against the stand-in server, the server rejects the request with exception code <code>2</code> (<code>ILLEGAL DATA ADDRESS</code>). In <code>pymodbus</code>, you see an <code>ExceptionResponse</code> with <code>function_code=131</code> (<code>0x03 + 0x80</code>) and <code>exception_code=2</code>. Attempting to write to register 256 also triggers an <code>ExceptionResponse</code> with exception code <code>2</code>, confirming that the server rejected the unmapped address.
                         </p>
                         <p>
-                            To go further, you can test fieldbus communication against a virtual robot controller. Universal Robots provides its offline simulator as Docker images, and the simulator includes Modbus client functionality.<sup><a href="#ref-9">[9]</a></sup>
+                            To go further, you can test fieldbus communication against a virtual robot controller instead of a simple Python stand-in. Universal Robots provides its offline simulator as Docker images, and the simulator includes Modbus client functionality.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
@@ -456,10 +496,10 @@ Exception code: 2</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=ea42ffb1" defer></script>
+        <script src="assets/js/course-data.js?v=76d547ac" defer></script>
         <script src="assets/js/glossary-data.js?v=ec5f636d" defer></script>
         <script src="assets/js/learning.js?v=8363e7ea" defer></script>
-        <script src="assets/js/widgets.js?v=d6b52d71" defer></script>
+        <script src="assets/js/widgets.js?v=87ee242c" defer></script>
 
     </body>
 </html>
