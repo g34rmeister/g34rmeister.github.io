@@ -336,7 +336,7 @@ def oss_note(text, lesson, where):
     box = (f'{pad}<!-- oss-note -->\n{pad}<div class="article-callout oss-note">\n'
            f'{pad}    <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>\n'
            f'{pad}    <p>Projects used or discussed here: {links}. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows '
-           f'{"its" if len(used) == 1 else "each project&rsquo;s"} licence, where the code lives and how to make a first contribution.</p>\n'
+           f'{"its" if len(used) == 1 else "each project&rsquo;s"} license, where the code lives and how to make a first contribution.</p>\n'
            f'{pad}</div>\n{pad}<!-- /oss-note -->\n\n')
     matches = list(re.finditer(r'[ \t]*<h2 class="article-section-title">\d+\. References</h2>', text))
     if len(matches) != 1:
