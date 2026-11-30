@@ -60,6 +60,7 @@ window.RISE_GLOSSARY = {
 	"C++": "A fast, compiled programming language that is the other main ROS language and the basis of Arduino sketches, used when code must run quickly and close to the hardware.",
 	"cable carrier": "A cable guidance mechanism featuring a fixed bending radius stop to prevent cable stress.",
 	"cable retraction system": "A system that guides the cable carrier to prevent cable loops in the robot work area. For example, a pneumatic retraction system gives adjustable pull-back force using a pressure control valve.",
+	"callback": "A function you hand to something else to call later. In ROS 2, timers and subscriptions take callbacks, and a node can register callbacks that react to parameter changes.",
 	"camera matrix": "A 3x3 matrix holding a camera's focal lengths and optical center in pixels, used to map 3D points to image pixels.",
 	"Canny edge detector": "A multi-stage edge detection algorithm that uses Gaussian smoothing, intensity gradients, non-maximum suppression, and hysteresis thresholding to find thin, robust boundaries. Under hysteresis thresholding, a pixel below the lower threshold is rejected. A pixel between the two thresholds is kept only if it is connected to a pixel above the upper threshold.",
 	"carrier frequency": "The rate at which a PWM square wave completes full ON/OFF cycles, measured in Hertz (Hz). Typical values are 490 Hz or 980 Hz on an Uno by default, or ultrasonic (such as 20 kHz) with a reconfigured timer.",
