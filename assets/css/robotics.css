@@ -1466,14 +1466,14 @@ ol.article-spec-list { list-style: decimal; }
 .rise-widget-title i { color: var(--wp-link); }
 .widget-control {
 	display: grid;
-	grid-template-columns: minmax(120px, 200px) 1fr 64px;
+	grid-template-columns: minmax(120px, 200px) 1fr minmax(64px, max-content);
 	align-items: center;
 	gap: 10px;
 	margin: 6px 0;
 	font-size: 14px;
 }
 .widget-control input[type="range"] { width: 100%; accent-color: var(--wp-link); }
-.widget-control output { font-family: var(--wp-mono); text-align: right; }
+.widget-control output { font-family: var(--wp-mono); text-align: right; white-space: nowrap; } /* "0.50 m/s²" stays on one line */
 .widget-check { grid-template-columns: auto 1fr; }
 .widget-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .widget-plot,
@@ -1489,6 +1489,10 @@ ol.article-spec-list { list-style: decimal; }
 .plot-line-c { stroke: var(--wp-text-muted); stroke-dasharray: 5 4; }
 .plot-band { fill: var(--wp-link); opacity: 0.12; stroke: none; }
 .widget-plot-square { max-width: 420px; margin-left: auto; margin-right: auto; }
+@media (max-width: 460px) {
+	/* Phones: a 400-unit square plot (arm, MoveJ/MoveL, odometry) is drawn about 270 px wide, so 11-unit labels would be 7 px */
+	.widget-plot-square .plot-label { font-size: 14px; }
+}
 .widget-plot-square[aria-label^="Two-link"] { touch-action: none; cursor: crosshair; }
 .plot-trace { stroke-width: 2; stroke-dasharray: 4 3; }
 .arm-link { stroke-width: 6; stroke-linecap: round; }
@@ -2314,7 +2318,7 @@ svg g.w3d-chip[aria-pressed="true"] text {
 	transform: translate(-50%, 6px);
 }
 @media screen and (max-width: 736px) {
-	.widget-control { grid-template-columns: 1fr 56px; }
+	.widget-control { grid-template-columns: 1fr minmax(56px, max-content); }
 	.widget-control label { grid-column: 1 / -1; }
 	.widget-check { grid-template-columns: auto 1fr; }
 	.widget-check label { grid-column: auto; }
