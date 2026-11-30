@@ -281,3 +281,14 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
     - An agy ticket (`docs/handoff/step-83/popup-terms.md`) named 39 of them in 27 lessons with a few words each. Opus reviewed the word diff and fixed two awkward phrasings.
     - Opus did the two safety terms (2.1 "reduced teach speed"; 5.4's bold widened to cover the whole term) and 10.3 "waypoint following". 0 of 594 are left.
   - Checks: all four CI checks, citation/course-data/hygiene tests, Playwright, text spill at 320 px.
+- Step 84: the partly supported Nav2 sentences (2026-11-30, branch `iterate-81`; `docs/handoff/step-84/`; agy drafted, Sonnet verified, Opus fixed and imported):
+  - agy applied the report's fixes to about 55 sentences in 10.3, 10.4 and 10.5 (`nav2-partly.md` ticket, `nav2-partly-notes.md` log), using only the quotes in `step-83/nav2-cites.md`.
+  - A Sonnet pass re-fetched every cited source (`verify84.md`; all 50 cited URLs return 200). It found 5 sentences only partly supported and none unsupported. One error was new: agy had written `downsample_factor`, and the Smac parameter is `downsampling_factor`.
+  - Opus fixed all five:
+    - RPP "follows the drivable arc" (in the README that is a debug path) now says it computes the velocity toward the lookahead point;
+    - MPPI "softmax-weighted sum" now says "soft max function";
+    - the cost_scaling_factor sentence no longer reads the tuning guide backwards;
+    - the `ros2 action send_goal --feedback` line now cites the ROS 2 actions tutorial, and the robot_navigator.py reference agy had added is removed;
+    - the `downsampling_factor` name is restored.
+  - Opus also fixed three older sentences the pass flagged: "once called local planners in ROS 1" now cites navigation_servers.md; the Blackboard definition cites BehaviorTree.CPP's "Blackboard and ports"; the Wait item no longer says waiting is "safer".
+  - Claim records: 10.3 30, 10.4 12, 10.5 3. No reference in 10.3, 10.4 or 10.5 is left partial; 1,270 sources checked. Checks: all four CI checks, citation and hygiene tests, Playwright, glossary popups 594/594.
