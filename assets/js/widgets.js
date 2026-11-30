@@ -3385,6 +3385,7 @@
 
 		var W = 380, H = 230;
 		var svg = plotFrame(W, H, 'Device Level Ring supervisor behavior unblocking its alternate port upon link break');
+		svg.setAttribute('role', 'group'); // it holds focusable cable segments
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
 		var btnNone = button('Normal (no break)', function () {
@@ -3431,11 +3432,25 @@
 				});
 				if (isBroken) line.setAttribute('stroke-dasharray', '4 4');
 				line.style.cursor = 'pointer';
+				// Keyboard too: only Seg 1 and Seg 2 have buttons, so every segment is a focusable toggle
+				line.setAttribute('tabindex', '0');
+				line.setAttribute('role', 'button');
+				line.setAttribute('aria-pressed', String(isBroken));
+				line.setAttribute('aria-label', 'Cable ' + seg.label + (isBroken ? ': broken, press to repair' : ': press to break'));
+				line.setAttribute('data-seg', seg.id);
 
 				(function (sId) {
-					line.addEventListener('click', function () {
+					function toggle() {
 						brokenSeg = (brokenSeg === sId) ? -1 : sId;
 						draw();
+					}
+					line.addEventListener('click', toggle);
+					line.addEventListener('keydown', function (e) {
+						if (e.key !== 'Enter' && e.key !== ' ') return;
+						e.preventDefault();
+						toggle();
+						var again = svg.querySelector('[data-seg="' + sId + '"]'); // draw() replaced the line
+						if (again) again.focus();
 					});
 				})(seg.id);
 
