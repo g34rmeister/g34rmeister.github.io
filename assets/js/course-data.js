@@ -141,7 +141,7 @@ window.RISE_COURSE = {
 			id: 8,
 			title: "Industrial Networks",
 			url: "robotics-networks.html",
-			prerequisites: "Chapter 1, especially 1.7 The Industrial Robot Cell; 2.5 End-of-Arm Tooling and I/O; 4.4 Making a Robot Cell Safe. Python for the labs in 8.3 and 8.6.",
+			prerequisites: "Chapter 1, especially 1.7 The Industrial Robot Cell; 2.5 End-of-Arm Tooling and I/O; 5.4 Making a Robot Cell Safe. Python for the labs in 8.3 and 8.6.",
 			handsOn: "write and read Modbus TCP registers on a stand-in robot server with Python and pymodbus, and capture and decode that traffic in Wireshark; no hardware needed.",
 			summary: "Sinking and sourcing I/O and the move from wiring to fieldbuses and Ethernet, industrial Ethernet protocols (EtherNet/IP, PROFINET, EtherCAT, Modbus TCP), a robot-to-PLC Modbus lab, safety protocols and the black channel principle, IO-Link, OPC UA, MQTT and ros2_control, and network security, TSN and Wireshark diagnostics.",
 			lessons: [

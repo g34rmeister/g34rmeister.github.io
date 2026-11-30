@@ -113,9 +113,13 @@
 		return y + 12;
 	}
 
+	/* Desktop canvases 360-400 units wide get widget-plot-compact: CSS caps them at the 560-unit
+	   widgets' scale (650 px / 560), read from --plot-w, so their text matches. Narrow phone
+	   variants (260-300 units) stay uncapped, and the square plots replace the class. */
 	function plotFrame(w, hgt, label) {
-		var cls = 'widget-plot lesson-diagram' + (w === 380 ? ' widget-plot-compact' : '');
-		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': cls, role: 'img', 'aria-label': label });
+		var compact = w >= 360 && w <= 400;
+		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': 'widget-plot lesson-diagram' + (compact ? ' widget-plot-compact' : ''), role: 'img', 'aria-label': label });
+		if (compact) svg.style.setProperty('--plot-w', w);
 		return svg;
 	}
 
