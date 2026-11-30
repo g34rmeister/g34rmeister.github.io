@@ -866,7 +866,8 @@
 		if (document.querySelector('.lesson-bottom-bar')) return;
 		var card = nextCard();
 		var bar = el('nav', { 'class': 'lesson-bottom-bar', 'aria-label': 'Lesson shortcuts' }, [
-			el('a', { href: chapter.url, 'class': 'lesson-bottom-link', 'aria-label': 'Chapter ' + chapter.id + ' overview', html: '<span aria-hidden="true">&larr;</span> Ch. ' + chapter.id })
+			// Name starts with the visible "Ch. N" (WCAG 2.5.3, label in name); "overview" is for screen readers only
+			el('a', { href: chapter.url, 'class': 'lesson-bottom-link', html: '<span aria-hidden="true">&larr;</span> Ch. ' + chapter.id + '<span class="sr-only"> overview</span>' })
 		]);
 		// The contents list is built by robotics.js after this runs, so link to it and fall back to the top of the page.
 		var toc = el('a', { href: '#contents', 'class': 'lesson-bottom-link', text: 'Contents' });
