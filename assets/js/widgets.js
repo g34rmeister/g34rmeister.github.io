@@ -114,7 +114,8 @@
 	}
 
 	function plotFrame(w, hgt, label) {
-		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': 'widget-plot lesson-diagram', role: 'img', 'aria-label': label });
+		var cls = 'widget-plot lesson-diagram' + (w === 380 ? ' widget-plot-compact' : '');
+		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': cls, role: 'img', 'aria-label': label });
 		return svg;
 	}
 
@@ -829,7 +830,6 @@
 	function initRosgraph(root) {
 		var W = 380, H = 320;
 		var svg = plotFrame(W, H, 'ROS node and topic graph for Turtlesim');
-		svg.setAttribute('class', 'widget-plot lesson-diagram');
 
 		var defs = s('defs', {});
 		var mk1 = s('marker', { id: 'arrow-ros', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
@@ -1222,7 +1222,6 @@
 	function initPrflow(root) {
 		var W = 380, H = 400;
 		var svg = plotFrame(W, H, 'Fork and pull request workflow step-through diagram');
-		svg.setAttribute('class', 'widget-plot lesson-diagram');
 
 		var defs = s('defs', {});
 		var mk1 = s('marker', { id: 'arrow-pr', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
@@ -1712,7 +1711,6 @@
 	function initZones(root) {
 		var W = 380, H = 455;
 		var svg = plotFrame(W, H, 'Interactive network segmentation diagram showing zones, conduits and DMZ');
-		svg.setAttribute('class', 'widget-plot lesson-diagram');
 
 		var defs = s('defs', {});
 		var mk1 = s('marker', { id: 'arrow-zone', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
@@ -2039,7 +2037,6 @@
 
 		var W = 380, H = 120;
 		var svg = plotFrame(W, H, 'ROS 2 QoS compatibility diagram between publisher and subscription');
-		svg.setAttribute('class', 'widget-plot lesson-diagram');
 
 		var defs = s('defs', {});
 		var mk = s('marker', { id: 'arrow-qos', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
