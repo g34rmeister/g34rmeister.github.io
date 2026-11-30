@@ -64,7 +64,9 @@
                 "Willow Garage",
                 "publish-subscribe",
                 "Open Source Robotics Alliance",
-                "callback"
+                "callback",
+                "multicast",
+                "environment variable"
             ],
             "isPartOf": {
                 "@type": "Course",
@@ -387,13 +389,13 @@ float32 distance_remaining</code></pre>
                                 When you start a ROS 2 robot, its nodes find each other automatically on the network. That saves you from typing addresses by hand. On a shared network, however, automatic search can cause chaos. Picture ten students turning on ten TurtleBots on the same school Wi-Fi. With default settings, your drive commands could move everyone else&rsquo;s robot too.
                             </p>
                             <p>
-                                ROS 2&rsquo;s default middleware is Data Distribution Service (DDS), and nodes find each other through it automatically. A new node advertises itself to other nodes in the same ROS domain, and they reply with information about themselves.<sup><a href="#ref-25">[25]</a></sup><sup><a href="#ref-26">[26]</a></sup> DDS discovery uses multicast, so the network interface must have multicast enabled.<sup><a href="#ref-27">[27]</a></sup>
+                                ROS 2&rsquo;s default middleware is Data Distribution Service (DDS), and nodes find each other through it automatically. A new node advertises itself to other nodes in the same ROS domain, and they reply with information about themselves.<sup><a href="#ref-25">[25]</a></sup><sup><a href="#ref-26">[26]</a></sup> DDS discovery uses multicast, so the network interface must have multicast enabled.<sup><a href="#ref-27">[27]</a></sup> Multicast means sending one message to a whole group of computers at once.<sup><a href="#ref-28">[28]</a></sup>
                             </p>
                             <p>
                                 That automatic discovery creates a real problem in classrooms, university labs, and multi-robot factories. If ten students run ten TurtleBots on the same Wi-Fi with default settings, every computer can discover every robot. A student teleoperating their robot on <code>/cmd_vel</code> may drive other robots in the room. The ROS documentation warns that running several ROS 2 systems on one network can cause this kind of interference.<sup><a href="#ref-27">[27]</a></sup>
                             </p>
                             <p>
-                                To isolate robots on a shared network, ROS 2 provides the <strong>ROS_DOMAIN_ID</strong> environment variable. Nodes on the same domain can discover and message each other. Nodes on different domains cannot.<sup><a href="#ref-26">[26]</a></sup> Behind the scenes, DDS uses the domain ID to calculate its User Datagram Protocol (UDP) ports.<sup><a href="#ref-26">[26]</a></sup> You can test how those ports are calculated in the tool and formulas below.
+                                To isolate robots on a shared network, ROS 2 provides the <strong>ROS_DOMAIN_ID</strong> environment variable.<sup><a href="#ref-26">[26]</a></sup> An environment variable is a named setting, written <code>name=value</code>, that every program receives when it starts.<sup><a href="#ref-29">[29]</a></sup> Nodes on the same domain can discover and message each other. Nodes on different domains cannot.<sup><a href="#ref-26">[26]</a></sup> Behind the scenes, DDS uses the domain ID to calculate its User Datagram Protocol (UDP) ports.<sup><a href="#ref-26">[26]</a></sup> You can test how those ports are calculated in the tool and formulas below.
                             </p>
 
                             <div data-widget="ros-domain-id">
@@ -415,7 +417,7 @@ float32 distance_remaining</code></pre>
                             <details class="deeper">
                                 <summary>For the curious: domain ID limits and the DDS wire protocol</summary>
                                 <p>The ROS documentation recommends choosing a domain ID between 0 and 101 inclusive. The highest ID that can be assigned at all is 232, and IDs above 101 can collide with the Linux ephemeral port range.<sup><a href="#ref-26">[26]</a></sup></p>
-                                <p>The port formulas follow the port mapping of the DDS wire protocol, Real-Time Publish-Subscribe (RTPS). That protocol uses a port base of 7400, a domain gain of 250, and a participant gain of 2.<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-28">[28]</a></sup></p>
+                                <p>The port formulas follow the port mapping of the DDS wire protocol, Real-Time Publish-Subscribe (RTPS). That protocol uses a port base of 7400, a domain gain of 250, and a participant gain of 2.<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-30">[30]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title">10. ROS by the numbers</h2>
@@ -437,16 +439,16 @@ float32 distance_remaining</code></pre>
                                 When an open-source tool powers thousands of companies, no single business should control it alone. ROS 2 uses a shared governance model so hardware makers, software teams, and researchers all have a voice. That keeps the project neutral and sustainable over time.
                             </p>
                             <p>
-                                To keep ROS neutral and sustainable, its governance changed in 2024. The Open Source Robotics Foundation announced the <strong>Open Source Robotics Alliance (OSRA)</strong>, and since 2024 the ROS 2 project has been governed through it.<sup><a href="#ref-29">[29]</a></sup><sup><a href="#ref-30">[30]</a></sup>
+                                To keep ROS neutral and sustainable, its governance changed in 2024. The Open Source Robotics Foundation announced the <strong>Open Source Robotics Alliance (OSRA)</strong>, and since 2024 the ROS 2 project has been governed through it.<sup><a href="#ref-31">[31]</a></sup><sup><a href="#ref-32">[32]</a></sup>
                             </p>
                             <p>
-                                The OSRA is a membership organization that looks after ROS, Gazebo, Open-RMF, and their supporting infrastructure.<sup><a href="#ref-29">[29]</a></sup> A higher committee oversees all OSRA projects, while a ROS Project Management Committee runs the day-to-day work on ROS 2, including reviewing code and making technical decisions.<sup><a href="#ref-30">[30]</a></sup>
+                                The OSRA is a membership organization that looks after ROS, Gazebo, Open-RMF, and their supporting infrastructure.<sup><a href="#ref-31">[31]</a></sup> A higher committee oversees all OSRA projects, while a ROS Project Management Committee runs the day-to-day work on ROS 2, including reviewing code and making technical decisions.<sup><a href="#ref-32">[32]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: OSRA founding date, inaugural members, and committees</summary>
-                                <p>The Open Source Robotics Foundation announced the Open Source Robotics Alliance (OSRA) on 18 March 2024. The OSRF Board assigned it ROS, Gazebo, Open-RMF, and their supporting infrastructure.<sup><a href="#ref-29">[29]</a></sup></p>
-                                <p>Its inaugural members included Intrinsic, NVIDIA, and Qualcomm Technologies (Platinum), Apex.AI and Zettascale (Gold), and Clearpath Robotics, Ekumen, eProsima, and PickNik (Silver).<sup><a href="#ref-29">[29]</a></sup></p>
-                                <p>A Technical Governance Committee oversees all OSRA projects. The ROS Project Management Committee runs the day-to-day work on ROS 2, including reviewing and merging code and making technical decisions.<sup><a href="#ref-30">[30]</a></sup></p>
+                                <p>The Open Source Robotics Foundation announced the Open Source Robotics Alliance (OSRA) on 18 March 2024. The OSRF Board assigned it ROS, Gazebo, Open-RMF, and their supporting infrastructure.<sup><a href="#ref-31">[31]</a></sup></p>
+                                <p>Its inaugural members included Intrinsic, NVIDIA, and Qualcomm Technologies (Platinum), Apex.AI and Zettascale (Gold), and Clearpath Robotics, Ekumen, eProsima, and PickNik (Silver).<sup><a href="#ref-31">[31]</a></sup></p>
+                                <p>A Technical Governance Committee oversees all OSRA projects. The ROS Project Management Committee runs the day-to-day work on ROS 2, including reviewing and merging code and making technical decisions.<sup><a href="#ref-32">[32]</a></sup></p>
                             </details>
 
                             <div class="article-callout try-it">
@@ -466,7 +468,7 @@ float32 distance_remaining</code></pre>
                             <!-- /oss-note -->
 
                             <h2 class="article-section-title">12. References</h2>
-                            <p class="references-note">Source check (November 2026): 30 of 30 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                            <p class="references-note">Source check (November 2026): 32 of 32 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-1.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">Open Robotics, &ldquo;About ROS,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/About-ROS.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/About-ROS.html</a>.</li>
                                 <li id="ref-2">K. Scott, &ldquo;2025 ROS Metrics Report,&rdquo; Open Robotics Discourse, 19 February 2026. <a href="https://discourse.openrobotics.org/t/2025-ros-metrics-report/52575" target="_blank" rel="noopener noreferrer">discourse.openrobotics.org/t/2025-ros-metrics-report/52575</a>.</li>
@@ -495,9 +497,11 @@ float32 distance_remaining</code></pre>
                                 <li id="ref-25">Open Robotics, &ldquo;Discovery,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/nodes/About-Discovery.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/nodes/About-Discovery.html</a>.</li>
                                 <li id="ref-26">Open Robotics, &ldquo;The ROS_DOMAIN_ID,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/nodes/About-Domain-ID.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/nodes/About-Domain-ID.html</a>.</li>
                                 <li id="ref-27">Open Robotics, &ldquo;Installation troubleshooting,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/Get-Started/Installation/Installation-Troubleshooting.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/Get-Started/Installation/Installation-Troubleshooting.html</a>.</li>
-                                <li id="ref-28">Object Management Group, <em>DDS Interoperability Wire Protocol (DDSI-RTPS)</em>, Version 2.5, OMG document formal/22-04-01, April 2022. <a href="https://www.omg.org/spec/DDSI-RTPS/2.5/PDF" target="_blank" rel="noopener noreferrer">omg.org/spec/DDSI-RTPS/2.5/PDF</a>.</li>
-                                <li id="ref-29">Open Robotics, &ldquo;Announcing the Open Source Robotics Alliance,&rdquo; Open Robotics blog, 18 March 2024. <a href="https://openrobotics.org/blog/2024/3/18/announcing-the-open-source-robotics-alliance-osra" target="_blank" rel="noopener noreferrer">openrobotics.org/blog/2024/3/18/announcing-the-open-source-robotics-alliance-osra</a>.</li>
-                                <li id="ref-30">Open Robotics, &ldquo;Project governance,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/The-ROS2-Project/Governance.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/The-ROS2-Project/Governance.html</a>.</li>
+                                <li id="ref-28">S. Deering, &ldquo;Host Extensions for IP Multicasting,&rdquo; RFC 1112, Internet Engineering Task Force, August 1989. <a href="https://www.rfc-editor.org/rfc/rfc1112" target="_blank" rel="noopener noreferrer">rfc-editor.org/rfc/rfc1112</a>.</li>
+                                <li id="ref-29">The Open Group, &ldquo;Environment Variables,&rdquo; <em>The Open Group Base Specifications Issue 8</em> (IEEE Std 1003.1-2024, POSIX), chapter 8. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html" target="_blank" rel="noopener noreferrer">pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html</a>.</li>
+                                <li id="ref-30">Object Management Group, <em>DDS Interoperability Wire Protocol (DDSI-RTPS)</em>, Version 2.5, OMG document formal/22-04-01, April 2022. <a href="https://www.omg.org/spec/DDSI-RTPS/2.5/PDF" target="_blank" rel="noopener noreferrer">omg.org/spec/DDSI-RTPS/2.5/PDF</a>.</li>
+                                <li id="ref-31">Open Robotics, &ldquo;Announcing the Open Source Robotics Alliance,&rdquo; Open Robotics blog, 18 March 2024. <a href="https://openrobotics.org/blog/2024/3/18/announcing-the-open-source-robotics-alliance-osra" target="_blank" rel="noopener noreferrer">openrobotics.org/blog/2024/3/18/announcing-the-open-source-robotics-alliance-osra</a>.</li>
+                                <li id="ref-32">Open Robotics, &ldquo;Project governance,&rdquo; <em>ROS 2 Documentation: Lyrical Luth</em>, 2026. Available: <a href="https://docs.ros.org/en/lyrical/The-ROS2-Project/Governance.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/The-ROS2-Project/Governance.html</a>.</li>
                             </ol>
 
                             <!-- Footer Navigation -->
@@ -534,8 +538,8 @@ float32 distance_remaining</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=e706f076" defer></script>
-            <script src="assets/js/glossary-data.js?v=f451a918" defer></script>
+            <script src="assets/js/course-data.js?v=ae42c6be" defer></script>
+            <script src="assets/js/glossary-data.js?v=665f5d20" defer></script>
             <script src="assets/js/learning.js?v=8363e7ea" defer></script>
             <script src="assets/js/widgets.js?v=c3a13432" defer></script>
 
