@@ -183,6 +183,91 @@
 		return node;
 	}
 
+	/* ---------- Static lesson diagrams: desktop scale and a phone "Enlarge" view ----------
+	   Each static <figure class="lesson-diagram"> SVG gets --plot-w (its viewBox width), so the CSS
+	   can show it at the widgets' desktop scale (650 px per 560 units) instead of one fixed width.
+	   Where the column shrinks it so far that its labels would be under about 8.5 px (phones), an
+	   "Enlarge diagram" button opens a copy in a full-screen dialog at a readable scale, scrollable
+	   both ways. Widgets have their own phone layouts and are left alone. */
+
+	var DIAGRAM_MIN_SCALE = 0.7, DIAGRAM_ZOOM_SCALE = 0.92; // 12-unit labels: 8.4 px, 11 px
+	var diagramDialog = null;
+
+	function initDiagrams(body) {
+		Array.prototype.forEach.call(body.querySelectorAll('figure.lesson-diagram'), function (fig) {
+			var svg = fig.querySelector('svg');
+			var vb = svg && svg.viewBox && svg.viewBox.baseVal;
+			if (!vb || !vb.width || fig.closest('[data-widget]') || svg.closest('[data-widget]') || svg.classList.contains('widget-plot')) return;
+			svg.style.setProperty('--plot-w', vb.width);
+			var btn = el('button', { type: 'button', 'class': 'btn-copy-bibtex diagram-enlarge', 'aria-haspopup': 'dialog',
+				html: '<i class="fas fa-expand" aria-hidden="true"></i> Enlarge diagram' });
+			btn.hidden = true;
+			svg.insertAdjacentElement('afterend', btn);
+			btn.addEventListener('click', function () { openDiagram(svg, fig, btn); });
+			function fit() {
+				var w = svg.getBoundingClientRect().width;
+				btn.hidden = !w || w / vb.width >= DIAGRAM_MIN_SCALE;
+			}
+			if (window.ResizeObserver) new ResizeObserver(fit).observe(svg);
+			else window.addEventListener('resize', fit);
+			fit();
+		});
+	}
+
+	function openDiagram(svg, fig, btn) {
+		if (!window.HTMLDialogElement) return;
+		if (!diagramDialog) {
+			diagramDialog = el('dialog', { 'class': 'diagram-dialog', 'aria-labelledby': 'diagram-dialog-title' }, [
+				el('div', { 'class': 'diagram-dialog-bar' }, [
+					el('div', {}, [
+						el('p', { id: 'diagram-dialog-title', 'class': 'diagram-dialog-title', text: 'Diagram' }),
+						el('p', { 'class': 'diagram-dialog-hint', text: 'Scroll sideways to see all of it, or turn your phone.' })
+					]),
+					el('button', { type: 'button', 'class': 'btn-copy-bibtex diagram-dialog-close', text: 'Close' })
+				]),
+				el('figure', { 'class': 'lesson-diagram diagram-dialog-body', tabindex: '0' }),
+				el('p', { 'class': 'diagram-dialog-caption' })
+			]);
+			diagramDialog.querySelector('.diagram-dialog-close').addEventListener('click', function () { diagramDialog.close(); });
+			diagramDialog.addEventListener('close', function () {
+				diagramDialog.querySelector('.diagram-dialog-body').textContent = '';
+				document.documentElement.classList.remove('diagram-open');
+				if (diagramDialog.opener) diagramDialog.opener.focus();
+			});
+			// Inside the article, so the diagram's own CSS still applies; showModal() puts it in the top layer.
+			document.querySelector('.robotics-article-body').appendChild(diagramDialog);
+		}
+		var holder = diagramDialog.querySelector('.diagram-dialog-body');
+		var clone = svg.cloneNode(true), ids = {};
+		// The copy must not repeat the page's ids: rename them and the references to them inside the copy.
+		Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function (n) { ids[n.id] = n.id + '-zoom'; n.id = ids[n.id]; });
+		Array.prototype.forEach.call(clone.querySelectorAll('*'), function (n) {
+			Array.prototype.forEach.call(n.attributes, function (a) {
+				if (a.value.indexOf('#') < 0 && !/^aria-(labelledby|describedby)$/.test(a.name)) return;
+				var v = a.value.replace(/#([\w.:-]+)/g, function (m, k) { return ids[k] ? '#' + ids[k] : m; });
+				if (/^aria-/.test(a.name)) v = v.replace(/[^\s]+/g, function (k) { return ids[k] || k; });
+				if (v !== a.value) n.setAttribute(a.name, v);
+			});
+		});
+		var vb = svg.viewBox.baseVal;
+		clone.style.width = Math.round(vb.width * DIAGRAM_ZOOM_SCALE) + 'px';
+		clone.style.minWidth = '100%';
+		holder.textContent = '';
+		holder.appendChild(clone);
+		var cap = fig.querySelector('figcaption');
+		diagramDialog.querySelector('.diagram-dialog-caption').textContent = cap ? cap.textContent.trim() : '';
+		diagramDialog.querySelector('.diagram-dialog-caption').hidden = !cap;
+		holder.setAttribute('aria-label', (svg.getAttribute('aria-label') || 'Diagram') + ' (scroll to see all of it)');
+		diagramDialog.opener = btn;
+		document.documentElement.classList.add('diagram-open');
+		diagramDialog.showModal();
+		holder.scrollLeft = 0; holder.scrollTop = 0;
+		var hint = diagramDialog.querySelector('.diagram-dialog-hint');
+		function hintFit() { hint.hidden = holder.scrollWidth <= holder.clientWidth + 2; }
+		hintFit();
+		if (!diagramDialog.hintObserved && window.ResizeObserver) { new ResizeObserver(function () { if (diagramDialog.open) hintFit(); }).observe(holder); diagramDialog.hintObserved = true; }
+	}
+
 	/* ---------- Lesson pages ---------- */
 
 	function initLesson(id, done) {
@@ -194,6 +279,7 @@
 		document.body.setAttribute('data-lesson-id', id);
 		addReadingTime(body, lesson.minutes);
 		addCitationBacklinks(body);
+		initDiagrams(body);
 
 		if (lesson.objectives && lesson.objectives.length) {
 			var box = el('div', { 'class': 'article-callout learning-objectives', role: 'note' }, [
