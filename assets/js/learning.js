@@ -448,14 +448,16 @@
 	function escapeRegExp(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 	// Plain text nodes in normal paragraphs and list items, before the References heading.
-	function glossaryTextNodes(body, stop) {
+	// Prose text nodes; with inCode, only inline <code> inside a paragraph or list item (never <pre>).
+	function glossaryTextNodes(body, stop, inCode) {
 		var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null, false);
-		var out = [], n;
+		var out = [], n, skip = inCode ? GLOSSARY_SKIP.replace('code,', '') : GLOSSARY_SKIP;
 		while ((n = walker.nextNode())) {
 			var parent = n.parentNode;
 			if (!n.nodeValue.trim() || !parent.closest) continue;
 			if (stop && (stop.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
-			if (parent.closest(GLOSSARY_SKIP) || !parent.closest('p,li')) continue;
+			if (parent.closest(skip) || !parent.closest('p,li')) continue;
+			if (inCode && !parent.closest('code')) continue;
 			out.push(n);
 		}
 		return out;
@@ -524,13 +526,29 @@
 		var terms = (lesson.keyTerms || []).filter(function (t) { return glossary[t]; })
 			.sort(function (a, b) { return b.length - a.length; }); // longest first, so "force sensor" beats "sensor"
 		terms.forEach(function (term) {
-			var pattern = escapeRegExp(term).replace(/['\u2019]/g, "['\\u2019]");
-			var re = new RegExp('(^|[^A-Za-z0-9])(' + pattern + '(?:e?s)?)(?![A-Za-z0-9])', 'i');  // whole word, plural allowed
-			var nodes = glossaryTextNodes(body, refsHeading);
-			for (var i = 0; i < nodes.length; i++) {
-				var m = re.exec(nodes[i].nodeValue);
-				if (!m) continue;
-				var node = nodes[i], start = m.index + m[1].length;
+			// The whole term first, then the part before a bracket ("blending (zone)" -> "blending") and each
+			// side of a slash ("elbow-up / elbow-down"); prose before inline code, so API names that appear
+			// only as code (pose_trans, rclpy) still get their popup without moving any existing one.
+			var variants = [term];
+			if (term.indexOf(' (') > 0) variants.push(term.slice(0, term.indexOf(' (')));
+			if (term.indexOf(' / ') > 0) variants = variants.concat(term.split(' / '));
+			var res = variants.filter(function (v) { return v.length >= 3; }).map(function (v) {
+				var pattern = escapeRegExp(v).replace(/['\u2019]/g, "['\\u2019]").replace(/[ -]/g, '[\\s\\u2010\\u2011-]'); // end effector = end-effector
+				return new RegExp('(^|[^A-Za-z0-9])(' + pattern + '(?:e?s)?)(?![A-Za-z0-9])', 'i');  // whole word, plural allowed
+			});
+			var hit = null;
+			[false, true].some(function (inCode) {
+				var nodes = glossaryTextNodes(body, refsHeading, inCode);
+				return res.some(function (re) {
+					for (var i = 0; i < nodes.length; i++) {
+						var mm = re.exec(nodes[i].nodeValue);
+						if (mm) { hit = { node: nodes[i], m: mm }; return true; }
+					}
+					return false;
+				});
+			});
+			if (hit) {
+				var m = hit.m, node = hit.node, start = m.index + m[1].length;
 				var tail = node.splitText(start);
 				tail.splitText(m[2].length);
 				var span = el('span', {
@@ -546,7 +564,6 @@
 				span.addEventListener('keydown', function (e) {
 					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); }
 				});
-				break;
 			}
 		});
 	}
