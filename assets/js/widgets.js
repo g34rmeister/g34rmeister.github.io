@@ -259,7 +259,7 @@
 
 	function initPid(root) {
 		var kp = slider('Kp', 'pid-kp', 0, 10, 0.1, 3, '');
-		var ki = slider('Ki', 'pid-ki', 0, 12, 0.1, 0, '');
+		var ki = slider('Ki', 'pid-ki', 0, 15, 0.1, 0, ''); // Ziegler-Nichols PID for this loop needs about 13.5 (Ku ≈ 6.3, Pu ≈ 0.56 s)
 		var kd = slider('Kd', 'pid-kd', 0, 1, 0.01, 0, '');
 		var ld = slider('Load disturbance', 'pid-load', 0, 4, 0.2, 0.6, ' V');
 		var aw = h('input', { type: 'checkbox', id: 'pid-aw' });
@@ -2759,7 +2759,7 @@
 		});
 
 		root.replaceChildren(frame('Offs (work object) versus RelTool (tool frame)', [
-			h('p', { 'class': 'widget-note', text: 'Offs shifts along the work object axes. RelTool shifts along the tool axes. With tool pointing down, tool Z points into the table, so the approach is RelTool(pPick, 0, 0, -100). (Diagram assumes tool X aligns with wobj X at 0° tilt.)' }),
+			h('p', { 'class': 'widget-note', text: 'Offs shifts along the work object axes. RelTool shifts along the tool axes. With tool pointing down, tool Z points into the table, so the approach is RelTool(pPick, 0, 0, -100). The drawing keeps tool X along +X of the work object; with this lesson\u2019s orientation [0, 0, 1, 0] (180° about Y), tool X points along \u2212X, so a RelTool X offset moves the other way.' }),
 			sTilt.row,
 			sX.row,
 			sZ.row,
