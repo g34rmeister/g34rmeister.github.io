@@ -59,6 +59,60 @@
 		return (root.getBoundingClientRect().width || window.innerWidth) < 460;
 	}
 
+	/* Width of a string in an SVG <text>'s own font, in viewBox units (canvas measureText, so it works before layout).
+	   Falls back to the site's sans font at 12 px when the text is not in the document yet. */
+	var measureCtx = null;
+	function svgTextWidth(t, str) {
+		var cs = t.isConnected ? getComputedStyle(t) : null;
+		measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+		measureCtx.font = ((cs && cs.fontWeight) || '400') + ' ' + ((cs && cs.fontSize) || '12px') + ' ' +
+			((cs && cs.fontFamily) || "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif");
+		return measureCtx.measureText(str == null ? t.textContent : str).width;
+	}
+
+	/* Breaks an SVG <text> (already appended) into <tspan> lines no wider than maxW, lineH apart.
+	   Returns the number of lines, so the caller can move what comes below. */
+	function wrapSvgText(t, maxW, lineH) {
+		var words = t.textContent.split(/ +/), lines = [], cur = ''; // ordinary spaces only: a no-break space keeps words together
+		words.forEach(function (w) {
+			var next = cur ? cur + ' ' + w : w;
+			if (cur && svgTextWidth(t, next) > maxW) { lines.push(cur); cur = w; } else cur = next;
+		});
+		if (cur) lines.push(cur);
+		if (lines.length < 2) return 1;
+		var x = t.getAttribute('x');
+		t.textContent = '';
+		lines.forEach(function (ln, i) {
+			var sp = s('tspan', { x: x, dy: i ? lineH : 0 });
+			sp.textContent = ln + (i < lines.length - 1 ? ' ' : ''); // keeps the words apart in textContent (accessible names)
+			t.appendChild(sp);
+		});
+		return lines.length;
+	}
+
+	/* A box whose lines ([class, text, optional style]) flow down and wrap inside it; the box grows to fit.
+	   Returns the y just below the box. opts: boxClass, center, pad. */
+	function flowCard(svg, x, top, w, lines, opts) {
+		opts = opts || {};
+		var pad = opts.pad || 10, center = !!opts.center, y = top + 6;
+		var rect = s('rect', { 'class': opts.boxClass || 'd-box', x: x, y: top, width: w, height: 10, rx: 4 });
+		svg.appendChild(rect);
+		lines.forEach(function (ln) {
+			if (!ln) return;
+			var lh = ln[0] === 'd-muted' ? 15 : 18;
+			y += lh + 3; // baseline of this item's first line
+			var attrs = { 'class': ln[0], x: center ? x + w / 2 : x + pad, y: y };
+			if (center) attrs['text-anchor'] = 'middle';
+			if (ln[2]) attrs.style = ln[2];
+			var t = s('text', attrs);
+			t.textContent = ln[1];
+			svg.appendChild(t);
+			y += (wrapSvgText(t, w - 2 * pad, lh) - 1) * lh;
+		});
+		rect.setAttribute('height', y + 12 - top);
+		return y + 12;
+	}
+
 	function plotFrame(w, hgt, label) {
 		var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, 'class': 'widget-plot lesson-diagram', role: 'img', 'aria-label': label });
 		return svg;
@@ -614,8 +668,50 @@
 		['estop', 'Press the E-stop']
 	];
 
+	/* Phones: the lesson's 680-unit state diagram shrinks its labels to about 5 px, so draw the same
+	   states and arrows stacked in one column (same data-state groups, same labels). */
+	function fsmNarrowSvg(label) {
+		var svg = s('svg', { viewBox: '0 0 320 446', role: 'img', 'aria-label': label });
+		var defs = s('defs'), mk = s('marker', { id: 'arrow-fsm-narrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+		mk.appendChild(s('path', { d: 'M0,0 L10,5 L0,10 z', 'class': 'd-fill' }));
+		defs.appendChild(mk); svg.appendChild(defs);
+		function text(cls, x, y, str, extra) {
+			var t = s('text', Object.assign({ 'class': cls, x: x, y: y, 'text-anchor': 'middle' }, extra || {}));
+			t.textContent = str; svg.appendChild(t); return t;
+		}
+		var HALO = 'paint-order: stroke; stroke: var(--wp-bg); stroke-width: 5px; stroke-linejoin: round;';
+		[['FOLLOW_LINE', 14, 'd-box'], ['AVOID_OBSTACLE', 114, 'd-box'], ['SEARCH', 214, 'd-box'], ['STOP', 314, 'd-box-gold']].forEach(function (b) {
+			var g = s('g', { 'data-state': b[0] });
+			g.appendChild(s('rect', { 'class': b[2], x: 85, y: b[1], width: 150, height: 40, rx: 6 }));
+			svg.appendChild(g);
+			var t = s('text', { 'class': 'd-title', x: 160, y: b[1] + 25, 'text-anchor': 'middle', style: 'font-size: 14px;' });
+			t.textContent = b[0]; g.appendChild(t);
+		});
+		function line(d, dashed) {
+			var p = s('path', { 'class': 'd-line', d: d, 'marker-end': 'url(#arrow-fsm-narrow)' });
+			if (dashed) p.setAttribute('stroke-dasharray', '5 4');
+			svg.appendChild(p);
+		}
+		line('M160,54 L160,112'); text('d-muted', 160, 88, 'obstacle < 20 cm', { style: HALO });
+		line('M160,154 L160,212'); text('d-muted', 160, 188, '≥ 600 ms and clear', { style: HALO });
+		line('M160,254 L160,312'); text('d-muted', 160, 288, '> 5 s', { style: HALO });
+		line('M85,34 C30,34 30,234 83,234'); text('d-muted', 44, 138, 'line lost', { style: HALO });
+		line('M235,234 C290,234 290,34 237,34'); text('d-muted', 276, 138, 'line found', { style: HALO });
+		line('M160,380 L160,356', true); text('d-muted', 160, 394, 'E-stop (any state)');
+		text('d-muted', 160, 420, 'Gold: the fail-safe state.');
+		text('d-muted', 160, 436, 'Leaving STOP needs a manual reset.');
+		return svg;
+	}
+
 	function initFsm(root) {
 		var fig = root.querySelector('figure');
+		var wideSvg = fig.querySelector('svg'), narrowSvg = fsmNarrowSvg(wideSvg.getAttribute('aria-label'));
+		wideSvg.after(narrowSvg);
+		function fit() {
+			var narrow = isNarrowWidget(root);
+			wideSvg.style.display = narrow ? 'none' : '';
+			narrowSvg.style.display = narrow ? '' : 'none';
+		}
 		var state = 'FOLLOW_LINE';
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var log = h('ol', { 'class': 'fsm-log', 'aria-label': 'Transition log' });
@@ -643,7 +739,9 @@
 			h('p', { 'class': 'widget-note', text: 'Send events to the robot and watch the highlighted state. Events with no row in the transition table are ignored, which is what a well-designed table guarantees.' }),
 			fig, buttons, readout, log
 		]));
+		fit();
 		show('Waiting for an event.');
+		if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
 	}
 
 	/* ---------- Kalman filter: the 1D hallway robot from lesson 6.8 ---------- */
@@ -662,7 +760,7 @@
 			var t = s('text', { 'class': 'plot-label', x: left - 6, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = v + ' m'; svg.appendChild(t);
 		});
 		[0, 5, 10, 15, 20].forEach(function (k) {
-			var t = s('text', { 'class': 'plot-label', x: X(k), y: bottom + 16, 'text-anchor': 'middle' }); t.textContent = 'step ' + k; svg.appendChild(t);
+			var t = s('text', { 'class': 'plot-label', x: X(k), y: bottom + 16, 'text-anchor': k === 0 ? 'start' : (k === STEPS ? 'end' : 'middle') }); t.textContent = 'step ' + k; svg.appendChild(t); // end ticks stay inside the plot
 		});
 		var band = s('polygon', { 'class': 'plot-band' });
 		var odo = s('polyline', { 'class': 'plot-line plot-line-c', fill: 'none' });
@@ -720,7 +818,7 @@
 		root.replaceChildren(frame('1D Kalman filter', [
 			h('p', { 'class': 'widget-note', text: 'The hallway robot from section 04: it starts at x = 2.00 m with P = 0.04 m², drives 0.50 m per step and reads a wall sensor. The simulated world uses Q = 0.01 and R = 0.05; the sliders set what the filter assumes, so you can see what mis-tuning does.' }),
 			qs.row, rs.row, btns, svg,
-			h('p', { 'class': 'widget-note', text: 'Each line is an error from the true position. Grey: odometry alone. Gold: raw sensor. Blue: Kalman estimate, with its ±2σ band.' }),
+			h('p', { 'class': 'widget-note', text: 'Each line is an error from the true position. Gray: odometry alone. Gold: raw sensor. Blue: Kalman estimate, with its ±2σ band.' }),
 			readout
 		]));
 		reset();
@@ -1423,8 +1521,8 @@
 		var vSlider = slider('Max velocity (v_max)', 'trap-vmax', 0.05, 0.5, 0.01, 0.25, ' m/s');
 		var aSlider = slider('Max acceleration (a_max)', 'trap-amax', 0.1, 1.0, 0.05, 0.5, ' m/s²');
 
-		var W = 380, H = 200;
-		var left = 45, right = 355, top = 25, bottom = 160;
+		var W = isNarrowWidget(root) ? 300 : 380, H = 200; // narrower on phones so labels stay readable
+		var left = 45, right = W - 25, top = 25, bottom = 160;
 		var yVmax = top + 15;
 
 		var svg = plotFrame(W, H, 'Velocity against time profile');
@@ -1434,7 +1532,7 @@
 
 		var yAxisLabel = s('text', { 'class': 'plot-label', x: left - 6, y: top, 'text-anchor': 'end' });
 		yAxisLabel.textContent = 'v (m/s)';
-		var xAxisLabel = s('text', { 'class': 'plot-label', x: right + 10, y: bottom + 16, 'text-anchor': 'end' });
+		var xAxisLabel = s('text', { 'class': 'plot-label', x: right + 10, y: bottom + 32, 'text-anchor': 'end' }); // below the tick labels, clear of T=…
 		xAxisLabel.textContent = 't (s)';
 		svg.appendChild(yAxisLabel);
 		svg.appendChild(xAxisLabel);
@@ -1784,13 +1882,14 @@
 		var gCondDirect = s('g', {});
 		var lineDirect = s('line', { 'class': 'd-line', x1: 335, y1: 74, x2: 335, y2: 246, 'stroke-dasharray': '4 4' });
 		var hitDirect = s('line', { x1: 335, y1: 74, x2: 335, y2: 246, stroke: 'transparent', 'stroke-width': '16' });
-		var badgeDirectRect = s('rect', { 'class': 'd-box', x: 298, y: 148, width: 74, height: 24, rx: 3 });
-		var badgeDirectText = s('text', { 'class': 'd-muted', x: 335, y: 164, 'text-anchor': 'middle', 'font-size': '10', 'font-weight': 'bold', fill: '#d33' });
+		var badgeDirectRect = s('rect', { 'class': 'd-box', x: 300, y: 140, width: 72, height: 40, rx: 3 });
+		var badgeDirectText = s('text', { 'class': 'd-muted', x: 336, y: 156, 'text-anchor': 'middle', 'font-weight': 'bold' });
 		badgeDirectText.textContent = '✕ no direct path';
 		gCondDirect.appendChild(lineDirect);
 		gCondDirect.appendChild(hitDirect);
 		gCondDirect.appendChild(badgeDirectRect);
 		gCondDirect.appendChild(badgeDirectText);
+		wrapSvgText(badgeDirectText, 64, 16);
 		makeInteractive(gCondDirect, 'cond-direct', ITEMS['cond-direct'].label);
 		svg.appendChild(gCondDirect);
 		lineEls['cond-direct'] = [lineDirect];
@@ -1849,7 +1948,7 @@
 		// --- Layer 3: Devices ---
 		var gOffice = s('g', {});
 		var rOffice = s('rect', { 'class': 'd-box', x: 18, y: 32, width: 140, height: 34, rx: 4 });
-		var tOffice = s('text', { 'class': 'd-title', x: 88, y: 53, 'text-anchor': 'middle', 'font-size': '11.5' });
+		var tOffice = s('text', { 'class': 'd-title', x: 88, y: 53, 'text-anchor': 'middle', style: 'font-size: 13px;' });
 		tOffice.textContent = 'Office application';
 		gOffice.appendChild(rOffice); gOffice.appendChild(tOffice);
 		makeInteractive(gOffice, 'dev-office', ITEMS['dev-office'].label);
@@ -1857,7 +1956,7 @@
 
 		var gRemote = s('g', {});
 		var rRemote = s('rect', { 'class': 'd-box', x: 168, y: 32, width: 112, height: 34, rx: 4 });
-		var tRemote = s('text', { 'class': 'd-title', x: 224, y: 53, 'text-anchor': 'middle', 'font-size': '11.5' });
+		var tRemote = s('text', { 'class': 'd-title', x: 224, y: 53, 'text-anchor': 'middle', style: 'font-size: 13px;' });
 		tRemote.textContent = 'Remote user';
 		gRemote.appendChild(rRemote); gRemote.appendChild(tRemote);
 		makeInteractive(gRemote, 'dev-remote', ITEMS['dev-remote'].label);
@@ -1865,7 +1964,7 @@
 
 		var gDb = s('g', {});
 		var rDb = s('rect', { 'class': 'd-box', x: 18, y: 148, width: 140, height: 40, rx: 4 });
-		var tDb1 = s('text', { 'class': 'd-title', x: 88, y: 164, 'text-anchor': 'middle', 'font-size': '11' });
+		var tDb1 = s('text', { 'class': 'd-title', x: 88, y: 164, 'text-anchor': 'middle', style: 'font-size: 13px;' });
 		tDb1.textContent = 'DB / reporting server';
 		var tDb2 = s('text', { 'class': 'd-muted', x: 88, y: 179, 'text-anchor': 'middle', 'font-size': '10' });
 		tDb2.textContent = 'production records';
@@ -1875,7 +1974,7 @@
 
 		var gJump = s('g', {});
 		var rJump = s('rect', { 'class': 'd-box', x: 168, y: 148, width: 112, height: 40, rx: 4 });
-		var tJump1 = s('text', { 'class': 'd-title', x: 224, y: 164, 'text-anchor': 'middle', 'font-size': '11' });
+		var tJump1 = s('text', { 'class': 'd-title', x: 224, y: 164, 'text-anchor': 'middle', style: 'font-size: 13px;' });
 		tJump1.textContent = 'Jump box';
 		var tJump2 = s('text', { 'class': 'd-muted', x: 224, y: 179, 'text-anchor': 'middle', 'font-size': '10' });
 		tJump2.textContent = 'MFA authentication';
@@ -1885,7 +1984,7 @@
 
 		var gL2 = s('g', {});
 		var rL2 = s('rect', { 'class': 'd-box', x: 18, y: 272, width: 344, height: 46, rx: 4 });
-		var tL2a = s('text', { 'class': 'd-title', x: 30, y: 291, 'font-size': '12' });
+		var tL2a = s('text', { 'class': 'd-title', x: 30, y: 300, 'font-size': '12' });
 		tL2a.textContent = 'Level 2: Area control';
 		var tL2b = s('text', { 'class': 'd-muted', x: 30, y: 308, 'font-size': '10.5' });
 		tL2b.textContent = '';
@@ -1895,7 +1994,7 @@
 
 		var gL1 = s('g', {});
 		var rL1 = s('rect', { 'class': 'd-box', x: 18, y: 328, width: 344, height: 46, rx: 4 });
-		var tL1a = s('text', { 'class': 'd-title', x: 30, y: 347, 'font-size': '12' });
+		var tL1a = s('text', { 'class': 'd-title', x: 30, y: 356, 'font-size': '12' });
 		tL1a.textContent = 'Level 1: Controller LANs';
 		var tL1b = s('text', { 'class': 'd-muted', x: 30, y: 364, 'font-size': '10.5' });
 		tL1b.textContent = '';
@@ -2790,7 +2889,7 @@
 		var sDx = slider('Part translation dx', 'vfs-dx', -40, 40, 1, 15, ' mm');
 		var sDy = slider('Part translation dy', 'vfs-dy', -40, 40, 1, -10, ' mm');
 
-		var W = 380, H = 220;
+		var W = 380, H = 250;
 		var svg = plotFrame(W, H, 'Rigid transform frame shift versus naive offset error');
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
@@ -2844,44 +2943,46 @@
 
 			svg.replaceChildren();
 
-			var scale = 3.5;
+			// The view is centred between T_ref and the found part and zooms out when needed so both
+			// poses and their pick points always fit. Coordinates go in a legend above the drawing, not next to the
+			// points, because the points are only a few millimetres apart.
+			var midX = (T_ref_x + T_found_x) / 2, midY = (T_ref_y + T_found_y) / 2; // zooms out from 4.5 units per mm
+			var halfW = Math.abs(dx) / 2 + armLen + 6, halfH = Math.abs(dy) / 2 + armLen + 6;
+			var scale = Math.min(4.5, 180 / halfW, 96 / halfH);
 			function toSvg(x, y) {
-				return [190 + (x - 215) * scale, 110 - (y - 140) * scale];
+				return [190 + (x - midX) * scale, 148 - (y - midY) * scale];
 			}
 
 			var pRefSvg = toSvg(T_ref_x, T_ref_y);
 			var ghost = s('circle', { 'class': 'd-line', 'stroke-dasharray': '3 3', cx: pRefSvg[0], cy: pRefSvg[1], r: armLen * scale, fill: 'none' });
-			var tRefLabel = s('text', { 'class': 'd-muted', x: pRefSvg[0] - 20, y: pRefSvg[1] + 18 });
-			tRefLabel.textContent = 'T_ref (200,150)';
 			svg.appendChild(ghost);
-			svg.appendChild(tRefLabel);
+			svg.appendChild(s('circle', { 'class': 'd-line', cx: pRefSvg[0], cy: pRefSvg[1], r: 2, fill: 'none' }));
 
 			var pFoundSvg = toSvg(T_found_x, T_found_y);
-			var dotFound = s('circle', { 'class': 'd-fill', cx: pFoundSvg[0], cy: pFoundSvg[1], r: 5 });
-			var tFoundLabel = s('text', { 'class': 'd-title', x: pFoundSvg[0] - 10, y: pFoundSvg[1] + 20 });
-			tFoundLabel.textContent = 'Part (' + T_found_x + ',' + T_found_y + ')';
-			svg.appendChild(dotFound);
-			svg.appendChild(tFoundLabel);
-
 			var pTrueSvg = toSvg(P_true_x, P_true_y);
-			var leverLine = s('line', { 'class': 'd-strong', x1: pFoundSvg[0], y1: pFoundSvg[1], x2: pTrueSvg[0], y2: pTrueSvg[1] });
-			svg.appendChild(leverLine);
-
-			var dotTrue = s('circle', { 'class': 'd-box-gold', cx: pTrueSvg[0], cy: pTrueSvg[1], r: 6 });
-			var tTrueLabel = s('text', { 'class': 'd-title', x: pTrueSvg[0] + 8, y: pTrueSvg[1] - 4 });
-			tTrueLabel.textContent = 'True P_new (' + P_true_x.toFixed(1) + ',' + P_true_y.toFixed(1) + ')';
-			svg.appendChild(dotTrue);
-			svg.appendChild(tTrueLabel);
-
 			var pNaiveSvg = toSvg(P_naive_x, P_naive_y);
-			var dotNaive = s('circle', { 'class': 'd-box', cx: pNaiveSvg[0], cy: pNaiveSvg[1], r: 6 });
-			var tNaiveLabel = s('text', { 'class': 'd-muted', x: pNaiveSvg[0] + 8, y: pNaiveSvg[1] + 14 });
-			tNaiveLabel.textContent = 'Naive (' + P_naive_x.toFixed(1) + ',' + P_naive_y.toFixed(1) + ')';
-			svg.appendChild(dotNaive);
-			svg.appendChild(tNaiveLabel);
+			svg.appendChild(s('line', { 'class': 'd-strong', x1: pFoundSvg[0], y1: pFoundSvg[1], x2: pTrueSvg[0], y2: pTrueSvg[1] }));
+			svg.appendChild(s('line', { 'class': 'd-line', 'stroke-dasharray': '2 2', x1: pTrueSvg[0], y1: pTrueSvg[1], x2: pNaiveSvg[0], y2: pNaiveSvg[1] }));
+			svg.appendChild(s('circle', { 'class': 'd-fill', cx: pFoundSvg[0], cy: pFoundSvg[1], r: 5 }));
+			svg.appendChild(s('circle', { 'class': 'd-box', cx: pNaiveSvg[0], cy: pNaiveSvg[1], r: 6, style: 'fill: none;' }));
+			svg.appendChild(s('circle', { 'class': 'd-box-gold', cx: pTrueSvg[0], cy: pTrueSvg[1], r: 4.5 }));
 
-			var lineErr = s('line', { 'class': 'd-line', 'stroke-dasharray': '2 2', x1: pTrueSvg[0], y1: pTrueSvg[1], x2: pNaiveSvg[0], y2: pNaiveSvg[1] });
-			svg.appendChild(lineErr);
+			// Legend: one marker and one label per point, two columns
+			function legend(x, y, marker, str) {
+				svg.appendChild(marker(x + 6, y - 4));
+				var tl = s('text', { 'class': 'd-text', x: x + 16, y: y, style: 'font-size: 13px;' });
+				tl.textContent = str;
+				svg.appendChild(tl);
+			}
+			legend(8, 18, function (mx, my) { return s('circle', { 'class': 'd-line', 'stroke-dasharray': '2 2', cx: mx, cy: my, r: 5, fill: 'none' }); },
+				'T_ref (' + T_ref_x + ',' + T_ref_y + ')');
+			legend(196, 18, function (mx, my) { return s('circle', { 'class': 'd-fill', cx: mx, cy: my, r: 4 }); },
+				'Part (' + T_found_x + ',' + T_found_y + ')');
+			legend(8, 38, function (mx, my) { return s('circle', { 'class': 'd-box-gold', cx: mx, cy: my, r: 4.5 }); },
+				'True P_new (' + P_true_x.toFixed(1) + ',' + P_true_y.toFixed(1) + ')');
+			legend(196, 38, function (mx, my) { return s('circle', { 'class': 'd-box', cx: mx, cy: my, r: 5, style: 'fill: none;' }); },
+				'Naive (' + P_naive_x.toFixed(1) + ',' + P_naive_y.toFixed(1) + ')');
+			svg.appendChild(s('line', { 'class': 'd-line', x1: 8, y1: 48, x2: 372, y2: 48, style: 'stroke-width: 0.75;' }));
 
 			readout.textContent = 'T_found = (' + T_found_x + ', ' + T_found_y + ', ' + deg +
 				'°) · True P_new = (' + P_true_x.toFixed(3) + ', ' + P_true_y.toFixed(3) + ', ' + deg +
@@ -2912,7 +3013,7 @@
 		var sDomain = slider('ROS_DOMAIN_ID (0 to 101)', 'rdi-domain', 0, 115, 1, 0, '');
 		var sPart = slider('Participant ID', 'rdi-part', 0, 10, 1, 0, '');
 
-		var W = 380, H = 160;
+		var W = 380, H = 168; // boxes are 62 tall so the port and its formula do not touch
 		var svg = plotFrame(W, H, 'DDS RTPS UDP port mapping based on ROS_DOMAIN_ID and participant ID');
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
@@ -2948,17 +3049,17 @@
 			var cards = [
 				{ name: 'Multicast Discovery', formula: '7400 + 250×' + D, port: pMultiDisc, x: 20, y: 16 },
 				{ name: 'Multicast User Data', formula: '7401 + 250×' + D, port: pMultiUser, x: 195, y: 16 },
-				{ name: 'Unicast Discovery', formula: '7410 + 250×' + D + ' + 2×' + P, port: pUniDisc, x: 20, y: 82 },
-				{ name: 'Unicast User Data', formula: '7411 + 250×' + D + ' + 2×' + P, port: pUniUser, x: 195, y: 82 }
+				{ name: 'Unicast Discovery', formula: '7410 + 250×' + D + ' + 2×' + P, port: pUniDisc, x: 20, y: 86 },
+				{ name: 'Unicast User Data', formula: '7411 + 250×' + D + ' + 2×' + P, port: pUniUser, x: 195, y: 86 }
 			];
 
 			cards.forEach(function (c) {
-				var box = s('rect', { 'class': 'd-box', x: c.x, y: c.y, width: 165, height: 56, rx: 4 });
+				var box = s('rect', { 'class': 'd-box', x: c.x, y: c.y, width: 165, height: 62, rx: 4 });
 				var tName = s('text', { 'class': 'd-muted', x: c.x + 8, y: c.y + 18, 'font-size': '11px' });
 				tName.textContent = c.name;
 				var tPort = s('text', { 'class': 'd-title', x: c.x + 8, y: c.y + 38, 'font-size': '16px' });
 				tPort.textContent = 'Port ' + c.port;
-				var tFormula = s('text', { 'class': 'd-muted', x: c.x + 8, y: c.y + 50, 'font-size': '10px' });
+				var tFormula = s('text', { 'class': 'd-muted', x: c.x + 8, y: c.y + 54, 'font-size': '10px' });
 				tFormula.textContent = c.formula;
 
 				svg.appendChild(box);
@@ -3284,6 +3385,7 @@
 
 		var W = 380, H = 230;
 		var svg = plotFrame(W, H, 'Device Level Ring supervisor behavior unblocking its alternate port upon link break');
+		svg.setAttribute('role', 'group'); // it holds focusable cable segments
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
 		var btnNone = button('Normal (no break)', function () {
@@ -3330,11 +3432,25 @@
 				});
 				if (isBroken) line.setAttribute('stroke-dasharray', '4 4');
 				line.style.cursor = 'pointer';
+				// Keyboard too: only Seg 1 and Seg 2 have buttons, so every segment is a focusable toggle
+				line.setAttribute('tabindex', '0');
+				line.setAttribute('role', 'button');
+				line.setAttribute('aria-pressed', String(isBroken));
+				line.setAttribute('aria-label', 'Cable ' + seg.label + (isBroken ? ': broken, press to repair' : ': press to break'));
+				line.setAttribute('data-seg', seg.id);
 
 				(function (sId) {
-					line.addEventListener('click', function () {
+					function toggle() {
 						brokenSeg = (brokenSeg === sId) ? -1 : sId;
 						draw();
+					}
+					line.addEventListener('click', toggle);
+					line.addEventListener('keydown', function (e) {
+						if (e.key !== 'Enter' && e.key !== ' ') return;
+						e.preventDefault();
+						toggle();
+						var again = svg.querySelector('[data-seg="' + sId + '"]'); // draw() replaced the line
+						if (again) again.focus();
 					});
 				})(seg.id);
 
@@ -3368,12 +3484,18 @@
 				svg.appendChild(txt);
 			});
 
-			var tPort1 = s('text', { 'class': 'd-muted', x: 260, y: 30, 'font-size': '11px' });
-			tPort1.textContent = 'Port 1 (unblocked)';
-			var tPort2 = s('text', { 'class': 'd-muted', x: 25, y: 30, 'font-size': '11px' });
-			tPort2.textContent = port2Blocked ? 'Port 2 [BLOCKED]' : 'Port 2 (UNBLOCKED)';
-			svg.appendChild(tPort1);
-			svg.appendChild(tPort2);
+			// Port labels on two lines beside the supervisor box (x 120-260), so they never run into it
+			function portLabel(x, anchor, l1, l2) {
+				var tp = s('text', { 'class': 'd-muted', x: x, y: 34, 'text-anchor': anchor });
+				[l1, l2].forEach(function (ln, k) {
+					var sp = s('tspan', { x: x, dy: k ? 14 : 0 });
+					sp.textContent = ln + (k ? '' : ' ');
+					tp.appendChild(sp);
+				});
+				svg.appendChild(tp);
+			}
+			portLabel(266, 'start', 'Port 1', '(unblocked)');
+			portLabel(114, 'end', 'Port 2', port2Blocked ? '[BLOCKED]' : '(UNBLOCKED)');
 
 			if (hasFault) {
 				readout.textContent = 'Cable break on Seg ' + brokenSeg + ' detected: beacon frames cease arriving at opposite supervisor port. Supervisor unblocks Port 2, restoring network path to all nodes within worst-case 2890 µs.';
@@ -3467,6 +3589,7 @@
 		var currentIdx = 0;
 		var W = 380, H = 180;
 		var svg = plotFrame(W, H, 'ISO 8373 classification criteria and edge-case verdict');
+		svg.setAttribute('viewBox', '0 0 ' + W + ' 180');
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 
 		var candButtons = CANDIDATES.map(function (c, idx) {
@@ -3491,26 +3614,31 @@
 			svg.appendChild(tName);
 
 			var CRITERIA = [
-				{ label: 'Programmed', pass: c.prog, note: 'Behavior from code' },
-				{ label: 'Actuated mech.', pass: c.act && c.mech, note: 'Physical actuator' },
-				{ label: 'Autonomy', pass: c.auto, note: 'Operates on its own' },
-				{ label: 'Locomotion / pos.', pass: c.motion, note: 'Moves or positions' }
+				{ label: ['Programmed'], pass: c.prog, note: 'Behavior from code' },
+				{ label: ['Actuated', 'mechanism'], pass: c.act && c.mech, note: 'Physical actuator' },
+				{ label: ['Autonomy'], pass: c.auto, note: 'Operates on its own' },
+				{ label: ['Locomotion /', 'positioning'], pass: c.motion, note: 'Moves or positions' }
 			];
 
 			CRITERIA.forEach(function (crit, i) {
 				var bx = 12 + i * 90;
 				var box = s('rect', {
 					'class': crit.pass ? 'd-box-gold' : 'd-box',
-					x: bx, y: 40, width: 80, height: 62, rx: 4
+					x: bx, y: 40, width: 80, height: 70, rx: 4
 				});
-				var tLbl = s('text', { 'class': 'd-muted', x: bx + 40, y: 58, 'text-anchor': 'middle', 'font-size': '11px' });
-				tLbl.textContent = crit.label;
+				// Labels are one or two lines; one-line labels sit between the two line positions
+				var tLbl = s('text', { 'class': 'd-muted', x: bx + 40, y: crit.label.length > 1 ? 55 : 62, 'text-anchor': 'middle' });
+				crit.label.forEach(function (ln, k) {
+					var sp = s('tspan', { x: bx + 40, dy: k ? 14 : 0 });
+					sp.textContent = ln + (k < crit.label.length - 1 ? ' ' : '');
+					tLbl.appendChild(sp);
+				});
 				var tBadge = s('text', {
 					'class': crit.pass ? 'd-title' : 'd-text',
-					x: bx + 40, y: 80, 'text-anchor': 'middle', 'font-size': '13px'
+					x: bx + 40, y: 88, 'text-anchor': 'middle', 'font-size': '13px'
 				});
 				tBadge.textContent = crit.pass ? 'PASS ✓' : 'FAIL ✗';
-				var tSub = s('text', { 'class': 'd-muted', x: bx + 40, y: 94, 'text-anchor': 'middle', 'font-size': '11px' });
+				var tSub = s('text', { 'class': 'd-muted', x: bx + 40, y: 102, 'text-anchor': 'middle', 'font-size': '11px' });
 				tSub.textContent = crit.pass ? 'Meets test' : 'Not met';
 				svg.appendChild(box);
 				svg.appendChild(tLbl);
@@ -3521,11 +3649,11 @@
 			var isRobot = (c.verdict.indexOf('robot') !== -1 && c.verdict.indexOf('Not') === -1);
 			var vBox = s('rect', {
 				'class': isRobot ? 'd-box-gold' : 'd-box',
-				x: 12, y: 116, width: 350, height: 48, rx: 4
+				x: 12, y: 122, width: 350, height: 48, rx: 4
 			});
-			var tVerdict = s('text', { 'class': 'd-title', x: 187, y: 136, 'text-anchor': 'middle', 'font-size': '13px' });
+			var tVerdict = s('text', { 'class': 'd-title', x: 187, y: 142, 'text-anchor': 'middle', 'font-size': '13px' });
 			tVerdict.textContent = 'Verdict: ' + c.verdict;
-			var tRule = s('text', { 'class': 'd-muted', x: 187, y: 153, 'text-anchor': 'middle', 'font-size': '11px' });
+			var tRule = s('text', { 'class': 'd-muted', x: 187, y: 159, 'text-anchor': 'middle', 'font-size': '11px' });
 			tRule.textContent = c.name === 'CNC machine tool' ? 'Clause 3.6 requires multipurpose manipulator; CNC is single-job' :
 				(c.name === 'Chatbot' ? 'Physical situatedness required; not software only' :
 				(c.name === 'Dishwasher' ? 'Fails clause 3.1 locomotion, manipulation or positioning' :
@@ -3533,6 +3661,9 @@
 			svg.appendChild(vBox);
 			svg.appendChild(tVerdict);
 			svg.appendChild(tRule);
+			var ruleLines = wrapSvgText(tRule, 334, 15); // a long rule wraps and the verdict box grows
+			vBox.setAttribute('height', 48 + (ruleLines - 1) * 15);
+			svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (180 + (ruleLines - 1) * 15));
 
 			readout.textContent = c.name + ': ' + c.notes;
 		}
@@ -3550,7 +3681,8 @@
 	/* ---------- HC-SR04 ultrasonic distance calculation (lesson 6.1) ---------- */
 
 	function initUltrasonicDistance(root) {
-		var sEcho = slider('Echo pulse duration (t_echo)', 'us-echo', 100, 24000, 50, 1750, ' µs');
+		// Step 1 µs so the preset buttons (117, 583, 1749, 5831, 23324 µs) land exactly; a 50 µs step snapped 117 µs to 100 µs.
+		var sEcho = slider('Echo pulse duration (t_echo)', 'us-echo', 100, 24000, 1, 1750, ' µs');
 		var W = 380, H = 175;
 		var svg = plotFrame(W, H, 'HC-SR04 ultrasonic echo time and distance calculation');
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
@@ -3572,6 +3704,8 @@
 			// distance_cm = (echo_time_microseconds * 0.0343) / 2.0
 			var distCm = (tEcho * 0.0343) / 2.0;
 			var rule58Cm = tEcho / 58.0;
+			// Range check on the distance as shown (one decimal), so 117 µs (2.007 cm) and 23324 µs (400.007 cm) count as in range
+			var shownCm = Math.round(distCm * 10) / 10, outOfRange = shownCm < 2.0 || shownCm > 400.0;
 
 			svg.replaceChildren();
 
@@ -3635,21 +3769,24 @@
 			svg.appendChild(tDist);
 
 			// Formula header
-			var tForm = s('text', { 'class': 'd-muted', x: 190, y: 18, 'text-anchor': 'middle', 'font-size': '11px' });
+			var tForm = s('text', { 'class': 'd-muted', x: 190, y: 14, 'text-anchor': 'middle', 'font-size': '11px' });
 			tForm.textContent = 'distance_cm = (echo_time_microseconds × 0.0343) / 2.0';
 			svg.appendChild(tForm);
 
-			// Warning text if out of range
-			if (distCm < 2.0 || distCm > 400.0) {
-				var tWarn = s('text', { 'class': 'd-title', x: 190, y: 168, 'text-anchor': 'middle', 'font-size': '11px' });
+			// Warning text if out of range (wraps, and the drawing grows to fit it)
+			var warnLines = 0;
+			if (outOfRange) {
+				var tWarn = s('text', { 'class': 'd-title', x: 190, y: 170, 'text-anchor': 'middle', 'font-size': '11px' });
 				tWarn.textContent = 'Outside rated 2 cm to 400 cm range: readings should not be trusted';
 				svg.appendChild(tWarn);
+				warnLines = wrapSvgText(tWarn, 360, 18);
 			}
+			svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (warnLines ? 176 + (warnLines - 1) * 18 : H));
 
 			readout.textContent = 'Echo time t = ' + tEcho + ' µs · Calculated distance = (' + tEcho + ' × 0.0343 cm/µs) / 2.0 = ' +
 				distCm.toFixed(1) + ' cm (' + (distCm / 100).toFixed(3) + ' m) · Datasheet formula (t / 58): ' +
 				rule58Cm.toFixed(1) + ' cm' +
-				(distCm < 2.0 || distCm > 400.0 ? ' · [Outside HC-SR04 2 cm to 400 cm operating range]' : '');
+				(outOfRange ? ' · [Outside HC-SR04 2 cm to 400 cm operating range]' : '');
 		}
 
 		sEcho.input.addEventListener('input', draw);
@@ -3835,7 +3972,7 @@
 			svg.replaceChildren();
 
 			// Arm diagram: shoulder at (60, 135)
-			var shX = 60, shY = 135;
+			var shX = 60, shY = 118;
 			var scale = 250; // px per meter
 			var elX = shX + L1 * scale; // Link 1 along x-axis (θ1 = 0)
 			var elY = shY;
@@ -3862,7 +3999,9 @@
 			lblSh.textContent = 'Base (0,0)';
 			var lblL1 = s('text', { 'class': 'd-muted', x: (shX + elX) / 2, y: shY - 8, 'text-anchor': 'middle', 'font-size': '11px' });
 			lblL1.textContent = 'L1 = 0.4 m';
-			var lblL2 = s('text', { 'class': 'd-muted', x: wrX + 6, y: wrY - 8, 'font-size': '11px' });
+			// Past 120° the forearm folds back over L1, so its label moves to the left of the tool
+			var lblL2 = th2Deg > 120 ? s('text', { 'class': 'd-muted', x: wrX - 8, y: wrY - 8, 'text-anchor': 'end' })
+				: s('text', { 'class': 'd-muted', x: wrX + 6, y: wrY - 8, 'font-size': '11px' });
 			lblL2.textContent = 'L2 = 0.3 m';
 			svg.appendChild(lblSh);
 			svg.appendChild(lblL1);
@@ -3874,27 +4013,21 @@
 			svg.appendChild(tDet);
 
 			// Status banner
-			var statBox = s('rect', {
-				'class': (th2Deg === 0 || th2Deg === 180) ? 'd-box-gold' : 'd-box',
-				x: 18, y: 152, width: 344, height: 36, rx: 4
-			});
-			svg.appendChild(statBox);
-
-			var tStat = s('text', { 'class': 'd-title', x: 190, y: 168, 'text-anchor': 'middle', 'font-size': '11px' });
-			var tSub = s('text', { 'class': 'd-muted', x: 190, y: 181, 'text-anchor': 'middle', 'font-size': '11px' });
-
+			var stat, sub;
 			if (th2Deg === 0) {
-				tStat.textContent = 'SINGULARITY (fully stretched, r = 0.7 m): det J = 0';
-				tSub.textContent = 'Arm loses radial motion; cannot move outward or inward';
+				stat = 'SINGULARITY (fully stretched, r = 0.7 m): det\u00a0J\u00a0=\u00a00';
+				sub = 'Arm loses radial motion; cannot move outward or inward';
 			} else if (th2Deg === 180) {
-				tStat.textContent = 'SINGULARITY (fully folded, r = 0.1 m): det J = 0';
-				tSub.textContent = 'Arm loses radial motion on inner workspace boundary';
+				stat = 'SINGULARITY (fully folded, r = 0.1 m): det\u00a0J\u00a0=\u00a00';
+				sub = 'Arm loses radial motion on inner workspace boundary';
 			} else {
-				tStat.textContent = 'Radial v = 0.1 m/s: θ̇1 ≈ ' + Math.round(th1DotDeg) + '°/s, θ̇2 ≈ ' + Math.round(th2DotDeg) + '°/s';
-				tSub.textContent = 'Joint speeds grow like 1/θ2 as arm approaches singularity';
+				stat = 'Radial v = 0.1 m/s: θ̇1 ≈ ' + Math.round(th1DotDeg) + '°/s, θ̇2 ≈ ' + Math.round(th2DotDeg) + '°/s';
+				sub = 'Joint speeds grow like 1/θ2 as arm approaches singularity';
 			}
-			svg.appendChild(tStat);
-			svg.appendChild(tSub);
+			// Status box under the arm; its lines wrap and it grows to fit
+			var bottom = flowCard(svg, 18, 146, 344, [['d-title', stat], ['d-muted', sub]],
+				{ center: true, boxClass: (th2Deg === 0 || th2Deg === 180) ? 'd-box-gold' : 'd-box' });
+			svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (bottom + 6));
 
 			readout.textContent = 'θ2 = ' + th2Deg + '° · Reach r = ' + reachR.toFixed(3) + ' m · det J = ' + detJ.toFixed(4) + ' m².' +
 				(th2Deg === 0 ? ' Fully stretched singularity: det J = 0, tool loses the radial direction of motion.' :
@@ -3985,29 +4118,17 @@
 			svg.appendChild(lblIris);
 			svg.appendChild(lblD);
 
-			// Right comparison card
-			var rBox = s('rect', { 'class': 'd-box', x: 180, y: 22, width: 188, height: 145, rx: 4 });
-			svg.appendChild(rBox);
-
-			var tH = s('text', { 'class': 'd-title', x: 274, y: 44, 'text-anchor': 'middle', 'font-size': '12px' });
-			tH.textContent = 'Optical Throughput';
-			var tForm = s('text', { 'class': 'd-muted', x: 274, y: 64, 'text-anchor': 'middle', 'font-size': '11px' });
-			tForm.textContent = 'f-number N = f / D (f = 50 mm)';
-			var tDiam = s('text', { 'class': 'd-text', x: 274, y: 86, 'text-anchor': 'middle', 'font-size': '11px' });
-			tDiam.textContent = 'Aperture diameter: ' + diam.toFixed(1) + ' mm';
-			var tArea = s('text', { 'class': 'd-title', x: 274, y: 108, 'text-anchor': 'middle', 'font-size': '12px' });
-			tArea.textContent = 'Light throughput: ' + stop.relArea;
-			var tDof = s('text', { 'class': 'd-muted', x: 274, y: 128, 'text-anchor': 'middle', 'font-size': '11px' });
-			tDof.textContent = 'Depth of field: ' + stop.dof;
-			var tStop = s('text', { 'class': 'd-muted', x: 274, y: 148, 'text-anchor': 'middle', 'font-size': '11px' });
-			tStop.textContent = 'Each stop: ×√2 f-number, ÷2 light';
-
-			svg.appendChild(tH);
-			svg.appendChild(tForm);
-			svg.appendChild(tDiam);
-			svg.appendChild(tArea);
-			svg.appendChild(tDof);
-			svg.appendChild(tStop);
+			// Right comparison card (lines wrap inside it, so it grows when the font is wider)
+			var bottom = flowCard(svg, 172, 14, 200, [
+				['d-title', 'Optical Throughput'],
+				['d-muted', 'f-number N = f / D (f = 50 mm)'],
+				['d-text', 'Aperture diameter: ' + diam.toFixed(1) + ' mm'],
+				['d-text', 'Light throughput:'],
+				['d-title', stop.relArea],
+				['d-muted', 'Depth of field: ' + stop.dof],
+				['d-muted', 'Each stop: ×√2 f-number, ÷2 light']
+			], { center: true, pad: 8 });
+			svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Math.max(H, bottom + 8));
 
 			readout.textContent = stop.name + ': Effective aperture diameter D = 50 mm / ' + stop.val + ' = ' + diam.toFixed(1) +
 				' mm. Relative aperture area and light throughput = ' + stop.relArea + '. Depth of field is ' + stop.dof.toLowerCase() +
@@ -4061,54 +4182,59 @@
 				(area < minArea ? 'Under minimum area threshold' : 'Oversize component / excess flash')));
 
 			svg.replaceChildren();
+			svg.setAttribute('viewBox', '0 12 ' + W + ' 178');
 
 			// Left: Part visual representation
-			var partBox = s('rect', { 'class': 'd-box', x: 15, y: 25, width: 145, height: 135, rx: 4 });
+			var partBox = s('rect', { 'class': 'd-box', x: 12, y: 25, width: 146, height: 150, rx: 4 });
 			svg.appendChild(partBox);
 
-			var tPartH = s('text', { 'class': 'd-muted', x: 87, y: 44, 'text-anchor': 'middle', 'font-size': '11px' });
+			var tPartH = s('text', { 'class': 'd-muted', x: 85, y: 44, 'text-anchor': 'middle' });
 			tPartH.textContent = 'Inspected Component';
 			svg.appendChild(tPartH);
 
-			var cx = 87, cy = 92;
+			// Label under the part drawing; wraps inside the box
+			function partLabel(y, str) {
+				var tl = s('text', { 'class': 'd-title', x: 85, y: y, 'text-anchor': 'middle' });
+				tl.textContent = str;
+				svg.appendChild(tl);
+				wrapSvgText(tl, 134, 17);
+			}
+
+			var cx = 85, cy = 92;
 			if (area === 0) {
 				var cross1 = s('line', { 'class': 'd-line', x1: cx - 24, y1: cy - 24, x2: cx + 24, y2: cy + 24 });
 				var cross2 = s('line', { 'class': 'd-line', x1: cx - 24, y1: cy + 24, x2: cx + 24, y2: cy - 24 });
-				var tNo = s('text', { 'class': 'd-title', x: cx, y: cy + 38, 'text-anchor': 'middle', 'font-size': '11px' });
-				tNo.textContent = 'No component found';
-				svg.appendChild(cross1); svg.appendChild(cross2); svg.appendChild(tNo);
+				svg.appendChild(cross1); svg.appendChild(cross2);
+				partLabel(cy + 44, 'No component found');
 			} else if (isPass) {
 				var ringOuter = s('circle', { 'class': 'd-box-gold', cx: cx, cy: cy, r: 32 });
 				var ringInner = s('circle', { 'class': 'd-box', cx: cx, cy: cy, r: 18 });
-				var tOk = s('text', { 'class': 'd-title', x: cx, y: cy + 46, 'text-anchor': 'middle', 'font-size': '11px' });
-				tOk.textContent = 'Intact gasket (4,500 px)';
-				svg.appendChild(ringOuter); svg.appendChild(ringInner); svg.appendChild(tOk);
+				svg.appendChild(ringOuter); svg.appendChild(ringInner);
+				partLabel(cy + 50, 'Intact gasket (' + area.toLocaleString('en-US') + ' px)');
 			} else if (area < minArea) {
 				var brokenArc = s('path', {
 					'class': 'd-strong',
 					d: 'M ' + (cx - 28) + ' ' + (cy + 12) + ' A 32 32 0 1 1 ' + (cx + 28) + ' ' + (cy + 12)
 				});
-				var tTorn = s('text', { 'class': 'd-title', x: cx, y: cy + 46, 'text-anchor': 'middle', 'font-size': '11px' });
-				tTorn.textContent = isTornOrMissing ? 'Torn gasket (< 3,000 px)' : 'Under min area';
-				svg.appendChild(brokenArc); svg.appendChild(tTorn);
+				svg.appendChild(brokenArc);
+				partLabel(cy + 50, isTornOrMissing ? 'Torn gasket (< 3,000 px)' : 'Under min area');
 			} else {
 				var ringOver = s('circle', { 'class': 'd-box-gold', cx: cx, cy: cy, r: 38 });
 				var ringHole = s('circle', { 'class': 'd-box', cx: cx, cy: cy, r: 16 });
-				var tOver = s('text', { 'class': 'd-title', x: cx, y: cy + 50, 'text-anchor': 'middle', 'font-size': '11px' });
-				tOver.textContent = 'Oversize / excess flash';
-				svg.appendChild(ringOver); svg.appendChild(ringHole); svg.appendChild(tOver);
+				svg.appendChild(ringOver); svg.appendChild(ringHole);
+				partLabel(cy + 54, 'Oversize / excess flash');
 			}
 
 			// Right: Area bar and threshold limits
-			var rBox = s('rect', { 'class': 'd-box', x: 172, y: 25, width: 194, height: 135, rx: 4 });
+			var rBox = s('rect', { 'class': 'd-box', x: 166, y: 25, width: 202, height: 150, rx: 4 });
 			svg.appendChild(rBox);
 
-			var tRH = s('text', { 'class': 'd-title', x: 269, y: 44, 'text-anchor': 'middle', 'font-size': '12px' });
-			tRH.textContent = 'CC_STAT_AREA Evaluation';
+			var tRH = s('text', { 'class': 'd-title', x: 267, y: 44, 'text-anchor': 'middle' });
+			tRH.textContent = 'CC_STAT_AREA check';
 			svg.appendChild(tRH);
 
-			// Bar scale: 0 to 7000 px maps to width 160 px (x0 = 188)
-			var barX = 188, barW = 162, maxVal = 7000;
+			// Bar scale: 0 to 7000 px maps to the bar width
+			var barX = 182, barW = 170, maxVal = 7000;
 			var barY = 66;
 
 			var barBg = s('rect', { 'class': 'd-box', x: barX, y: barY, width: barW, height: 12, rx: 2 });
@@ -4127,9 +4253,10 @@
 			svg.appendChild(curMarker);
 			svg.appendChild(curDot);
 
-			var lblL = s('text', { 'class': 'd-muted', x: passX, y: barY + 22, 'text-anchor': 'middle', 'font-size': '11px' });
+			// Limit labels sit outside the band so they never overlap
+			var lblL = s('text', { 'class': 'd-muted', x: passX - 2, y: barY + 28, 'text-anchor': 'end' });
 			lblL.textContent = '4,000';
-			var lblH = s('text', { 'class': 'd-muted', x: passX + passW, y: barY + 22, 'text-anchor': 'middle', 'font-size': '11px' });
+			var lblH = s('text', { 'class': 'd-muted', x: passX + passW + 2, y: barY + 28, 'text-anchor': 'start' });
 			lblH.textContent = '5,000';
 			svg.appendChild(lblL);
 			svg.appendChild(lblH);
@@ -4137,16 +4264,17 @@
 			// Verdict badge box
 			var vBadge = s('rect', {
 				'class': isPass ? 'd-box-gold' : 'd-box',
-				x: 184, y: 104, width: 170, height: 44, rx: 4
+				x: 178, y: 108, width: 178, height: 56, rx: 4
 			});
-			var tVerdict = s('text', { 'class': 'd-title', x: 269, y: 122, 'text-anchor': 'middle', 'font-size': '13px' });
-			tVerdict.textContent = verdict + ': ' + (isPass ? 'ACCEPT' : 'REJECT');
-			var tSub = s('text', { 'class': 'd-muted', x: 269, y: 138, 'text-anchor': 'middle', 'font-size': '11px' });
+			var tVerdict = s('text', { 'class': 'd-title', x: 267, y: 130, 'text-anchor': 'middle' });
+			tVerdict.textContent = isPass ? 'PASS: ACCEPT' : 'FAIL: REJECT';
+			var tSub = s('text', { 'class': 'd-muted', x: 267, y: 150, 'text-anchor': 'middle' });
 			tSub.textContent = isPass ? 'Route part downstream' : 'Trigger robot reject routine';
 
 			svg.appendChild(vBadge);
 			svg.appendChild(tVerdict);
 			svg.appendChild(tSub);
+			wrapSvgText(tSub, 166, 14);
 
 			readout.textContent = 'Observed CC_STAT_AREA = ' + area + ' px (expected: 4,500 px, tolerance: 4,000–5,000 px) · Verdict: ' +
 				verdict + ' (' + reason + '). ' +
@@ -4189,6 +4317,25 @@
 
 		var subControls = h('div', { 'class': 'widget-buttons' });
 
+		// One field of the packet: a box with one or two centred labels.
+		function field(x, w, cls, label, sub) {
+			var yP = 38, hP = 44;
+			svg.appendChild(s('rect', { 'class': cls, x: x, y: yP, width: w, height: hP, rx: 2 }));
+			var t = s('text', { 'class': cls === 'd-box-gold' ? 'd-title' : 'd-muted', x: x + w / 2, y: yP + (sub ? 19 : 27), 'text-anchor': 'middle' });
+			t.textContent = label;
+			svg.appendChild(t);
+			if (sub) {
+				var ts = s('text', { 'class': 'd-muted', x: x + w / 2, y: yP + 36, 'text-anchor': 'middle' });
+				ts.textContent = sub;
+				svg.appendChild(ts);
+			}
+		}
+
+		// The description card: lines flow down and wrap inside the card, which grows to fit them.
+		function card(lines) {
+			svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (flowCard(svg, 18, 92, 344, lines) + 8));
+		}
+
 		function draw() {
 			btnImplicit.setAttribute('aria-pressed', String(mode === 'implicit'));
 			btnExplicit.setAttribute('aria-pressed', String(mode === 'explicit'));
@@ -4211,108 +4358,45 @@
 			svg.replaceChildren();
 
 			// Header title
-			var tH = s('text', { 'class': 'd-title', x: 190, y: 22, 'text-anchor': 'middle', 'font-size': '12px' });
+			var tH = s('text', { 'class': 'd-title', x: 190, y: 22, 'text-anchor': 'middle' });
 			tH.textContent = mode === 'implicit' ? 'Implicit Messaging (UDP / Lightweight I/O)' : 'Explicit Messaging (TCP / Message Router)';
 			svg.appendChild(tH);
 
 			if (mode === 'implicit') {
-				// Packet stack diagram
-				// Eth, IP and UDP headers, then the I/O payload (no field sizes: the lesson gives none)
-				var yP = 38, hP = 36;
-				var bEth = s('rect', { 'class': 'd-box', x: 18, y: yP, width: 48, height: hP, rx: 2 });
-				var tEth = s('text', { 'class': 'd-muted', x: 42, y: yP + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tEth.textContent = 'Eth';
+				// Packet stack diagram: Eth, IP and UDP headers, then the I/O payload (no field sizes: the lesson gives none)
+				field(18, 48, 'd-box', 'Eth');
+				field(68, 48, 'd-box', 'IP');
+				field(118, 50, 'd-box-gold', 'UDP');
+				field(170, 192, 'd-box-gold', 'Pure I/O Payload', '(no protocol headers)');
 
-				var bIp = s('rect', { 'class': 'd-box', x: 68, y: yP, width: 48, height: hP, rx: 2 });
-				var tIp = s('text', { 'class': 'd-muted', x: 92, y: yP + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tIp.textContent = 'IP';
-
-				var bUdp = s('rect', { 'class': 'd-box-gold', x: 118, y: yP, width: 50, height: hP, rx: 2 });
-				var tUdp = s('text', { 'class': 'd-title', x: 143, y: yP + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tUdp.textContent = 'UDP';
-
-				var bData = s('rect', { 'class': 'd-box-gold', x: 170, y: yP, width: 146, height: hP, rx: 2 });
-				var tData = s('text', { 'class': 'd-title', x: 243, y: yP + 18, 'text-anchor': 'middle', 'font-size': '11px' }); tData.textContent = 'Pure I/O Payload';
-				var tDataSub = s('text', { 'class': 'd-muted', x: 243, y: yP + 30, 'text-anchor': 'middle', 'font-size': '11px' }); tDataSub.textContent = '(no protocol headers)';
-
-				var bFcs = s('rect', { 'class': 'd-box', x: 318, y: yP, width: 44, height: hP, rx: 2 });
-				var tFcs = s('text', { 'class': 'd-muted', x: 340, y: yP + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tFcs.textContent = '';
-
-				svg.appendChild(bEth); svg.appendChild(tEth);
-				svg.appendChild(bIp); svg.appendChild(tIp);
-				svg.appendChild(bUdp); svg.appendChild(tUdp);
-				svg.appendChild(bData); svg.appendChild(tData); svg.appendChild(tDataSub);
-				svg.appendChild(bFcs); svg.appendChild(tFcs);
-
-				// Description Card
-				var card = s('rect', { 'class': 'd-box', x: 18, y: 88, width: 344, height: 104, rx: 4 });
-				svg.appendChild(card);
-
-				var tC1 = s('text', { 'class': 'd-title', x: 28, y: 108, 'font-size': '12px' });
-				tC1.textContent = 'Transport: UDP (User Datagram Protocol)';
-				var tC2 = s('text', { 'class': 'd-text', x: 28, y: 126, 'font-size': '11px' });
-				tC2.textContent = 'Connection established at startup: scanner and adapter';
-				var tC3 = s('text', { 'class': 'd-muted', x: 28, y: 144, 'font-size': '11px' });
-				tC3.textContent = 'Offsets pre-understood: no protocol decoding headers required';
-				var tC4 = s('text', { 'class': 'd-title', x: 28, y: 164, 'font-size': '11px' });
-				tC4.textContent = implicitSub === 'cos' ?
-					'Mode: Change-of-State (COS) - transmits immediately upon transition' :
-					'Mode: Requested Packet Interval (RPI) - regular cyclic production';
-				var tC5 = s('text', { 'class': 'd-muted', x: 28, y: 182, 'font-size': '11px' });
-				tC5.textContent = 'Purpose: Deterministic real-time I/O control for robotics & PLCs';
-
-				svg.appendChild(tC1); svg.appendChild(tC2); svg.appendChild(tC3); svg.appendChild(tC4); svg.appendChild(tC5);
+				card([
+					['d-title', 'Transport: UDP (User Datagram Protocol)'],
+					['d-text', 'Connection established at startup: scanner and adapter'],
+					['d-muted', 'Offsets pre-understood: no protocol decoding headers required'],
+					['d-title', implicitSub === 'cos' ?
+						'Mode: Change-of-State (COS) - transmits immediately upon transition' :
+						'Mode: Requested Packet Interval (RPI) - regular cyclic production'],
+					['d-muted', 'Purpose: Deterministic real-time I/O control for robotics & PLCs']
+				]);
 
 				readout.textContent = 'Implicit Messaging in EtherNet/IP: Time-critical connected communication that transports I/O data using UDP without embedded protocol headers. Both scanner (PLC) and adapter (robot) understand byte offsets beforehand. Data produced at the Requested Packet Interval (RPI) or on Change of State (COS) for fast cyclic control.';
 			} else {
-				// Explicit Packet stack diagram
-				// Eth (34), IP (34), TCP (36), Encap (44), CIP Router Header (120), Data (42), FCS (34)
-				var yP2 = 38, hP2 = 36;
-				var bEth2 = s('rect', { 'class': 'd-box', x: 16, y: yP2, width: 34, height: hP2, rx: 2 });
-				var tEth2 = s('text', { 'class': 'd-muted', x: 33, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tEth2.textContent = 'Eth';
+				// Explicit packet stack diagram: Eth, IP and TCP headers, the Message Router request, then data
+				field(16, 32, 'd-box', 'Eth');
+				field(50, 32, 'd-box', 'IP');
+				field(84, 42, 'd-box-gold', 'TCP');
+				field(128, 176, 'd-box-gold', 'Message Router', 'Service|Class|Inst|Attr');
+				field(306, 58, 'd-box', 'Data');
 
-				var bIp2 = s('rect', { 'class': 'd-box', x: 52, y: yP2, width: 34, height: hP2, rx: 2 });
-				var tIp2 = s('text', { 'class': 'd-muted', x: 69, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tIp2.textContent = 'IP';
-
-				var bTcp = s('rect', { 'class': 'd-box-gold', x: 88, y: yP2, width: 36, height: hP2, rx: 2 });
-				var tTcp = s('text', { 'class': 'd-title', x: 106, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tTcp.textContent = 'TCP';
-
-				var bEnc = s('rect', { 'class': 'd-box', x: 126, y: yP2, width: 44, height: hP2, rx: 2 });
-				var tEnc = s('text', { 'class': 'd-muted', x: 148, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tEnc.textContent = '';
-
-				var bCip = s('rect', { 'class': 'd-box-gold', x: 172, y: yP2, width: 120, height: hP2, rx: 2 });
-				var tCip = s('text', { 'class': 'd-title', x: 232, y: yP2 + 18, 'text-anchor': 'middle', 'font-size': '11px' }); tCip.textContent = 'Message Router';
-				var tCipSub = s('text', { 'class': 'd-muted', x: 232, y: yP2 + 30, 'text-anchor': 'middle', 'font-size': '11px' }); tCipSub.textContent = 'Service|Class|Inst|Attr';
-
-				var bData2 = s('rect', { 'class': 'd-box', x: 294, y: yP2, width: 36, height: hP2, rx: 2 });
-				var tData2 = s('text', { 'class': 'd-muted', x: 312, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tData2.textContent = 'Data';
-
-				var bFcs2 = s('rect', { 'class': 'd-box', x: 332, y: yP2, width: 32, height: hP2, rx: 2 });
-				var tFcs2 = s('text', { 'class': 'd-muted', x: 348, y: yP2 + 22, 'text-anchor': 'middle', 'font-size': '11px' }); tFcs2.textContent = '';
-
-				svg.appendChild(bEth2); svg.appendChild(tEth2);
-				svg.appendChild(bIp2); svg.appendChild(tIp2);
-				svg.appendChild(bTcp); svg.appendChild(tTcp);
-				svg.appendChild(bEnc); svg.appendChild(tEnc);
-				svg.appendChild(bCip); svg.appendChild(tCip); svg.appendChild(tCipSub);
-				svg.appendChild(bData2); svg.appendChild(tData2);
-				svg.appendChild(bFcs2); svg.appendChild(tFcs2);
-
-				// Description Card
-				var card2 = s('rect', { 'class': 'd-box', x: 18, y: 88, width: 344, height: 104, rx: 4 });
-				svg.appendChild(card2);
-
-				var tE1 = s('text', { 'class': 'd-title', x: 28, y: 108, 'font-size': '12px' });
-				tE1.textContent = 'Transport: TCP (Transmission Control Protocol)';
-				var tE2 = s('text', { 'class': 'd-text', x: 28, y: 126, 'font-size': '11px' });
-				tE2.textContent = 'Addressed to: Message Router object (request-reply client-server)';
-				var tE3 = s('text', { 'class': 'd-muted', x: 28, y: 144, 'font-size': '11px' });
-				tE3.textContent = 'Headers: explicit Service, Class ID, Instance ID, Attribute ID';
-				var tE4 = s('text', { 'class': 'd-title', x: 28, y: 164, 'font-size': '11px' });
-				tE4.textContent = explicitTask === 'fault' ? 'Selected task: Reading fault logs (acyclic diagnostic query)' :
-					(explicitTask === 'param' ? 'Selected task: Reconfiguring drive parameters (acyclic setting)' :
-					'Selected task: Querying firmware version (acyclic identification)');
-				var tE5 = s('text', { 'class': 'd-muted', x: 28, y: 182, 'font-size': '11px' });
-				tE5.textContent = 'Features: Reliable delivery through point-to-point connections with error retries';
-
-				svg.appendChild(tE1); svg.appendChild(tE2); svg.appendChild(tE3); svg.appendChild(tE4); svg.appendChild(tE5);
+				card([
+					['d-title', 'Transport: TCP (Transmission Control Protocol)'],
+					['d-text', 'Addressed to: Message Router object (request-reply client-server)'],
+					['d-muted', 'Headers: explicit Service, Class ID, Instance ID, Attribute ID'],
+					['d-title', explicitTask === 'fault' ? 'Selected task: Reading fault logs (acyclic diagnostic query)' :
+						(explicitTask === 'param' ? 'Selected task: Reconfiguring drive parameters (acyclic setting)' :
+						'Selected task: Querying firmware version (acyclic identification)')],
+					['d-muted', 'Features: Reliable delivery through point-to-point connections with error retries']
+				]);
 
 				readout.textContent = 'Explicit Messaging in EtherNet/IP: Request-reply client-server transactions over TCP addressed to the Message Router object. Includes explicit descriptions of requested Service, Object Class, Instance number, and Attribute identifier with TCP error checking and retries for acyclic parameter/diagnostic tasks.';
 			}
@@ -6442,7 +6526,7 @@ function initRobotArm3D(root) {
 
 		var msg;
 		if (Math.abs(f.rWrist) < 0.03) {
-			msg = '⚠️ Shoulder singularity: the wrist centre is on the J1 axis, so a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
+			msg = '⚠️ Shoulder singularity: the wrist center is on the J1 axis, so a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
 		} else if (Math.abs(q[2]) < 5) {
 			msg = '⚠️ Elbow (boundary) singularity: the upper arm and forearm are in line, so the wrist cannot move further out along the arm. The Jacobian loses rank here.';
 		} else {
@@ -7929,6 +8013,8 @@ function initCostmapInflation(root) {
 	var COLS = 20, ROWS = 12, CELL = 20;
 	var GX = 12, GY = 36;
 	var W = 560, H = 320;
+	// Phones: the legend moves under the grid and the text grows, so the canvas is 424 x 396 instead.
+	var narrow = isNarrowWidget(root);
 	var clipId = 'cm-grid-clip-' + Math.random().toString(36).slice(2, 8);
 
 	var viewMode = 'global'; // 'global' | 'local'
@@ -8087,7 +8173,39 @@ function initCostmapInflation(root) {
 		svg.appendChild(tRad);
 	}
 
+	function drawLegendNarrow() {
+		var TXT = 'fill: var(--wp-text); font-family: var(--wp-sans); font-size: 16px;';
+		function label(x, y, main, sub) {
+			var t = s('text', { x: x, y: y, style: TXT });
+			t.textContent = main;
+			if (sub) {
+				var ts = s('tspan', { style: 'fill: var(--wp-text-muted);' });
+				ts.textContent = ' ' + sub;
+				t.appendChild(ts);
+			}
+			svg.appendChild(t);
+		}
+		var c1 = GX, c2 = GX + 190, y1 = 290, y2 = 316, y3 = 342;
+		svg.appendChild(s('rect', { 'class': 'd-box', x: c1, y: y1, width: 16, height: 16, style: 'stroke: var(--wp-border); stroke-width: 1;' }));
+		label(c1 + 24, y1 + 13, 'free');
+		svg.appendChild(s('rect', { 'class': 'd-box-gold', x: c2, y: y1, width: 16, height: 16 }));
+		svg.appendChild(s('rect', { x: c2, y: y1, width: 8, height: 16, style: 'fill: var(--wp-gold-text); fill-opacity: 0.52;' }));
+		svg.appendChild(s('rect', { x: c2 + 8, y: y1, width: 8, height: 16, style: 'fill: var(--wp-gold-text); fill-opacity: 0.22;' }));
+		label(c2 + 24, y1 + 13, 'inflated', '(decaying cost)');
+		svg.appendChild(s('rect', { 'class': 'd-box', x: c1, y: y2, width: 16, height: 16, style: 'fill: var(--wp-link); stroke: var(--wp-link); stroke-width: 1;' }));
+		label(c1 + 24, y2 + 13, 'occupied', '(lethal)');
+		svg.appendChild(s('rect', { 'class': 'd-box', x: c2, y: y2, width: 16, height: 16, style: 'stroke: var(--wp-border); stroke-width: 1;' }));
+		var q = s('text', { 'class': 'd-muted', x: c2 + 8, y: y2 + 12, 'text-anchor': 'middle' });
+		q.textContent = '?';
+		svg.appendChild(q);
+		label(c2 + 24, y2 + 13, 'unknown');
+		svg.appendChild(s('circle', { 'class': 'd-strong', cx: c1 + 8, cy: y3 + 8, r: 8, style: 'fill: var(--wp-bg); fill-opacity: 0.6;' }));
+		svg.appendChild(s('circle', { cx: c1 + 8, cy: y3 + 8, r: 2.5, style: 'fill: var(--wp-link);' }));
+		label(c1 + 24, y3 + 13, 'robot', '(circle: robot_radius)');
+	}
+
 	function draw() {
+		svg.setAttribute('viewBox', narrow ? '0 0 424 396' : '0 0 ' + W + ' ' + H);
 		var inflR = Number(sInfl.input.value);
 		var robR = Number(sRobot.input.value);
 		sInfl.out.textContent = inflR.toFixed(1);
@@ -8106,7 +8224,8 @@ function initCostmapInflation(root) {
 		svg.appendChild(defs);
 
 		// Top heading
-		var heading = s('text', { 'class': 'd-title', x: GX, y: 22, 'font-size': '14' });
+		var heading = s('text', { 'class': 'd-title', x: GX, y: narrow ? 24 : 22, 'font-size': '14' });
+		if (narrow) heading.setAttribute('style', 'font-size: 17px;');
 		heading.textContent = viewMode === 'global'
 			? 'Global costmap (planner: global plan)'
 			: 'Local costmap (controller & behavior)';
@@ -8237,11 +8356,12 @@ function initCostmapInflation(root) {
 		svg.appendChild(robotGroup);
 
 		// Bottom instruction inside SVG
-		var hint = s('text', { 'class': 'd-muted', x: GX, y: 298, 'font-size': '12' });
+		var hint = s('text', { 'class': 'd-muted', x: GX, y: narrow ? 384 : 298, 'font-size': '12' });
+		if (narrow) hint.setAttribute('style', 'font-size: 16px;');
 		hint.textContent = 'Click any cell or use buttons to move robot';
 		svg.appendChild(hint);
 
-		drawLegend();
+		if (narrow) drawLegendNarrow(); else drawLegend();
 
 		// Readout text (only lesson terms)
 		var centreDesc;
@@ -8262,7 +8382,7 @@ function initCostmapInflation(root) {
 			? 'Global costmap: used by the planner to compute a global plan.'
 			: 'Local costmap: local view used by the controller and subscribed to by the behavior server.';
 
-		readout.textContent = 'Robot centre cell is ' + centreDesc + '. ' +
+		readout.textContent = 'Robot center cell is ' + centreDesc + '. ' +
 			'inflation_radius = ' + inflR.toFixed(1) + ' cells, robot_radius = ' + robR.toFixed(1) + ' cells. ' +
 			viewDesc;
 	}
@@ -8281,6 +8401,10 @@ function initCostmapInflation(root) {
 	]));
 
 	draw();
+	if (window.ResizeObserver) new ResizeObserver(function () {
+		var n = isNarrowWidget(root);
+		if (n !== narrow) { narrow = n; draw(); }
+	}).observe(root);
 }
 
 // ---- launch-tree (step 68) ----
@@ -8308,6 +8432,7 @@ function initLaunchTree(root) {
 	var paramSource = 'param_set'; // Panel 3: 'param_set' | 'yaml'
 	var restarted = false;         // Panel 3 restart state
 	var activePanel = 'mimic';     // 'mimic' | 'substitutions' | 'param'
+	var narrow = isNarrowWidget(root); // phones: stacked boxes (see drawMimicTreeNarrow and the two panels)
 
 	var svgMimic = plotFrame(560, 315, 'Launch tree diagram for turtlesim_mimic_launch.py');
 	var svgSub = plotFrame(560, 192, 'Launch arguments diagram for example_substitutions_launch.py');
@@ -8360,6 +8485,7 @@ function initLaunchTree(root) {
 			if (opts.anchor) attrs['text-anchor'] = opts.anchor;
 			if (opts.size) attrs['font-size'] = opts.size;
 			if (opts.fill) attrs.style = 'fill: ' + opts.fill + ';';
+			if (opts.style) attrs.style = (attrs.style || '') + opts.style;
 		}
 		var el = s('text', attrs);
 		el.textContent = text;
@@ -8390,6 +8516,8 @@ function initLaunchTree(root) {
 		addMarker(defs, 'lt-arrow', 'var(--wp-link)');
 		addMarker(defs, 'lt-arrow-muted', 'var(--wp-text-muted)');
 		svgMimic.appendChild(defs);
+		if (narrow) { drawMimicTreeNarrow(ns2, node2Full); mimicLabel(); return; }
+		svgMimic.setAttribute('viewBox', '0 0 560 315');
 
 		// Root launch file box
 		svgMimic.appendChild(s('rect', { 'class': 'd-box-gold', x: 90, y: 8, width: 380, height: 50, rx: 4 }));
@@ -8459,6 +8587,10 @@ function initLaunchTree(root) {
 			addSvgText(svgMimic, 'd-muted', 280, 302, 'Unique namespaces avoid name conflicts.', { anchor: 'middle', size: '12px' });
 		}
 
+		mimicLabel();
+	}
+
+	function mimicLabel() {
 		svgMimic.setAttribute('aria-label',
 			whatIfClash
 				? 'What-if collision in turtlesim_mimic_launch.py: both simulator nodes use namespace turtlesim1, clashing on /turtlesim1/sim and its topics. Unique namespaces avoid name conflicts.'
@@ -8466,73 +8598,128 @@ function initLaunchTree(root) {
 		);
 	}
 
+	/* Phones: the launch file on top, its three Node actions stacked under it on a branch line, and the
+	   remapped topics as downward arrows between the boxes. Same text as the wide tree. */
+	function drawMimicTreeNarrow(ns2, node2Full) {
+		var BX = 34, BW = 258, BH = 92, TOPS = [70, 220, 370];
+		svgMimic.appendChild(s('rect', { 'class': 'd-box-gold', x: 8, y: 8, width: 284, height: 50, rx: 4 }));
+		addSvgText(svgMimic, 'd-title', 150, 28, 'turtlesim_mimic_launch.py', { anchor: 'middle' });
+		addSvgText(svgMimic, 'd-muted', 150, 46, 'LaunchDescription (3 Node actions)', { anchor: 'middle' });
+		svgMimic.appendChild(s('line', { 'class': 'd-line', x1: 20, y1: 58, x2: 20, y2: TOPS[2] + 20 }));
+		var nodes = [
+			{ title: '/turtlesim1/sim', gold: whatIfClash, lines: ['ns: turtlesim1, name: sim', 'exec: turtlesim_node', 'arguments (log: info)', 'pkg: turtlesim'] },
+			{ title: 'mimic', gold: false, lines: ['ns: (none), name: mimic', 'exec: mimic', 'remaps /input/pose', 'remaps /output/cmd_vel'] },
+			{ title: node2Full, gold: whatIfClash, lines: ['ns: ' + ns2 + ', name: sim', 'exec: turtlesim_node', 'ros_arguments (log: warn)', 'pkg: turtlesim'] }
+		];
+		nodes.forEach(function (n, i) {
+			var y = TOPS[i];
+			svgMimic.appendChild(s('line', { 'class': 'd-line', x1: 20, y1: y + 20, x2: BX - 2, y2: y + 20, 'marker-end': 'url(#lt-arrow-muted)' }));
+			svgMimic.appendChild(s('rect', { 'class': n.gold ? 'd-box-gold' : 'd-box', x: BX, y: y, width: BW, height: BH, rx: 4 }));
+			addSvgText(svgMimic, 'd-title', BX + BW / 2, y + 22, n.title, { anchor: 'middle', fill: n.gold ? 'var(--wp-gold-text)' : null });
+			addSvgText(svgMimic, 'd-muted', BX + BW - 8, y + 16, 'Node', { anchor: 'end' });
+			n.lines.forEach(function (ln, k) { addSvgText(svgMimic, 'd-muted', BX + BW / 2, y + 41 + k * 15, ln, { anchor: 'middle' }); });
+		});
+		// Pose topic: /turtlesim1/sim -> mimic
+		svgMimic.appendChild(s('line', { 'class': 'd-strong', x1: 60, y1: TOPS[0] + BH, x2: 60, y2: TOPS[1] - 3, 'marker-end': 'url(#lt-arrow)' }));
+		addSvgText(svgMimic, 'd-title', 72, TOPS[0] + BH + 24, '/turtlesim1/turtle1/pose', { style: 'font-size: 13px;' });
+		addSvgText(svgMimic, 'd-muted', 72, TOPS[0] + BH + 40, 'remapped from /input/pose');
+		// cmd_vel topic: mimic -> /turtlesim2/sim (no such node in the what-if clash)
+		var cy = TOPS[1] + BH;
+		if (whatIfClash) {
+			svgMimic.appendChild(s('line', { 'class': 'd-line', 'stroke-dasharray': '4 4', x1: 60, y1: cy, x2: 60, y2: cy + 40 }));
+			addSvgText(svgMimic, 'd-title', 72, cy + 24, '/turtlesim2/turtle1/cmd_vel', { fill: 'var(--wp-gold-text)' });
+			addSvgText(svgMimic, 'd-muted', 72, cy + 40, 'no /turtlesim2/sim node');
+		} else {
+			svgMimic.appendChild(s('line', { 'class': 'd-strong', x1: 60, y1: cy, x2: 60, y2: TOPS[2] - 3, 'marker-end': 'url(#lt-arrow)' }));
+			addSvgText(svgMimic, 'd-title', 72, cy + 24, '/turtlesim2/turtle1/cmd_vel');
+			addSvgText(svgMimic, 'd-muted', 72, cy + 40, 'remapped from /output/cmd_vel');
+		}
+		var y = TOPS[2] + BH + 24;
+		if (whatIfClash) {
+			var tc = addSvgText(svgMimic, 'd-title', 150, y, 'What-if clash: both nodes use /turtlesim1/sim', { anchor: 'middle', fill: 'var(--wp-gold-text)' });
+			y += wrapSvgText(tc, 280, 18) * 18;
+		}
+		addSvgText(svgMimic, 'd-muted', 150, y, 'Unique namespaces avoid name conflicts.', { anchor: 'middle' });
+		svgMimic.setAttribute('viewBox', '0 0 300 ' + (y + 10));
+	}
+
 	function drawSubTree() {
 		svgSub.replaceChildren();
 		var defs = s('defs', {});
 		addMarker(defs, 'lt-sub-arrow', 'var(--wp-link)');
 		svgSub.appendChild(defs);
+		var gL = s('g', {}), gA = s('g', {}), gR = s('g', {});
+		svgSub.appendChild(gL); svgSub.appendChild(gA); svgSub.appendChild(gR);
 
 		var ns = (subMode === 'include') ? 'turtlesim2' : 'turtlesim1';
 		var fullNode = '/' + ns + '/sim';
 
 		// Left box: arguments and substitutions
-		svgSub.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 8, y: 12, width: 244, height: 146, rx: 4 }));
+		gL.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 8, y: 12, width: 244, height: 146, rx: 4 }));
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 58, 'DeclareLaunchArgument:', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 77, "turtlesim_ns = 'turtlesim1'", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 96, 'background_r default: 0 (XML)', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 118, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 142, 'Evaluated at launch execution', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', style: 'font-size: 13px;' }); // 15 px fills the 244-unit box
+			addSvgText(gL, 'd-muted', 130, 58, 'DeclareLaunchArgument:', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 77, "turtlesim_ns = 'turtlesim1'", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 96, 'background_r default: 0 (XML)', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 118, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 142, 'Evaluated at launch execution', { anchor: 'middle', size: '11px' });
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 58, "turtlesim_ns: 'turtlesim1' (default)", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-title', 130, 80, 'CLI: background_r:=255', { anchor: 'middle', size: '12px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 106, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 130, 142, 'name:=value overrides default', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'example_substitutions_launch.py', { anchor: 'middle', style: 'font-size: 13px;' }); // 15 px fills the 244-unit box
+			addSvgText(gL, 'd-muted', 130, 58, "turtlesim_ns: 'turtlesim1' (default)", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 80, 'CLI: background_r:=255', { anchor: 'middle', size: '12px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 106, "LaunchConfiguration('turtlesim_ns')", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-muted', 130, 142, 'name:=value overrides default', { anchor: 'middle', size: '11px' });
 		} else {
-			addSvgText(svgSub, 'd-title', 130, 34, 'IncludeLaunchDescription', { anchor: 'middle', size: '12px' });
-			addSvgText(svgSub, 'd-muted', 130, 54, '-> example_substitutions_launch.py', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-title', 130, 78, "turtlesim_ns: 'turtlesim2'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 98, "use_provided_red: 'True'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 118, "new_background_r: '200'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 130, 142, "colors = {'background_r': '200'}", { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 34, 'IncludeLaunchDescription', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 130, 54, '-> example_substitutions_launch.py', { anchor: 'middle', size: '11px' });
+			addSvgText(gL, 'd-title', 130, 78, "turtlesim_ns: 'turtlesim2'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 98, "use_provided_red: 'True'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 118, "new_background_r: '200'", { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gL, 'd-muted', 130, 142, "colors = {'background_r': '200'}", { anchor: 'middle', size: '11px' });
 		}
 
 		// Arrow
-		svgSub.appendChild(s('line', {
-			'class': 'd-strong',
-			x1: 254, y1: 85, x2: 300, y2: 85,
-			'marker-end': 'url(#lt-sub-arrow)'
-		}));
-		addSvgText(svgSub, 'd-muted', 277, 74, 'Node', { anchor: 'middle', size: '11px' });
+		if (narrow) {
+			// Phones: the result box sits under the arguments box, joined by a downward arrow
+			gA.appendChild(s('line', { 'class': 'd-strong', x1: 130, y1: 160, x2: 130, y2: 188, 'marker-end': 'url(#lt-sub-arrow)' }));
+			addSvgText(gA, 'd-muted', 140, 179, 'Node', { size: '11px' });
+			gR.setAttribute('transform', 'translate(-298, 180)');
+		} else {
+			gA.appendChild(s('line', {
+				'class': 'd-strong',
+				x1: 254, y1: 85, x2: 300, y2: 85,
+				'marker-end': 'url(#lt-sub-arrow)'
+			}));
+			addSvgText(gA, 'd-muted', 277, 74, 'Node', { anchor: 'middle', size: '11px' });
+		}
 
 		// Right box: resulting turtlesim node
-		svgSub.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 306, y: 12, width: 246, height: 146, rx: 4 }));
-		addSvgText(svgSub, 'd-title', 429, 36, fullNode, { anchor: 'middle', size: '14px', fill: subMode === 'include' ? 'var(--wp-gold-text)' : null });
-		addSvgText(svgSub, 'd-muted', 429, 59, 'pkg: turtlesim, name: sim', { anchor: 'middle', size: '11px' });
-		addSvgText(svgSub, 'd-muted', 429, 78, 'exec: turtlesim_node', { anchor: 'middle', size: '11px' });
-		addSvgText(svgSub, 'd-muted', 429, 97, 'ns: ' + ns + ' (turtlesim_ns)', { anchor: 'middle', size: '11px', fill: subMode === 'include' ? 'var(--wp-link)' : null });
+		gR.appendChild(s('rect', { 'class': subMode === 'defaults' ? 'd-box' : 'd-box-gold', x: 306, y: 12, width: 246, height: 146, rx: 4 }));
+		addSvgText(gR, 'd-title', 429, 36, fullNode, { anchor: 'middle', size: '14px', fill: subMode === 'include' ? 'var(--wp-gold-text)' : null });
+		addSvgText(gR, 'd-muted', 429, 59, 'pkg: turtlesim, name: sim', { anchor: 'middle', size: '11px' });
+		addSvgText(gR, 'd-muted', 429, 78, 'exec: turtlesim_node', { anchor: 'middle', size: '11px' });
+		addSvgText(gR, 'd-muted', 429, 97, 'ns: ' + ns + ' (turtlesim_ns)', { anchor: 'middle', size: '11px', fill: subMode === 'include' ? 'var(--wp-link)' : null });
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-muted', 429, 119, 'background_r: 0 (default)', { anchor: 'middle', size: '11px' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 119, 'background_r: 0 (default)', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-title', 429, 119, 'background_r: 255 (CLI arg)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-title', 429, 119, 'background_r: 255 (CLI arg)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gR, 'd-muted', 429, 142, 'Topic prefix: /turtlesim1/...', { anchor: 'middle', size: '11px' });
 		} else {
-			addSvgText(svgSub, 'd-muted', 429, 119, 'new_background_r: 200 (passed)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
-			addSvgText(svgSub, 'd-muted', 429, 142, 'use_provided_red: True (passed)', { anchor: 'middle', size: '11px' });
+			addSvgText(gR, 'd-muted', 429, 119, 'new_background_r: 200 (passed)', { anchor: 'middle', size: '11px', fill: 'var(--wp-link)' });
+			addSvgText(gR, 'd-muted', 429, 142, 'use_provided_red: True (passed)', { anchor: 'middle', size: '11px' });
 		}
 
 		// Bottom caption
 		if (subMode === 'defaults') {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'LaunchConfiguration evaluates at launch.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'LaunchConfiguration evaluates at launch.', { anchor: 'middle', size: '12px' }), 250, 15);
 		} else if (subMode === 'bg255') {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'CLI name:=value overrides the argument.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'CLI name:=value overrides the argument.', { anchor: 'middle', size: '12px' }), 250, 15);
 		} else {
-			addSvgText(svgSub, 'd-muted', 280, 180, 'IncludeLaunchDescription passes arguments.', { anchor: 'middle', size: '12px' });
+			wrapSvgText(addSvgText(svgSub, 'd-muted', narrow ? 131 : 280, narrow ? 362 : 180, 'IncludeLaunchDescription passes arguments.', { anchor: 'middle', size: '12px' }), 250, 15);
 		}
 
+		svgSub.setAttribute('viewBox', narrow ? '0 0 262 388' : '0 0 560 192');
 		svgSub.setAttribute('aria-label',
 			subMode === 'defaults'
 				? 'example_substitutions_launch.py with default arguments: turtlesim_ns is turtlesim1 and background_r is 0, starting node /turtlesim1/sim.'
@@ -8547,48 +8734,58 @@ function initLaunchTree(root) {
 		var defs = s('defs', {});
 		addMarker(defs, 'lt-param-arrow', restarted ? 'var(--wp-link)' : 'var(--wp-text-muted)');
 		svgParam.appendChild(defs);
+		var gL = s('g', {}), gA = s('g', {}), gR = s('g', {});
+		svgParam.appendChild(gL); svgParam.appendChild(gA); svgParam.appendChild(gR);
 
 		// Left box: source of parameter change
-		svgParam.appendChild(s('rect', { 'class': 'd-box', x: 8, y: 10, width: 248, height: 102, rx: 4 }));
+		gL.appendChild(s('rect', { 'class': 'd-box', x: 8, y: 10, width: 248, height: 102, rx: 4 }));
 		if (paramSource === 'param_set') {
-			addSvgText(svgParam, 'd-title', 132, 32, 'Set with ros2 param set', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 132, 53, 'ros2 param set /turtlesim', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 71, 'background_r 150', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 95, 'Changes background color at once', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-title', 132, 32, 'Set with ros2 param set', { anchor: 'middle', size: '14px' });
+			addSvgText(gL, 'd-muted', 132, 53, 'ros2 param set /turtlesim', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 71, 'background_r 150', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 95, 'Changes background color at once', { anchor: 'middle', size: '12px' });
 		} else {
-			addSvgText(svgParam, 'd-title', 132, 32, 'Loaded from YAML at launch', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 132, 53, 'parameters=[turtlesim.yaml]', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 71, '/turtlesim2/sim: background_r: 150', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 132, 95, 'Applied at node startup', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-title', 132, 32, 'Loaded from YAML at launch', { anchor: 'middle', size: '14px' });
+			addSvgText(gL, 'd-muted', 132, 53, 'parameters=[turtlesim.yaml]', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 71, '/turtlesim2/sim: background_r: 150', { anchor: 'middle', size: '12px' });
+			addSvgText(gL, 'd-muted', 132, 95, 'Applied at node startup', { anchor: 'middle', size: '12px' });
 		}
 
 		// Arrow
-		svgParam.appendChild(s('line', {
-			'class': restarted ? 'd-strong' : 'd-line',
-			x1: 258, y1: 61, x2: 298, y2: 61,
-			'marker-end': 'url(#lt-param-arrow)'
-		}));
-		addSvgText(svgParam, 'd-muted', 278, 49, restarted ? 'Restart' : 'State', { anchor: 'middle', size: '11px' });
-
-		// Right box: running or post-restart survival
-		svgParam.appendChild(s('rect', { 'class': restarted ? 'd-box-gold' : 'd-box', x: 304, y: 10, width: 248, height: 102, rx: 4 }));
-		if (!restarted) {
-			addSvgText(svgParam, 'd-title', 428, 32, 'Node state: Running', { anchor: 'middle', size: '14px' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'background_r = 150 is active', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 76, 'Parameter lifetime matches', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'the lifetime of the node.', { anchor: 'middle', size: '12px' });
-		} else if (paramSource === 'param_set') {
-			addSvgText(svgParam, 'd-title', 428, 32, 'After restart: Value LOST', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'Value set with ros2 param set', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 73, 'is lost when the node restarts.', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'Save with ros2 param dump.', { anchor: 'middle', size: '12px' });
+		if (narrow) {
+			// Phones: the node box sits under the source box, joined by a downward arrow
+			gA.appendChild(s('line', { 'class': restarted ? 'd-strong' : 'd-line', x1: 132, y1: 114, x2: 132, y2: 140, 'marker-end': 'url(#lt-param-arrow)' }));
+			addSvgText(gA, 'd-muted', 142, 132, restarted ? 'Restart' : 'State', { size: '11px' });
+			gR.setAttribute('transform', 'translate(-296, 134)');
 		} else {
-			addSvgText(svgParam, 'd-title', 428, 32, 'After restart: Value SURVIVES', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
-			addSvgText(svgParam, 'd-muted', 428, 54, 'YAML file is given at startup,', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 73, 'so launch reapplies', { anchor: 'middle', size: '12px' });
-			addSvgText(svgParam, 'd-muted', 428, 95, 'background_r: 150 on restart.', { anchor: 'middle', size: '12px' });
+			gA.appendChild(s('line', {
+				'class': restarted ? 'd-strong' : 'd-line',
+				x1: 258, y1: 61, x2: 298, y2: 61,
+				'marker-end': 'url(#lt-param-arrow)'
+			}));
+			addSvgText(gA, 'd-muted', 278, 49, restarted ? 'Restart' : 'State', { anchor: 'middle', size: '11px' });
 		}
 
+		// Right box: running or post-restart survival
+		gR.appendChild(s('rect', { 'class': restarted ? 'd-box-gold' : 'd-box', x: 304, y: 10, width: 248, height: 102, rx: 4 }));
+		if (!restarted) {
+			addSvgText(gR, 'd-title', 428, 32, 'Node state: Running', { anchor: 'middle', size: '14px' });
+			addSvgText(gR, 'd-muted', 428, 54, 'background_r = 150 is active', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 76, 'Parameter lifetime matches', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'the lifetime of the node.', { anchor: 'middle', size: '12px' });
+		} else if (paramSource === 'param_set') {
+			addSvgText(gR, 'd-title', 428, 32, 'After restart: Value LOST', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
+			addSvgText(gR, 'd-muted', 428, 54, 'Value set with ros2 param set', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 73, 'is lost when the node restarts.', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'Save with ros2 param dump.', { anchor: 'middle', size: '12px' });
+		} else {
+			addSvgText(gR, 'd-title', 428, 32, 'After restart: Value SURVIVES', { anchor: 'middle', size: '14px', fill: 'var(--wp-gold-text)' });
+			addSvgText(gR, 'd-muted', 428, 54, 'YAML file is given at startup,', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 73, 'so launch reapplies', { anchor: 'middle', size: '12px' });
+			addSvgText(gR, 'd-muted', 428, 95, 'background_r: 150 on restart.', { anchor: 'middle', size: '12px' });
+		}
+
+		svgParam.setAttribute('viewBox', narrow ? '0 0 264 254' : '0 0 560 122');
 		svgParam.setAttribute('aria-label',
 			paramSource === 'param_set'
 				? (restarted ? 'After restarting the node, the value set with ros2 param set is lost.' : 'ros2 param set /turtlesim background_r 150 active while the node is running.')
@@ -8940,6 +9137,7 @@ function initMoveitPipeline(root) {
 function initLightingAngles(root) {
 	var W = 560, H = 320;
 	var svg = plotFrame(W, H, 'Side-view lighting geometry and simulated camera view');
+	var narrow = isNarrowWidget(root); // phones: the camera view goes under the side view (346 x 628)
 
 	var MODES = [
 		{
@@ -9047,6 +9245,7 @@ function initLightingAngles(root) {
 	function draw() {
 		svg.replaceChildren();
 		svg.setAttribute('aria-label', current.aria);
+		svg.setAttribute('viewBox', narrow ? '0 0 346 628' : '0 0 ' + W + ' ' + H);
 
 		var defs = addEl(svg, 'defs', {});
 		[
@@ -9158,10 +9357,11 @@ function initLightingAngles(root) {
 			drawArrow(svg, 198, 220, 244, 174, 'blocked');
 		}
 
-		// Right panel: simulated top-down camera view inset
-		addEl(svg, 'rect', { 'class': 'd-box', x: 348, y: 10, width: 204, height: 300, rx: 6 });
-		addEl(svg, 'text', { 'class': 'd-title', x: 450, y: 32, 'text-anchor': 'middle' }, 'Camera view');
-		addEl(svg, 'text', { 'class': 'd-muted', x: 450, y: 49, 'text-anchor': 'middle' }, 'Top-down sensor image');
+		// Right panel: simulated top-down camera view inset (on phones it sits under the side view)
+		var cam = narrow ? addEl(svg, 'g', { transform: 'translate(-277, 310)' }) : svg;
+		addEl(cam, 'rect', { 'class': 'd-box', x: 348, y: 10, width: 204, height: 300, rx: 6 });
+		addEl(cam, 'text', { 'class': 'd-title', x: 450, y: 32, 'text-anchor': 'middle' }, 'Camera view');
+		addEl(cam, 'text', { 'class': 'd-muted', x: 450, y: 49, 'text-anchor': 'middle' }, 'Top-down sensor image');
 
 		var bgCol = '#262626', partCol = '#b8b8b8', edgeCol = '#c8c8c8', edgeStroke = '#666666';
 		if (m === 'backlight') {
@@ -9178,11 +9378,11 @@ function initLightingAngles(root) {
 			bgCol = '#3b3b3b'; partCol = '#f2f2f2'; edgeCol = '#2b2b2b'; edgeStroke = '#555555';
 		}
 
-		addEl(svg, 'rect', {
+		addEl(cam, 'rect', {
 			x: 366, y: 60, width: 168, height: 146, rx: 3,
 			fill: bgCol, stroke: 'var(--wp-border)', 'stroke-width': '1.5'
 		});
-		addEl(svg, 'rect', {
+		addEl(cam, 'rect', {
 			x: 388, y: 94, width: 124, height: 78, rx: 2,
 			fill: partCol,
 			stroke: m === 'backlight' ? '#000000' : (m === 'darkfield' ? '#242424' : '#555555'),
@@ -9191,10 +9391,10 @@ function initLightingAngles(root) {
 
 		if (m === 'glancing') {
 			// Elongated shadow cast to the right of the raised edge
-			addEl(svg, 'rect', { x: 418, y: 94, width: 26, height: 78, fill: '#181818' });
+			addEl(cam, 'rect', { x: 418, y: 94, width: 26, height: 78, fill: '#181818' });
 		}
 		if (m !== 'backlight' && m !== 'darkfield') {
-			addEl(svg, 'rect', {
+			addEl(cam, 'rect', {
 				x: 406, y: 94, width: 12, height: 78,
 				fill: edgeCol, stroke: edgeStroke, 'stroke-width': '1'
 			});
@@ -9202,28 +9402,28 @@ function initLightingAngles(root) {
 
 		// Surface scratch in camera view
 		if (m === 'glancing') {
-			addEl(svg, 'path', { d: 'M 476,110 L 488,134 L 480,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2' });
-			addEl(svg, 'path', { d: 'M 473,110 L 485,134 L 477,156', fill: 'none', stroke: '#181818', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 476,110 L 488,134 L 480,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2' });
+			addEl(cam, 'path', { d: 'M 473,110 L 485,134 L 477,156', fill: 'none', stroke: '#181818', 'stroke-width': '2.5' });
 		} else if (m === 'darkfield') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5' });
 		} else if (m === 'coaxial') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#262626', 'stroke-width': '2.5' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#262626', 'stroke-width': '2.5' });
 		} else if (m === 'dome') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#8c8c8c', 'stroke-width': '2' });
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#8c8c8c', 'stroke-width': '2' });
 		} else if (m === 'ring') {
-			addEl(svg, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#7a7a7a', 'stroke-width': '2' });
-			addEl(svg, 'circle', {
+			addEl(cam, 'path', { d: 'M 474,110 L 486,134 L 478,156', fill: 'none', stroke: '#7a7a7a', 'stroke-width': '2' });
+			addEl(cam, 'circle', {
 				cx: 450, cy: 133, r: 34,
 				fill: 'none', stroke: '#ffffff', 'stroke-width': '12', opacity: '0.92'
 			});
 		}
 
-		addEl(svg, 'text', {
+		addEl(cam, 'text', {
 			x: 366, y: 226,
 			'font-size': '13px', 'font-weight': '700', fill: 'var(--wp-text)'
 		}, 'What the camera sees:');
 		current.camLines.forEach(function (line, idx) {
-			addEl(svg, 'text', { 'class': 'd-muted', x: 366, y: 246 + idx * 19 }, line);
+			addEl(cam, 'text', { 'class': 'd-muted', x: 366, y: 246 + idx * 19 }, line);
 		});
 
 		readout.textContent = current.readout;
@@ -9293,6 +9493,13 @@ function initLightingAngles(root) {
 function initTroubleshootSteps(root) {
 	var W = 560, H = 320;
 	var svg = plotFrame(W, H, 'Seven-step robot cell troubleshooting workflow from hazardous energy control to documenting the repair');
+	// Phones: the steps form a two-column grid and the cards stack, with their text re-wrapped (same words)
+	var narrow = isNarrowWidget(root), cardY = 0;
+	var NARROW_POS = [[8, 10], [156, 10], [8, 68], [156, 68], [8, 126], [156, 126], [82, 184]];
+	function stepBox(idx) {
+		var st = STEPS[idx];
+		return narrow ? { x: NARROW_POS[idx][0], y: NARROW_POS[idx][1], w: 136, h: 44 } : { x: st.x, y: st.y, w: st.w, h: st.h };
+	}
 
 	var STEPS = [
 		{
@@ -9392,6 +9599,7 @@ function initTroubleshootSteps(root) {
 	}
 
 	function drawCard(x, y, w, hgt, isGold, titleText, lines, lineSize) {
+		if (narrow) { drawCardNarrow(isGold, titleText, lines, lineSize); return; }
 		svg.appendChild(s('rect', {
 			'class': isGold ? 'd-box-gold' : 'd-box',
 			x: x, y: y, width: w, height: hgt, rx: 4
@@ -9406,8 +9614,33 @@ function initTroubleshootSteps(root) {
 		});
 	}
 
+	/* The wide cards break their text by hand. On phones the lines of each item are joined again (an indented
+	   line continues the item above; a bullet or "N." starts a new one) and wrapped to the card's width. */
+	function drawCardNarrow(isGold, titleText, lines, lineSize) {
+		var items = [];
+		lines.forEach(function (line) {
+			var listStart = /^(• |\d+\. )/.test(line), cont = /^  /.test(line);
+			var last = items[items.length - 1];
+			if (last && (cont || (!listStart && !last.list))) last.text += ' ' + line.trim();
+			else items.push({ text: line.trim(), list: listStart });
+		});
+		var x = 8, w = 284, y = cardY;
+		var rect = s('rect', { 'class': isGold ? 'd-box-gold' : 'd-box', x: x, y: y, width: w, height: 10, rx: 4 });
+		svg.appendChild(rect);
+		var tt = addSvgText(svg, 'd-title', x + 12, y + 22, titleText, { style: 'font-size: 14px;' });
+		var ty = y + 22 + (wrapSvgText(tt, w - 24, 18) - 1) * 18 + 4;
+		items.forEach(function (it) {
+			ty += lineSize + 8;
+			var tl = addSvgText(svg, 'd-muted', x + 12, ty, it.text, { style: 'font-size: ' + lineSize + 'px; fill: var(--wp-text);' });
+			ty += (wrapSvgText(tl, w - 24, lineSize + 5) - 1) * (lineSize + 5);
+		});
+		rect.setAttribute('height', ty + 14 - y);
+		cardY = ty + 26;
+	}
+
 	function render() {
 		var st = STEPS[curStep];
+		cardY = 240;
 		progressLine.textContent = 'Step ' + (curStep + 1) + ' of ' + STEPS.length + ' — ' + st.title;
 
 		prevBtn.disabled = curStep === 0;
@@ -9444,7 +9677,12 @@ function initTroubleshootSteps(root) {
 		defs.appendChild(mkGold);
 		svg.appendChild(defs);
 
-		var connectors = [
+		var connectors = narrow ? STEPS.slice(0, -1).map(function (stp, i) {
+			var a = stepBox(i), b = stepBox(i + 1);
+			if (a.y === b.y) return { type: 'line', x1: a.x + a.w, y1: a.y + a.h / 2, x2: b.x - 2, y2: b.y + b.h / 2 };
+			var mid = a.y + a.h + 7;
+			return { type: 'path', d: 'M ' + (a.x + a.w / 2) + ' ' + (a.y + a.h) + ' L ' + (a.x + a.w / 2) + ' ' + mid + ' L ' + (b.x + b.w / 2) + ' ' + mid + ' L ' + (b.x + b.w / 2) + ' ' + (b.y - 2) };
+		}) : [
 			{ type: 'line', x1: 130, y1: 32, x2: 150, y2: 32 },
 			{ type: 'line', x1: 270, y1: 32, x2: 290, y2: 32 },
 			{ type: 'line', x1: 410, y1: 32, x2: 430, y2: 32 },
@@ -9469,7 +9707,7 @@ function initTroubleshootSteps(root) {
 		});
 
 		STEPS.forEach(function (step, idx) {
-			var isCur = idx === curStep;
+			var isCur = idx === curStep, bx = stepBox(idx);
 			var g = s('g', {
 				tabindex: '0',
 				role: 'button',
@@ -9479,14 +9717,14 @@ function initTroubleshootSteps(root) {
 			});
 			g.appendChild(s('rect', {
 				'class': isCur ? 'd-box-gold' : 'd-box',
-				x: step.x, y: step.y, width: step.w, height: step.h, rx: 4,
+				x: bx.x, y: bx.y, width: bx.w, height: bx.h, rx: 4,
 				style: isCur ? 'stroke-width: 2.5;' : ''
 			}));
-			addSvgText(g, 'd-title', step.x + step.w / 2, step.y + 18, step.short1, {
+			addSvgText(g, 'd-title', bx.x + bx.w / 2, bx.y + 18, step.short1, {
 				'text-anchor': 'middle',
 				style: 'font-size: 12px;'
 			});
-			addSvgText(g, 'd-muted', step.x + step.w / 2, step.y + 34, step.short2, {
+			addSvgText(g, 'd-muted', bx.x + bx.w / 2, bx.y + 34, step.short2, {
 				'text-anchor': 'middle',
 				style: 'font-size: 11px;'
 			});
@@ -9634,6 +9872,7 @@ function initTroubleshootSteps(root) {
 			], 13);
 			readout.textContent = 'Step 7 of 7 — Document root causes and repairs (Section 06): The final phase of the troubleshooting method, after the robot is moving again, is documenting the intervention in the plant maintenance management system. Record the symptom, the cause you found, and the fix. Maintenance records of faults, root causes and repairs speed up later troubleshooting and improve failure prediction.';
 		}
+		svg.setAttribute('viewBox', narrow ? '0 0 300 ' + (cardY - 16) : '0 0 ' + W + ' ' + H);
 	}
 
 	var navRow = h('div', { 'class': 'widget-buttons' }, [prevBtn, nextBtn, resetBtn]);
@@ -9682,7 +9921,43 @@ function initTroubleshootSteps(root) {
 		}
 		// PL boxes
 		var boxes = {};
-		Object.keys(BOX).forEach(function (pl) {
+		var narrow = isNarrowWidget(root);
+		if (narrow) {
+			// Phones: the same graph drawn top-down (root at the top, PL a to e in a row at the bottom), so the
+			// labels keep their size. Same paths (PLR_PATHS) and labels as the wide graph.
+			svg.setAttribute('viewBox', '0 0 280 380');
+			var NBX = { a: 8, b: 62, c: 116, d: 170, e: 224 }; // 48 wide, top at y 320
+			Object.keys(NBX).forEach(function (pl) {
+				var g = s('g', {});
+				g.appendChild(s('rect', { x: NBX[pl], y: 320, width: 48, height: 50, rx: 3, 'class': 'd-box' }));
+				var t = s('text', { x: NBX[pl] + 24, y: 351, 'class': 'd-title', 'text-anchor': 'middle' });
+				t.textContent = 'PL ' + pl; g.appendChild(t);
+				boxes[pl] = g; svg.appendChild(g);
+			});
+			var top0 = [140, 14];
+			['S1', 'S2'].forEach(function (sv, i) {
+				var sx = i ? 210 : 70;
+				seg(sv, top0[0], top0[1], sx, 90);
+				var ts = s('text', { x: sx + (i ? 8 : -8), y: 84, 'class': 'd-muted', 'text-anchor': i ? 'start' : 'end' });
+				ts.textContent = sv; svg.appendChild(ts);
+				['F1', 'F2'].forEach(function (fv, j) {
+					var fx = sx + (j ? 35 : -35);
+					seg(sv + fv, sx, 90, fx, 170);
+					var tf = s('text', { x: fx + (j ? 6 : -6), y: 164, 'class': 'd-muted', 'text-anchor': j ? 'start' : 'end' });
+					tf.textContent = fv; svg.appendChild(tf);
+					['P1', 'P2'].forEach(function (pv, k) {
+						var px = fx + (k ? 17 : -17);
+						var key = sv + fv + pv, pl = PLR_PATHS[key];
+						var tx = Math.max(NBX[pl] + 10, Math.min(NBX[pl] + 38, px));
+						seg(key, fx, 170, px, 250);
+						seg(key, px, 250, tx, 320);
+						var tp = s('text', { x: (fx + px) / 2 + (k ? 5 : -5), y: 214, 'class': 'd-muted', 'text-anchor': k ? 'start' : 'end' });
+						tp.textContent = pv; svg.appendChild(tp);
+					});
+				});
+			});
+			svg.appendChild(s('circle', { cx: top0[0], cy: top0[1], r: 5, 'class': 'd-fill' }));
+		} else Object.keys(BOX).forEach(function (pl) {
 			var g = s('g', {});
 			g.appendChild(s('rect', { x: 452, y: BOX[pl], width: 60, height: 56, rx: 3, 'class': 'd-box' }));
 			var t = s('text', { x: 482, y: BOX[pl] + 34, 'class': 'd-title', 'text-anchor': 'middle' });
@@ -9690,7 +9965,7 @@ function initTroubleshootSteps(root) {
 			boxes[pl] = g; svg.appendChild(g);
 		});
 		var root0 = [20, 150];
-		['S1', 'S2'].forEach(function (sv, i) {
+		if (!narrow) ['S1', 'S2'].forEach(function (sv, i) {
 			var sy = i ? 220 : 80;
 			seg(sv, root0[0], root0[1], 110, sy);
 			label(92, sy + (i ? 18 : -8), sv, 'd-muted');
@@ -9708,7 +9983,7 @@ function initTroubleshootSteps(root) {
 				});
 			});
 		});
-		svg.appendChild(s('circle', { cx: root0[0], cy: root0[1], r: 5, 'class': 'd-fill' }));
+		if (!narrow) svg.appendChild(s('circle', { cx: root0[0], cy: root0[1], r: 5, 'class': 'd-fill' }));
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var defs = h('ul', { 'class': 'widget-note' });
 		var groups = {};
