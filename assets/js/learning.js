@@ -524,7 +524,8 @@
 		var terms = (lesson.keyTerms || []).filter(function (t) { return glossary[t]; })
 			.sort(function (a, b) { return b.length - a.length; }); // longest first, so "force sensor" beats "sensor"
 		terms.forEach(function (term) {
-			var re = new RegExp('(^|[^A-Za-z0-9])(' + escapeRegExp(term) + '(?:e?s)?)(?![A-Za-z0-9])', 'i');  // whole word, plural allowed
+			var pattern = escapeRegExp(term).replace(/['\u2019]/g, "['\\u2019]");
+			var re = new RegExp('(^|[^A-Za-z0-9])(' + pattern + '(?:e?s)?)(?![A-Za-z0-9])', 'i');  // whole word, plural allowed
 			var nodes = glossaryTextNodes(body, refsHeading);
 			for (var i = 0; i < nodes.length; i++) {
 				var m = re.exec(nodes[i].nodeValue);

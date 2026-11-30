@@ -224,7 +224,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1292.
 - Key terms: large language model, hallucination, vision-language-action model, foundation model, predictive maintenance, safety configuration, provenance, pose_trans, URSim
 - Sections: Why this lesson exists · Helping robots see: bin picking, pose estimation and inspection · Spotting wear early: predictive maintenance · AI coding assistants for robots and PLCs · Models that turn images and words into robot motion · How often AI-written code gets things wrong · Three dangerous mistakes AI makes in robot code · The safety layer stays predictable, with no AI in it · What the law says about AI in machinery (as of October 2026) · Who is responsible, and how to read this course
 
-## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 199 min)
+## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 200 min)
 
 ### 6.1 Arduino for Robotics
 `robotics-6-1.html` · 20 min · 22 refs (fixed 1, verified 21) · 1 figures · 1 Try it
@@ -269,7 +269,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1292.
 - Sections: Why robots need state machines · The five building blocks of a state machine · Worked example: line follower with obstacle avoidance · Why delay() freezes a robot (and how millis() fixes it) · Turning the table into Arduino C++ code · Five common state-machine mistakes to avoid · How factories standardize states: SFC and PackML · Controlled startup in ROS 2: lifecycle nodes (rclcpp_lifecycle) · Scaling up: Behavior Trees in ROS 2 Nav2
 
 ### 6.8 Intro to Kalman Filters
-`robotics-6-8.html` · 20 min · 18 refs (fixed 5, verified 13) · 1 figures · 1 Try it
+`robotics-6-8.html` · 21 min · 18 refs (fixed 5, verified 13) · 1 figures · 1 Try it
 - Objectives: Explain the probabilistic principles of recursive state estimation and sensor fusion. / Derive and compute the predict and update stages of a one-dimensional discrete Kalman filter. / Explain the physical effects of process noise covariance (Q) and measurement noise covariance (R) on the Kalman gain (K). / Compare non-linear state estimators (EKF vs UKF) and examine the dual-EKF state estimation setup in the ROS 2 robot_localization package.
 - Key terms: sensor fusion, Kalman filter, predict step, update step, Kalman gain, process noise (Q), measurement noise (R), innovation, extended Kalman filter, robot_localization
 - Sections: Why robots need sensor fusion · Where the Kalman filter came from: Apollo navigation · How the two-step Predict-Update loop works · Worked example: tracking a hallway robot in 1D · Putting the 1D filter into C++ code · How to choose the noise numbers Q and R · Handling curves and turns: EKF versus UKF · How ROS 2 uses two filters together (robot_localization) · A lighter option for small chips: complementary filters
@@ -400,10 +400,10 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1292.
 - Key terms: Dashboard Server, robotmode, safetystatus, programState, protective stop, unlock protective stop
 - Sections: Talking to the robot with the Dashboard Server · Asking the robot what it is doing · Protective stops and emergency stops · Clearing a protective stop and the five-second rule · Lab: Checking robot state with Python · Lab: Clearing the stop and restarting the program · Check your understanding
 
-## Chapter 10: Mobile Robots and Navigation (`robotics-mobile.html`, 5 lessons, 74 min)
+## Chapter 10: Mobile Robots and Navigation (`robotics-mobile.html`, 5 lessons, 75 min)
 
 ### 10.1 Where Is the Robot? Frames, Odometry and Localization
-`robotics-10-1.html` · 9 min · 5 refs (verified 5) · 1 figures · 1 Try it
+`robotics-10-1.html` · 10 min · 5 refs (verified 5) · 1 figures · 1 Try it
 - Objectives: Explain what the map, odom and base_link frames are for and how they differ in drift and continuity. / Describe the transform chain Nav2 needs and which system provides each link. / Say what odometry, AMCL and SLAM Toolbox each contribute to knowing where the robot is.
 - Key terms: base_link, odom frame, map frame, REP 105, tf2, odometry, robot_localization, AMCL, SLAM
 - Sections: From a fixed arm to a moving base · Three coordinate frames · The transform chain Nav2 needs · Odometry: smooth, but it drifts · Global positioning: correcting the drift · Check your understanding

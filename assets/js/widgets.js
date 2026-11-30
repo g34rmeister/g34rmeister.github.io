@@ -237,18 +237,20 @@
 
 	/* ---------- PID playground ---------- */
 
-	// A DC motor turning an arm to 1 rad against a small constant load.
+	// A DC motor (20 ms loop delay) turning an arm to 1 rad against an adjustable load.
 	// Output is clamped to ±12 V like a real motor driver.
-	function simulate(Kp, Ki, Kd, antiWindup) {
-		var dt = 0.01, T = 6, tau = 0.4, b = 8, umax = 12, load = 0.6, sp = 1;
-		var th = 0, w = 0, I = 0, prev = sp, out = [];
+	function simulate(Kp, Ki, Kd, antiWindup, load) {
+		var dt = 0.01, T = 6, tau = 0.4, b = 8, umax = 12, sp = 1;
+		var th = 0, w = 0, I = 0, prev = sp, out = [], uBuf = [0, 0];
 		for (var t = 0; t < T; t += dt) {
 			var e = sp - th;
 			var d = (e - prev) / dt; prev = e;
 			var uRaw = Kp * e + Ki * (I + e * dt) + Kd * d;
 			var u = Math.max(-umax, Math.min(umax, uRaw));
 			if (!antiWindup || u === uRaw) I += e * dt;
-			w += ((b * (u - load) - w) / tau) * dt;
+			uBuf.push(u);
+			var uDel = uBuf.shift();
+			w += ((b * (uDel - load) - w) / tau) * dt;
 			th += w * dt;
 			out.push(th);
 		}
@@ -257,8 +259,9 @@
 
 	function initPid(root) {
 		var kp = slider('Kp', 'pid-kp', 0, 10, 0.1, 3, '');
-		var ki = slider('Ki', 'pid-ki', 0, 5, 0.1, 0, '');
+		var ki = slider('Ki', 'pid-ki', 0, 12, 0.1, 0, '');
 		var kd = slider('Kd', 'pid-kd', 0, 1, 0.01, 0, '');
+		var ld = slider('Load disturbance', 'pid-load', 0, 4, 0.2, 0.6, ' V');
 		var aw = h('input', { type: 'checkbox', id: 'pid-aw' });
 		var awRow = h('div', { 'class': 'widget-control widget-check' }, [aw, h('label', { 'for': 'pid-aw', text: 'Clamp the integral (anti-windup)' })]);
 		var W = isNarrowWidget(root) ? 320 : 560, H = 220, left = 44, right = W - 12, top = 14, bottom = 190, yMax = 2; // narrower on phones so labels stay readable
@@ -288,8 +291,8 @@
 		});
 
 		function draw() {
-			[kp, ki, kd].forEach(function (c) { c.out.textContent = Number(c.input.value).toFixed(c === kd ? 2 : 1); });
-			var data = simulate(Number(kp.input.value), Number(ki.input.value), Number(kd.input.value), aw.checked);
+			[kp, ki, kd, ld].forEach(function (c) { c.out.textContent = Number(c.input.value).toFixed(c === kd ? 2 : 1) + (c === ld ? ' V' : ''); });
+			var data = simulate(Number(kp.input.value), Number(ki.input.value), Number(kd.input.value), aw.checked, Number(ld.input.value));
 			var n = data.length;
 			line.setAttribute('points', data.map(function (v, i) {
 				return (left + (right - left) * i / (n - 1)).toFixed(1) + ',' + y(v).toFixed(1);
@@ -301,11 +304,11 @@
 				' rad (error ' + (1 - last).toFixed(3) + ') · ' +
 				(settle === null ? 'does not settle within 2% in 6 s' : 'settles within 2% after ' + settle.toFixed(2) + ' s');
 		}
-		[kp, ki, kd].forEach(function (c) { c.input.addEventListener('input', draw); });
+		[kp, ki, kd, ld].forEach(function (c) { c.input.addEventListener('input', draw); });
 		aw.addEventListener('change', draw);
 		root.replaceChildren(frame('PID tuning', [
-			h('p', { 'class': 'widget-note', text: 'A motor turns an arm to 1 rad against a small constant load, with the output limited to ±12 V. Start with P only, then add D and I.' }),
-			kp.row, ki.row, kd.row, awRow, presets, svg, readout
+			h('p', { 'class': 'widget-note', text: 'A motor (20 ms loop delay) turns an arm to 1 rad against an adjustable load disturbance, with the output limited to ±12 V. Start with P only, then add D and I.' }),
+			kp.row, ki.row, kd.row, ld.row, awRow, presets, svg, readout
 		]));
 		draw();
 	}
@@ -650,7 +653,7 @@
 		}
 		[ed, eb].forEach(function (c) { c.input.addEventListener('input', draw); });
 		root.replaceChildren(frame('UMBmark square', [
-			h('p', { 'class': 'widget-note', text: 'A robot with a 0.3 m wheelbase drives a 4 m square by its own odometry, once each way. Add one error at a time: unequal wheel diameters bend the two runs in opposite directions, while a wheelbase error over- or under-turns both the same way.' }),
+			h('p', { 'class': 'widget-note', text: 'A robot with a 0.3 m wheelbase drives a 4 m square by its own odometry, once each way. Add one error at a time: unequal wheel diameters bend both runs to the same side (over-turning one way and under-turning the other); a wheelbase error over- or under-turns both runs, landing their endpoints on opposite sides.' }),
 			ed.row, eb.row, svg, legend, readout
 		]));
 		draw();
@@ -2248,6 +2251,7 @@
 
 	function initAgvVsAmr(root) {
 		var hasObstacle = false;
+		var agvPassedObstacle = false;
 		var running = false;
 		var progress = 0;
 		var animId = null;
@@ -2315,7 +2319,7 @@
 
 			var agvX = x;
 			var agvStopped = false;
-			if (hasObstacle && agvX >= 155) {
+			if (hasObstacle && !agvPassedObstacle && agvX >= 155) {
 				agvX = 155;
 				agvStopped = true;
 			}
@@ -2362,6 +2366,7 @@
 
 		var btnObstacle = button('Place obstacle', function () {
 			hasObstacle = !hasObstacle;
+			agvPassedObstacle = hasObstacle && (50 + progress * (330 - 50) > 155);
 			btnObstacle.textContent = hasObstacle ? 'Clear obstacle' : 'Place obstacle';
 			btnObstacle.setAttribute('aria-pressed', String(hasObstacle));
 			updatePositions();
@@ -2371,11 +2376,13 @@
 		var btnRun = button('Run', function () {
 			if (reduceMotion) {
 				progress = (progress >= 1) ? 0 : 1;
+				agvPassedObstacle = false;
 				updatePositions();
 				return;
 			}
 			if (progress >= 1) {
 				progress = 0;
+				agvPassedObstacle = false;
 			}
 			running = !running;
 			btnRun.setAttribute('aria-pressed', String(running));
@@ -2752,7 +2759,7 @@
 		});
 
 		root.replaceChildren(frame('Offs (work object) versus RelTool (tool frame)', [
-			h('p', { 'class': 'widget-note', text: 'Offs shifts along the work object axes. RelTool shifts along the tool axes. With tool pointing down, tool Z points into the table, so the approach is RelTool(pPick, 0, 0, -100).' }),
+			h('p', { 'class': 'widget-note', text: 'Offs shifts along the work object axes. RelTool shifts along the tool axes. With tool pointing down, tool Z points into the table, so the approach is RelTool(pPick, 0, 0, -100). (Diagram assumes tool X aligns with wobj X at 0° tilt.)' }),
 			sTilt.row,
 			sX.row,
 			sZ.row,
@@ -3011,7 +3018,7 @@
 	/* ---------- ROS_DOMAIN_ID port calculation (lesson 4.1) ---------- */
 
 	function initRosDomainId(root) {
-		var sDomain = slider('ROS_DOMAIN_ID (0 to 101)', 'rdi-domain', 0, 115, 1, 0, '');
+		var sDomain = slider('ROS_DOMAIN_ID (0–232)', 'rdi-domain', 0, 232, 1, 0, '');
 		var sPart = slider('Participant ID', 'rdi-part', 0, 10, 1, 0, '');
 
 		var W = 380, H = 168; // boxes are 62 tall so the port and its formula do not touch
@@ -3116,6 +3123,7 @@
 		var elapsed = 0.0;
 		var sidesDone = 0;
 		var posX = 0.0, posY = 0.0, heading = 0.0;
+		var turnStartHeading = 0.0, lastCornerOvershoot = null;
 		var pathHistory = [[0.0, 0.0]];
 		var running = false;
 		var animId = null;
@@ -3127,6 +3135,7 @@
 			elapsed = 0.0;
 			sidesDone = 0;
 			posX = 0.0; posY = 0.0; heading = 0.0;
+			turnStartHeading = 0.0; lastCornerOvershoot = null;
 			pathHistory = [[0.0, 0.0]];
 			btnRun.setAttribute('aria-pressed', 'false');
 			btnRun.textContent = 'Run';
@@ -3147,8 +3156,10 @@
 
 			if (state === 'FORWARD' && elapsed >= (sideLength / spd)) {
 				state = 'TURN';
+				turnStartHeading = heading;
 				elapsed = 0.0;
 			} else if (state === 'TURN' && elapsed >= ((Math.PI / 2) / trn)) {
+				lastCornerOvershoot = (heading - turnStartHeading) * 180 / Math.PI - 90;
 				sidesDone++;
 				state = 'FORWARD';
 				elapsed = 0.0;
@@ -3263,8 +3274,8 @@
 
 			var degHeading = (heading * 180 / Math.PI) % 360;
 			readout.textContent = 'State: ' + state + ' · Side: ' + sidesDone + '/4 · Time in state: ' +
-				elapsed.toFixed(1) + ' s · Heading: ' + degHeading.toFixed(1) +
-				'° · Drift: 0.1 s ticks cause turn overshoot of ~1.7° per corner.';
+				elapsed.toFixed(1) + ' s · Heading: ' + degHeading.toFixed(1) + '°' +
+				(lastCornerOvershoot === null ? '' : ' · Last turn overshoot: ' + lastCornerOvershoot.toFixed(1) + '°');
 		}
 
 		[sSpeed, sTurn].forEach(function (ctrl) {
@@ -3288,7 +3299,7 @@
 	function initStereoDisparity(root) {
 		var sBase = slider('Baseline (B)', 'sd-base', 50, 250, 10, 120, ' mm');
 		var sFocal = slider('Focal length (f)', 'sd-focal', 400, 1200, 50, 800, ' px');
-		var sDepth = slider('Object depth (Z)', 'sd-depth', 400, 3000, 50, 1000, ' mm');
+		var sDepth = slider('Object depth (Z)', 'sd-depth', 400, 4000, 50, 1000, ' mm');
 
 		var W = 380, H = 220;
 		var svg = plotFrame(W, H, 'Stereo triangulation geometry relating baseline, focal length, depth and disparity');
@@ -3499,14 +3510,14 @@
 			portLabel(114, 'end', 'Port 2', port2Blocked ? '[BLOCKED]' : '(UNBLOCKED)');
 
 			if (hasFault) {
-				readout.textContent = 'Cable break on Seg ' + brokenSeg + ' detected: beacon frames cease arriving at opposite supervisor port. Supervisor unblocks Port 2, restoring network path to all nodes within worst-case 2890 µs.';
+				readout.textContent = 'Cable break on Seg ' + brokenSeg + ' detected: beacon frames cease arriving at opposite supervisor port. Supervisor unblocks Port 2, restoring network path to all nodes within worst-case 2890 µs (copper ring, default beacon settings).';
 			} else {
 				readout.textContent = 'Normal operation: Ring supervisor transmits beacon frames through both ports. Port 2 is blocked to prevent loops; ring behaves like a line. Network health confirmed.';
 			}
 		}
 
 		root.replaceChildren(frame('Device Level Ring (DLR) supervisor and fault recovery', [
-			h('p', { 'class': 'widget-note', text: "During normal operation, the supervisor blocks one ring port to prevent loops. When a cable breaks, beacon loss triggers unblocking of the port within 2890 µs." }),
+			h('p', { 'class': 'widget-note', text: "During normal operation, the supervisor blocks one ring port to prevent loops. When a cable breaks, beacon loss triggers unblocking of the port within 2890 µs (copper ring, default beacon settings)." }),
 			buttons,
 			svg,
 			readout
@@ -3527,6 +3538,7 @@
 				auto: true,
 				motion: false,
 				multipurpose: false,
+				isRobot: false,
 				verdict: 'Not a robot (ISO 3.1)',
 				notes: 'Passes the sense, think, act test. Struggles with ISO clause 3.1 because it does not move itself, handle objects or position anything.'
 			},
@@ -3538,6 +3550,7 @@
 				auto: true,
 				motion: true,
 				multipurpose: false,
+				isRobot: false,
 				verdict: 'Close to robot; single-job tool',
 				notes: 'Programmed, actuated and positions a cutting tool along several axes, but does one kind of job rather than being a multipurpose manipulator (clause 3.6).'
 			},
@@ -3549,6 +3562,7 @@
 				auto: true,
 				motion: true,
 				multipurpose: true,
+				isRobot: true,
 				verdict: 'Mobile robot',
 				notes: 'A drone that holds its position or flies a route by itself has the autonomy to be a mobile robot under ISO 8373.'
 			},
@@ -3560,6 +3574,7 @@
 				auto: false,
 				motion: true,
 				multipurpose: true,
+				isRobot: false,
 				verdict: 'Robotic device',
 				notes: 'Flown entirely by a pilot; looks more like a robotic device (such as a teleoperated remote manipulator) than a robot.'
 			},
@@ -3571,6 +3586,7 @@
 				auto: true,
 				motion: false,
 				multipurpose: false,
+				isRobot: false,
 				verdict: 'Not a robot',
 				notes: 'Has no actuated mechanism. A robot is a physical system situated in the real world, and is not only software residing on a computer.'
 			},
@@ -3582,6 +3598,7 @@
 				auto: true,
 				motion: true,
 				multipurpose: false,
+				isRobot: true,
 				verdict: 'Mobile robot',
 				notes: 'Meets clause 3.1 and the mobile robot definition: programmed, actuated, and moves itself with some autonomy across SAE levels.'
 			}
@@ -3647,7 +3664,7 @@
 				svg.appendChild(tSub);
 			});
 
-			var isRobot = (c.verdict.indexOf('robot') !== -1 && c.verdict.indexOf('Not') === -1);
+			var isRobot = !!c.isRobot;
 			var vBox = s('rect', {
 				'class': isRobot ? 'd-box-gold' : 'd-box',
 				x: 12, y: 122, width: 350, height: 48, rx: 4
@@ -6131,9 +6148,9 @@ function initPinholeProjection(root) {
 		svg.appendChild(hudGroup);
 
 		readout.textContent = '[X, Y, Z] = [' + X.toFixed(2) + ', ' + Y.toFixed(2) + ', ' +
-			Z.toFixed(2) + '] m · Normalized: x\' = ' + x_norm.toFixed(3) + ', y\' = ' +
-			y_norm.toFixed(3) + ' · Pixel: u = ' + fx + '×' + x_norm.toFixed(3) + ' + 320 = ' +
-			u.toFixed(1) + ' px, v = ' + fy + '×' + y_norm.toFixed(3) + ' + 240 = ' +
+			Z.toFixed(2) + '] m · Normalized: x\' = ' + x_norm.toFixed(4) + ', y\' = ' +
+			y_norm.toFixed(4) + ' · Pixel: u = ' + fx + '×' + x_norm.toFixed(4) + ' + 320 = ' +
+			u.toFixed(1) + ' px, v = ' + fy + '×' + y_norm.toFixed(4) + ' + 240 = ' +
 			v.toFixed(1) + ' px ' + (inBounds ? '(inside frame)' : '(outside frame!)') + '.';
 
 		var fovH = (2 * Math.atan(320 / fx) * 180 / Math.PI).toFixed(1);
@@ -7680,7 +7697,7 @@ function initRobotConfigs3D(root) {
 			cylinder3D(sc, [cx, cy, cz + 0.03], [cx, cy, gz + 0.04], 0.020, '#cbd5e1', { segments: 10, shadow: true, edge: true });
 			box3D(sc, [cx, cy, cz + 0.015], [0.045, 0.045, 0.03], 0, '#d97706', { edge: true });
 			axes3D(sc, [cx, cy, cz], null, 0.10, '{tool}');
-			readout.textContent = 'Cartesian Gantry | X=' + signed(cx, 2) + ', Y=' + signed(cy, 2) + ', Z=' + cz.toFixed(2) + ' m | Decoupled orthogonal axes, zero singularities';
+			readout.textContent = 'Cartesian Gantry | X=' + signed(cx, 2) + ', Y=' + signed(cy, 2) + ', Z=' + cz.toFixed(2) + ' m | Three linear axes (X, Y, Z) over a rectangular workspace';
 			dyn = [
 				Object.assign({}, CONFIGS_PARTS.cartesian[0], { pos: [0, -gy, gz + 0.05] }),
 				Object.assign({}, CONFIGS_PARTS.cartesian[1], { pos: [cx, -0.10, gz + 0.09] }),
@@ -8243,8 +8260,7 @@ function initCostmapInflation(root) {
 					var dist = nearestOccupiedDist(c, r);
 					if (dist <= inflR) {
 						state = 'inflated';
-						var t = (inflR - dist) / Math.max(inflR - 1, 0.5);
-						decay = Math.max(0.16, Math.min(0.55, 0.16 + 0.39 * t));
+						decay = Math.max(0.10, Math.min(0.62, 0.62 * Math.exp(-0.85 * Math.max(0, dist - 1))));
 					}
 				}
 				if (c === robotC && r === robotR) {
@@ -8392,7 +8408,7 @@ function initCostmapInflation(root) {
 	sRobot.input.addEventListener('input', draw);
 
 	root.replaceChildren(frame('Costmap inflation and robot footprint', [
-		h('p', { 'class': 'widget-note', text: 'The inflation layer places a decaying cost around lethal obstacles up to inflation_radius. Nav2 keeps a global view for the planner and a local view for the controller and behavior server.' }),
+		h('p', { 'class': 'widget-note', text: 'The inflation layer places an exponentially decaying cost around lethal obstacles up to inflation_radius (cell shading is schematic). Nav2 keeps a global view for the planner and a local view for the controller and behavior server.' }),
 		viewButtons,
 		sInfl.row,
 		sRobot.row,
