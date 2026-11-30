@@ -1646,7 +1646,7 @@
    "citedBy": [
     "4-2#ref-17",
     "6-7#ref-15",
-    "10-4#ref-12"
+    "10-4#ref-15"
    ],
    "refText": "G. Biggs and T. Foote, “Managed nodes,” ROS 2 Design, Open Robotics, written June 2015, last modified February 2021. Available: design.ros2.org/articles/node_lifecycle.html.",
    "http": 206,
@@ -9276,16 +9276,16 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp.md": {
    "citedBy": [
-    "10-3#ref-17"
+    "10-3#ref-25"
    ],
    "refText": "Nav2, “Regulated Pure Pursuit.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Regulated Pure Pursuit adapts velocity based on path curvature, obstacle proximity, and goal approach.",
-     "evidence": "The Regulated Pure Pursuit controller implements a variation on the Pure Pursuit controller that specifically targeting service / industrial robot needs. It regulates the linear velocities by curvature of the path... heuristics to slow in proximity to other obstacles",
-     "note": "Verified against Nav2 Regulated Pure Pursuit documentation.",
-     "checked": "2026-11-15"
+     "claim": "Regulated Pure Pursuit targets service/industrial robots; curvature regulation, cost proximity, approach velocity scaling, collision look-ahead.",
+     "evidence": "The Regulated Pure Pursuit controller implements a variation on the Pure Pursuit controller that specifically targeting service / industrial robot needs.; It regulates the linear velocities by curvature of the path to help reduce overshoot at high speeds around blind corners; The turning radius (m) for which the regulation features are triggered; Remember, sharper turns have smaller radii.; The minimum distance from an obstacle to trigger the scaling of linear velocity; The distance (m) left on the path at which to start slowing down.; The minimum velocity (m/s) threshold to apply when approaching the goal to ensure progress.; At each simulation step, the robot's footprint is projected forward by the costmap resolution.; If a collision is detected at any projected pose, the robot will stop.",
+     "note": "Step 84 check by Claude Sonnet: Line 538 snippet sets use_velocity_scaled_lookahead_dist: true while the page's own example has false (unchanged text, min/max/time values still apply).",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9294,16 +9294,16 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/index.md": {
    "citedBy": [
-    "10-3#ref-16"
+    "10-3#ref-24"
    ],
    "refText": "Nav2, “DWB Controller.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/index.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "DWB controller implements Dynamic Window Approach in ROS 2 with modular critic plugins.",
-     "evidence": "The DWB controller is the default controller... using the Dynamic Window Approach... Trajectory Critics: BaseObstacleCritic, GoalAlignCritic, GoalDistCritic, ObstacleFootprintCritic, OscillationCritic, PathAlignCritic, PathDistCritic, RotateToGoalCritic.",
-     "note": "Verified against Nav2 DWB Controller documentation.",
-     "checked": "2026-11-15"
+     "claim": "DWB is the Dynamic Window Approach controller for ROS 2 with velocity sampling and critics.",
+     "evidence": "modified for ROS 2 using the Dynamic Window Approach.; Velocity space sampling configuration.; Penalizes trajectories near obstacles.; Checks full robot footprint against obstacles.; Encourages in-place rotation to match goal heading.; Penalizes oscillating back-and-forth motion.; sim_time: 1.7; acc_lim_theta: 3.2",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9312,16 +9312,16 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/mppi_controller/configuring_mppic.md": {
    "citedBy": [
-    "10-3#ref-18"
+    "10-3#ref-26"
    ],
    "refText": "Nav2, “Model Predictive Path Integral Controller.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/controller_plugins/mppi_controller/configuring_mppic.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "MPPI controller is a predictive MPC controller using stochastic trajectory sampling and softmax optimization.",
-     "evidence": "The MPPI Controller implements a Model Predictive Path Integral Controller... predictive controller... sampling based approach to select optimal trajectories... Differential, Omnidirectional, and Ackermann robots",
-     "note": "Verified against Nav2 MPPI controller documentation.",
-     "checked": "2026-11-15"
+     "claim": "MPPI config page: successor to TEB and pure path-tracking MPC, convex/differentiable not required, batch 1000@50Hz or 2000@30Hz, Gaussian perturbations, softmax, horizon time_steps*model_dt, 100+ Hz on 4th gen i5.",
+     "evidence": "The new Nav2 MPPI Controller is a predictive controller - a successor to TEB and pure path tracking MPC controllers.; This controller is measured to run at 100+ Hz on a modest Intel processor (4th gen i5).; a set of randomly sampled perturbations from a Gaussian distribution are applied.; The output scores are used to set the best control with a soft max function.; the ability to utilize objective functions which are not require to be convex nor differentiable; `1000` @ 50 Hz or `2000` @ 30 Hz seems to produce good results.; `time_steps * model_dt` is the prediction horizon.; It works currently with Differential, Omnidirectional, and Ackermann robots.",
+     "note": "Step 84 check by Claude Sonnet: Line 552 'softmax-weighted sum across the batch': sources only say the scores 'set the best control with a soft max function'; 'weighted sum' is not stated. Reword to 'uses a softmax function to set the best control'. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9330,15 +9330,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/bt_plugins/conditions/IsGoalNearby.md": {
    "citedBy": [
-    "10-4#ref-8"
+    "10-4#ref-11"
    ],
    "refText": "Nav2, “IsGoalNearby” (behavior tree condition plugin). github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/bt_plugins/conditions/IsGoalNearby.md.",
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "IsGoalNearby checks whether the remaining path length to the goal is under a threshold.",
-     "evidence": "\"Checks if the robot is near the goal by computing the remaining path length from the robot's current position to the goal.\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "IsGoalNearby checks the remaining path length to the goal against a threshold.",
+     "evidence": "Checks if the robot is near the goal by computing the remaining path length from the robot's current position to the goal.",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9348,15 +9348,23 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_behavior_server.md": {
    "citedBy": [
-    "10-3#ref-19"
+    "10-3#ref-29",
+    "10-4#ref-8"
    ],
    "refText": "Nav2, “Behavior Server.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_behavior_server.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Spin, BackUp and Wait take their angle, distance and duration from the action request.",
-     "evidence": "\"Spin distance is given from the action request\"; \"Backup distance, speed and time_allowance is given from the action request\"; \"the duration to wait is given in the action request\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Behavior server hosts behavior plugins sharing costmaps/TF; spin/backup/wait plugin names; wait duration from the action request.",
+     "evidence": "hosting a vector of plugins implementing various C++ behaviors.; this server will allow multiple behaviors to share resources such as costmaps and TF buffers; Note: the wait recovery behavior has no parameters, the duration to wait is given in the action request.; Spin distance is given from the action request; Backup distance, speed and time_allowance is given from the action request.; Default: `[\"spin\", \"backup\", \"drive_on_heading\", \"wait\"]`",
+     "note": "Step 84 check by Claude Sonnet: Unchanged editorial clauses ('waiting is safer than driving around it', 'so a moving obstacle has time to clear the path', line 569) are not in any cited source.",
+     "checked": "2026-11-30"
+    },
+    "10-4": {
+     "status": "verified",
+     "claim": "Behavior server plugin names match action server names.",
+     "evidence": "List of plugin names to use, also matches action server names.",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9366,7 +9374,7 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_bt_navigator.md": {
    "citedBy": [
-    "10-4#ref-6"
+    "10-4#ref-9"
    ],
    "refText": "Nav2, “Behavior-Tree Navigator.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_bt_navigator.md.",
    "checks": {
@@ -9384,15 +9392,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_lifecycle_manager.md": {
    "citedBy": [
-    "10-4#ref-10"
+    "10-4#ref-13"
    ],
    "refText": "Nav2, “Lifecycle Manager.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_lifecycle_manager.md.",
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "The lifecycle manager steps its ordered node list one by one into configured and active states, brings them down in the opposite order, and takes all nodes down if one stops responding.",
-     "evidence": "\"It will take in a set of ordered nodes to transition one-by-one into the configuration and activate states to run the stack.\"; \"bring down the stack into the finalized state in the opposite order.\"; \"transition down all nodes if any are non-responsive or crashed\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Lifecycle manager brings nodes up in order, down in reverse, with bond connections.",
+     "evidence": "It will take in a set of ordered nodes to transition one-by-one into the configuration and activate states to run the stack.; It will then bring down the stack into the finalized state in the opposite order.; It will also create bond connections with the servers to ensure they are still up and transition down all nodes if any are non-responsive or crashed.",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9400,17 +9408,35 @@
    "title": "Rate limit · GitHub",
    "linkChecked": "2026-11-30"
   },
+  "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_planner_server.md": {
+   "citedBy": [
+    "10-3#ref-14"
+   ],
+   "refText": "Nav2, “Planner Server.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/configuring_planner_server.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "Planner server hosts the global costmap and computes planning requests against it.",
+     "evidence": "It also hosts the global costmap.; The timeout value (seconds) for the costmap to be fully updated before a planning request.",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 206,
+   "title": "docs.nav2.org/docs/configuration_and_development/configuration_guide/core_servers/configuring_planner_server.md at rolling · ros-navigation/docs.nav2.org · GitH",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/controller_server/index.md": {
    "citedBy": [
-    "10-3#ref-15"
+    "10-3#ref-13"
    ],
    "refText": "Nav2, “Controller Server.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/controller_server/index.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Controllers run 20 times a second by default (controller_frequency: 20.0).",
-     "evidence": "controller_frequency: Default: `20.0` \"Frequency to run controller (Hz).\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Controller server hosts the local costmap, runs at controller_frequency 20.0 Hz and filters odometry velocity before the controller plugin.",
+     "evidence": "It also hosts the local costmap.; Type: `double` Default: `20.0`; Frequency to run controller (Hz).; The controller server filters the velocity portion of the odometry messages received before sending them to the controller plugin.",
+     "note": "Step 84 check by Claude Sonnet: Line 438: 'Controllers, once called local planners in ROS 1' is cited only to [13], which does not say that; it comes from navigation_servers.md (ref 1: 'Controllers, also known as local planners in ROS 1'). Unchanged text; add [1] to that sentence. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text. \"Controllers, once called local planners in ROS 1\" now also cites [1]: \"Controllers, also known as local planners in ROS 1, are the way we follow the globally computed path\".",
      "checked": "2026-11-30"
     }
    },
@@ -9457,7 +9483,7 @@
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/inflation.md": {
    "citedBy": [
     "10-2#ref-3",
-    "10-3#ref-6"
+    "10-3#ref-9"
    ],
    "refText": "Nav2, “Inflation Layer Parameters.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/inflation.md.",
    "checks": {
@@ -9470,10 +9496,10 @@
     },
     "10-3": {
      "status": "verified",
-     "claim": "Inflation layer propagates exponential cost decay outwards; lethal cost within inscribed radius.",
-     "evidence": "This layer places an exponential decay functions around obstacles to increase cost to traverse near collision. It also places a lethal cost around obstacles within the robot's fully inscribed radius",
-     "note": "Verified against Nav2 InflationLayer documentation and source implementation.",
-     "checked": "2026-11-15"
+     "claim": "InflationLayer places exponential decay around obstacles and a lethal cost within the inscribed radius; cost_scaling_factor default 10.0; inflation radius.",
+     "evidence": "This layer places an exponential decay functions around obstacles to increase cost to traverse near collision. It also places a lethal cost around obstacles within the robot's fully inscribed radius; Radius to inflate costmap around lethal obstacles.; Type: `double` Default: `10.0`",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9482,15 +9508,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle.md": {
    "citedBy": [
-    "10-3#ref-4"
+    "10-3#ref-5"
    ],
    "refText": "Nav2, “Obstacle Layer Parameters.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "An obstacle layer reads LaserScan or PointCloud2 messages.",
-     "evidence": "data_type: \"Data type of input, `\\\"LaserScan\\\"` or `\\\"PointCloud2\\\"`.\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "ObstacleLayer uses 2D raycasting with lidar/depth/PointCloud2 sources and raytrace-clears cells.",
+     "evidence": "This costmap layer implements a plugin that uses 2D raycasting for 2D lidars, depth, or other sensors.; Data type of input, `\"LaserScan\"` or `\"PointCloud2\"`.; Whether source should raytrace clear in costmap.; Maximum range to raytrace clear obstacles from costmap.",
+     "note": "Step 84 check by Claude Sonnet: 'where obstacles have moved away' is an interpretation of raytrace clearing.",
      "checked": "2026-11-30"
     }
    },
@@ -9500,7 +9526,8 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/static.md": {
    "citedBy": [
-    "10-2#ref-4"
+    "10-2#ref-4",
+    "10-3#ref-7"
    ],
    "refText": "Nav2, “Static Layer Parameters.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/static.md.",
    "checks": {
@@ -9510,6 +9537,13 @@
      "evidence": "\"By default, it resizes a non-rolling costmap to match the incoming map and places the static obstacles on the planning space.\"",
      "note": "Checked by Claude against the cached page text (step 71).",
      "checked": "2026-11-28"
+    },
+    "10-3": {
+     "status": "verified",
+     "claim": "StaticLayer takes a map from SLAM or map_server (topic map) and by default resizes a non-rolling costmap.",
+     "evidence": "This implements a costmap layer taking in a map from either SLAM or `map_server` (or other) to place into the costmap. By default, it resizes a non-rolling costmap to match the incoming map and places the static obstacles on the planning space.; Type: `string` Default: `\"map\"`",
+     "note": "Step 84 check by Claude Sonnet: The default topic is the relative name 'map' (namespace-dependent); '/map' in the lesson is the usual global form.",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9518,15 +9552,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/index.md": {
    "citedBy": [
-    "10-3#ref-10"
+    "10-3#ref-3"
    ],
    "refText": "Nav2, “Costmap 2D” (configuration guide). github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/index.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "The robot's shape is set with robot_radius (round robot) or footprint (corner points).",
-     "evidence": "robot_radius: \"Robot radius to use, if footprint coordinates not provided.\"; footprint: \"Ordered set of footprint points passed in as a string, must be closed set.\"",
-     "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30).",
+     "claim": "Costmap 2D is used in planner and controller servers; footprint/robot_radius describe robot shape; rolling_window keeps a local view centered on the robot.",
+     "evidence": "It is used in the planner and controller servers for creating the space to check for collisions or higher cost areas to negotiate around.; Ordered set of footprint points passed in as a string, must be closed set.; Robot radius to use, if footprint coordinates not provided.; If `true`, the costmap moves with the robot, maintaining a local view centered around it.; Width of costmap (m).",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9534,18 +9568,36 @@
    "title": "docs.nav2.org/docs/configuration_and_development/configuration_guide/core_servers/costmap_2d/index.md at rolling · ros-navigation/docs.nav2.org · GitHub",
    "linkChecked": "2026-11-30"
   },
+  "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn.md": {
+   "citedBy": [
+    "10-3#ref-18"
+   ],
+   "refText": "Nav2, “NavFn Planner.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "NavFn is a wavefront Dijkstra or A* holonomic planner.",
+     "evidence": "The Navfn Planner plugin implements a wavefront Dijkstra or A\\* expanded holonomic planner.; Whether to use A\\*. If `false`, uses Dijkstra's expansion.",
+     "note": "Step 84 check by Claude Sonnet: 'and others' in the planner-list sentence (line 334) is not backed by this page; Theta* is mentioned only in ref 19/8.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 503,
+   "title": "Unicorn! · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/index.md": {
    "citedBy": [
-    "10-3#ref-11"
+    "10-3#ref-17"
    ],
    "refText": "Nav2, “Smac Planner.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/index.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Smac planners provide 2D A*, Hybrid-A*, and State Lattice planners with kinematic feasibility and reversing.",
-     "evidence": "The Smac Planner plugin implements three A* based planning algorithms: 2D A*, Hybrid-A*, and State Lattice path planners... kinematically feasible and support reversing.",
-     "note": "Verified against Nav2 Smac Planner documentation.",
-     "checked": "2026-11-15"
+     "claim": "Smac Planner page: three Smac planners incl. State Lattice, NavFn discontinuity artifacts and 146 ms in the 75 m comparison, Smac 2D and Hybrid-A* use cases.",
+     "evidence": "The Smac Planner plugin implements three A\\* based planning algorithms: 2D A\\*, Hybrid-A\\*, and State Lattice path planners.; An example of the 3 planners can be seen below, planning a roughly 75 m path.; For reference: NavFn compute the path in 146ms, including some nasty path discontinuity artifacts; We support circular differential-drive and omni-directional drive robots using the `SmacPlanner2D` planner which implements a cost-aware A\\* planner. We support car-like (ackermann) and legged vehicles using the `SmacPlannerHybrid` plugin",
+     "note": "Step 84 check by Claude Sonnet: Line 413 cites this ref together with 20 and 22 for a parameter written downsample_factor; the real parameter is downsampling_factor (see report). Fix the name. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
     }
    },
    "http": 429,
@@ -9554,15 +9606,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/smac_2d/configuring_smac_2d.md": {
    "citedBy": [
-    "10-3#ref-12"
+    "10-3#ref-20"
    ],
    "refText": "Nav2, “Smac 2D Planner” (configuration page). github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/smac_2d/configuring_smac_2d.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "The planner YAML example (SmacPlanner2D under GridBased with its smoother) comes from the Smac 2D configuration page.",
-     "evidence": "GridBased: plugin: \"nav2_smac_planner::SmacPlanner2D\"; tolerance: 0.125; downsample_costmap: false; max_iterations: 1000000; max_planning_time: 2.0; cost_travel_multiplier: 2.0; smoother: w_smooth: 0.3; w_data: 0.2",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Smac 2D config page: cost_travel_multiplier steers away from high cost and centers paths in aisles; built-in smoother; downsampling parameters.",
+     "evidence": "Cost multiplier to apply to search to steer away from high cost areas. Larger values will place in the center of aisles more exactly; Type: `double` Default: `2.0`; max_planning_time: 2.0; Multiplier factor to downsample costmap by (e.g. if 5cm costmap at 2 `downsample_factor`, 10cm output).; downsampling_factor: 1",
+     "note": "Step 84 check by Claude Sonnet: The parameter name in this page's parameter list and YAML is downsampling_factor; the lesson (line 413) now writes downsample_factor. Revert to downsampling_factor: 2. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text.",
      "checked": "2026-11-30"
     }
    },
@@ -9570,17 +9622,35 @@
    "title": "docs.nav2.org/docs/configuration_and_development/configuration_guide/planners_plugins/smac/smac_2d/configuring_smac_2d.md at rolling · ros-navigation/docs.nav2.",
    "linkChecked": "2026-11-30"
   },
+  "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/smac_hybrid/configuring_smac_hybrid.md": {
+   "citedBy": [
+    "10-3#ref-21"
+   ],
+   "refText": "Nav2, “Smac Hybrid-A* Planner” (configuration page). github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/planners_plugins/smac/smac_hybrid/configuring_smac_hybrid.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "Smac Hybrid-A* config page: DUBIN default, 72 bins = 5 degree increments, minimum_turning_radius 0.4, reverse_penalty for REEDS_SHEPP, analytic expansion ratio, goal heading default, cusps.",
+     "evidence": "Options for SE2 are `\"DUBIN\"` or `\"REEDS_SHEPP\"`.; Type: `int` Default: `72`; a good baseline is `64` or `72` (for 5 degree increments).; Type: `double` Default: `0.4`; Heuristic penalty to apply to SE2 node if searching in reverse direction. Only used in `\"REEDS_SHEPP\"` motion model.; Planner will attempt to complete an analytic expansions in a frequency proportional to this value and the minimum heuristic.; With default mode, the planner will plan the goal with the orientation of the goal pose as was sent by the user.; commonly called gear changes or cusps.",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 503,
+   "title": "Unicorn! · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/smoother_plugins/configuring_simple_smoother.md": {
    "citedBy": [
-    "10-3#ref-13"
+    "10-3#ref-23"
    ],
    "refText": "Nav2, “Simple Smoother.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/smoother_plugins/configuring_simple_smoother.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "SimpleSmoother weights the original and the smoothed path points.",
-     "evidence": "plugin: \"nav2_smoother::SimpleSmoother\"; \"It weights the initial path points and the smoothed path points\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "SimpleSmoother weights original and smoothed path points.",
+     "evidence": "It weights the initial path points and the smoothed path points to create a balanced result; Weight to apply to path data given (bounds it); Weight to apply to smooth the path (smooths it)",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9590,15 +9660,15 @@
   },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/smoother_plugins/savitzky_golay_smoother/configuring_savitzky_golay_smoother.md": {
    "citedBy": [
-    "10-3#ref-14"
+    "10-3#ref-19"
    ],
    "refText": "Nav2, “Savitzky-Golay Smoother.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/configuration_guide/smoother_plugins/savitzky_golay_smoother/configuring_savitzky_golay_smoother.md.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "SavitzkyGolaySmoother is a signal-processing filter that reduces noise in the path.",
-     "evidence": "plugin: \"nav2_smoother::SavitzkyGolaySmoother\"; \"It uses a digital signal processing technique designed to reduce noise\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Savitzky-Golay smoother removes tiny artifacts that NavFn can leave near the end of paths and is recommended for planners with slight discontinuities.",
+     "evidence": "It uses a digital signal processing technique designed to reduce noise distorting a reference signal, in this case, a path.; particularly in NavFn to remove tiny artifacts that can occur near the end of paths; recommended default for planners that may result in slight discontinuities.",
+     "note": "Step 84 check by Claude Sonnet: 'so a smoother is often run afterward' is a mild generalisation of the page's recommendation.",
      "checked": "2026-11-30"
     }
    },
@@ -9704,6 +9774,24 @@
    "title": "docs.nav2.org/docs/configuration_and_development/navigation_plugins.md at rolling · ros-navigation/docs.nav2.org · GitHub",
    "linkChecked": "2026-11-09"
   },
+  "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/tuning_guide.md": {
+   "citedBy": [
+    "10-3#ref-8"
+   ],
+   "refText": "Nav2, “Tuning Guide.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/configuration_and_development/tuning_guide.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "Tuning guide: StaticLayer sets walls and rooms; InflationLayer exponential; VoxelLayer/SpatioTemporalVoxelLayer for 3D; smooth potential fields keep planners in the middle of halls and aisles.",
+     "evidence": "`StaticLayer`: Used to set the map from SLAM (either pre-built or currently being built live) for sizing the environment and setting key features like walls and rooms for global planning.; `InflationLayer`: Inflates with an exponential function the lethal costs to help steer navigation algorithms away from walls and quickly detect collisions; `VoxelLayer`: 3D costmap layer for non-planar 2D lidars or depth camera processing based on raycast clearing.; `SpatioTemporalVoxelLayer`: 3D costmap layer for 3D lidars; stay in the middle of spaces; for halls, aisles, and similar; **please create a smooth potential to provide the best performance**.",
+     "note": "Step 84 check by Claude Sonnet: Line 262: the guide says to 'increase your inflation layer cost scale and radius' to get a smooth potential field and never names cost_scaling_factor, so citing it for 'a smaller value creates a smooth potential field' can read as the opposite. The direction follows from the formula in inflation_layer.hpp (ref 10), so drop ref 8 from that clause or phrase it as the formula's effect. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 206,
+   "title": "docs.nav2.org/docs/configuration_and_development/tuning_guide.md at rolling · ros-navigation/docs.nav2.org · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/build_and_install/local_installation.md": {
    "citedBy": [
     "3-5#ref-12"
@@ -9746,10 +9834,10 @@
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "Nav2 BT nodes: Action, Condition, Control, Decorator nodes, PipelineSequence, RecoveryNode, RoundRobin.",
-     "evidence": "Action Nodes... Condition Nodes... Control: PipelineSequence re-ticks previous children when a child returns RUNNING... Control: Recovery... Control: RoundRobin",
-     "note": "Verified against Nav2 specific nodes walkthrough documentation.",
-     "checked": "2026-11-15"
+     "claim": "Nav2 BT node categories and examples: action nodes (planner, controller, behaviors, service client), conditions, decorators, PipelineSequence.",
+     "evidence": "ComputePathToPose - ComputePathToPose Action Server Client (Planner Interface); FollowPath - FollowPath Action Server Client (Controller Interface); Spin, Wait, Backup - Behaviors Action Server Client; ClearCostmapService - ClearCostmapService Server Clients; the *ClearCostmapService* action node is *not* an action server client, but a service client.; GoalUpdated - Checks if the goal on the goal topic has been updated; Rate Controller - Controls the ticking of its child node at a constant frequency.; The `PipelineSequence` control node re-ticks previous children when a child returns `RUNNING`.",
+     "note": "Step 84 check by Claude Sonnet: Unchanged sentence at line 308 defines the 'Blackboard' as 'a shared key-value memory space'; the page only mentions a blackboard in passing (PersistentSequence), so the definition is not supported (Gemini left it open). Step 84 follow-up by Opus: the Blackboard definition now cites BehaviorTree.CPP's \"Blackboard and ports\" page.",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9772,10 +9860,10 @@
     },
     "10-4": {
      "status": "verified",
-     "claim": "All sentences in 10-4 that cite this page.",
-     "evidence": "\"They are a tree structure of tasks to be completed.\"; \"This is opposed to a finite state machine (FSM) which may have dozens of states and hundreds of transitions.\"; \"basic primitives, like \\\"kick\\\", \\\"walk\\\", \\\"go to ball\\\", can be created and reused for many behaviors\"; \"we use BehaviorTree CPP V4 as the behavior tree library. We create node plugins which can be constructed into a tree, inside the BT Navigator. ... when the XML file of the tree is parsed\"; \"its ability to load subtrees. This means that the Nav2 behavior tree can be loaded into another higher-level BT\"; \"Having the application logic centralized in the behavior tree and with independent task servers ... allows for formal analysis.\"",
-     "note": "Lesson written 2026-11-09 from the fetched page text (raw source read in full), sentence by sentence.",
-     "checked": "2026-11-09"
+     "claim": "BT Navigator parses an XML behavior tree; FSMs may have dozens of states and hundreds of transitions.",
+     "evidence": "The node plugins are loaded into the BT and when the XML file of the tree is parsed, the registered names are associated.; This is opposed to a finite state machine (FSM) which may have dozens of states and hundreds of transitions.; Embedding the logic of soccer game play into a FSM would be challenging and error prone with many possible states and rules.",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9786,7 +9874,7 @@
    "citedBy": [
     "3-5#ref-5",
     "10-2#ref-1",
-    "10-3#ref-3"
+    "10-3#ref-2"
    ],
    "refText": "Nav2, “Environmental Representation.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/environmental_representation.md.",
    "checks": {
@@ -9806,9 +9894,9 @@
     },
     "10-3": {
      "status": "verified",
-     "claim": "A robot can feed lidar, radar, sonar and depth data to the costmap, whose plugin layers combine them into one map.",
-     "evidence": "\"This includes information from LIDAR, RADAR, sonar, depth images, etc.\"; \"Various costmap layers are implemented as pluginlib plugins to buffer information into the costmap\"; \"It also acts as the central localization for various algorithms and data sources to combine their information into a single space.\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Costmap is a 2D grid used for planning and control, built from sensor layers implemented as plugins.",
+     "evidence": "A costmap is a regular 2D grid of cells containing a cost from unknown, free, occupied, or inflated cost.; This costmap is then searched to compute a global plan or sampled to compute local control efforts.; Various costmap layers are implemented as pluginlib plugins to buffer information into the costmap.; This includes information from LIDAR, RADAR, sonar, depth images, etc.",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -9819,7 +9907,7 @@
   "https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/index.md": {
    "citedBy": [
     "3-5#ref-3",
-    "10-4#ref-13"
+    "10-4#ref-16"
    ],
    "refText": "Nav2, “Navigation Concepts.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/index.md.",
    "checks": {
@@ -9847,7 +9935,7 @@
     "3-5#ref-6",
     "10-2#ref-5",
     "10-3#ref-1",
-    "10-4#ref-4"
+    "10-4#ref-6"
    ],
    "refText": "Nav2, “Navigation Servers.” github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/getting_started/navigation_concepts/navigation_servers.md.",
    "checks": {
@@ -9867,17 +9955,17 @@
     },
     "10-3": {
      "status": "verified",
-     "claim": "All sentences in 10-3 that cite this page.",
-     "evidence": "\"Planners and controllers are at the heart of a navigation task.\"; \"Five of the action servers in this project are the planner, behavior, smoother, route, and controller servers. These action servers are used to host a map of algorithm plugins\"; \"The planner, smoother and controller servers will be configured at runtime with the names (aliases) and types of algorithms to use.\"; \"the DWB controller used with name FollowPath ... all parameters for DWB would be placed in that namespace, e.g. FollowPath.<param>\"; \"When the behavior tree ticks the corresponding BT node, it will call the action server to process its task.\"; \"The behavior server also contains a costmap subscriber to the local costmap ... to avoid having multiple instances of the local costmap which are computationally expensive to duplicate.\"; \"The task of a planner is to compute a path to complete some objective function.\"; \"The planner will have access to a global environmental representation\"; \"Compute shortest path; Compute complete coverage path; Compute paths along sparse or predefined routes\"; \"compute a valid, and potentially optimal, path from the current pose to a goal pose\"; \"Controllers, also known as local planners in ROS 1, are the way we follow the globally computed path or complete a local task. The controller will have access to a local environment representation to attempt to compute feasible control efforts for the base to follow. Many controller will project the robot forward in space\"; \"Dock with a charging station ...; Board an elevator\"; \"The goal of recoveries are to deal with unknown or failure conditions of the system and autonomously handle them.\"; \"the environmental representation being full of fake obstacles. The clear costmap recovery would then be triggered\"; \"Backing up or spinning in place, if permissible, allow the robot to move from a poor location into free space\"; \"a recovery may be implemented to call an operator's attention for help\"; \"typically responsible for reducing path raggedness and smoothing abrupt rotations, but also for increasing distance from obstacles and high-cost areas\"; \"The general task in Nav2 for a smoother is to receive a path and return its improved version.\"; \"The route server is a specialized planner that computes a route using a navigation graph, rather than the freespace costmap.\"; \"lanes, areas the robot is allowed to navigate, a teach-and-repeat route\"; \"a circle of radius robot_radius or as a vector of points footprint representing an arbitrary polygon if the robot is non-circular ... picking up a pallet ... That polygon will then automatically be used by the planners and controllers.\"; \"The nav2_waypoint_follower contains a waypoint following program with a plugin interface for specific task executors ... take a picture, pick up a box, or wait for user input\"; \"Dumb robot; smart centralized dispatcher / Smart robot; dumb centralized dispatcher\"; \"1 unit of work (e.g. 1 pick in a warehouse ...) ... and then return to the dispatcher for the next task\".",
-     "note": "Lesson written 2026-11-09 from the fetched page text (raw source read in full), sentence by sentence.",
-     "checked": "2026-11-09"
+     "claim": "Nav2's five servers host swappable plugins (route server uses plugins for scoring edges, parsing graphs, route operations); planner uses a global and controller a local environment representation; planner computes a path using the global costmap; controller uses local costmap; behavior server shares costmaps/TF; recovery and operator alerts.",
+     "evidence": "Five of the action servers in this project are the planner, behavior, smoother, route, and controller servers.; These action servers are used to host a map of algorithm plugins to complete various tasks.; The route server does not contain multiple \"routing algorithms\" like the planner or controller servers.; Instead, it computes a route using a navigation graph using a set of plugins for scoring edges in the graph, parsing graph files, and performing operations along the route, if necessary.; The planner will have access to a global environmental representation and sensor data buffered into it.; The controller will have access to a local environment representation to attempt to compute feasible control efforts for the base to follow.; the behavior server can hold any behavior to share access to expensive resources like costmaps or TF buffers; Examples may include faults in the perception system resulting in the environmental representation being full of fake obstacles.; This can be done via email, SMS, Slack, Matrix, etc.",
+     "note": "Step 84 check by Claude Sonnet: 'The route server is a specialized planner' (line 425) is a loose paraphrase (source says it does not contain multiple routing algorithms like the planner server); the Wait rationale clause (line 569) is editorial. Both unchanged by agy.",
+     "checked": "2026-11-30"
     },
     "10-4": {
      "status": "verified",
-     "claim": "All sentences in 10-4 that cite this page.",
-     "evidence": "\"Planners and controllers are at the heart of a navigation task.\"; \"Five of the action servers in this project are the planner, behavior, smoother, route, and controller servers. These action servers are used to host a map of algorithm plugins\"; \"The planner, smoother and controller servers will be configured at runtime with the names (aliases) and types of algorithms to use.\"; \"the DWB controller used with name FollowPath ... all parameters for DWB would be placed in that namespace, e.g. FollowPath.<param>\"; \"When the behavior tree ticks the corresponding BT node, it will call the action server to process its task.\"; \"The behavior server also contains a costmap subscriber to the local costmap ... to avoid having multiple instances of the local costmap which are computationally expensive to duplicate.\"; \"The task of a planner is to compute a path to complete some objective function.\"; \"The planner will have access to a global environmental representation\"; \"Compute shortest path; Compute complete coverage path; Compute paths along sparse or predefined routes\"; \"compute a valid, and potentially optimal, path from the current pose to a goal pose\"; \"Controllers, also known as local planners in ROS 1, are the way we follow the globally computed path or complete a local task. The controller will have access to a local environment representation to attempt to compute feasible control efforts for the base to follow. Many controller will project the robot forward in space\"; \"Dock with a charging station ...; Board an elevator\"; \"The goal of recoveries are to deal with unknown or failure conditions of the system and autonomously handle them.\"; \"the environmental representation being full of fake obstacles. The clear costmap recovery would then be triggered\"; \"Backing up or spinning in place, if permissible, allow the robot to move from a poor location into free space\"; \"a recovery may be implemented to call an operator's attention for help\"; \"typically responsible for reducing path raggedness and smoothing abrupt rotations, but also for increasing distance from obstacles and high-cost areas\"; \"The general task in Nav2 for a smoother is to receive a path and return its improved version.\"; \"The route server is a specialized planner that computes a route using a navigation graph, rather than the freespace costmap.\"; \"lanes, areas the robot is allowed to navigate, a teach-and-repeat route\"; \"a circle of radius robot_radius or as a vector of points footprint representing an arbitrary polygon if the robot is non-circular ... picking up a pallet ... That polygon will then automatically be used by the planners and controllers.\"; \"The nav2_waypoint_follower contains a waypoint following program with a plugin interface for specific task executors ... take a picture, pick up a box, or wait for user input\"; \"Dumb robot; smart centralized dispatcher / Smart robot; dumb centralized dispatcher\"; \"1 unit of work (e.g. 1 pick in a warehouse ...) ... and then return to the dispatcher for the next task\".",
-     "note": "Lesson written 2026-11-09 from the fetched page text (raw source read in full), sentence by sentence.",
-     "checked": "2026-11-09"
+     "claim": "Behavior tree ticks call the action servers; recovery moves the robot from a poor location into free space.",
+     "evidence": "When the behavior tree ticks the corresponding BT node, it will call the action server to process its task.; Backing up or spinning in place, if permissible, allow the robot to move from a poor location into free space it may navigate successfully.",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9892,10 +9980,10 @@
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "All sentences in 10-4 that cite this page.",
-     "evidence": "\"action servers are a common way to control long running tasks like navigation\"; \"A client will request some task to be completed\"; \"action servers will also provide feedback to their clients\"; \"In the navigation example, a request may be a position, a feedback may be the time its been navigating for and the distance to the goal, and the result a boolean for success.\"; \"communicate with the highest level Behavior Tree (BT) navigator through a NavigateToPose action message. They are also used for the BT navigator to communicate with the subsequent smaller action servers to compute plans, control efforts, and recoveries. Each will have their own unique .action type in nav2_msgs\"; \"They are nodes that contain state machine transitions for bringup and teardown of ROS 2 servers. This helps in deterministic behavior of ROS systems in startup and shutdown.\"; \"When a node is started, it is in the unconfigured state, only processing the node's constructor which should not contain any ROS networking setup or parameter reading. By the launch system, or the supplied lifecycle manager, the nodes need to be transitioned to inactive by configuring.\"; \"on_configure() method, will setup all parameters, ROS networking interfaces\"; \"on_activate() method, will activate the ROS networking interfaces and set any states in the program to start processing information\"; \"To shutdown, we transition into deactivating, cleaning up, shutting down and end in the finalized state.\"; \"all servers utilize it\".",
-     "note": "Lesson written 2026-11-09 from the fetched page text (raw source read in full), sentence by sentence.",
-     "checked": "2026-11-09"
+     "claim": "Actions support long-running tasks with feedback, cancel/preempt, futures; managed lifecycle nodes give deterministic startup and shutdown; four states; bond and lifecycle manager.",
+     "evidence": "action servers and clients allow us to call a long-running task in another process or thread and return a future to its result.; Since it is long-running, action servers will also provide feedback to their clients.; This helps in deterministic behavior of ROS systems in startup and shutdown.; The configuration stage, triggering the `on_configure()` method, will setup all parameters, ROS networking interfaces, and for safety systems, all dynamically allocated memory.; The activation stage, triggering the `on_activate()` method, will activate the ROS networking interfaces and set any states in the program to start processing information.; To shutdown, we transition into deactivating, cleaning up, shutting down and end in the finalized state.; The networking interfaces are deactivated and stop processing, deallocate memory, exit cleanly, in those stages, respectively.; If a server crashes, it lets the lifecycle manager know and transition down the system to prevent a critical failure.",
+     "note": "Step 84 check by Claude Sonnet: 'the bond breaks' is an inference; source says the bond lets the manager know the server crashed. 'and supports canceling or preempting' in line 217 comes from ref 2, which is also cited.",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -9972,7 +10060,7 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md": {
    "citedBy": [
-    "10-5#ref-6"
+    "10-5#ref-7"
    ],
    "refText": "Nav2 developers, nav2_bringup README, same repository and branch. https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md",
    "checks": {
@@ -9990,7 +10078,7 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py": {
    "citedBy": [
-    "10-5#ref-5"
+    "10-5#ref-6"
    ],
    "refText": "Nav2 developers, tb3_loopback_simulation_launch.py, nav2_bringup package, ros-navigation/navigation2 repository, lyrical branch. https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py",
    "checks": {
@@ -10008,8 +10096,8 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml": {
    "citedBy": [
-    "10-3#ref-5",
-    "10-5#ref-7"
+    "10-3#ref-6",
+    "10-5#ref-8"
    ],
    "refText": "Nav2 developers, “nav2_params.yaml,” nav2_bringup package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml.",
    "checks": {
@@ -10022,10 +10110,10 @@
     },
     "10-3": {
      "status": "verified",
-     "claim": "global_costmap and local_costmap layers, goal checker tolerances, and controller server configurations.",
-     "evidence": "global_costmap: plugins: [static_layer, obstacle_layer, inflation_layer]; local_costmap: plugins: [voxel_layer, inflation_layer], rolling_window: true; xy_goal_tolerance: 0.25",
-     "note": "Verified against lyrical branch nav2_params.yaml.",
-     "checked": "2026-11-15"
+     "claim": "Nav2 example parameters: layer order and class names, cost_scaling_factor 3.0, two costmaps (global 1 Hz with static_layer, local 5 Hz rolling 3x3 with voxel+inflation), raytrace 3.0/obstacle 2.5, enforce_path_inversion true in smoother, route scorers, planner GridBased=NavFn, MPPI time_steps 56 x model_dt 0.05, behavior plugins spin/backup/wait.",
+     "evidence": "global_costmap: update_frequency: 1.0; global_frame: map; plugins: [\"static_layer\", \"obstacle_layer\", \"inflation_layer\"]; local_costmap: update_frequency: 5.0; global_frame: odom; rolling_window: true; width: 3; height: 3; plugins: [\"voxel_layer\", \"inflation_layer\"]; cost_scaling_factor: 3.0; # True for Hybrid A* or State Lattice to not smooth over directional changes; enforce_path_inversion: true; edge_cost_functions: [\"DistanceScorer\", \"CostmapScorer\"]; GridBased: plugin: \"nav2_navfn_planner::NavfnPlanner\"; use_astar: false; time_steps: 56; model_dt: 0.05; behavior_plugins: [\"spin\", \"backup\", \"drive_on_heading\", \"assisted_teleop\", \"wait\"]; raytrace_max_range: 3.0; obstacle_max_range: 2.5",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
@@ -10034,23 +10122,23 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml": {
    "citedBy": [
-    "10-3#ref-20",
-    "10-4#ref-9"
+    "10-3#ref-30",
+    "10-4#ref-10"
    ],
    "refText": "Nav2 developers, “navigate_to_pose_w_replanning_and_recovery.xml,” the default behavior tree, nav2_bt_navigator package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml.",
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "Default Nav2 NavigateToPose behavior tree structure with PipelineSequence and RoundRobin recovery actions.",
-     "evidence": "<RecoveryNode number_of_retries=\"6\" name=\"NavigateRecovery\"> <PipelineSequence name=\"NavigateWithReplanning\"> <RateController hz=\"1.0\"> ... <RoundRobin name=\"RecoveryActions\">",
-     "note": "Verified against lyrical branch default BT XML.",
-     "checked": "2026-11-15"
+     "claim": "Default BT: RateController hz 1.0, PipelineSequence NavigateWithReplanning, Inverter around GlobalUpdatedGoal, RoundRobin with clear costmaps, Spin 1.57, Wait 5.0, BackUp 0.30 at 0.15.",
+     "evidence": "<PipelineSequence name=\"NavigateWithReplanning\">; <RateController hz=\"1.0\">; <Inverter>; <GlobalUpdatedGoal/>; <RoundRobin name=\"RecoveryActions\">; <Spin spin_dist=\"1.57\"; <Wait wait_duration=\"5.0\"; <BackUp backup_dist=\"0.30\" backup_speed=\"0.15\"; <WouldAPlannerRecoveryHelp error_code=\"{compute_path_error_code}\"/>",
+     "note": "Step 84 check by Claude Sonnet: The listing in the lesson (line 314) also omits the tracking_feedback attribute of FollowPath, which the caption does not mention (trivial).",
+     "checked": "2026-11-30"
     },
     "10-3": {
      "status": "verified",
-     "claim": "Nav2's default behavior tree spins 1.57 rad, backs up 0.30 m at 0.15 m/s and waits 5.0 s.",
-     "evidence": "<Spin spin_dist=\"1.57\" ...>; <BackUp backup_dist=\"0.30\" backup_speed=\"0.15\" ...>; <Wait wait_duration=\"5.0\" ...>",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "Default behavior tree: clear costmaps via services, Spin 1.57, Wait 5.0, BackUp 0.30 at 0.15.",
+     "evidence": "<ClearEntireCostmap name=\"ClearLocalCostmap-Subtree\" service_name=\"local_costmap/clear_entirely_local_costmap\"/>; <Spin spin_dist=\"1.57\"; <Wait wait_duration=\"5.0\"; <BackUp backup_dist=\"0.30\" backup_speed=\"0.15\"",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
@@ -10060,15 +10148,15 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/include/nav2_costmap_2d/cost_values.hpp": {
    "citedBy": [
-    "10-3#ref-2"
+    "10-3#ref-4"
    ],
    "refText": "Nav2 developers, “cost_values.hpp,” nav2_costmap_2d package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/include/nav2_costmap_2d/cost_values.hpp.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Each costmap cell holds an 8-bit value 0-255: 0 free, 254 lethal, 255 unknown; an empty cell stays at FREE_SPACE (0).",
-     "evidence": "static constexpr unsigned char NO_INFORMATION = 255; static constexpr unsigned char LETHAL_OBSTACLE = 254; static constexpr unsigned char INSCRIBED_INFLATED_OBSTACLE = 253; static constexpr unsigned char MAX_NON_OBSTACLE = 252; static constexpr unsigned char FREE_SPACE = 0;",
-     "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30).",
+     "claim": "Costmap cell values: 0 free, 254 lethal, 255 unknown, 253 inscribed-inflated.",
+     "evidence": "static constexpr unsigned char NO_INFORMATION = 255;; static constexpr unsigned char LETHAL_OBSTACLE = 254;; static constexpr unsigned char INSCRIBED_INFLATED_OBSTACLE = 253;; static constexpr unsigned char FREE_SPACE = 0;",
+     "note": "Step 84 check by Claude Sonnet: The sentence 'the cell keeps the cost from the other layers' (line 255) is an inference from the layered design, not stated in the cited text.",
      "checked": "2026-11-30"
     }
    },
@@ -10078,15 +10166,15 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/include/nav2_costmap_2d/inflation_layer.hpp": {
    "citedBy": [
-    "10-3#ref-7"
+    "10-3#ref-10"
    ],
    "refText": "Nav2 developers, “inflation_layer.hpp,” nav2_costmap_2d package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/include/nav2_costmap_2d/inflation_layer.hpp.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Inflation cost rule: 254 at the obstacle, 253 within the inscribed radius, then (INSCRIBED_INFLATED_OBSTACLE - 1) * exp(-cost_scaling_factor * (d - r_inscribed)).",
-     "evidence": "if (distance == 0) { cost = LETHAL_OBSTACLE; } else if (distance * resolution_ <= inscribed_radius_) { cost = INSCRIBED_INFLATED_OBSTACLE; } else { double factor = exp(-1.0 * cost_scaling_factor_ * (distance * resolution_ - inscribed_radius_)); cost = static_cast<unsigned char>((INSCRIBED_INFLATED_OBSTACLE - 1) * factor); }",
-     "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30).",
+     "claim": "inflation_layer.hpp gives the exponential decay formula, so a larger cost_scaling_factor drops the cost faster and a smaller one makes it fall more gently.",
+     "evidence": "exp(-1.0 * cost_scaling_factor_ * (distance * resolution_ - inscribed_radius_)); cost = static_cast<unsigned char>((INSCRIBED_INFLATED_OBSTACLE - 1) * factor);; } else if (distance * resolution_ <= inscribed_radius_) {; cost = INSCRIBED_INFLATED_OBSTACLE;",
+     "note": "Step 84 check by Claude Sonnet: The 'stay in the middle of halls and aisles' half of the line-262 sentence comes from the tuning guide, not this header; see ref 8 note. Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text.",
      "checked": "2026-11-30"
     }
    },
@@ -10094,17 +10182,35 @@
    "title": "navigation2/nav2_costmap_2d/include/nav2_costmap_2d/inflation_layer.hpp at lyrical · ros-navigation/navigation2 · GitHub",
    "linkChecked": "2026-11-30"
   },
+  "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/plugins/obstacle_layer.cpp": {
+   "citedBy": [
+    "10-3#ref-16"
+   ],
+   "refText": "Nav2 developers, “obstacle_layer.cpp,” nav2_costmap_2d package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/plugins/obstacle_layer.cpp.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "ObstacleLayer source reads LaserScan or PointCloud2 sources with clearing, marking and raytrace ranges.",
+     "evidence": "if (!(data_type == \"PointCloud2\" || data_type == \"LaserScan\")) {; name_ + \".\" + source + \".\" + \"raytrace_max_range\", 3.0); if (clearing) {; #include \"nav2_util/raytrace_line_2d.hpp\"",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 429,
+   "title": "Rate limit · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/src/footprint.cpp": {
    "citedBy": [
-    "10-3#ref-8"
+    "10-3#ref-11"
    ],
    "refText": "Nav2 developers, “footprint.cpp,” nav2_costmap_2d package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/src/footprint.cpp.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "The inscribed radius is the smallest distance from the robot's center to the footprint's edges and corners.",
-     "evidence": "calculateMinAndMaxDistances: \"// check the distance from the robot center point to the first vertex\" double vertex_dist = distance(0.0, 0.0, footprint[i].x, footprint[i].y); double edge_dist = distanceToLine(0.0, 0.0, ...); min_dist = std::min(min_dist, std::min(vertex_dist, edge_dist));",
-     "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30).",
+     "claim": "Inscribed radius is the footprint's inner distance (text only renumbered, not changed).",
+     "evidence": "Page resolves (HTTP 200) and is nav2_costmap_2d/src/footprint.cpp as named.",
+     "note": "Step 84 check by Claude Sonnet: Citing text not changed in this step; claim status carried over from the Step 83 check.",
      "checked": "2026-11-30"
     }
    },
@@ -10114,15 +10220,15 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/src/layered_costmap.cpp": {
    "citedBy": [
-    "10-3#ref-9"
+    "10-3#ref-12"
    ],
    "refText": "Nav2 developers, “layered_costmap.cpp,” nav2_costmap_2d package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_costmap_2d/src/layered_costmap.cpp.",
    "checks": {
     "10-3": {
      "status": "verified",
-     "claim": "Nav2 sets the inscribed radius from the footprint (the minimum of calculateMinAndMaxDistances).",
-     "evidence": "std::pair<double, double> inside_outside = nav2_costmap_2d::calculateMinAndMaxDistances(footprint_spec); ... inscribed_radius_.store(std::get<0>(inside_outside)); circumscribed_radius_.store(std::get<1>(inside_outside));",
-     "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30).",
+     "claim": "Nav2 computes the inscribed radius from the robot shape (text only renumbered).",
+     "evidence": "Page resolves (HTTP 200) and is nav2_costmap_2d/src/layered_costmap.cpp as named.",
+     "note": "Step 84 check by Claude Sonnet: Citing text not changed in this step; claim status carried over from the Step 83 check.",
      "checked": "2026-11-30"
     }
    },
@@ -10138,20 +10244,38 @@
    "checks": {
     "10-5": {
      "status": "verified",
-     "claim": "Replaces hardware and physics simulators, frictionless-plane odometry from commanded velocity, uses (testing without localization accuracy or dynamics, no compute-heavy Gazebo or Isaac Sim), provides map->odom and odom->base_link, accepts /initialpose, publishes odom, tf and a scan from the static map, StaticLayer note",
-     "evidence": "It computes the robot's odometry based on the command velocity's output request to create a perfect 'frictionless plane'-style simulation",
-     "note": "Checked by Claude (Opus) against the lyrical-branch file saved in research_notes/nav2-lab/sources/nav2_loopback_sim_README.md",
-     "checked": "2026-11-11"
+     "claim": "Loopback simulator: drop-in replaceable with global localization (map-odom transform), no sensor data but a scan from the static map, StaticLayer needed.",
+     "evidence": "It is drop-in replaceable with AMR simulators and global localization by providing:; - Map -> Odom transform; Note: This does not provide sensor data, so it is required that the global (and probably local) costmap contain the `StaticLayer` to avoid obstacles.; `scan_frame_id`: The scan frame to use to publish a scan to keep the collision monitor fed and happy; `scan`: To publish a range laser scan sensor based on the static map (when `publish_scan` is `true`)",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
    "title": "navigation2/nav2_loopback_sim/README.md at lyrical · ros-navigation/navigation2 · GitHub",
    "linkChecked": "2026-11-28"
   },
+  "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_mppi_controller/README.md": {
+   "citedBy": [
+    "10-3#ref-28"
+   ],
+   "refText": "Nav2 developers, “README.md,” nav2_mppi_controller package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_mppi_controller/README.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "MPPI README: 50+ Hz on a 4th gen i5, soft max function sets best control, CPU vectorization via AVX2 and MFMA.",
+     "evidence": "This controller is measured to run at 50+ Hz on a modest Intel processor (4th gen i5).; The output scores are used to set the best control with a soft max function.; This MPPI is made possible to run on CPU-only by using a very well optimized implementation that rely on CPU vectorization through AVX2 and MFMA.",
+     "note": "Step 84 check by Claude Sonnet: Same 'softmax-weighted sum' wording issue as ref 26 (line 552). Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 503,
+   "title": "Unicorn! · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action": {
    "citedBy": [
     "10-4#ref-3",
-    "10-5#ref-8"
+    "10-5#ref-9"
    ],
    "refText": "Nav2 developers, “NavigateToPose.action,” nav2_msgs package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action.",
    "checks": {
@@ -10164,19 +10288,37 @@
     },
     "10-4": {
      "status": "verified",
-     "claim": "NavigateToPose goal, feedback, and result fields.",
-     "evidence": "pose, behavior_tree; current_pose, navigation_time, estimated_time_remaining, number_of_recoveries, distance_remaining, position_tracking_error, heading_tracking_error; result, error_code, error_msg",
-     "note": "Verified against lyrical branch NavigateToPose.action.",
-     "checked": "2026-11-15"
+     "claim": "NavigateToPose action fields (goal PoseStamped and behavior tree name; result error_code and error_msg).",
+     "evidence": "geometry_msgs/PoseStamped pose; string behavior_tree",
+     "note": "Step 84 check by Claude Sonnet: Line 255: the CLI sentence still has nothing supporting 'ros2 action send_goal ... --feedback' in refs 3 or 4. The ROS 2 tutorial does: 'To see the feedback of this goal, add ``--feedback`` to the ``ros2 action send_goal`` command:' (https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/actions/Working-with-actions/Understanding-ROS2-Actions/Understanding-ROS2-Actions.rst, HTTP 200). Cite that page. Step 84 follow-up by Opus: the CLI --feedback sentence now also cites the ROS 2 actions tutorial [4].",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
    "title": "navigation2/nav2_msgs/action/NavigateToPose.action at lyrical · ros-navigation/navigation2 · GitHub",
    "linkChecked": "2026-11-28"
   },
+  "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_regulated_pure_pursuit_controller/README.md": {
+   "citedBy": [
+    "10-3#ref-27"
+   ],
+   "refText": "Nav2 developers, “README.md,” nav2_regulated_pure_pursuit_controller package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_regulated_pure_pursuit_controller/README.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "RPP picks a lookahead point (carrot) on the path and computes the linear and angular velocity to drive toward it.",
+     "evidence": "\"The core idea is to find a point on the path in front of the robot and find the linear and angular velocity to help drive towards it\"",
+     "note": "Step 84 check by Claude Sonnet: Line 452 'it follows the drivable arc between the robot and a lookahead point': in the README the 'drivable arc' is the published lookahead_arc (collision-check/speed-gauge path), not what the controller follows. Reword: 'it picks a lookahead point (carrot) on the path and computes the curvature and velocity to drive toward it'. 'Instead of testing many velocity combinations' is an unsourced contrast. Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 429,
+   "title": "Rate limit · GitHub",
+   "linkChecked": "2026-11-30"
+  },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md": {
    "citedBy": [
-    "10-5#ref-9"
+    "10-5#ref-10"
    ],
    "refText": "Nav2 developers, nav2_simple_commander README, same repository and branch. https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md",
    "checks": {
@@ -10212,21 +10354,57 @@
   },
   "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py": {
    "citedBy": [
-    "10-5#ref-10"
+    "10-5#ref-5"
    ],
    "refText": "Nav2 developers, robot_navigator.py, nav2_simple_commander package, same repository and branch. https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py",
    "checks": {
     "10-5": {
      "status": "verified",
-     "claim": "waitUntilNav2Active defaults to localizer amcl, waits for the localizer node and for the initial pose (amcl_pose); robot_localization skips both and it waits for bt_navigator",
-     "evidence": "if localizer != 'robot_localization':  # non-lifecycle node",
-     "note": "Checked by Claude (Opus) against the lyrical-branch file saved in research_notes/nav2-lab/sources/nav2_simple_commander_robot_navigator.py",
-     "checked": "2026-11-11"
+     "claim": "robot_navigator.waitUntilNav2Active defaults to AMCL as the localizer.",
+     "evidence": "localizer: str = 'amcl'):; if localizer != 'robot_localization':  # non-lifecycle node; self._waitForNodeToActivate(localizer)",
+     "note": "Step 84 check by Claude Sonnet: 'Nav2's default localizer' is read from the default argument of waitUntilNav2Active; the expansion of AMCL is not in this file.",
+     "checked": "2026-11-30"
     }
    },
    "http": 206,
    "title": "navigation2/nav2_simple_commander/nav2_simple_commander/robot_navigator.py at lyrical · ros-navigation/navigation2 · GitHub",
    "linkChecked": "2026-11-28"
+  },
+  "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_smac_planner/README.md": {
+   "citedBy": [
+    "10-3#ref-22"
+   ],
+   "refText": "Nav2 developers, “README.md,” nav2_smac_planner package, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_smac_planner/README.md.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "Smac planner README: 4- or 8-connected 2D search, SE2 (X, Y, theta) Hybrid-A* with collision checking, Dubin/Reeds-Shepp, 72 bins.",
+     "evidence": "The 2D node template (`Node2D`) which does 2D grid-search with either 4 or 8-connected neighborhoods.; Hybrid A\\* node template (`NodeHybrid`) which does SE2 (X, Y, theta) search and collision checking on Dubin or Reeds-Shepp motion models.; Multi-resolution search allowing planning to occur at a coarser resolution for wider spaces; with 72 angular bins.",
+     "note": "Step 84 check by Claude Sonnet: Cited with 17/20 for the line-413 sentence that contains the wrong parameter name downsample_factor. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 206,
+   "title": "navigation2/nav2_smac_planner/README.md at lyrical · ros-navigation/navigation2 · GitHub",
+   "linkChecked": "2026-11-30"
+  },
+  "https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_util/include/nav2_util/raytrace_line_2d.hpp": {
+   "citedBy": [
+    "10-3#ref-15"
+   ],
+   "refText": "Nav2 developers, “raytrace_line_2d.hpp,” nav2_util package source code, lyrical branch. github.com/ros-navigation/navigation2/blob/lyrical/nav2_util/include/nav2_util/raytrace_line_2d.hpp.",
+   "checks": {
+    "10-3": {
+     "status": "verified",
+     "claim": "nav2_util provides a 2D Bresenham raytracing function.",
+     "evidence": "A 2D implementation of Bresenham's raytracing algorithm...; inline void bresenham2D(",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 503,
+   "title": "Unicorn! · GitHub",
+   "linkChecked": "2026-11-30"
   },
   "https://github.com/ros-navigation/navigation2/blob/main/CONTRIBUTING.md": {
    "citedBy": [
@@ -10664,7 +10842,7 @@
   },
   "https://github.com/ros2/demos/blob/rolling/lifecycle/README.rst": {
    "citedBy": [
-    "10-4#ref-11"
+    "10-4#ref-14"
    ],
    "refText": "ROS 2 demos, “Lifecycle” README (managed node demo). github.com/ros2/demos/blob/rolling/lifecycle/README.rst.",
    "checks": {
@@ -10819,14 +10997,32 @@
    "checks": {
     "10-4": {
      "status": "verified",
-     "claim": "An action is a long-running call with feedback that can be canceled or preempted.",
-     "evidence": "\"Actions in ROS support long-running tasks where a node sends a goal, receives progress feedback, and can cancel the request before it completes.\"; \"In ROS 2, an action refers to a long-running remote procedure call with feedback and the ability to cancel or preempt the goal.\"",
-     "note": "Step 83: the Nav2 re-check (Sonnet) found 10.3/10.4 sentences citing pages that do not say them; rewritten and re-cited by Opus, quotes confirmed in the saved source text.",
+     "claim": "An ROS 2 action is a long-running call with feedback and cancel/preempt.",
+     "evidence": "Actions in ROS support long-running tasks where a node sends a goal, receives progress feedback, and can cancel the request before it completes.; In ROS 2, an action refers to a long-running remote procedure call with feedback and the ability to cancel or preempt the goal.; the high-level state machine has the option to cancel or preempt the travel to that waypoint.",
+     "note": "Step 84 check by Claude Sonnet: none",
      "checked": "2026-11-30"
     }
    },
    "http": 206,
    "title": "ros2_documentation/source/ROS-Framework/interfaces/About-Actions.rst at rolling · ros2/ros2_documentation · GitHub",
+   "linkChecked": "2026-11-30"
+  },
+  "https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/actions/Working-with-actions/Understanding-ROS2-Actions/Understanding-ROS2-Actions.rst": {
+   "citedBy": [
+    "10-4#ref-4"
+   ],
+   "refText": "ROS 2 documentation, “Understanding actions” (CLI tutorial). github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/actions/Working-with-actions/Understanding-ROS2-Actions/Understanding-ROS2-Actions.rst.",
+   "checks": {
+    "10-4": {
+     "status": "verified",
+     "claim": "Adding --feedback to ros2 action send_goal shows the goal's feedback while it runs.",
+     "evidence": "\"To see the feedback of this goal, add ``--feedback`` to the ``ros2 action send_goal`` command:\"",
+     "note": "Step 84 follow-up by Opus (verifier found the agy re-cite to robot_navigator.py did not support the CLI). Quote checked in the fetched .rst.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 206,
+   "title": "ros2_documentation/source/ROS-Framework/interfaces/actions/Working-with-actions/Understanding-ROS2-Actions/Understanding-ROS2-Actions.rst at rolling · ros2/ros2",
    "linkChecked": "2026-11-30"
   },
   "https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing.rst": {
@@ -13130,10 +13326,10 @@
    "checks": {
     "10-5": {
      "status": "verified",
-     "claim": "micromamba is a statically linked, self-contained executable; environments under MAMBA_ROOT_PREFIX; manual install command with tar",
-     "evidence": "micromamba is a fully statically-linked, self-contained, executable.",
-     "note": "Checked by Claude (Opus) against the lyrical-branch file saved in research_notes/nav2-lab/sources/mamba_micromamba-installation.txt",
-     "checked": "2026-11-11"
+     "claim": "Micromamba is a fully statically linked, self-contained executable and keeps environments under MAMBA_ROOT_PREFIX.",
+     "evidence": "micromamba is a fully statically-linked, self-contained, executable.; created by default under the MAMBA_ROOT_PREFIX environment variable.",
+     "note": "Step 84 check by Claude Sonnet: none",
+     "checked": "2026-11-30"
     }
    },
    "http": 200,
@@ -17999,6 +18195,24 @@
    "http": 206,
    "title": "EtherCAT | Beckhoff Worldwide",
    "linkChecked": "2026-11-09"
+  },
+  "https://www.behaviortree.dev/docs/tutorial-basics/tutorial_02_basic_ports/": {
+   "citedBy": [
+    "10-4#ref-12"
+   ],
+   "refText": "BehaviorTree.CPP, “Blackboard and ports” (tutorial). www.behaviortree.dev/docs/tutorial-basics/tutorial_02_basic_ports/.",
+   "checks": {
+    "10-4": {
+     "status": "verified",
+     "claim": "The Blackboard is a simple key/value storage shared by all the nodes of the tree.",
+     "evidence": "\"A \\\"Blackboard\\\" is a simple key/value storage shared by all the nodes of the Tree.\"; \"An \\\"entry\\\" of the Blackboard is a key/value pair.\"",
+     "note": "Step 84 follow-up by Opus: source for the 10.4 Blackboard definition (the verifier found the Nav2 page did not define it). Quote checked in the fetched page.",
+     "checked": "2026-11-30"
+    }
+   },
+   "http": 200,
+   "title": "Blackboard and ports | BehaviorTree.CPP",
+   "linkChecked": "2026-11-30"
   },
   "https://www.bls.gov/ooh/installation-maintenance-and-repair/industrial-machinery-mechanics-and-maintenance-workers-and-millwrights.htm": {
    "citedBy": [

@@ -1,0 +1,86 @@
+[
+ {
+  "ref": 1,
+  "status": "verified",
+  "claim": "Actions support long-running tasks with feedback, cancel/preempt, futures; managed lifecycle nodes give deterministic startup and shutdown; four states; bond and lifecycle manager.",
+  "evidence": "action servers and clients allow us to call a long-running task in another process or thread and return a future to its result.; Since it is long-running, action servers will also provide feedback to their clients.; This helps in deterministic behavior of ROS systems in startup and shutdown.; The configuration stage, triggering the `on_configure()` method, will setup all parameters, ROS networking interfaces, and for safety systems, all dynamically allocated memory.; The activation stage, triggering the `on_activate()` method, will activate the ROS networking interfaces and set any states in the program to start processing information.; To shutdown, we transition into deactivating, cleaning up, shutting down and end in the finalized state.; The networking interfaces are deactivated and stop processing, deallocate memory, exit cleanly, in those stages, respectively.; If a server crashes, it lets the lifecycle manager know and transition down the system to prevent a critical failure.",
+  "note": "Step 84 check by Claude Sonnet: 'the bond breaks' is an inference; source says the bond lets the manager know the server crashed. 'and supports canceling or preempting' in line 217 comes from ref 2, which is also cited."
+ },
+ {
+  "ref": 2,
+  "status": "verified",
+  "claim": "An ROS 2 action is a long-running call with feedback and cancel/preempt.",
+  "evidence": "Actions in ROS support long-running tasks where a node sends a goal, receives progress feedback, and can cancel the request before it completes.; In ROS 2, an action refers to a long-running remote procedure call with feedback and the ability to cancel or preempt the goal.; the high-level state machine has the option to cancel or preempt the travel to that waypoint.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 3,
+  "status": "verified",
+  "claim": "NavigateToPose action fields (goal PoseStamped and behavior tree name; result error_code and error_msg).",
+  "evidence": "geometry_msgs/PoseStamped pose; string behavior_tree",
+  "note": "Step 84 check by Claude Sonnet: Line 255: the CLI sentence still has nothing supporting 'ros2 action send_goal ... --feedback' in refs 3 or 4. The ROS 2 tutorial does: 'To see the feedback of this goal, add ``--feedback`` to the ``ros2 action send_goal`` command:' (https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/actions/Working-with-actions/Understanding-ROS2-Actions/Understanding-ROS2-Actions.rst, HTTP 200). Cite that page. Step 84 follow-up by Opus: the CLI --feedback sentence now also cites the ROS 2 actions tutorial [4]."
+ },
+ {
+  "ref": 4,
+  "status": "verified",
+  "claim": "Adding --feedback to ros2 action send_goal shows the goal's feedback while it runs.",
+  "evidence": "\"To see the feedback of this goal, add ``--feedback`` to the ``ros2 action send_goal`` command:\"",
+  "note": "Step 84 follow-up by Opus (verifier found the agy re-cite to robot_navigator.py did not support the CLI). Quote checked in the fetched .rst."
+ },
+ {
+  "ref": 5,
+  "status": "verified",
+  "claim": "BT Navigator parses an XML behavior tree; FSMs may have dozens of states and hundreds of transitions.",
+  "evidence": "The node plugins are loaded into the BT and when the XML file of the tree is parsed, the registered names are associated.; This is opposed to a finite state machine (FSM) which may have dozens of states and hundreds of transitions.; Embedding the logic of soccer game play into a FSM would be challenging and error prone with many possible states and rules.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 6,
+  "status": "verified",
+  "claim": "Behavior tree ticks call the action servers; recovery moves the robot from a poor location into free space.",
+  "evidence": "When the behavior tree ticks the corresponding BT node, it will call the action server to process its task.; Backing up or spinning in place, if permissible, allow the robot to move from a poor location into free space it may navigate successfully.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 7,
+  "status": "verified",
+  "claim": "Nav2 BT node categories and examples: action nodes (planner, controller, behaviors, service client), conditions, decorators, PipelineSequence.",
+  "evidence": "ComputePathToPose - ComputePathToPose Action Server Client (Planner Interface); FollowPath - FollowPath Action Server Client (Controller Interface); Spin, Wait, Backup - Behaviors Action Server Client; ClearCostmapService - ClearCostmapService Server Clients; the *ClearCostmapService* action node is *not* an action server client, but a service client.; GoalUpdated - Checks if the goal on the goal topic has been updated; Rate Controller - Controls the ticking of its child node at a constant frequency.; The `PipelineSequence` control node re-ticks previous children when a child returns `RUNNING`.",
+  "note": "Step 84 check by Claude Sonnet: Unchanged sentence at line 308 defines the 'Blackboard' as 'a shared key-value memory space'; the page only mentions a blackboard in passing (PersistentSequence), so the definition is not supported (Gemini left it open). Step 84 follow-up by Opus: the Blackboard definition now cites BehaviorTree.CPP's \"Blackboard and ports\" page."
+ },
+ {
+  "ref": 8,
+  "status": "verified",
+  "claim": "Behavior server plugin names match action server names.",
+  "evidence": "List of plugin names to use, also matches action server names.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 10,
+  "status": "verified",
+  "claim": "Default BT: RateController hz 1.0, PipelineSequence NavigateWithReplanning, Inverter around GlobalUpdatedGoal, RoundRobin with clear costmaps, Spin 1.57, Wait 5.0, BackUp 0.30 at 0.15.",
+  "evidence": "<PipelineSequence name=\"NavigateWithReplanning\">; <RateController hz=\"1.0\">; <Inverter>; <GlobalUpdatedGoal/>; <RoundRobin name=\"RecoveryActions\">; <Spin spin_dist=\"1.57\"; <Wait wait_duration=\"5.0\"; <BackUp backup_dist=\"0.30\" backup_speed=\"0.15\"; <WouldAPlannerRecoveryHelp error_code=\"{compute_path_error_code}\"/>",
+  "note": "Step 84 check by Claude Sonnet: The listing in the lesson (line 314) also omits the tracking_feedback attribute of FollowPath, which the caption does not mention (trivial)."
+ },
+ {
+  "ref": 11,
+  "status": "verified",
+  "claim": "IsGoalNearby checks the remaining path length to the goal against a threshold.",
+  "evidence": "Checks if the robot is near the goal by computing the remaining path length from the robot's current position to the goal.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 12,
+  "status": "verified",
+  "claim": "The Blackboard is a simple key/value storage shared by all the nodes of the tree.",
+  "evidence": "\"A \\\"Blackboard\\\" is a simple key/value storage shared by all the nodes of the Tree.\"; \"An \\\"entry\\\" of the Blackboard is a key/value pair.\"",
+  "note": "Step 84 follow-up by Opus: source for the 10.4 Blackboard definition (the verifier found the Nav2 page did not define it). Quote checked in the fetched page."
+ },
+ {
+  "ref": 13,
+  "status": "verified",
+  "claim": "Lifecycle manager brings nodes up in order, down in reverse, with bond connections.",
+  "evidence": "It will take in a set of ordered nodes to transition one-by-one into the configuration and activate states to run the stack.; It will then bring down the stack into the finalized state in the opposite order.; It will also create bond connections with the servers to ensure they are still up and transition down all nodes if any are non-responsive or crashed.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ }
+]
