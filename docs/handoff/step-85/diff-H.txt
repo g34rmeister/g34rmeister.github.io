@@ -1,0 +1,110 @@
+diff --git a/robotics-6-10.html b/robotics-6-10.html
+index 307819a..9e79714 100644
+--- a/robotics-6-10.html
++++ b/robotics-6-10.html
+@@ -449 +449 @@ if __name__ == "__main__":
+                                To build it, [-differentiate-]{+take+} the [-FK equations-]{+time rates of change (differentiate+} with respect to [-time.-]{+time) of the FK equations.+} Then collect the joint speeds &theta;&#775;<sub>1</sub> and &theta;&#775;<sub>2</sub> into a column vector:
+@@ -458 +458 @@ if __name__ == "__main__":
+                                Next, check the determinant of J (written det J), which tells you whether the joints can move the tool in every [-direction.-]{+direction (when det J hits zero, the robot is at a singularity and loses a direction of motion).+} Multiply it out and use the identity sin(a &minus; b) = sin a cos b &minus; cos a sin b:
+@@ -498 +498 @@ if __name__ == "__main__":
+                                Each joint on an industrial arm adds a 3D rotation and an offset. Forward kinematics therefore chains 4 &times; 4 homogeneous transforms, one per joint. The Modern Robotics code library computes both 3D forward kinematics and the full 6 &times; n Jacobian matrix (the general version of the 2 &times; 2 matrix in section 09).<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-5">[5]</a></sup> {+(These transforms extend the coordinate frames from <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a> into 3D.)+}
+diff --git a/robotics-6-6.html b/robotics-6-6.html
+index 34d44df..ad82d92 100644
+--- a/robotics-6-6.html
++++ b/robotics-6-6.html
+@@ -240 +240 @@
+                                <p>In ROS, coordinate frames are right-handed with \(x\) pointing forward, while yaw increases as the robot turns counter-clockwise. Lengths and angles are given in meters and radians.<sup><a [-href="#ref-4">[4]</a></sup></p>-]{+href="#ref-4">[4]</a></sup> (Here yaw means the heading angle in the plane.)</p>+}
+@@ -338 +338 @@
+                                The \(\frac{d\theta}{2}\) term points each step along the chord of the arc the robot actually drove. That is why the midpoint form is more accurate on turns. {+(In these equations, \(k\) counts loop steps, so \(\theta[k]\) is the current angle and \(x[k+1]\), \(y[k+1]\), and \(\theta[k+1]\) are the next step&rsquo;s updated values.)+}
+@@ -527 +527 @@ void loop() {
+                                In practice, the gyroscope is combined with wheel odometry rather than used alone. Borenstein and Feng proposed an early way to do this, a method they called gyrodometry for combining data from gyros and odometry.<sup><a href="#ref-14">[14]</a></sup> In ROS 2 systems, the <code>robot_localization</code> package can fuse wheel odometry and IMU data with an <strong>Extended Kalman Filter (EKF)</strong> (<code>ekf_node</code>) or an Unscented Kalman Filter. The Nav2 setup guide notes that a usual robot has at least wheel encoders and an IMU as odometry sources.<sup><a href="#ref-15">[15]</a></sup> {+(Both filters are introduced in <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a>.)+}
+@@ -530 +530 @@ void loop() {
+                                ROS names the trade-off directly. Odometry defines the <code>odom</code> frame, which is smooth but drifts. Meanwhile, localization against a map defines the <code>map</code> frame, which does not drift but can jump.<sup><a href="#ref-9">[9]</a></sup> Sensor fusion is explored further in [-Lesson 6.8.-]{+<a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a>.+}
+diff --git a/robotics-6-7.html b/robotics-6-7.html
+index 550a8b5..b3bd2d5 100644
+--- a/robotics-6-7.html
++++ b/robotics-6-7.html
+@@ -221 +221 @@
+                                As your robot gains new skills, that approach turns into fragile "spaghetti code." Adding one new behavior forces you to edit several nested branches. Hidden side effects creep in, and two branches can fight over the same motor command. It also gets hard to predict what your robot will do when a sensor sends an unexpected reading. Behavior-tree researchers Colledanchise and &Ouml;gren make the same point about poorly structured controllers. Every new behavior means re-checking many existing decisions, which makes the code error-prone to change.<sup><a href="#ref-1">[1]</a></sup> {+(Behavior trees are an alternative way to structure robot tasks, introduced in section 09.)+}
+@@ -248 +248 @@
+                                This section is the lesson's own worked example. To see an FSM in action, take a differential-drive robot with four hardware parts. It uses two analog floor reflectance sensors (A0 and A1) to spot the tape, plus an HC-SR04 ultrasonic range finder (trigger pin 9, echo pin 10, which measures roughly 2 cm to 4 m).<sup><a href="#ref-3">[3]</a></sup> It also uses two direct-current (DC) motors controlled via pulse-width modulation (PWM) H-bridge drivers. For stopping in an emergency, it has a normally high digital emergency stop push-button [-(pin 2).-]{+on pin 2 (meaning the pin reads HIGH until the button is pressed, when it drops to LOW, as in the table and code below).+}
+@@ -358 +358 @@
+                                The listing below is the lesson's own implementation of the example. An <code>enum</code> {+(a named list of mode labels)+} gives readable names to the four states. An <code>enterState()</code> helper function changes the state and saves the <code>millis()</code> timestamp in one place. Inside <code>loop()</code>, the code reads all sensors first and then uses a <code>switch</code> statement {+(a multi-way branch matching the current state)+} to run only the active state:
+@@ -475 +475 @@ void loop() {
+                                For factory controllers, the international standard <strong>IEC 61131-3</strong> (from the International Electrotechnical Commission, IEC) defines the rules of programming languages for Programmable Logic Controllers (PLCs). It defines Structured Text, Ladder Diagram, and Function Block Diagram, plus <strong>Sequential Function Chart (SFC)</strong> elements for structuring programs.<sup><a href="#ref-10">[10]</a></sup> {+(You do not need those first three PLC languages here; this section focuses on SFC.)+} Just like an FSM, IEC 61131-3 SFC models machine operations as a directed graph of three parts:<sup><a href="#ref-11">[11]</a></sup>
+diff --git a/robotics-6-9.html b/robotics-6-9.html
+index 7cb081b..62f4be2 100644
+--- a/robotics-6-9.html
++++ b/robotics-6-9.html
+@@ -222 +222 @@
+                                This lesson connects the motion commands you already know with the motor hardware underneath. In lessons [-1.6-]{+<a href="robotics-1-6.html">1.6 Robot Anatomy+} and [-2.3-]{+Coordinate Frames</a> and <a href="robotics-2-3.html">2.3 Common Programming Languages</a>+} you [-wrote-]{+met+} joint moves (<code>MoveJ</code>), linear moves (<code>MoveL</code>), and circular moves (<code>MoveC</code>), and chose a speed and a zone for each one. Earlier in this chapter you met the hardware that executes them. Pulse-width modulation (PWM) drives the motor, the encoder measures the shaft, and a proportional-integral-derivative (PID) loop pushes that measured position toward a setpoint. A motion profile generator sits between "move to this target at 250 mm/s" and the PID loop.
+@@ -422 +422 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                In <strong>joint interpolation</strong> (<code>MoveJ</code>), each joint moves along a straight line in joint space from its start angle to its end angle. The Modern Robotics function <code>JointTrajectory(thetastart, thetaend, Tf, N, method)</code> "computes a straight-line trajectory in joint space". It applies one time scaling (method 3 for cubic, 5 for quintic) to every joint.<sup><a href="#ref-2">[2]</a></sup> Because all joints share the same s(t), they start together, reach the halfway point together, and finish together. The tool, however, traces a curve in space, because the forward kinematics {+(<a href="robotics-6-10.html">6.10 Kinematics of a 2-Link Arm</a>)+} that map joint angles to tool position are not linear.
+@@ -428 +428 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                In <strong>linear interpolation (MoveL)</strong>, the tool center point (TCP) follows a straight line in Cartesian [-space.-]{+space (3D X, Y, Z coordinates).+} The Modern Robotics <code>CartesianTrajectory</code> function makes "the origin of the end-effector frame follow a straight line, decoupled from the rotational motion". It interpolates position as s&middot;p<sub>end</sub> + (1 &minus; s)&middot;p<sub>start</sub>, and rotates orientation smoothly around one fixed axis from start to finish.<sup><a href="#ref-2">[2]</a></sup>
+@@ -431 +431 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                Corke's <code>ctraj</code> does the same job using a trapezoidal velocity profile along the path.<sup><a href="#ref-5">[5]</a></sup> For UR's <code>moveL</code>, <code>moveP</code>, and <code>moveC</code>, the units change to "Tool speed [m/s]" and "Tool acceleration [m/s&sup2;]", because these moves are planned in Cartesian space. The client library's default values are a = 1.4 and v = 1.04.<sup><a href="#ref-11">[11]</a></sup> {+(Here <code>a</code> is tool acceleration in m/s&sup2; and <code>v</code> is tool speed in m/s.)+}
+@@ -446 +446 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                If a robot used a full rest-to-rest profile for every move in a list, it would stop at every waypoint. A full stop is right where a gripper must open or close, and wasteful everywhere else. Lesson [-2.3-]{+<a href="robotics-2-3.html">2.3 Common Programming Languages</a>+} introduced the fix: <strong>blending (zones)</strong>, which lets the robot round a corner without stopping.
+@@ -476 +476 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                The MoveIt tutorial puts it plainly: "MoveIt is currently primarily a kinematic motion planning framework &ndash; it plans for joint or end effector positions but not velocity or acceleration."<sup><a href="#ref-22">[22]</a></sup> First, a planner returns a geometric path—a list of joint positions with no timing. A post-processing step called <strong>time parameterization</strong> then adds a timestamp, velocity, and acceleration to every waypoint.<sup><a href="#ref-22">[22]</a></sup> {+(Lesson <a href="robotics-4-8.html">4.8 Moving an Arm with MoveIt 2</a> introduced MoveIt 2.)+}
+@@ -503 +503 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
+                                The difference comes down to what each command asks for. A joint move commands joint angles directly, so the motion is always well defined. A linear move commands TCP poses. The Modern Robotics <code>CartesianTrajectory</code> function returns only a list of poses, and turning each pose into joint angles requires inverse kinematics at every step. <code>JointTrajectory</code> needs none.<sup><a href="#ref-2">[2]</a></sup> {+(Lesson <a href="robotics-6-10.html">6.10 Kinematics of a 2-Link Arm</a> works through forward and inverse kinematics.)+}
+diff --git a/robotics-7-1.html b/robotics-7-1.html
+index 51ca827..0fa1d5c 100644
+--- a/robotics-7-1.html
++++ b/robotics-7-1.html
+@@ -242,0 +243,3 @@
+                        {+<p class="plain-words">+}
+{+                            <strong>In plain words:</strong> Bigger pixels hold more electrical charge cleanly before filling up, whereas tiny pixels packed tightly together let signals leak into neighboring pixels (crosstalk) and blur fine black-and-white stripes (high spatial frequencies, defined next).+}
+{+                        </p>+}
+@@ -354 +357 @@
+                            Standard iris markings follow from two links: diameter sets aperture area, and area sets light throughput. Increasing the f-number by a factor of the square root of two halves the aperture area and reduces lens light throughput by a factor of two.<sup><a href="#ref-7">[7]</a></sup> For example, each full stop {+(one standard step that cuts the aperture area in half)+} increases the f-number by approximately 1.414 (the square root of two), cutting the circular aperture area in half.
+@@ -361 +364 @@
+                            The f-number setting puts light throughput in direct competition with depth of field (DOF). Depth of field is the axial range of object distances where features remain acceptably in focus without refocusing the lens. Stopping down a lens to a higher f-number, such as moving from f/2.8 to f/8, narrows the optical cone. This narrower cone [-reduces-]{+shrinks how wide out-of-focus points spread on the sensor (reducing+} the diameter of blur [-circles-]{+circles)+} for objects slightly in front of or behind the nominal focal plane, increasing depth of field. In robotic bin picking or packaging where parts arrive at varying heights, large depth of field is critical.
+diff --git a/robotics-7-2.html b/robotics-7-2.html
+index 93d192d..5166dc5 100644
+--- a/robotics-7-2.html
++++ b/robotics-7-2.html
+@@ -218 +218 @@
+                            In <a href="robotics-7-1.html">7.1 Industrial Cameras and Optics</a>, you learned about camera sensors, pixel [-pitch,-]{+size,+} shutter mechanisms, and lenses. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots use vision data to calculate physical grasping offsets. All of that depends on what the camera can actually see.
+@@ -224 +224 @@
+                            Uneven light across a scene also hurts software checks. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-1">[1]</a></sup> {+(<a href="robotics-7-3.html">7.3 Image Processing Basics</a> covers thresholding.)+} For example, suppose light intensity varies across a conveyor belt. An intensity threshold that isolates a dark component on one side of the belt may fail on the other side.
+@@ -276 +276 @@
+                            Darkfield lighting produces high contrast for surface flaws by highlighting scratches, cracks, and bubbles in clear materials.<sup><a href="#ref-1">[1]</a></sup> Any scratch, dust particle, fracture, or internal bubble refracts or scatters those shallow light rays upward into the camera lens opening (aperture). The flaw appears as a bright line or spot on a black background, which edge detection and blob analysis {+(covered in <a href="robotics-7-3.html">7.3 Image Processing Basics</a>)+} can pick out easily.
+@@ -307 +307 @@
+                            This on-axis geometry creates brightfield illumination across flat reflective [-objects.-]{+objects (where shiny flat areas bounce light straight back to look bright against dark marks).+} Coaxial illumination provides diffuse on-axis lighting that greatly reduces shadowing and glare on flat reflective objects.<sup><a href="#ref-1">[1]</a></sup> Flat shiny areas reflect light directly back through the beamsplitter into the sensor, appearing bright and uniform. By contrast, engraved markings, stamped pits, edge bevels, or surface scratches scatter light away from the optical axis and appear as dark, high-contrast features against the bright background.
+@@ -316 +316 @@
+                            For very high-precision jobs, the beamsplitter sits inside the lens itself. <strong>In-line illumination</strong> builds lighting into the lens optical train using a beamsplitter to fold the lighting path onto the imaging path.<sup><a href="#ref-5">[5]</a></sup> {+(That puts the beamsplitter inside the lens assembly itself.)+}
+@@ -322 +322 @@
+                            Using a beamsplitter comes with a cost, however. Placing a beamsplitter in the optical path adds stray light that creates an image haze and keeps black regions from looking truly black.<sup><a href="#ref-5">[5]</a></sup> Internal reflections from the beamsplitter reach the sensor without touching the part. That extra light lowers overall dynamic range {+(keeping black areas from looking truly black+} and [-washes-]{+washing+} out faint [-details-]{+details)+} in low-signal or dull (diffuse) scenes.
+diff --git a/robotics-7-4.html b/robotics-7-4.html
+index f47755a..5ec03d4 100644
+--- a/robotics-7-4.html
++++ b/robotics-7-4.html
+@@ -233 +233 @@
+                                Disparity and depth are linked by simple geometry. In stereo vision triangulation, depth <code>Z</code> is inversely proportional to disparity: as depth goes up, disparity goes down. Specifically, disparity equals baseline <code>B</code> times focal length <code>f</code> divided by depth <code>Z</code>.<sup><a href="#ref-2">[2]</a></sup> {+(Here <code>f</code> is measured in pixels, and baseline and depth use the same length unit so their units cancel out.)+} Expressed algebraically:
+@@ -245 +245 @@ depth = (baseline * f) / disparity</code></pre>
+                                To build a depth [-map,-]{+map (a pixel-by-pixel distance image computed from those shifts),+} the software matches small patches between the left and right images. Matching fails if a surface is completely smooth and featureless, such as unpainted polished sheet metal. Leaving those regions empty is better than filling them with guessed depths.
+@@ -294 +294 @@ depth = (baseline * f) / disparity</code></pre>
+                                The C++ snippet below shows how to configure this search in PCL. In PCL <code>SACSegmentation</code>, <code>setModelType</code> specifies geometric shapes like <code>SACMODEL_PLANE</code> while <code>setDistanceThreshold</code> defines how close points must be to the model to qualify as inliers.<sup><a href="#ref-6">[6]</a></sup> {+(In plain words, those calls tell PCL to fit a flat plane using RANSAC.)+} Here, setting the threshold to <code>0.01</code> meters (1 centimeter, or cm) groups points within 1 cm of the fitted plane into the table surface.
+@@ -334 +334 @@ seg.segment(*inliers, *coefficients);</code></pre>
+                                Vision guidance systems use 3D point clouds for object segmentation and robot picking pose estimation via computer-aided design (CAD) model matching or geometry matching.<sup><a href="#ref-8">[8]</a></sup> The vision software aligns a pre-loaded CAD model against a cluster or checks local surface geometry. It then chooses a grasp point and reports the target's six degrees of freedom (6-DoF) pose <code>(X, Y, Z, Roll, Pitch, Yaw)</code> {+(three positions and three rotation angles, introduced in <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>)+} to the robot controller.
+@@ -403 +403 @@ seg.segment(*inliers, *coefficients);</code></pre>
+                                The final stage links directly to the [-kinematic-]{+calibration and coordinate-frame+} concepts introduced in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>. First, CAD model matching or surface geometry fitting finds the target workpiece pose in camera coordinates. Next, hand-eye calibration maps that transform into the robot base coordinate frame. The robot controller then plans a collision-free approach vector and drives the end-effector to the target pose. Finally, it activates suction and transfers the item, repeating the cycle thousands of times per shift.
+diff --git a/robotics-7-5.html b/robotics-7-5.html
+index d46c5ef..8f9a21e 100644
+--- a/robotics-7-5.html
++++ b/robotics-7-5.html
+@@ -241 +241 @@
+                            When you pick a camera and lens for a gauging station, you must check one basic limit. Can the system physically resolve the smallest required [-tolerance?-]{+tolerance (allowed measurement margin)?+} A simple measure of sensor resolution is the number of pixels per millimeter (mm).<sup><a href="#ref-2">[2]</a></sup> For example, suppose your camera sensor has 2,400 pixels along its horizontal axis. If the lens images a field of view that is 120 mm wide, the setup delivers 20 pixels per millimeter on the part (in object space).
+diff --git a/robotics-7-6.html b/robotics-7-6.html
+index 435b40f..273df97 100644
+--- a/robotics-7-6.html
++++ b/robotics-7-6.html
+@@ -231 +231 @@
+                            <li class="article-spec-item"><span class="spec-label">Image processing node:</span> Subscribes to the raw image topic and turns serialized message buffers {+(packed byte streams sent over a topic, shown in section 02)+} into multidimensional arrays. It runs OpenCV filters and publishes annotated diagnostic images.</li>
+@@ -275,0 +276,3 @@
+                        {+<p class="plain-words">+}
+{+                            <strong>In plain words:</strong> On a first read, skim the matrix layouts above and jump to the numerical pinhole example right below. Think of <code>CameraInfo</code> as the camera&rsquo;s calibration card: <code>D</code> lists lens-bend numbers, <code>K</code> maps 3D points into pixels using focal length and center point, <code>P</code> speeds up that projection for rectified images, and a single camera leaves the alignment matrix <code>R</code> as an unchanged identity matrix.+}
+{+                        </p>+}
