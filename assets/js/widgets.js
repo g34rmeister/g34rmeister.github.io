@@ -2394,6 +2394,7 @@
 			running = false;
 			if (animId) cancelAnimationFrame(animId);
 			progress = 0;
+			agvPassedObstacle = false;
 			btnRun.setAttribute('aria-pressed', 'false');
 			btnRun.textContent = 'Run';
 			updatePositions();

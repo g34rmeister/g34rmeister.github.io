@@ -394,7 +394,7 @@ window.RISE_GLOSSARY = {
 	"README": "The introductory file in an open-source repository that explains what the project does, why it is useful, and how to install and run it.",
 	"real-time kernel": "A Linux kernel built or tuned (for example PREEMPT_RT or low-latency) so that time-critical tasks such as a 500 Hz robot control loop meet their deadlines.",
 	"recovery behavior": "An action a robot takes by itself to get out of trouble, such as backing up or clearing its costmap.",
-	"reduced teach speed": "The low speed limit applied when manually jogging or teaching an industrial robot: 250 mm/s (10 inches per second) or less, the figure in OSHA's guidance and in robot makers' manuals such as ABB's.",
+	"reduced teach speed": "The low speed limit applied when manually jogging or teaching an industrial robot. OSHA's guidance says robot speeds during programming are below 250 mm/s (10 inches per second), and ABB's manual limits movement in manual reduced speed mode to 250 mm/s.",
 	"reducer": "A gearbox in a robot joint that lowers the motor's speed and raises its torque, such as an RV or strain-wave (harmonic) gear.",
 	"reflectance sensor": "An optical proximity sensor pairing an infrared emitter and phototransistor to measure surface reflectivity, commonly used for line tracking.",
 	"regression": "A bug that breaks something that used to work, introduced by a later change. Running the tests again after every change is how regressions are caught.",

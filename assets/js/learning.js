@@ -199,6 +199,7 @@
 			var vb = svg && svg.viewBox && svg.viewBox.baseVal;
 			if (!vb || !vb.width || fig.closest('[data-widget]') || svg.closest('[data-widget]') || svg.classList.contains('widget-plot')) return;
 			svg.style.setProperty('--plot-w', vb.width);
+			if (!window.HTMLDialogElement) return; // no <dialog>: openDiagram could not show it, so offer no button
 			var btn = el('button', { type: 'button', 'class': 'btn-copy-bibtex diagram-enlarge', 'aria-haspopup': 'dialog',
 				html: '<i class="fas fa-expand" aria-hidden="true"></i> Enlarge diagram' });
 			btn.hidden = true;
@@ -532,7 +533,7 @@
 			var variants = [term];
 			if (term.indexOf(' (') > 0) variants.push(term.slice(0, term.indexOf(' (')));
 			if (term.indexOf(' / ') > 0) variants = variants.concat(term.split(' / '));
-			var res = variants.filter(function (v) { return v.length >= 3; }).map(function (v) {
+			var res = variants.filter(function (v, i) { return i === 0 || v.length >= 3; }).map(function (v) { // drop only short split-off parts
 				var pattern = escapeRegExp(v).replace(/['\u2019]/g, "['\\u2019]").replace(/[ -]/g, '[\\s\\u2010\\u2011-]'); // end effector = end-effector
 				return new RegExp('(^|[^A-Za-z0-9])(' + pattern + '(?:e?s)?)(?![A-Za-z0-9])', 'i');  // whole word, plural allowed
 			});
