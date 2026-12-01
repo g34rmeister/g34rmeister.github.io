@@ -237,7 +237,7 @@
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: ROS coordinate frame conventions</summary>
-                                <p>In ROS, coordinate frames are right-handed with \(x\) pointing forward, while yaw increases as the robot turns counter-clockwise. Lengths and angles are given in meters and radians.<sup><a href="#ref-4">[4]</a></sup></p>
+                                <p>In ROS, coordinate frames are right-handed with \(x\) pointing forward, while yaw increases as the robot turns counter-clockwise. Lengths and angles are given in meters and radians.<sup><a href="#ref-4">[4]</a></sup> (Here yaw means the heading angle in the plane.)</p>
                             </details>
 
                             <h2 class="article-section-title">02. Differential drive: turning wheel counts into distance</h2>
@@ -327,7 +327,7 @@
                                 When the robot drives along a curve, however, its heading changes during the step. Using only the start heading puts each step slightly off the true arc. The error is small for short steps, yet it adds up on every curve.
                             </p>
                             <p>
-                                A better method is <strong>midpoint integration (second-order Runge-Kutta)</strong>. Instead of using the start angle, it evaluates the trigonometry at the average heading halfway through the step. The ROS 2 driver for the TurtleBot3 teaching robot uses exactly this form:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                A better method is <strong>midpoint integration</strong> (whose textbook name is noted in the curious box below). Instead of using the start angle, it evaluates the trigonometry at the average heading halfway through the step. The ROS 2 driver for the TurtleBot3 teaching robot uses exactly this form:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <div class="article-callout">
                                 <p>\[x[k+1] = x[k] + d_{center} \cos\left(\theta[k] + \frac{d\theta}{2}\right)\]</p>
@@ -335,10 +335,10 @@
                                 <p>\[\theta[k+1] = \theta[k] + d\theta\]</p>
                             </div>
                             <p>
-                                The \(\frac{d\theta}{2}\) term points each step along the chord of the arc the robot actually drove. That is why the midpoint form is more accurate on turns.
+                                The \(\frac{d\theta}{2}\) term points each step along the chord of the arc the robot actually drove. That is why the midpoint form is more accurate on turns. (In these equations, \(k\) counts loop steps, so \(\theta[k]\) is the current angle and \(x[k+1]\), \(y[k+1]\), and \(\theta[k+1]\) are the next step&rsquo;s updated values.)
                             </p>
                             <p>
-                                Over time, the heading angle \(\theta\) keeps accumulating past a full turn. For this reason, it is common practice to wrap the heading back into the range \(-\pi\) to \(\pi\) radians after each update. You can do this with the standard <code>atan2</code> function:
+                                Over time, the heading angle \(\theta\) keeps accumulating past a full turn. For this reason, it is common practice to wrap the heading back into the range \(-\pi\) to \(\pi\) radians after each update. You can do this with the standard <code>atan2</code> function (which returns the angle of a point, explained in <a href="robotics-6-10.html">6.10 Kinematics of a 2-Link Arm</a>):
                             </p>
                             <div class="article-callout">
                                 <p>\[\theta = \text{atan2}(\sin\theta, \cos\theta)\]</p>
@@ -524,10 +524,10 @@ void loop() {
                                 If the wheels spin on a slick patch while the chassis does not turn, the gyroscope reports (close to) zero rotation. By contrast, the wheel-based estimate would report a turn. WPILib's odometry is built this way. It takes the distances from the left and right encoders and uses the gyroscope angle instead of the turn rate worked out from the wheels.<sup><a href="#ref-8">[8]</a></sup><sup><a href="#ref-10">[10]</a></sup> The TurtleBot3 driver does the same when its <code>use_imu</code> option is on. It takes the heading change from the IMU and only the forward distance from the wheels.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <p>
-                                In practice, the gyroscope is combined with wheel odometry rather than used alone. Borenstein and Feng proposed an early way to do this, a method they called gyrodometry for combining data from gyros and odometry.<sup><a href="#ref-14">[14]</a></sup> In ROS 2 systems, the <code>robot_localization</code> package can fuse wheel odometry and IMU data with an <strong>Extended Kalman Filter (EKF)</strong> (<code>ekf_node</code>) or an Unscented Kalman Filter. The Nav2 setup guide notes that a usual robot has at least wheel encoders and an IMU as odometry sources.<sup><a href="#ref-15">[15]</a></sup>
+                                In practice, the gyroscope is combined with wheel odometry rather than used alone. Borenstein and Feng proposed an early way to do this, a method they called gyrodometry for combining data from gyros and odometry.<sup><a href="#ref-14">[14]</a></sup> In ROS 2 systems, the <code>robot_localization</code> package can fuse wheel odometry and IMU data with an <strong>Extended Kalman Filter (EKF)</strong> (<code>ekf_node</code>) or an Unscented Kalman Filter. The Nav2 setup guide notes that a usual robot has at least wheel encoders and an IMU as odometry sources.<sup><a href="#ref-15">[15]</a></sup> (Both filters are introduced in <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a>.)
                             </p>
                             <p>
-                                ROS names the trade-off directly. Odometry defines the <code>odom</code> frame, which is smooth but drifts. Meanwhile, localization against a map defines the <code>map</code> frame, which does not drift but can jump.<sup><a href="#ref-9">[9]</a></sup> Sensor fusion is explored further in Lesson 6.8.
+                                ROS names the trade-off directly. Odometry defines the <code>odom</code> frame, which is smooth but drifts. Meanwhile, localization against a map defines the <code>map</code> frame, which does not drift but can jump.<sup><a href="#ref-9">[9]</a></sup> Sensor fusion is explored further in <a href="robotics-6-8.html">6.8 Intro to Kalman Filters</a>.
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: positioning survey groups and how a MEMS gyro senses rotation</summary>
@@ -605,7 +605,7 @@ void loop() {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/widgets.js?v=67d2c404" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>

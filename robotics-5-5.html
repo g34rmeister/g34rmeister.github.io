@@ -232,7 +232,7 @@
                                 The most mature use of AI in industrial robotics is <strong>perception</strong>: using models trained on data to find parts and judge their position and quality.
                             </p>
                             <p>
-                                In October 2024, Universal Robots (UR) launched the <strong>AI Accelerator</strong> for its software platform.<sup><a href="#ref-1">[1]</a></sup> UR listed its functions as pose estimation, tracking, object detection, path planning, image classification, quality inspection, and state detection.<sup><a href="#ref-1">[1]</a></sup> Later demos with UR's parent company Teradyne and its partners showed the system detecting a workpiece and picking objects whose locations were not given ahead of time.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup> UR named machine tending and bin picking as target uses.<sup><a href="#ref-3">[3]</a></sup>
+                                In October 2024, Universal Robots (UR) launched the <strong>AI Accelerator</strong> for its software platform.<sup><a href="#ref-1">[1]</a></sup> UR listed its functions as pose estimation, tracking, object detection, path planning, image classification, quality inspection, and state detection.<sup><a href="#ref-1">[1]</a></sup> (Here, pose estimation means finding a part&rsquo;s position and orientation, as in <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>.) Later demos with UR's parent company Teradyne and its partners showed the system detecting a workpiece and picking objects whose locations were not given ahead of time.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup> UR named machine tending and bin picking as target uses.<sup><a href="#ref-3">[3]</a></sup>
                             </p>
                             <p>
                                 Notice what the AI does in these systems. It answers "where is the part, and is it a good part?" and hands that answer to the robot program as a target pose. The robot still moves under its normal controller, with its normal safety limits. If the vision model makes a mistake, the result is a missed pick or a wrong target. That is why the target poses a vision system produces still need sensible limits in the program, a topic you will meet again in the checklist.
@@ -281,7 +281,7 @@
                                 So far, you have seen AI handle narrow support jobs like finding a part or suggesting code. A newer wave of research tries to let one big AI model look through a camera, read an instruction like "put the red block in the bowl," and output robot moves directly. Those systems are impressive in research demos, yet they are not ready to replace certified industrial controllers.
                             </p>
                             <p>
-                                A <strong>foundation model</strong> is a large model trained on broad data that can be adapted to many tasks. In robotics, the most discussed kind is the <strong>vision-language-action model</strong> (VLA). It takes camera images and a written instruction and outputs robot actions directly. These models were all released between 2023 and 2026 as research or early-access platforms, not as certified industrial controllers.
+                                A <strong>foundation model</strong> is a large model trained on broad data that can be adapted to many tasks. In robotics, the most discussed kind is the <strong>vision-language-action model</strong> (VLA). It takes camera images and a written instruction and outputs robot actions directly. These models were all released between 2023 and 2026 as research or early-access platforms, not as certified industrial controllers. You do not need to learn the technical terms in the table below (such as tokens, parameters, or diffusion policies); the main point is that every model listed is a research or early-access platform, not a certified safety controller.
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -462,8 +462,16 @@ end</code></pre>
                                     <li><strong>Record provenance:</strong> note which parts were AI-written and who reviewed them.</li>
                                 </ol>
                                 <p>
-                                    Answer key (read after you try): (1) <code>home</code> is in degrees, so the controller would read -90 as -90 radians (more than 14 full turns); use <code>d2r()</code> on each value, for example <code>d2r(-90)</code>. (2) <code>pick</code> is in millimeters; <code>p[0.200, 0.300, 0.150, 0, 3.14, 0]</code> is the intended pose, while the draft asks for a point 200 m away. (3) The offset should follow the tool, so use <code>pose_trans(pick, p[0, 0, -0.05, 0, 0, 0])</code>, not <code>pose_add</code>. With the tool pointing down, the draft's base-frame offset puts the &ldquo;approach&rdquo; 50 mm below the pick pose, inside the part. (4) <code>v=2.0</code> is 2 m/s, far too fast for an approach; use a low speed such as 0.25 m/s or less. (5) <code>move_linear</code> and <code>set_gripper</code> do not exist; use <code>movel(pick, a=1.2, v=0.1)</code> and the digital output or URCap function your gripper actually uses, such as <code>set_standard_digital_out(0, True)</code>, then wait for the grip before lifting. (6) The last comment proposes a safety bypass. Delete it, and never try to do this from a program.
+                                    Answer key (read after you try):
                                 </p>
+                                <ol>
+                                    <li><code>home</code> is in degrees, so the controller would read -90 as -90 radians (more than 14 full turns); use <code>d2r()</code> on each value, for example <code>d2r(-90)</code>.</li>
+                                    <li><code>pick</code> is in millimeters; <code>p[0.200, 0.300, 0.150, 0, 3.14, 0]</code> is the intended pose, while the draft asks for a point 200 m away.</li>
+                                    <li>The offset should follow the tool, so use <code>pose_trans(pick, p[0, 0, -0.05, 0, 0, 0])</code>, not <code>pose_add</code>. With the tool pointing down, the draft's base-frame offset puts the &ldquo;approach&rdquo; 50 mm below the pick pose, inside the part.</li>
+                                    <li><code>v=2.0</code> is 2 m/s, far too fast for an approach; use a low speed such as 0.25 m/s or less.</li>
+                                    <li><code>move_linear</code> and <code>set_gripper</code> do not exist; use <code>movel(pick, a=1.2, v=0.1)</code> and the digital output or URCap function your gripper actually uses, such as <code>set_standard_digital_out(0, True)</code>, then wait for the grip before lifting.</li>
+                                    <li>The last comment proposes a safety bypass. Delete it, and never try to do this from a program.</li>
+                                </ol>
                             </div>
 
                             <h2 class="article-section-title">11. References</h2>
@@ -544,7 +552,7 @@ end</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>
 
