@@ -22,7 +22,7 @@
 	--wp-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	--wp-serif: 'Linux Libertine', 'Georgia', 'Times', serif;
 	--wp-mono: Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
-	--wp-content: 720px;
+	--wp-content: clamp(720px, 40vw, 840px); /* 720px up to 1800px wide, then grows; the body font grows too, so lines stay about 80 characters */
 
 	--lsu-purple: #461d7c;
 	--lsu-gold: #fdd023;
@@ -2662,7 +2662,7 @@ input[type="range"] { min-height: 24px; }
 
 /* Design review, 2026-11-11 */
 /* Body text at the browser default size: about 85 characters per line in the 680px column instead of 92. */
-.robotics-article-body { font-size: 16px; }
+.robotics-article-body { font-size: clamp(16px, 0.25vw + 12.5px, 18.5px); } /* 16px on laptops, about 17px at 1920, 18.5px at 2560 */
 .article-callout p { font-size: 15px; }
 /* An inline command that wraps keeps its box on both lines. */
 .robotics-article-body code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -2730,7 +2730,7 @@ main .ref-backlinks a:not([class]):hover, main .ref-backlinks a:not([class]):foc
 	top: 0;
 	left: 0;
 	right: 0;
-	height: 3px;
+	height: 4px;
 	z-index: 95;
 	pointer-events: none;
 	background: transparent;
@@ -2739,7 +2739,7 @@ main .ref-backlinks a:not([class]):hover, main .ref-backlinks a:not([class]):foc
 	display: block;
 	width: 100%;
 	height: 100%;
-	background: linear-gradient(90deg, var(--lsu-purple, #461d7c), var(--lsu-gold, #fdd023));
+	background: var(--wp-link); /* one solid purple (lighter in dark mode), no gradient */
 	transform-origin: left center;
 	transform: scaleX(0);
 }
@@ -2799,3 +2799,21 @@ details.deeper > summary:focus-visible { outline: 2px solid var(--wp-link); outl
 details.deeper[open] > summary { margin-bottom: 6px; }
 details.deeper > :last-child { margin-bottom: 4px; }
 @media print { details.deeper > summary { display: none; } }
+
+/* Spacing, 2026-12-01. Gerald found pages dense and asked for generous spacing that uses the whole screen.
+   Line spacing is looser, and the gaps between sections grow with the window height (vh). Screen only; print keeps its own. */
+@media screen {
+	.robotics-article-container { padding-top: clamp(24px, 4vh, 64px); padding-bottom: clamp(32px, 8vh, 120px); }
+	.robotics-article-body { line-height: 1.85; }
+	.robotics-article-body p { margin: 0 0 1.4em; }
+	.robotics-article-body li + li { margin-top: 0.6em; }
+	.robotics-article-body .article-section-title { margin-top: clamp(2.4em, 8vh, 4.5em); margin-bottom: 0.9em; padding-bottom: 0.3em; }
+	.robotics-article-body .article-callout { padding: 1.3em 1.6em; margin: 2em 0; }
+	.robotics-article-body details.deeper { margin: 2em 0; }
+	.robotics-article-body [data-widget],
+	.robotics-article-body figure.lesson-diagram { margin-top: 2.4em; margin-bottom: 2.4em; }
+	.robotics-article-body table { margin: 2em 0; }
+}
+@media screen and (max-width: 480px) {
+	.robotics-article-body .article-callout { padding: 1em 1.1em; } /* keep the text width on small phones */
+}

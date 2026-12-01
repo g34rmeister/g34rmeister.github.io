@@ -310,4 +310,12 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
     - Glossary popups keep a key term shorter than 3 characters (only split-off parts are dropped).
     - "Enlarge diagram" is not offered where the browser has no `<dialog>`.
     - The "reduced teach speed" entry gives OSHA's "below 250 mm/s" and ABB's "limited to 250 mm/s" as lesson 2.1 does.
+- Step 86, part 1: roomier layout and a solid progress bar (2026-12-01, branch `iterate-81`; Opus). Gerald found the pages dense. He saw a prototype of 1.3 and chose "more generous spacing" over cutting text, so no lesson text changed.
+  - `robotics.css`:
+    - `--wp-content` is `clamp(720px, 40vw, 840px)`: 720px up to 1800px wide, then up to 840px. The side contents follows it.
+    - The body font is `clamp(16px, ...)`, up to 18.5px at 2560px, so lines stay about 80 characters.
+    - A screen-only spacing block: line height 1.85, wider paragraph and list gaps, section gaps that grow with the window height, and roomier callouts, details boxes, widgets, diagrams and tables. Callouts are tighter under 480px.
+  - The reading progress bar is one solid `var(--wp-link)` (purple; light purple in dark mode), 4px instead of 3px.
+  - Checks: the four CI checks, hygiene, Playwright, and text spill at 320 and 2560 px (47 widgets, none spill).
+  - Next (part 2, after `/ship stop`): photos where they help, like a Wikipedia article. Only real photographs that are free to reuse (public domain or CC0 first, then CC BY or CC BY-SA with credit), from Wikimedia Commons. Each is stored in `assets/img/` with its author, licence and source under it. The prototype's thumbnail and gallery styles go in with the first photos.
 
