@@ -305,4 +305,9 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
     - 1.6 and 9.3: both had called RV and harmonic gears "compact"; 1.6 says that only of harmonic gears. 6.2: slow decay loops through the motor winding, not "inside the driver chip". 7.6: `D` holds the lens distortion constants.
     - 6.4: the duplicated `[7][7]` from before step 85 is now one `[7]`.
   - Still open: about 45 "Safety: for Opus" items and about 70 "Needs a source" items in `notes-C.md`..`notes-H.md`, mostly acronyms and terms inside cited or safety sentences. Re-run after the review: all four CI checks, citation/course-data/hygiene tests and Playwright.
+  - Code review of PR #43 (four findings, all fixed):
+    - `agv-vs-amr` Reset now clears the passed-obstacle flag, so the AGV stops at the marker again after a reset.
+    - Glossary popups keep a key term shorter than 3 characters (only split-off parts are dropped).
+    - "Enlarge diagram" is not offered where the browser has no `<dialog>`.
+    - The "reduced teach speed" entry gives OSHA's "below 250 mm/s" and ABB's "limited to 250 mm/s" as lesson 2.1 does.
 
