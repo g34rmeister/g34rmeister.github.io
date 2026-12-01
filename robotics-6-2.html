@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT14M",
+            "timeRequired": "PT15M",
             "teaches": [
                 "pulse width modulation",
                 "duty cycle",
@@ -232,7 +232,7 @@
                                 If you switch a motor&rsquo;s power on and off hundreds of times a second, the motor cannot react to each flip. Instead, a direct-current (DC) motor smooths out those fast pulses and runs at a steady speed. Two numbers describe every pulse wave: how long one cycle takes, and what share of that cycle stays on.
                             </p>
                             <p>
-                                A periodic square wave has two basic variables: its <strong>period</strong> \(T\) and its on-time \(t_{on}\) within each period.<sup><a href="#ref-1">[1]</a></sup> The period is the duration of one complete cycle in seconds. You can also measure its frequency \(f = 1/T\) in hertz.<sup><a href="#ref-1">[1]</a></sup>
+                                A periodic square wave has two basic variables: its <strong>period</strong> \(T\) and its on-time \(t_{on}\) within each period.<sup><a href="#ref-1">[1]</a></sup> The period is the duration of one complete cycle in seconds. You can also measure its frequency \(f = 1/T\) in hertz.<sup><a href="#ref-1">[1]</a></sup> (In motor control, this PWM switching rate is also called the carrier frequency.)
                             </p>
                             <p>
                                 The <strong>duty cycle</strong> \(D\) is the fraction of each period during which the signal is HIGH:<sup><a href="#ref-1">[1]</a></sup>
@@ -241,7 +241,7 @@
                                 <p>\[D = \frac{t_{on}}{T} = \frac{t_{on}}{t_{on} + t_{off}}\]</p>
                             </div>
                             <p>
-                                As a percentage, a 0% duty cycle is always off. A 50% duty cycle is on for half of each period, and a 100% duty cycle is always on.<sup><a href="#ref-1">[1]</a></sup> A DC motor responds to the average of these fast pulses because its rotor&rsquo;s inertia and its winding&rsquo;s inductance smooth them out. The pulses are much faster than the motor can react to.
+                                As a percentage, a 0% duty cycle is always off. A 50% duty cycle is on for half of each period, and a 100% duty cycle is always on.<sup><a href="#ref-1">[1]</a></sup> Because the pulses switch much faster than the spinning motor and its coil electrical load can react, the motor responds to the average voltage instead of jerking on and off. (In physics terms, the rotor&rsquo;s inertia and winding&rsquo;s inductance smooth the fast pulses out.)
                             </p>
                             <p>
                                 The effective <strong>average voltage</strong> \(V_{avg}\) across the load equals the duty cycle times the supply voltage \(V_{cc}\):<sup><a href="#ref-1">[1]</a></sup>
@@ -280,7 +280,7 @@
 
                             <h2 class="article-section-title">04. How Arduino pins generate PWM in hardware</h2>
                             <p>
-                                You might wonder how an Arduino Uno generates fast pulses on pins like 3, 5, 6, 9, 10, and 11 without stalling your code. Toggling a pin in software with loops and delays ties up the processor, and any interrupt disturbs the timing. Microcontrollers instead generate PWM with <strong>hardware timer/counter peripherals</strong>. Once configured, the timer&rsquo;s output-compare hardware switches the pin by itself on every timer cycle.<sup><a href="#ref-4">[4]</a></sup>
+                                You might wonder how an Arduino Uno generates fast pulses on pins like 3, 5, 6, 9, 10, and 11 without stalling your code. Toggling a pin in software with loops and delays ties up the processor, and any interrupt disturbs the timing. Microcontrollers instead generate PWM with <strong>hardware timer/counter peripherals</strong>. Once configured, the timer&rsquo;s output-compare hardware switches the pin by itself on every timer cycle.<sup><a href="#ref-4">[4]</a></sup> (That means a built-in hardware counter inside the chip flips the pin automatically without bothering the main program.)
                             </p>
                             <p>
                                 On the <strong>Arduino Uno R3 (ATmega328P)</strong>, PWM comes from three hardware timers across six pins:<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-5">[5]</a></sup>
@@ -407,8 +407,8 @@
                                 Driving real DC motors with PWM raises two practical constraints:
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Mechanical Dead Zone (Stiction):</span> Real gearboxes have static friction, or &ldquo;stiction.&rdquo; At low duty cycles, the motor&rsquo;s torque is too small to overcome the friction of the gears and bearings. Current flows and heats the windings, but the shaft does not turn. The threshold differs from motor to motor, so measure it for your own motor (see the Try it box). Robot controllers add a <strong>dead zone compensation offset</strong>, mapping commands so that the smallest non-zero command jumps straight to the measured breakaway value.</li>
-                                <li class="article-spec-item"><span class="spec-label">Inductive Flyback Voltage Spikes:</span> Turning off a motor&rsquo;s current suddenly can send a dangerous voltage spike back through the circuit. Motor windings are inductors, so abruptly switching off their current produces a voltage spike. H-bridge circuits must give this current a safe path (flyback protection). The L298 datasheet requires an external bridge of fast-recovery diodes (trr of 200 ns or less) when driving inductive loads.<sup><a href="#ref-11">[11]</a></sup> Newer metal-oxide-semiconductor field-effect transistor (MOSFET) drivers, such as the DRV8833, handle this inside the chip. They instead let the recirculating current flow back to the power supply through the output transistors&rsquo; body diodes (fast decay).<sup><a href="#ref-16">[16]</a></sup> Alternatively, they can recirculate that current through the shorted motor winding (slow decay).<sup><a href="#ref-16">[16]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Mechanical Dead Zone (Stiction):</span> Real gearboxes have static friction, or &ldquo;stiction.&rdquo; At low duty cycles, the motor&rsquo;s torque is too small to overcome the friction of the gears and bearings. Current flows and heats the windings, but the shaft does not turn. The threshold differs from motor to motor, so measure it for your own motor (see the Try it box). Robot controllers add a <strong>dead zone compensation offset</strong>, mapping commands so that the smallest non-zero command jumps straight to the measured breakaway value (the minimum command needed to start the shaft moving).</li>
+                                <li class="article-spec-item"><span class="spec-label">Inductive Flyback Voltage Spikes:</span> Turning off a motor&rsquo;s current suddenly can send a dangerous voltage spike back through the circuit. Motor windings are inductors, so abruptly switching off their current produces a voltage spike. H-bridge circuits must give this current a safe path (flyback protection). The L298 datasheet requires an external bridge of fast-recovery diodes (trr of 200 ns or less) when driving inductive loads.<sup><a href="#ref-11">[11]</a></sup> Newer metal-oxide-semiconductor field-effect transistor (MOSFET) drivers, such as the DRV8833, handle this inside the chip. They instead let the recirculating current flow back to the power supply through the output transistors&rsquo; body diodes (fast decay).<sup><a href="#ref-16">[16]</a></sup> Alternatively, they can recirculate that current through the shorted motor winding (slow decay).<sup><a href="#ref-16">[16]</a></sup> In plain words, both modes give the motor&rsquo;s leftover current somewhere to flow. Fast decay sends it back to the power supply, and slow decay loops it around through the motor winding.</li>
                             </ul>
 
                             <h2 class="article-section-title">09. Example: a robotic gripper using PWM</h2>
@@ -495,7 +495,7 @@
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>
             <script src="assets/js/widgets.js?v=67d2c404" defer></script>

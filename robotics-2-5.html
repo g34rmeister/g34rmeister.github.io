@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT28M",
+            "timeRequired": "PT29M",
             "teaches": [
                 "end effector",
                 "end-of-arm tooling",
@@ -279,7 +279,7 @@
                                 <li class="article-spec-item"><span class="spec-label">Vertical cup:</span> F<sub>H</sub> = (m/&mu;) &times; (g + a) &times; S.</li>
                             </ul>
                             <p>
-                                Here m is the part mass, g is gravitational acceleration, and a is the robot&rsquo;s acceleration. The symbol &mu; is the friction coefficient between cup and part, and S is the suction cup safety factor. Robotiq recommends a safety factor of at least 1.5 for smooth parts, 2.0 for porous or oily parts, up to 4.0 when the cup face is vertical, and 2.5 or more for fast swinging or swiveling moves.<sup><a href="#ref-4">[4]</a></sup>
+                                Here m is the part mass, g is gravitational acceleration, and a is the robot&rsquo;s acceleration. The symbol &mu; is the friction coefficient between cup and part, and S is the suction cup safety factor. Robotiq recommends a safety factor of at least 1.5 for smooth parts, and 2.0 for porous or oily parts. It recommends up to 4.0 when the cup face is vertical, and 2.5 or more for fast swinging or swiveling moves.<sup><a href="#ref-4">[4]</a></sup>
                             </p>
                             <p>
                                 <strong>Worked example.</strong> Suppose a 2 kg box is picked from above with a horizontal cup. The robot accelerates upward at a = 5 m/s&sup2;. Because the box is smooth, you use S = 1.5. Robotiq&rsquo;s lifting formula gives F<sub>H</sub> = 2 &times; (9.81 + 5) &times; 1.5 = 2 &times; 14.81 &times; 1.5 &asymp; 44 N.<sup><a href="#ref-4">[4]</a></sup>
@@ -354,7 +354,7 @@
                                 Two sets of numbers matter to the controller. First is the TCP, where the working point of the tool sits (covered in <a href="robotics-1-6.html">lesson 1.6</a>). Second is the <strong>payload</strong>: the mass of the tool, and later of the tool plus the part, along with its center of gravity (CoG).
                             </p>
                             <p>
-                                The controller uses these numbers inside its model of the arm&rsquo;s dynamics. If they are wrong, that model is wrong, and path accuracy suffers. On a force-limited collaborative robot (cobot), wrong numbers are also a safety issue: the robot may stop for a collision that never happened, or press harder than expected before it reacts to a real one. So a careful program updates the payload at the pick and restores it at the place.
+                                The controller uses these numbers inside its model of the arm&rsquo;s dynamics (its calculation of how hard each joint must push to speed up and carry the load; see <a href="robotics-1-4.html">lesson 1.4</a>). If they are wrong, that model is wrong, and path accuracy suffers. On a force-limited collaborative robot (cobot), wrong numbers are also a safety issue: the robot may stop for a collision that never happened, or press harder than expected before it reacts to a real one. So a careful program updates the payload at the pick and restores it at the place.
                             </p>
                             <p>
                                 <strong>On a Universal Robots arm</strong>, your script updates the payload directly. Older software uses <code>set_payload(mass, cog)</code>, with <code>cog</code> given as <code>[x, y, z]</code>. On PolyScope 5.10.0 or newer, UR&rsquo;s own open-source driver script calls <code>set_target_payload(mass, cog, inertia, transition_time)</code> instead.<sup><a href="#ref-17">[17]</a></sup><sup><a href="#ref-18">[18]</a></sup>
@@ -383,7 +383,7 @@ PERS loaddata loPart := [0.5, [0, 0, 60], [1, 0, 0, 0], 0, 0, 0];</code></pre>
                                 A <strong>digital input (DI)</strong> tells your program whether something is true, such as a sensor seeing a part. A <strong>digital output (DO)</strong> switches something on or off, such as a gripper valve. <strong>Analog inputs and outputs (AI and AO)</strong> carry a value across a range, such as a jaw position.
                             </p>
                             <p>
-                                On a Universal Robots e-Series controller, the main control box has 16 digital inputs, 16 digital outputs, 2 analog inputs, 2 analog outputs, and 4 quadrature digital inputs. They share a 24 V, 2 A I/O power supply.<sup><a href="#ref-23">[23]</a></sup> UR splits the digital channels into 8 standard inputs and outputs plus 8 configurable ones. You also get two digital inputs and two digital outputs right at the tool flange, and you can add more I/O over a Modbus I/O block.<sup><a href="#ref-24">[24]</a></sup>
+                                On a Universal Robots e-Series controller, the main control box has 16 digital inputs, 16 digital outputs, 2 analog inputs, 2 analog outputs, and 4 quadrature digital inputs. They share a 24 V, 2 A I/O power supply.<sup><a href="#ref-23">[23]</a></sup> (Quadrature inputs read encoder signals; see <a href="robotics-6-3.html">lesson 6.3</a>.) UR splits the digital channels into 8 standard inputs and outputs plus 8 configurable ones. You also get two digital inputs and two digital outputs right at the tool flange, and you can add more I/O over a Modbus I/O block.<sup><a href="#ref-24">[24]</a></sup>
                             </p>
                             <p>
                                 The table below shows the pin numbers used by Robot Operating System (ROS) drivers, from UR&rsquo;s official ROS message definition:<sup><a href="#ref-25">[25]</a></sup>
@@ -428,7 +428,7 @@ PERS loaddata loPart := [0.5, [0, 0, 60], [1, 0, 0, 0], 0, 0, 0];</code></pre>
                                 The tool connector matters most for grippers because it saves running cables along the arm. It supplies 12 V or 24 V power with 600 mA available in total, so check your controller generation&rsquo;s manual for exact limits.<sup><a href="#ref-26">[26]</a></sup> You can also switch the tool output wiring mode with <code>set_tool_digital_output_mode(n, mode)</code> to match what your gripper&rsquo;s manual specifies.<sup><a href="#ref-27">[27]</a></sup>
                             </p>
                             <p>
-                                On an ABB IRC5 controller, I/O usually comes from fieldbus units. For example, the DSQC 652 is a DeviceNet unit with 16 digital inputs and 16 digital outputs.<sup><a href="#ref-28">[28]</a></sup> You can add another unit if you need more channels.<sup><a href="#ref-29">[29]</a></sup> Unlike UR&rsquo;s numbered pins, RAPID does not address signals by pin number. Instead, you give each signal a name in the controller&rsquo;s I/O configuration, and your program uses that name.<sup><a href="#ref-30">[30]</a></sup>
+                                On an ABB IRC5 controller, I/O usually comes from fieldbus units. For example, the DSQC 652 is a DeviceNet unit with 16 digital inputs and 16 digital outputs.<sup><a href="#ref-28">[28]</a></sup> (A fieldbus is a cable network linking factory devices, as in <a href="robotics-1-7.html">lesson 1.7</a>; DeviceNet is one example.) You can add another unit if you need more channels.<sup><a href="#ref-29">[29]</a></sup> Unlike UR&rsquo;s numbered pins, RAPID does not address signals by pin number. Instead, you give each signal a name in the controller&rsquo;s I/O configuration, and your program uses that name.<sup><a href="#ref-30">[30]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: UR tool connector limits, NPN/PNP modes, and ABB DeviceNet details</summary>
@@ -457,7 +457,7 @@ end</code></pre>
                                 URScript has no single &ldquo;wait for input with timeout&rdquo; instruction in the sources used here. Instead, you write a timed wait as a loop that checks the input once per control cycle. Calling <code>sync()</code> ends the current control cycle so the loop does not spin and starve the controller. Adding <code>get_steptime()</code> to a counter each pass measures elapsed time.<sup><a href="#ref-17">[17]</a></sup>
                             </p>
                             <p>
-                                <strong>RAPID</strong> uses your configured signal names and dedicated I/O instructions. <code>SetDO</code> switches an output, and <code>WaitDI</code> pauses until an input reaches a value, as in <code>WaitDI di1, 1;</code>.<sup><a href="#ref-30">[30]</a></sup><sup><a href="#ref-33">[33]</a></sup> Adding <code>\MaxTime:=t</code> sets a timeout. Without <code>\TimeFlag</code>, an expired timeout raises the error <code>ERR_WAIT_MAXTIME</code>, which an <code>ERROR</code> handler can catch.<sup><a href="#ref-34">[34]</a></sup><sup><a href="#ref-35">[35]</a></sup> For short momentary signals, such as a &ldquo;cycle done&rdquo; pulse to a programmable logic controller (PLC), RAPID includes <code>PulseDO</code>, used as <code>PulseDO do1;</code>.<sup><a href="#ref-33">[33]</a></sup>
+                                <strong>RAPID</strong> uses your configured signal names and dedicated I/O instructions. <code>SetDO</code> switches an output, and <code>WaitDI</code> pauses until an input reaches a value, as in <code>WaitDI di1, 1;</code>.<sup><a href="#ref-30">[30]</a></sup><sup><a href="#ref-33">[33]</a></sup> Adding <code>\MaxTime:=t</code> sets a timeout. Without <code>\TimeFlag</code>, an expired timeout raises the error <code>ERR_WAIT_MAXTIME</code>, which an <code>ERROR</code> handler can catch.<sup><a href="#ref-34">[34]</a></sup><sup><a href="#ref-35">[35]</a></sup> (<a href="robotics-2-7.html">Lesson 2.7</a> explains how <code>ERROR</code> handlers work.) For short momentary signals, such as a &ldquo;cycle done&rdquo; pulse to a programmable logic controller (PLC), RAPID includes <code>PulseDO</code>, used as <code>PulseDO do1;</code>.<sup><a href="#ref-33">[33]</a></sup>
                             </p>
                             <table class="article-table">
                                 <thead>
@@ -613,7 +613,7 @@ ENDPROC</code></pre>
                                 In a production cell, a programmable logic controller (PLC) usually owns the sequence. The robot acts as a device that exchanges ready, busy, and done bits with it. In the common pattern, safety checks (called permissives) such as &ldquo;E-stop OK&rdquo; (emergency stop) and &ldquo;guard door closed&rdquo; come from a safety PLC, safety relays, or a safety protocol, not from ordinary I/O.
                             </p>
                             <p>
-                                The two controllers coordinate using a latched PLC handshake. First, the PLC holds cycle-start on until the robot acknowledges. Next, the robot reports busy and then complete. Finally, the PLC acknowledges, and the bits reset.<sup><a href="#ref-40">[40]</a></sup>
+                                The two controllers coordinate using a latched PLC handshake. First, the PLC holds cycle-start on until the robot acknowledges. Next, the robot reports busy and then complete. Finally, the PLC acknowledges, and the bits reset.<sup><a href="#ref-40">[40]</a></sup> (Here, <em>latched</em> means every request stays on until it is acknowledged, as shown in the table below.)
                             </p>
                             <p>
                                 The PLC side is often written as a state machine. A start button and part-present together begin the cycle, and the PLC enters the next state only after the robot reports, for example, position OK and gripper closed. Typical causes of failure are differing PLC and robot cycle times, hard-coded timing delays, and missing checks that both controllers agree on the current state.<sup><a href="#ref-41">[41]</a></sup>
@@ -741,7 +741,7 @@ ENDPROC</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>
             <script src="assets/js/widgets.js?v=67d2c404" defer></script>

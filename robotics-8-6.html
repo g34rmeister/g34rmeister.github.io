@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT12M",
+            "timeRequired": "PT13M",
             "teaches": [
                 "ISA/IEC 62443",
                 "demilitarized zone",
@@ -240,7 +240,7 @@
                             Plant layouts group devices into layers by what they do. A robot cell, with its PLC, robot controller, and basic input/output (I/O) devices such as sensors and actuators, forms one zone. Keeping those devices together separates them from the rest of the plant.
                         </p>
                         <p>
-                            Between the factory control network and the corporate network sits a buffer subnet called a <strong>demilitarized zone (DMZ)</strong>. It is a physical and logical subnet that acts as an intermediary so connected devices avoid direct exposure to untrusted networks.<sup><a href="#ref-2">[2]</a></sup> Think of it as a secure pickup counter between the plant floor and the office.
+                            Between the factory control network and the corporate network sits a buffer subnet (a separate local group of network addresses; Lesson 1.4) called a <strong>demilitarized zone (DMZ)</strong>. It is a physical and logical subnet that acts as an intermediary so connected devices avoid direct exposure to untrusted networks.<sup><a href="#ref-2">[2]</a></sup> Think of it as a secure pickup counter between the plant floor and the office.
                         </p>
                         <p>
                             You place any servers that office staff need inside the DMZ. With corporate-accessible components placed in a DMZ, the corporate network needs no direct communication path to the control network.<sup><a href="#ref-2">[2]</a></sup> Suppose an enterprise accounting application needs production data. It connects only to a database or reporting server inside the DMZ. The corporate application never touches a robot controller or safety PLC directly.
@@ -249,7 +249,7 @@
                             Data also moves one step at a time. Secure DMZ communication models require control zones to push data to the DMZ and enterprise users to pull data from DMZ application servers.<sup><a href="#ref-2">[2]</a></sup> For example, the cell sends its production records to a server in the DMZ. An office application then reads them from that server, so nothing in the office ever connects to the robot.
                         </p>
                         <p>
-                            What if a technician needs to connect from outside the plant? A <strong>jump box</strong> is a computer in the DMZ that a remote user must log in to before reaching the cell. Remote access into industrial control systems should be routed through hardened intermediary authentication jump boxes in the DMZ using multifactor authentication.<sup><a href="#ref-2">[2]</a></sup>
+                            What if a technician needs to connect from outside the plant? A <strong>jump box</strong> is a computer in the DMZ that a remote user must log in to before reaching the cell.
                         </p>
 
                         <div data-widget="zones">
@@ -257,8 +257,9 @@
                         </div>
 
                         <details class="deeper">
-                            <summary>For the curious: hierarchy levels inside the Cell Security Zone</summary>
+                            <summary>For the curious: hierarchy levels and jump-box requirements</summary>
                             <p>Plant layouts group devices into hierarchical tiers by function. The Cell Security Zone contains Level 2 area control, Level 1 controller local area networks (LANs), and Level 0 field basic input/output devices such as sensors and actuators.<sup><a href="#ref-2">[2]</a></sup></p>
+                            <p>Remote access into industrial control systems should be routed through hardened intermediary authentication jump boxes in the DMZ using multifactor authentication.<sup><a href="#ref-2">[2]</a></sup></p>
                         </details>
 
                         <h2 class="article-section-title">03. Dividing one switch into virtual networks</h2>
@@ -266,17 +267,21 @@
                             Sometimes different devices plug into the same physical Ethernet switch even though their traffic should stay apart. For example, a robot&rsquo;s motion commands and a touchscreen&rsquo;s display graphics might share one switch. A <strong>managed switch</strong> lets you configure rules to split one physical network into several logical ones. An unmanaged switch cannot do that.
                         </p>
                         <p>
-                            To split that traffic, you use a <strong>virtual local area network (VLAN)</strong>. A virtual LAN divides physical networks into smaller logical broadcast domains that isolate traffic from other VLANs.<sup><a href="#ref-2">[2]</a></sup> For example, you can assign robot motion traffic to VLAN 20 and human-machine interface (HMI) traffic to VLAN 30. This keeps high-volume display graphics from interfering with motion control packets on the same switch hardware.
+                            To split that traffic, you use a <strong>virtual local area network (VLAN)</strong>. A virtual LAN divides physical networks into smaller logical broadcast domains that isolate traffic from other VLANs.<sup><a href="#ref-2">[2]</a></sup> (In other words, each VLAN puts devices into a separate group so they do not see each other&rsquo;s broadcast traffic.) For example, you can assign robot motion traffic to VLAN 20 and human-machine interface (HMI) traffic to VLAN 30. This keeps high-volume display graphics from interfering with motion control packets on the same switch hardware.
                         </p>
                         <p>
-                            A switch port normally serves one VLAN (an <strong>access port</strong>), while a <strong>trunk port</strong> carries several VLANs between switches. If a device can talk a port into becoming a trunk, it can reach VLANs it should not see. To prevent switch spoofing, managed switches in industrial networks should disable Dynamic Trunking Protocol and configure switch ports as static access ports.<sup><a href="#ref-2">[2]</a></sup>
+                            A switch port normally serves one VLAN (an <strong>access port</strong>), while a <strong>trunk port</strong> carries several VLANs between switches. If a device can talk a port into becoming a trunk, it can reach VLANs it should not see, so managed switches are locked down to keep ordinary ports from turning into trunks.
                         </p>
                         <p>
-                            Switch management traffic needs its own lane too. Network administrators should prune (remove) VLAN 1 from trunks and use a dedicated VLAN to keep management traffic separate from user data and protocol traffic.<sup><a href="#ref-2">[2]</a></sup>
+                            Switch management traffic needs its own dedicated VLAN as well, separate from robot and operator traffic.
                         </p>
                         <div data-widget="vlan">
                             <p class="widget-note">The VLAN diagram needs JavaScript. With it on, you can see robot traffic on VLAN 20 and HMI traffic on VLAN 30 sharing one switch, and compare access ports with a trunk port.</p>
                         </div>
+                        <details class="deeper">
+                            <summary>For the curious: locking down switch ports and VLAN 1</summary>
+                            <p>To prevent switch spoofing, managed switches in industrial networks should disable Dynamic Trunking Protocol and configure switch ports as static access ports.<sup><a href="#ref-2">[2]</a></sup> Network administrators should prune (remove) VLAN 1 from trunks and use a dedicated VLAN to keep management traffic separate from user data and protocol traffic.<sup><a href="#ref-2">[2]</a></sup></p>
+                        </details>
 
                         <h2 class="article-section-title">04. Giving standard Ethernet reliable timing</h2>
                         <p>
@@ -289,7 +294,7 @@
                             TSN adds four capabilities so standard Ethernet can handle factory motion traffic:
                         </p>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item"><span class="spec-label">Shared clock:</span> Devices synchronize their clocks so every device on the network shares a sense of time.</li>
+                            <li class="article-spec-item"><span class="spec-label">Shared clock:</span> Devices synchronize their clocks (using the IEEE 802.1AS timing standard) so every device on the network shares a sense of time.</li>
                             <li class="article-spec-item"><span class="spec-label">Scheduled slots and preemption:</span> Time-critical frames get reserved time slots, and an urgent frame can interrupt a long, less urgent one.</li>
                             <li class="article-spec-item"><span class="spec-label">Backup paths:</span> Frames are sent over two paths and the duplicate is removed, so losing one path does not lose the frame.</li>
                             <li class="article-spec-item"><span class="spec-label">Industrial profile:</span> A profile picks which TSN options a device must support, so equipment from different makers works together.</li>
@@ -309,7 +314,7 @@
                             The <a href="robotics-8-3.html">Lesson 8.3</a> lab sends its traffic to <code>127.0.0.1</code>, which is the computer itself. That traffic never reaches a real network card, so you must capture it on the computer&rsquo;s <strong>loopback</strong> interface. Loopback traffic can be captured on Linux and macOS, but on Windows only with Npcap, which adds an adapter for loopback traffic capture.<sup><a href="#ref-4">[4]</a></sup>
                         </p>
                         <p>
-                            Wireshark picks a decoder (a <strong>dissector</strong>) mostly from the port number. Modbus over Transmission Control Protocol (TCP) normally uses port 502. Because the 8.3 lab server uses port 5020, Wireshark shows its packets as plain TCP. Wireshark&rsquo;s <strong>Decode As</strong>, opened from the Analyze menu, overrides Wireshark&rsquo;s choice of dissector, for example for traffic on a non-standard port.<sup><a href="#ref-5">[5]</a></sup> Here it tells Wireshark to read the raw TCP data on port 5020 as Modbus TCP frames.
+                            Wireshark picks a decoder (a <strong>dissector</strong>) mostly from the port number (the numbered service slot on a device; Lesson 1.4). Modbus over Transmission Control Protocol (TCP) normally uses port 502. Because the 8.3 lab server uses port 5020, Wireshark shows its packets as plain TCP. Wireshark&rsquo;s <strong>Decode As</strong>, opened from the Analyze menu, overrides Wireshark&rsquo;s choice of dissector, for example for traffic on a non-standard port.<sup><a href="#ref-5">[5]</a></sup> Here it tells Wireshark to read the raw TCP data on port 5020 as Modbus TCP frames.
                         </p>
                         <p>
                             Capturing traffic on an active network can produce thousands of packets in a few seconds. To find specific transactions, you apply <strong>display filters</strong>. Wireshark display filters check for protocol presence or field values and can be combined with logical operators into complex expressions.<sup><a href="#ref-6">[6]</a></sup>
@@ -318,7 +323,7 @@
                             In Wireshark, the Modbus/TCP display filter protocol name is <code>mbtcp</code>, which defines fields including Transaction Identifier, Protocol Identifier, and Length.<sup><a href="#ref-7">[7]</a></sup> Typing <code>mbtcp</code> into the filter bar restricts the packet list to Modbus TCP frames. You can also filter by header values, such as matching a specific transaction identifier.
                         </p>
                         <p>
-                            In Wireshark, the Modbus dissector uses the protocol field name <code>modbus</code>, providing fields such as Function Code, Exception Code, and response time.<sup><a href="#ref-8">[8]</a></sup> These fields allow targeted troubleshooting. For example, entering <code>modbus.func_code == 16</code> filters for write-multiple-registers requests and responses. Typing <code>modbus.exception_code</code> isolates error responses returned by a controller.
+                            In Wireshark, the Modbus dissector uses the protocol field name <code>modbus</code>, providing fields such as Function Code, Exception Code, and response time.<sup><a href="#ref-8">[8]</a></sup> These fields allow targeted troubleshooting. For example, entering <code>modbus.func_code == 16</code> filters for write-multiple-registers requests and responses. Typing <code>modbus.exception_code</code> isolates error responses returned by a controller. Wireshark uses two names because it splits each packet into two layers: <code>mbtcp</code> matches the outer Modbus/TCP header, while <code>modbus.*</code> looks inside the Modbus command fields (Step 5 combines both).
                         </p>
 
                         <h2 class="article-section-title">06. Lab: Watching Modbus traffic on the wire</h2>
@@ -434,7 +439,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
         <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
         <script src="assets/js/learning.js?v=804c1706" defer></script>
         <script src="assets/js/widgets.js?v=67d2c404" defer></script>

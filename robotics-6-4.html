@@ -227,7 +227,7 @@
                                 Rather than commanding raw actuator power, you command a target <strong>setpoint</strong>. For example, you might aim to hold a velocity of 0.50 meters per second (m/s) or rotate an elbow joint to exactly 45.0 degrees. To reach and hold this target despite changing loads and disturbances, the robot measures its actual state with feedback sensors (such as quadrature encoders). It then computes the tracking <strong>error</strong> and adjusts its actuator commands automatically.
                             </p>
                             <p>
-                                The most widely used algorithm for this job is the <strong>Proportional-Integral-Derivative (PID)</strong> controller. &Aring;str&ouml;m and Murray state that more than 95% of all industrial control problems are solved by PID control, many of them with the derivative term left out as Proportional-Integral (PI) control.<sup><a href="#ref-2">[2]</a></sup>
+                                The most widely used algorithm for this job is the <strong>Proportional-Integral-Derivative (PID)</strong> controller. &Aring;str&ouml;m and Murray state that more than 95% of all industrial control problems are solved by PID control, many of them with the derivative term left out as Proportional-Integral (PI) control.<sup><a href="#ref-2">[2]</a></sup> (Here &Aring;str&ouml;m and Murray are the authors of the feedback control textbook cited in source [2].)
                             </p>
 
                             <h2 class="article-section-title">02. Where PID came from: steering a ship</h2>
@@ -273,6 +273,9 @@
                                 <li class="article-spec-item"><span class="spec-label">Integral Term (Past Error Accumulation):</span> \(I(t) = K_i \int_0^t e(\tau) \, d\tau\). The integral action accumulates tracking errors over time. Even a tiny steady-state error that persists makes the integral grow, which increases the control output until the error reaches zero. However, integration introduces phase lag into the feedback loop, so excessive integral gain \(K_i\) causes severe overshoot and resonant ringing.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Derivative Term (Future Error Trend):</span> \(D(t) = K_d \frac{de(t)}{dt}\). The derivative action measures the instantaneous rate of change of error. If the robot is rapidly closing the gap toward the target, the derivative of error is strongly negative. That produces an immediate opposing braking force that damps the motion and prevents overshoot. Derivative action helps stabilize oscillations, though it inherently acts as a high-pass filter that amplifies high-frequency electrical sensor noise.<sup><a href="#ref-2">[2]</a></sup></li>
                             </ul>
+                            <p class="plain-words">
+                                <strong>In plain words:</strong> Gain (<code>Kp</code>, <code>Ki</code>, or <code>Kd</code>) is simply the tuning multiplier that sets how strongly each term reacts. If the gains are too small, the motor responds sluggishly; if they are too big, it shakes or overshoots past the target.
+                            </p>
                             <p>
                                 The &ldquo;past, present and future&rdquo; reading is a helpful picture. However, modern control texts often describe the terms differently. P drives the position error to zero, D drives the velocity error to zero, and I drives the accumulated error to zero.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
@@ -341,7 +344,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 In <code>updatePID</code>, each pass finds the current <code>error</code>, adds <code>error * dt</code> onto the running <code>integral</code>, and measures how much the error changed since <code>lastError</code>. Multiplying those three pieces by <code>Kp</code>, <code>Ki</code>, and <code>Kd</code> and adding them up gives the command <code>output</code>.
                             </p>
                             <p>
-                                In real-time software, the PID calculation works best when it runs at a regular interval. If the loop timing jitters, the integral sum and the derivative slope are computed with the wrong \(\Delta t\). As a result, the effective gains change from one pass to the next. On a microcontroller, you can run the loop from a timer interrupt, or measure the elapsed time on every pass and compute only when the sample time is up.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                                In real-time software, the PID calculation works best when it runs at a regular interval. If the loop timing jitters, the integral sum and the derivative slope are computed with the wrong \(\Delta t\). As a result, the effective gains change from one pass to the next. On a microcontroller, you can run the loop from a timer interrupt, or measure the elapsed time on every pass and compute only when the sample time is up.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: how WPILib and Arduino libraries handle loop timing</summary>
@@ -411,7 +414,7 @@ float updatePID(float setpoint, float measured, float dt) {
                             <details class="deeper">
                                 <summary>For the curious: how the Cohen–Coon FOPDT method works</summary>
                                 <p>
-                                    In 1953, G. H. Cohen and G. A. Coon published the Cohen–Coon open-loop method.<sup><a href="#ref-11">[11]</a></sup> When you step the controller's manual output by a few percent, you read three numbers off the process response: the process gain \(K\), the dead time \(L\) before the response starts, and the time constant \(\tau\) (the time to reach 63% of the total change). These describe the plant as a First-Order Plus Dead Time (FOPDT) model, and the tuning rules turn them into gains. The method suits self-regulating processes such as flow, temperature, pressure and speed, but not integrating ones such as tank level. Because the original rules give a fast but quite oscillatory response, practitioners often reduce the gain they recommend.<sup><a href="#ref-12">[12]</a></sup>
+                                    In 1953, G. H. Cohen and G. A. Coon published the Cohen–Coon open-loop method.<sup><a href="#ref-11">[11]</a></sup> When you step the controller's manual output by a few percent, you read three numbers off the process response: the process gain \(K\), the dead time \(L\) before the response starts, and the time constant \(\tau\) (the time to reach 63% of the total change). These describe the plant as a First-Order Plus Dead Time (FOPDT) model, and the tuning rules turn them into gains. The method suits self-regulating processes such as flow, temperature, pressure and speed, but not integrating ones such as tank level. Because the original rules give a fast but quite oscillatory response, practitioners often reduce the gain they recommend.<sup><a href="#ref-12">[12]</a></sup> (Here, &ldquo;the plant&rdquo; is the motor or machine being controlled, as labeled in the diagram in section 04.)
                                 </p>
                             </details>
                             <p>
@@ -423,7 +426,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 The best way to build intuition for PID is to watch the curve react as you move one slider at a time. Try raising Kp first to speed up the response, then watch how Ki removes steady-state droop and Kd damps overshoot.
                             </p>
                             <p>
-                                Move the sliders below to change the proportional, integral and derivative gains in real time, and watch how they alter rise time, steady-state error, overshoot and settling:
+                                Move the sliders below to change the proportional, integral and derivative gains in real time, and watch how they alter rise time (how fast it responds), steady-state error (any lingering offset), overshoot (how far past the target it goes) and settling (how it settles):
                             </p>
 
                             <div data-widget="pid">
@@ -443,12 +446,12 @@ float updatePID(float setpoint, float measured, float dt) {
                                 <div class="article-callout">
                                     <p>\[D[k] = -K_d \, \frac{y[k] - y[k-1]}{\Delta t}\]</p>
                                 </div>
-                                Because a setpoint change does not make the measurement \(y(t)\) jump, the setpoint step no longer produces a kick.<sup><a href="#ref-7">[7]</a></sup></li>
+                                Because a setpoint change does not make the measurement \(y(t)\) jump, the setpoint step no longer produces a kick.<sup><a href="#ref-7">[7]</a></sup> (Here, \(k\) counts the loop steps, so \(y[k]\) is the current sensor reading and \(y[k-1]\) is the previous one, as in the code in section 05.)</li>
                                 <li class="article-spec-item"><span class="spec-label">High-Frequency Sensor Noise:</span> Differentiating discrete sensor data (such as encoder tick quantization) amplifies high-frequency noise. Practical controllers therefore filter the derivative term, for example with a first-order low-pass filter:<sup><a href="#ref-2">[2]</a></sup>
                                 <div class="article-callout">
                                     <p>\[D_{filtered}[k] = \alpha \cdot D_{filtered}[k-1] + (1 - \alpha) \cdot D[k]\]</p>
                                 </div>
-                                where filter coefficient \(\alpha\) attenuates high-frequency jitter while preserving true mechanical motion.</li>
+                                where filter coefficient \(\alpha\) attenuates high-frequency jitter while preserving true mechanical motion. In plain words, the filter uses \(\alpha\) to smooth out fast sensor noise while keeping true mechanical motion.</li>
                             </ul>
                             <details class="deeper">
                                 <summary>For the curious: how WPILib, ROS 2, Arduino, and Python libraries handle these fixes</summary>
@@ -465,7 +468,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 Servo drives for robot joints and machine axes use a <strong>cascade</strong> of nested loops (cascaded control), each feeding the setpoint of the faster loop inside it. One drive maker, Synapticon, documents its scheme as follows:<sup><a href="#ref-16">[16]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">1. Inner Torque/Current Loop (16 kHz):</span> The fastest loop. It turns the torque command into PWM signals for the motor phases using Field-Oriented Control (FOC), an efficient technique that decouples torque and magnetic flux in brushless motors.<sup><a href="#ref-16">[16]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">1. Inner Torque/Current Loop (16 kHz):</span> The fastest loop. It turns the torque command into PWM signals for the motor phases using Field-Oriented Control (FOC), an efficient technique that decouples torque and magnetic flux in brushless motors.<sup><a href="#ref-16">[16]</a></sup> (In plain words, the innermost loop controls motor current, which sets torque.)</li>
                                 <li class="article-spec-item"><span class="spec-label">2. Middle Velocity Loop (4 kHz):</span> Turns the speed error into a torque command for the current loop, with anti-windup limiting its integrator.<sup><a href="#ref-16">[16]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">3. Outer Position Loop (4 kHz):</span> Turns the position error into a target speed for the velocity loop. In the recommended &ldquo;PI-P&rdquo; setting the position loop is PI and the velocity loop is P only.<sup><a href="#ref-16">[16]</a></sup></li>
                             </ul>
@@ -561,7 +564,7 @@ float updatePID(float setpoint, float measured, float dt) {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>
             <script src="assets/js/widgets.js?v=67d2c404" defer></script>

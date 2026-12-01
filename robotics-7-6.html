@@ -228,7 +228,7 @@
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item"><span class="spec-label">Camera driver node:</span> Talks directly to the camera hardware or simulator. It pulls raw pixel buffers from the sensor, attaches timestamps and optical frame metadata, and publishes synchronized message streams.</li>
-                            <li class="article-spec-item"><span class="spec-label">Image processing node:</span> Subscribes to the raw image topic and turns serialized message buffers into multidimensional arrays. It runs OpenCV filters and publishes annotated diagnostic images.</li>
+                            <li class="article-spec-item"><span class="spec-label">Image processing node:</span> Subscribes to the raw image topic and turns serialized message buffers (packed byte streams sent over a topic, shown in section 02) into multidimensional arrays. It runs Open Source Computer Vision Library (OpenCV) filters and publishes annotated diagnostic images.</li>
                             <li class="article-spec-item"><span class="spec-label">Perception and motion control nodes:</span> Read extracted workpiece bounding boxes, part center points (centroids), or edge contours. They use those features to plan robot grasping trajectories or trigger sorting gates.</li>
                         </ul>
 
@@ -273,6 +273,9 @@
                             <li class="article-spec-item"><span class="spec-label">Rectification matrix R:</span> The sensor_msgs/CameraInfo rectification matrix R is a 3x3 row-major rotation matrix that aligns coordinates to the rectified camera frame.<sup><a href="#ref-3">[3]</a></sup> In single-camera (monocular) setups, <code>R</code> is typically an identity matrix. In stereo systems, <code>R</code> rotates left and right sensors onto one shared parallel image plane.</li>
                             <li class="article-spec-item"><span class="spec-label">Projection matrix P:</span> The projection matrix P in sensor_msgs/CameraInfo is a 3x4 row-major matrix specifying the intrinsic matrix of the rectified image.<sup><a href="#ref-3">[3]</a></sup> It projects 3D points straight into rectified 2D pixels so downstream nodes do not have to repeat the non-linear undistortion step.</li>
                         </ul>
+                        <p class="plain-words">
+                            <strong>In plain words:</strong> On a first read, skim the matrix layouts above and jump to the numerical pinhole example right below. In <code>CameraInfo</code>, <code>D</code> holds the lens distortion constants (how far the lens bends straight lines into curves), and <code>K</code> maps 3D points to image pixels using focal length and optical center. Only <code>K</code> matters for the pinhole example below; <code>R</code> and <code>P</code> are for stereo and unwarped (rectified) images, and you can treat them as given.
+                        </p>
                         <p>
                             Here is how a calibrated monocular camera projects a 3D point into pixels. Suppose its intrinsic matrix <code>K</code> has focal lengths <code>fx = 800.0</code> and <code>fy = 800.0</code> pixels, and principal point offsets <code>cx = 320.0</code> and <code>cy = 240.0</code> pixels. Place a workpiece corner at 3D camera coordinates <code>[X, Y, Z] = [0.10 m, 0.05 m, 1.00 m]</code>. Under ideal pinhole projection, dividing by depth <code>Z</code> gives normalized coordinates <code>x' = X / Z = 0.10</code> and <code>y' = Y / Z = 0.05</code>. Multiplying by the focal lengths and adding the center offsets yields the pixel coordinates: <code>u = 800.0 &times; 0.10 + 320.0 = 400.0</code> pixels across, and <code>v = 800.0 &times; 0.05 + 240.0 = 280.0</code> pixels down. When lens distortion is present, rectification nodes use the coefficients in <code>D</code> together with matrix <code>K</code> to remap raw pixels into the ideal grid described by matrix <code>P</code>.
                         </p>
@@ -576,7 +579,7 @@ ros2 param set /vision_pipeline_node binary_threshold 100.0</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
         <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
         <script src="assets/js/learning.js?v=804c1706" defer></script>
         <script src="assets/js/widgets.js?v=67d2c404" defer></script>

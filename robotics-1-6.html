@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT23M",
+            "timeRequired": "PT24M",
             "teaches": [
                 "degree of freedom",
                 "Grübler's formula",
@@ -316,6 +316,7 @@
                                 <li class="article-spec-item"><span class="spec-label">RV (cycloidal) reducers:</span> Nabtesco builds its RS series gearheads on its RV reduction gear, which it calls &ldquo;industrial robot industry-proven.&rdquo; That high stiffness suits the heavily loaded main axes.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-11">[11]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Strain-wave (harmonic) gears:</span> compact, hollow-shaft gear units. Harmonic Drive describes using them on the base and shoulder axes of six-axis robots.<sup><a href="#ref-10">[10]</a></sup> In everyday words, these joints need stiff, repeatable gears with no wiggle room. Harmonic Drive puts it this way: the application &ldquo;requires zero backlash gears with high torque capacity, high torsional stiffness, and excellent repeatability.&rdquo;<sup><a href="#ref-10">[10]</a></sup></li>
                             </ul>
+                            <p class="plain-words"><strong>In plain words:</strong> both gear families give almost no backlash (wiggle room). RV (cycloidal) reducers are very stiff, which suits the heavily loaded main axes. Strain-wave (harmonic) gears are compact units with a hollow shaft.</p>
                             <p>
                                 <span class="spec-label">Why an arc-minute matters.</span> One arc-minute is 1/60 of a degree:
                             </p>
@@ -371,7 +372,7 @@ tool error &asymp; arm length &times; angle
                                 <li class="article-spec-item"><span class="spec-label">Pose repeatability (RP):</span> how tightly the attained positions cluster around their own average, whether or not that average is in the right place.<sup><a href="#ref-14">[14]</a></sup></li>
                             </ul>
                             <p>
-                                Datasheets like the three in section 05 quote <em>repeatability</em>, not accuracy. In everyday words, a factory arm hits the same spot every time, even if that spot sits slightly off from the number you typed in. As RoboDK puts it, &ldquo;industrial robots are highly repeatable but not accurate,&rdquo; and their accuracy can be improved through calibration.<sup><a href="#ref-15">[15]</a></sup> Most makers quote accuracy only for a calibrated robot.<sup><a href="#ref-15">[15]</a></sup> That is one reason points taught on the real robot, or work objects re-taught in the real cell, beat coordinates typed in from a drawing.
+                                Datasheets like the three in section 05 quote <em>repeatability</em>, not accuracy. In everyday words, a factory arm hits the same spot every time, even if that spot sits slightly off from the number you typed in. As RoboDK puts it, &ldquo;industrial robots are highly repeatable but not accurate,&rdquo; and their accuracy can be improved through calibration.<sup><a href="#ref-15">[15]</a></sup> Most makers quote accuracy only for a calibrated robot.<sup><a href="#ref-15">[15]</a></sup> That is one reason points taught on the real robot, or work objects (part reference frames, see section 08) re-taught in the real cell, beat coordinates typed in from a drawing.
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: how ISO 9283 measures and calculates repeatability</summary>
@@ -380,7 +381,7 @@ tool error &asymp; arm length &times; angle
 
                             <h2 class="article-section-title">07. End effector and workspace</h2>
                             <p>
-                                A bare robot arm cannot weld, pick up a box, or hold a part on its own. You mount a working tool onto the wrist flange, and you place the parts where that tool can comfortably reach. Those two ideas define what jobs the arm can do and where everything in the cell sits.
+                                A bare robot arm cannot weld, pick up a box, or hold a part on its own. You mount a working tool onto the wrist flange (the mounting surface at the end of the arm where the tool bolts on), and you place the parts where that tool can comfortably reach. Those two ideas define what jobs the arm can do and where everything in the cell sits.
                             </p>
                             <p>
                                 The <em>end effector</em> is the device mounted on the wrist flange so that the robot can do its task; ISO 8373 calls that mounting surface the mechanical interface. Its examples are a gripper, a welding gun and a spray gun. Changing the end effector changes the job.<sup><a href="#ref-2">[2]</a></sup>
@@ -391,7 +392,7 @@ tool error &asymp; arm length &times; angle
 
                             <h2 class="article-section-title">08. Coordinate frames</h2>
                             <p>
-                                Think of giving directions: you might measure from your front door, from a street corner, or from the city center. The same physical spot gets different numbers depending on where you start measuring. A position such as &ldquo;x = 500 mm&rdquo; on a robot only means something once you say where it is measured from. Using separate reference points, called <em>coordinate frames</em>, keeps your robot program working even if a fixture moves.
+                                Think of giving directions: you might measure from your front door, from a street corner, or from the city center. The same physical spot gets different numbers depending on where you start measuring. A position such as &ldquo;x = 500 mm&rdquo; on a robot only means something once you say where it is measured from. Using separate reference points, called <em>coordinate frames</em>, keeps your robot program working even if a fixture (the mount that holds the part, shown in the diagram below) moves.
                             </p>
                             <p>
                                 Controllers use several coordinate frames arranged as parents and children, with the world frame at the top. The names below are ABB&rsquo;s, and other vendors use similar ideas under other names.<sup><a href="#ref-18">[18]</a></sup> The diagram below shows the three main frames: the base frame, the tool frame at the tool tip, and the work object on the part.
@@ -415,11 +416,11 @@ tool error &asymp; arm length &times; angle
                             </figure>
 
                             <div data-widget="frames-3d">
-                                <p class="widget-note">The 3D coordinate frames explorer needs JavaScript. With it on, you can move and rotate the fixture work object frame, adjust tool Roll-Pitch-Yaw orientation, and see Euler gimbal lock at 90 degrees pitch.</p>
+                                <p class="widget-note">The 3D coordinate frames explorer needs JavaScript. With it on, you can move and rotate the fixture work object frame, adjust tool Roll-Pitch-Yaw orientation (three rotation angles), and see Euler gimbal lock at 90 degrees pitch (covered later in <a href="robotics-2-3.html">lesson 2.3</a>).</p>
                             </div>
 
                             <p>
-                                <span class="spec-label">What a target stores.</span> You will use RAPID targets again in <a href="robotics-2-3.html">lesson 2.3</a> and <a href="robotics-2-6.html">lesson 2.6</a>. In ABB&rsquo;s RAPID language, a Cartesian target is called a <code>robtarget</code>. It stores the TCP&rsquo;s position, its orientation, and configuration data that picks one arm posture when several could reach the same pose.<sup><a href="#ref-19">[19]</a></sup>
+                                <span class="spec-label">What a target stores.</span> You will meet RAPID targets later in <a href="robotics-2-3.html">lesson 2.3</a> and <a href="robotics-2-6.html">lesson 2.6</a>. In ABB&rsquo;s RAPID language, a Cartesian target is called a <code>robtarget</code>. It stores the TCP&rsquo;s position, its orientation, and configuration data that picks one arm posture when several could reach the same pose.<sup><a href="#ref-19">[19]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: inside an ABB robtarget (trans, rot, robconf)</summary>
@@ -432,7 +433,7 @@ tool error &asymp; arm length &times; angle
                             </details>
 
                             <h2 class="article-section-title">09. Teaching a tool tip: the 4-point method</h2>
-                            <p class="optional-note"><i class="fas fa-route" aria-hidden="true"></i> <strong>Optional on first reading.</strong> This section explains the math behind teaching a tool center point. You will see how calibration works in practice in <a href="robotics-9-5.html">lesson 9.5</a>.</p>
+                            <p class="optional-note"><i class="fas fa-route" aria-hidden="true"></i> <strong>Optional on first reading.</strong> This section explains the math behind teaching a tool center point. You will see how TCP teaching and calibration work in practice in <a href="robotics-2-1.html">lesson 2.1</a>, <a href="robotics-2-6.html">lesson 2.6</a>, and <a href="robotics-9-5.html">lesson 9.5</a>.</p>
                             <p>
                                 The robot controller always knows exactly where its bare wrist flange sits. Once you bolt on a welding torch or a gripper, though, the controller does not know where the new tip is. To teach it that tip offset, operators touch the same sharp point from four different angles.
                             </p>
@@ -540,19 +541,22 @@ Solution B (&theta;2 = &minus;45&deg;): &theta;1 = 49.11&deg; + 19.11&deg; = 68.
                                 </tbody>
                             </table>
                             <p>
-                                Linear moves (linear interpolation) and circular moves need inverse kinematics along the whole path, so they can fail near singularities. A joint move to joint angles is not affected. A joint move to a Cartesian target still needs inverse kinematics once at the target, which is where <code>confdata</code> comes in.<sup><a href="#ref-17">[17]</a></sup><sup><a href="#ref-21">[21]</a></sup> Use joint moves where the path does not matter, and linear or circular moves where it does.
+                                Linear moves (linear interpolation) and circular moves need inverse kinematics along the whole path, so they can fail near singularities. A joint move to joint angles is not affected. A joint move to a Cartesian target still needs inverse kinematics once at the target, which is where <code>confdata</code> comes in.<sup><a href="#ref-17">[17]</a></sup><sup><a href="#ref-21">[21]</a></sup> (<code>confdata</code>, introduced in section 08, picks one arm posture when several could reach the same pose.) Use joint moves where the path does not matter, and linear or circular moves where it does.
                             </p>
                             <p>
                                 <span class="spec-label">Blending:</span> stopping exactly at every point wastes time. A <em>zone</em> or <em>blend radius</em> lets the robot round the corner without stopping. Use a stop point where accuracy matters, such as the moment a gripper closes.
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">ABB:</span> <code>fine</code> stops exactly at the point. A <code>zonedata</code> value such as <code>z50</code> makes it a fly-by point. Zonedata holds separate sizes for the TCP zone (in mm), tool reorientation and external axes.<sup><a href="#ref-25">[25]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">FANUC:</span> <code>FINE</code> fully stops at the position, while <code>CNT</code> blends motion. CNT is a scale from 0 to 100, not a distance. The value changes how much corners are rounded and how closely the point is reached.<sup><a href="#ref-26">[26]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">ABB:</span> <code>fine</code> stops exactly at the point. A <code>zonedata</code> value such as <code>z50</code> makes it a fly-by point. Zonedata holds separate sizes for the TCP zone (in mm), tool reorientation and external axes.<sup><a href="#ref-25">[25]</a></sup> (In plain words, a fly-by point like <code>z50</code> lets the robot round the corner within 50 mm of the point without stopping, and <code>zonedata</code> also sets separate sizes for tool turning and extra axes; see <a href="robotics-2-3.html">lesson 2.3</a>.)</li>
+                                <li class="article-spec-item"><span class="spec-label">FANUC:</span> <code>FINE</code> fully stops at the position, while <code>CNT</code> blends motion. CNT is a scale from 0 to 100, not a distance. The value changes how much corners are rounded and how closely the point is reached.<sup><a href="#ref-26">[26]</a></sup> (Here, blending means rounding the corner near the point without stopping.)</li>
                                 <li class="article-spec-item"><span class="spec-label">Universal Robots:</span> the blend radius <code>r</code> in URScript lets the arm curve past a point. Setting <code>r=0</code> stops at the point.<sup><a href="#ref-21">[21]</a></sup></li>
                             </ul>
 
                             <div class="article-callout">
-                                <div class="article-callout-header"><i class="fas fa-lightbulb"></i> Connecting to lesson 2.3</div>
+                                <div class="article-callout-header"><i class="fas fa-lightbulb"></i> Preview of lesson 2.3 (optional: revisit after 2.3)</div>
+                                <p>
+                                    You have not read <a href="robotics-2-3.html">lesson 2.3</a> yet, so you can skip this preview and come back after you finish it.
+                                </p>
                                 <p>
                                     The RAPID example in <a href="robotics-2-3.html">2.3 Common Programming Languages</a> uses all of these ideas. <code>pHome</code> is a <code>robtarget</code>, a Cartesian position and orientation. <code>MoveJ pHome, v1000, z50, tGripper</code> is a joint move that blends within 50 mm. <code>MoveL ... fine, tGripper</code> is a straight-line move that stops exactly. Both use <code>tGripper</code>, the gripper tool defined in that example. Because of that definition, the TCP sits at the gripper, 150 mm out from the mounting flange, rather than at the bare flange. No work object is given, so the targets are measured in <code>wobj0</code>, the base frame.<sup><a href="#ref-18">[18]</a></sup><sup><a href="#ref-25">[25]</a></sup>
                                 </p>
@@ -563,7 +567,7 @@ Solution B (&theta;2 = &minus;45&deg;): &theta;1 = 49.11&deg; + 19.11&deg; = 68.
                                 <ol>
                                     <li>Hold your arm out and count its degrees of freedom from shoulder to wrist. Which joints are revolute?</li>
                                     <li>For the two-link arm in section 10, find the tool position for &theta;<sub>1</sub> = 0&deg;, &theta;<sub>2</sub> = 90&deg;. Then use the inverse kinematics equations to find both joint solutions for that point.</li>
-                                    <li>In the RAPID example from 2.3, name the tool and the work object it uses, and say what would change if the part moved 5 cm.</li>
+                                    <li><em>(Optional, after you finish <a href="robotics-2-3.html">lesson 2.3</a>:)</em> In the RAPID example from 2.3 (previewed in the box above), name the tool and the work object it uses, and say what would change if the part moved 5 cm.</li>
                                 </ol>
                             </div>
 
@@ -632,7 +636,7 @@ Solution B (&theta;2 = &minus;45&deg;): &theta;1 = 49.11&deg; + 19.11&deg; = 68.
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
             <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
             <script src="assets/js/widgets.js?v=67d2c404" defer></script>
             <script src="assets/js/learning.js?v=804c1706" defer></script>

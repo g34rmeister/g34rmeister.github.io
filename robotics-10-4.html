@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT13M",
+            "timeRequired": "PT14M",
             "teaches": [
                 "action server",
                 "NavigateToPose",
@@ -211,13 +211,13 @@
 
                         <h2 class="article-section-title">01. Actions: asking for a long task</h2>
                         <p>
-                            Suppose you tell an autonomous mobile robot (AMR) to drive across a warehouse or factory floor. Navigation takes time, and the client may want to cancel or preempt the goal mid-trip.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup>
+                            Suppose you tell an autonomous mobile robot (AMR) to drive across a warehouse or factory floor. Navigation takes time, and the client may want to cancel or preempt (replace) the goal mid-trip.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            In Robot Operating System 2 (ROS 2), an action supports a long-running task: a node sends a goal, receives progress feedback, and can cancel the request before it completes.<sup><a href="#ref-2">[2]</a></sup> Because navigation takes time, Nav2 uses ROS 2 actions for it.<sup><a href="#ref-1">[1]</a></sup> An action server handles a long-running task asynchronously (returning a future to its result) and supports canceling or preempting the goal.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup> First, a client sends a goal. Next, the server streams live feedback while working, and returns a result when the job ends.<sup><a href="#ref-1">[1]</a></sup>
+                            In Robot Operating System 2 (ROS 2), an <strong>action</strong> supports a long-running task: a node sends a goal, receives progress feedback, and can cancel the request before it completes.<sup><a href="#ref-2">[2]</a></sup> Because navigation takes time, Nav2 uses ROS 2 actions for it.<sup><a href="#ref-1">[1]</a></sup> An <strong>action server</strong> handles a long-running task asynchronously (returning a <strong>future</strong> to its result, rather than forcing the client to wait) and supports canceling or preempting the goal.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup> First, a client node sends a goal. Next, the server streams live feedback while working, and returns a result when the job ends.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            To start a trip, a client calls the <code>NavigateToPose</code> action hosted by Nav2&rsquo;s Behavior Tree (BT) Navigator server:<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-3">[3]</a></sup>
+                            To start a delivery trip, a client calls the <code>NavigateToPose</code> action hosted by Nav2&rsquo;s Behavior Tree (BT) Navigator server.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-3">[3]</a></sup> A ROS 2 action has three parts—Goal, Feedback, and Result—and for <code>NavigateToPose</code> they carry a target pose, live driving updates, and an error code and message when the trip finishes:
                         </p>
                         <div class="table-wrapper">
                             <table class="article-table">
@@ -252,16 +252,19 @@
                             </table>
                         </div>
                         <p>
+                            In the table, <code>geometry_msgs/PoseStamped</code> is a ROS 2 message that holds a position and orientation together with a coordinate frame name (such as <code>map</code>), and <code>builtin_interfaces/Duration</code> holds a span of time.
+                        </p>
+                        <p>
                             You can send a navigation goal and watch its live feedback right from the ROS 2 command-line interface: adding <code>--feedback</code> to <code>ros2 action send_goal</code> shows the feedback while the goal runs.<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <pre class="article-code"><code>$ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
   "{pose: {header: {frame_id: map}, pose: {position: {x: 1.5, y: -0.5}, orientation: {w: 1.0}}}}" \
   --feedback</code></pre>
                         <p>
-                            This command sends the robot to coordinates <code>x: 1.5</code> and <code>y: -0.5</code> in the <code>map</code> frame, facing forward (<code>w: 1.0</code>). Adding <code>--feedback</code> prints live progress updates in your terminal while the robot moves.
+                            This command sends the robot to coordinates <code>x: 1.5</code> and <code>y: -0.5</code> in the <code>map</code> frame, facing forward (<code>w: 1.0</code> in ROS 2&rsquo;s orientation format). Adding <code>--feedback</code> prints live progress updates in your terminal while the robot moves.
                         </p>
                         <p>
-                            The <strong>BT Navigator</strong> (<code>bt_navigator</code>) acts as the central coordinator for the trip. It does not plan paths or spin the wheels directly. Instead, it parses an Extensible Markup Language (XML) behavior tree.<sup><a href="#ref-5">[5]</a></sup> As the tree ticks (Section 02 explains behavior trees and ticks), its behavior tree nodes call the action servers from <a href="robotics-10-3.html">10.3</a> to process each task: <code>ComputePathToPose</code> calls the planner server, <code>FollowPath</code> calls the controller server, and <code>Spin</code>, <code>Wait</code>, and <code>BackUp</code> call the behavior server (where action server names match the plugin names such as <code>spin</code> and <code>backup</code>).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-8">[8]</a></sup>
+                            The <strong>BT Navigator</strong> (<code>bt_navigator</code>) acts as the central coordinator for the trip. It does not plan paths or spin the wheels directly. Instead, it parses an Extensible Markup Language (XML) behavior tree.<sup><a href="#ref-5">[5]</a></sup> On each step—called a <strong>tick</strong>, explained in Section 02—the tree&rsquo;s nodes call the action servers from <a href="robotics-10-3.html">10.3</a> to handle each task. <code>ComputePathToPose</code> calls the planner server, <code>FollowPath</code> calls the controller server, and <code>Spin</code>, <code>Wait</code>, and <code>BackUp</code> call the behavior server (where action server names match plugin names such as <code>spin</code> and <code>backup</code>).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <details class="deeper"><summary>For the curious: what an action adds</summary><p>The ROS 2 documentation describes an action as a long-running remote procedure call with feedback and the ability to cancel or preempt the goal.<sup><a href="#ref-2">[2]</a></sup> Because Nav2 runs its navigation tasks as actions, an operator or supervisor can cancel a goal, or preempt it with a new one, while the robot is still moving.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup></p></details>
 
@@ -270,28 +273,31 @@
                             Imagine writing rules for a robot driving across a warehouse floor. It has to follow a path, pause when someone steps in front, back out of tight corners, and switch to a new goal if you send one. If you draw arrows between every possible situation, the chart quickly turns into a tangled web. A behavior tree keeps those decisions clean by arranging small, reusable steps into a top-to-bottom tree.
                         </p>
                         <p>
-                            Traditional mobile robot control often relied on Finite State Machines (FSMs, <a href="robotics-6-7.html">6.7</a>). With many possible states and rules, an FSM can have dozens of states and hundreds of transitions, which becomes challenging and error prone.<sup><a href="#ref-5">[5]</a></sup>
+                            Traditional mobile robot control often relied on Finite State Machines (FSMs, covered in <a href="robotics-6-7.html">6.7 State Machines</a>), where a robot stays in one state at a time and jumps along transition arrows. With many possible states and rules, an FSM can have dozens of states and hundreds of transitions, which becomes challenging and error prone.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Nav2 replaces big state machines with <strong>Behavior Trees</strong> powered by the BehaviorTree.CPP V4 library.<sup><a href="#ref-5">[5]</a></sup> Instead of jumping between tangled states, control logic forms a branching tree of reusable nodes. Nav2 drives the tree by ticking its top root node in a steady loop: one pass every <code>bt_loop_duration</code> milliseconds, 10&nbsp;ms by default, which is about 100 ticks per second.<sup><a href="#ref-9">[9]</a></sup> On every tick, each node returns one of three status codes:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                            Nav2 replaces big state machines with <strong>Behavior Trees</strong> powered by the BehaviorTree.CPP V4 library.<sup><a href="#ref-5">[5]</a></sup> Instead of jumping between tangled states, control logic forms a branching tree of reusable nodes.
+                        </p>
+                        <p>
+                            Nav2 runs the tree by sending a <strong>tick</strong> (one top-to-bottom check pass) into its top root node in a steady loop. That loop runs once every <code>bt_loop_duration</code> milliseconds—10&nbsp;ms by default, or about 100 ticks per second.<sup><a href="#ref-9">[9]</a></sup> On every tick, each node returns one of three status codes:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item"><strong>SUCCESS:</strong> The node finished its job.</li>
                             <li class="article-spec-item"><strong>FAILURE:</strong> The node hit an error it could not fix, or its check was not met.</li>
-                            <li class="article-spec-item"><strong>RUNNING:</strong> The node is actively working on an asynchronous task across multiple ticks.</li>
+                            <li class="article-spec-item"><strong>RUNNING:</strong> The node is still working on a task that takes more than one tick.</li>
                         </ul>
                         <p>
                             Nav2&rsquo;s behavior tree documentation groups nodes into four categories:<sup><a href="#ref-7">[7]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">
-                                <strong>Action Nodes:</strong> Leaf nodes that do the actual work. In Nav2, an action node is often connected to a ROS 2 action server, though some (such as costmap clearing) wrap a ROS 2 service client instead. Examples include <code>ComputePathToPose</code> (asks the planner server for a path), <code>FollowPath</code> (asks the controller server to drive it), <code>Spin</code>, <code>Wait</code>, <code>BackUp</code>, and <code>ClearEntireCostmap</code>. They return <code>RUNNING</code> while still running, and <code>SUCCESS</code> or <code>FAILURE</code> otherwise.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                                <strong>Action Nodes:</strong> Endpoints at the tips of branches (leaf nodes) that do the actual work. In Nav2, an action node is often connected to a ROS 2 action server, though some (such as costmap clearing) wrap a ROS 2 service client for a quick one-off request instead. Examples include <code>ComputePathToPose</code> (asks the planner server for a path), <code>FollowPath</code> (asks the controller server to drive it), <code>Spin</code>, <code>Wait</code>, <code>BackUp</code>, and <code>ClearEntireCostmap</code>. They return <code>RUNNING</code> while still running, and <code>SUCCESS</code> or <code>FAILURE</code> otherwise.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
                             </li>
                             <li class="article-spec-item">
                                 <strong>Condition Nodes:</strong> Check a condition and typically return <code>SUCCESS</code> if it is true and <code>FAILURE</code> otherwise. Examples include <code>GoalUpdated</code> (checks if the goal on the goal topic has been updated), <code>IsGoalNearby</code> (checks whether the remaining path length to the goal is under a threshold), and <code>WouldAPlannerRecoveryHelp</code>.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-10">[10]</a></sup>
                             </li>
                             <li class="article-spec-item">
-                                <strong>Control Nodes:</strong> Branching nodes inside the tree that hold one or more children and decide their order:<sup><a href="#ref-7">[7]</a></sup>
+                                <strong>Control Nodes:</strong> Branching nodes inside the tree that hold one or more children and decide which ones to tick and in what order:<sup><a href="#ref-7">[7]</a></sup>
                                 <ul>
                                     <li><code>Sequence</code>: Ticks children in order from left to right. If any child returns <code>FAILURE</code>, the sequence stops and returns <code>FAILURE</code>. It returns <code>SUCCESS</code> only when all children succeed.</li>
                                     <li><code>PipelineSequence</code>: A specialized Nav2 control node that re-ticks earlier children when a child returns <code>RUNNING</code>. In the default tree, it contains the planner (inside <code>RateController</code>) and <code>FollowPath</code>, so Nav2 can keep updating the path ahead while the controller drives the robot.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup></li>
@@ -305,13 +311,16 @@
                             </li>
                         </ul>
                         <p>
-                            Nodes pass data to each other through the <strong>Blackboard</strong>, a simple key/value storage shared by all the nodes of the tree.<sup><a href="#ref-12">[12]</a></sup> One node can write a port value (such as <code>ComputePathToPose</code> writing <code>path="{path}"</code>) and another node can read it (such as <code>FollowPath</code> reading <code>path="{path}"</code>) without tying their internal code together.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                            Nodes pass data to each other through the <strong>Blackboard</strong>—a simple shared notice board (key/value storage) that every node in the tree can read from and write to.<sup><a href="#ref-12">[12]</a></sup> A node connects to the Blackboard through named slots called <strong>ports</strong>: one node can write a path (<code>ComputePathToPose</code> writing <code>path="{path}"</code>) and another node can read it (<code>FollowPath</code> reading <code>path="{path}"</code>) without tying their internal code together.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
                         </p>
                         <details class="deeper"><summary>For the curious: why big state machines get hard to manage</summary><p>Nav2&rsquo;s documentation contrasts the two: a finite state machine may have dozens of states and hundreds of transitions, so adding a new recovery action or sensor condition can mean adding transitions to many existing states. Behavior trees avoid those cross-links because each node only talks to its parent, its children, and the shared Blackboard.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup></p></details>
 
                         <h2 class="article-section-title">03. Walking through Nav2&rsquo;s default behavior tree</h2>
                         <p>
-                            Once you know what each node type does, it helps to trace a full tree from top to bottom. Nav2 stores behavior trees in XML files and loads them at runtime. Below is the default tree, <code>navigate_to_pose_w_replanning_and_recovery.xml</code> (shortened to omit the selector nodes and <code>error_msg</code> attributes), that runs inside the BT Navigator to guide a robot, refresh its path, and recover if it gets stuck:<sup><a href="#ref-10">[10]</a></sup>
+                            Once you know what each node type does, it helps to trace a full delivery trip from top to bottom. Nav2 stores behavior trees in XML files and loads them at runtime. On a normal trip, the tree plans a path, refreshes it once a second while driving, tries a quick local fix if blocked, and escalates to spinning, waiting, or backing up if stuck.
+                        </p>
+                        <p>
+                            Below is Nav2&rsquo;s default tree, <code>navigate_to_pose_w_replanning_and_recovery.xml</code> (shortened to omit the selector nodes and the <code>error_msg</code> attributes), that runs inside the BT Navigator:<sup><a href="#ref-10">[10]</a></sup>
                         </p>
                         <pre class="article-code"><code>&lt;root BTCPP_format="4" main_tree_to_execute="NavigateToPoseWReplanningAndRecovery"&gt;
   &lt;BehaviorTree ID="NavigateToPoseWReplanningAndRecovery"&gt;
@@ -366,20 +375,26 @@
   &lt;/BehaviorTree&gt;
 &lt;/root&gt;</code></pre>
                         <p>
-                            Here is how this XML tree works step by step during a real trip (the walkthrough skips minor helper tags like <code>ReactiveSequence</code>, <code>ReactiveFallback</code>, and condition checks inside the XML):<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                            Notice two tag names in the XML that were not listed in Section 02: <code>ReactiveSequence</code> (around <code>CheckIfNewPathNeeded</code>, which contains <code>GlobalUpdatedGoal</code>, <code>IsGoalNearby</code>, <code>TruncatePathLocal</code>, and <code>ValidatePath</code>) and <code>ReactiveFallback</code> (around <code>RecoveryFallback</code>, which contains <code>GoalUpdated</code> and <code>RecoveryActions</code>). Here is how the tree works step by step during a real trip (the walkthrough skips minor helper tags like <code>ReactiveSequence</code>, <code>ReactiveFallback</code>, and condition checks inside the XML):<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
                         </p>
                         <ol class="article-spec-list">
                             <li class="article-spec-item">
-                                <strong>Top-level Recovery Loop:</strong> The root element is a <code>RecoveryNode</code> named <code>NavigateRecovery</code> with <code>number_of_retries="6"</code>. Its first child is the main navigation pipeline (<code>NavigateWithReplanning</code>). If that pipeline fails, it runs its second child, the recovery subtree, and retries up to six times.
+                                <strong>Top-level Recovery Loop:</strong> The root element is a <code>RecoveryNode</code> named <code>NavigateRecovery</code> with <code>number_of_retries="6"</code>. Its first child is the main navigation pipeline (<code>NavigateWithReplanning</code>). If that pipeline fails, it runs its second child (the recovery subtree) and retries up to six times.
                             </li>
                             <li class="article-spec-item">
-                                <strong>Continuous Pipelined Replanning:</strong> Inside <code>NavigateWithReplanning</code>, a <code>PipelineSequence</code> runs two steps at the same time. First, <code>RateController hz="1.0"</code> limits the planner to once per second. Each second, it checks if the current path is still valid. If not, it calls <code>ComputePathToPose</code> to update <code>{path}</code> on the blackboard. Meanwhile, <code>FollowPath</code> runs concurrently, reading <code>{path}</code> and calling the controller server to follow the path.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                                <strong>Continuous Pipelined Replanning:</strong> Inside <code>NavigateWithReplanning</code>, a <code>PipelineSequence</code> runs two steps together. First, <code>RateController hz="1.0"</code> limits the planner branch to once per second. Each second, it checks whether the current path is still valid; if not, it calls <code>ComputePathToPose</code> to write a fresh <code>{path}</code> onto the Blackboard. At the same time, <code>FollowPath</code> runs concurrently, reading <code>{path}</code> from the Blackboard and calling the controller server to steer along it.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
                             </li>
                             <li class="article-spec-item">
-                                <strong>Contextual Server Recoveries:</strong> If <code>ComputePathToPose</code> or <code>FollowPath</code> fails, its own local <code>RecoveryNode</code> catches the failure. It tries a quick local fix (such as <code>ClearEntireCostmap</code>) before passing the problem up the tree.
+                                <strong>Contextual Server Recoveries:</strong> If <code>ComputePathToPose</code> or <code>FollowPath</code> fails, its own local <code>RecoveryNode</code> catches the failure. It checks whether clearing would help and tries a quick local fix (<code>ClearEntireCostmap</code>) before passing the problem up the tree.
                             </li>
                             <li class="article-spec-item">
-                                <strong>Escalating Recovery Subtree:</strong> If local fixes fail and <code>NavigateWithReplanning</code> returns <code>FAILURE</code>, the second branch of <code>NavigateRecovery</code> runs. <code>RoundRobin</code> tries actions one by one: first clearing both local and global costmaps, then spinning <code>1.57</code>&nbsp;radians (rad, about 90 degrees), waiting <code>5.0</code>&nbsp;seconds, and backing up <code>0.30</code>&nbsp;meters (at <code>0.15</code>&nbsp;m/s) to move from a poor location into free space.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                                <strong>Escalating Recovery Subtree:</strong> If local fixes fail and <code>NavigateWithReplanning</code> returns <code>FAILURE</code>, the second branch of <code>NavigateRecovery</code> runs. <code>RoundRobin</code> tries stronger recovery actions one by one to move the robot from a poor location into free space:<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                                <ul>
+                                    <li>first, clearing both the local and global costmaps;</li>
+                                    <li>next, spinning <code>1.57</code>&nbsp;radians (rad, about 90 degrees);</li>
+                                    <li>next, waiting <code>5.0</code>&nbsp;seconds;</li>
+                                    <li>finally, backing up <code>0.30</code>&nbsp;meters at <code>0.15</code>&nbsp;m/s.</li>
+                                </ul>
                             </li>
                         </ol>
 
@@ -388,7 +403,7 @@
                         </div>
                         <h2 class="article-section-title">04. Lifecycle nodes: starting and stopping in order</h2>
                         <p>
-                            Imagine turning on a mobile robot and having its path follower try to act before the map has even finished loading. To achieve deterministic behavior during startup and shutdown, every Nav2 server runs as a <strong>managed lifecycle node</strong>.<sup><a href="#ref-1">[1]</a></sup>
+                            Imagine turning on a mobile robot and having its path follower try to drive before the map has even finished loading. To start up and shut down predictably (achieve deterministic behavior during startup and shutdown), every Nav2 server runs as a <strong>managed lifecycle node</strong>.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 168" role="img" aria-label="Lifecycle states in a row: unconfigured, inactive and active. Configure moves a node from unconfigured to inactive and activate moves it to active; deactivate and clean up go back the other way. From unconfigured, shutting down leads to the finalized state" xmlns="http://www.w3.org/2000/svg">
@@ -397,27 +412,27 @@
                             <figcaption>The lifecycle states Nav2&rsquo;s servers move through at startup and shutdown.<sup><a href="#ref-1">[1]</a></sup></figcaption>
                         </figure>
                         <p>
-                            Each lifecycle node moves through four main states:<sup><a href="#ref-1">[1]</a></sup>
+                            Instead of starting everything at once, each lifecycle node moves step by step through four main states:<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">
-                                <strong>Unconfigured:</strong> The node has just been created in memory by its C++ constructor. At this stage, the constructor must <em>never</em> read ROS parameters or set up topics and services.
+                                <strong>Unconfigured:</strong> The node has just been created in memory, before any ROS parameters are read or topics and services are set up.
                             </li>
                             <li class="article-spec-item">
-                                <strong>Inactive:</strong> The <code>configure</code> transition runs <code>on_configure()</code> and puts the node here. Now it sets up all parameters, ROS networking interfaces, and (for safety systems) dynamically allocated memory, while staying inactive and not yet processing data.
+                                <strong>Inactive:</strong> The <code>configure</code> step moves the node here. Now it reads its settings, creates its ROS networking connections, and reserves any dynamic memory needed by safety systems, while staying quiet and not yet processing data.
                             </li>
                             <li class="article-spec-item">
-                                <strong>Active:</strong> The <code>activate</code> transition runs <code>on_activate()</code> and brings the node online. It activates the ROS networking interfaces and sets program states to start processing information.
+                                <strong>Active:</strong> The <code>activate</code> step brings the node online. Its ROS networking connections turn on and the server starts processing incoming requests and data.
                             </li>
                             <li class="article-spec-item">
-                                <strong>Finalized:</strong> Stopping transitions the node through deactivating, cleaning up, and shutting down to end in the finalized state, where networking interfaces stop processing, memory is deallocated, and the node exits cleanly.
+                                <strong>Finalized:</strong> When stopping, the node deactivates, cleans up, and shuts down to reach this final state, where networking stops, memory is freed, and the node exits cleanly.
                             </li>
                         </ul>
                         <p>
-                            The <strong>Nav2 Lifecycle Manager</strong> (<code>nav2_lifecycle_manager</code>) takes an ordered list of nodes (its <code>node_names</code> parameter) and steps them one by one through configuring and activating. It brings the stack down in the opposite order.<sup><a href="#ref-13">[13]</a></sup> Each managed node keeps a <code>bond</code> connection with the lifecycle manager. That bond acts as a safety watch over the navigation stack. If a server crashes, the bond breaks, and the lifecycle manager transitions the system down to prevent a critical failure. The manager also takes every node down if any of them stops responding.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-13">[13]</a></sup>
+                            The <strong>Nav2 Lifecycle Manager</strong> (<code>nav2_lifecycle_manager</code>) reads an ordered list of node names and steps them one by one from Unconfigured to Inactive and Active. It brings the stack down in the opposite order.<sup><a href="#ref-13">[13]</a></sup> Each managed node keeps a <code>bond</code> connection with the lifecycle manager. That bond acts as a safety watch over the navigation stack: if a server crashes, the bond breaks, and the lifecycle manager transitions the system down to prevent a critical failure. The manager also brings every node down if any of them stops responding.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-13">[13]</a></sup>
                         </p>
                         <p>
-                            You can check and change the lifecycle state of a node from the ROS 2 command line with <code>ros2 lifecycle get</code> and <code>ros2 lifecycle set</code>, the commands the ROS 2 lifecycle demo uses on its own example node:<sup><a href="#ref-14">[14]</a></sup>
+                            You can check and change the lifecycle state of a node from the ROS 2 command line with <code>ros2 lifecycle get</code> and <code>ros2 lifecycle set</code> (the same commands shown in the ROS 2 lifecycle demo on its example node):<sup><a href="#ref-14">[14]</a></sup>
                         </p>
                         <pre class="article-code"><code># Query current state of managed nodes
 $ ros2 lifecycle get /planner_server
@@ -435,14 +450,14 @@ Transitioning successful</code></pre>
                         <p>
                             The <code>get</code> commands confirm that all three servers are in the <code>active</code> state. Running <code>ros2 lifecycle set /planner_server deactivate</code> asks that server to move back to <code>inactive</code>. On a running robot, remember that the lifecycle manager is watching every server, as described above.<sup><a href="#ref-13">[13]</a></sup>
                         </p>
-                        <details class="deeper"><summary>For the curious: where the lifecycle states come from</summary><p>Nav2&rsquo;s managed nodes follow the ROS 2 node lifecycle design article, which describes four primary states, Unconfigured, Inactive, Active and Finalized, and the transitions between them.<sup><a href="#ref-15">[15]</a></sup></p></details>
+                        <details class="deeper"><summary>For the curious: lifecycle callbacks, node_names and design source</summary><p>In C++, a lifecycle node&rsquo;s constructor runs in the <strong>Unconfigured</strong> state and must <em>never</em> set up ROS networking or read ROS parameters. The <code>configure</code> transition calls <code>on_configure()</code> to set up parameters, ROS networking interfaces, and dynamically allocated memory; the <code>activate</code> transition calls <code>on_activate()</code> to activate those interfaces and start processing. The lifecycle manager reads the list from its <code>node_names</code> parameter. Nav2&rsquo;s managed nodes follow the ROS 2 node lifecycle design article, which describes the four primary states (Unconfigured, Inactive, Active, and Finalized) and the transitions between them.<sup><a href="#ref-15">[15]</a></sup></p></details>
 
                         <h2 class="article-section-title">05. Where to go next</h2>
                         <p>
                             Now that you know how actions, behavior trees, and lifecycle states fit together, you can watch them run in a live simulation. Open <a href="robotics-10-5.html">10.5 Lab: Send a Navigation Goal to Nav2</a> to boot Nav2 with the loopback simulator. You will move its lifecycle nodes into the active state and send real navigation goals.
                         </p>
                         <p>
-                            As you explore more of the codebase, remember that Nav2 groups its architectural concepts under five core headings: ROS 2, behavior trees, navigation servers, state estimation, and environmental representation.<sup><a href="#ref-16">[16]</a></sup> Want to contribute plugins or documentation back to Nav2? Revisit <a href="robotics-3-5.html">3.5 Case Study: Contributing to Nav2</a> for Developer Certificate of Origin (DCO) sign-off requirements and pull request guidelines. You can also check <a href="robotics-4-10.html">4.10</a> to see how to run colcon test suites and write structured bug reports.
+                            As you explore more of the codebase, remember that Nav2 groups its architectural concepts under five core headings: ROS 2, behavior trees, navigation servers, state estimation, and environmental representation.<sup><a href="#ref-16">[16]</a></sup> Want to contribute plugins or documentation back to Nav2? Revisit <a href="robotics-3-5.html">3.5 Case Study: Contributing to Nav2</a> for Developer Certificate of Origin (DCO) sign-off requirements and pull request guidelines. You can also check <a href="robotics-4-10.html">4.10</a> to see how to run <code>colcon</code> test suites and write structured bug reports.
                         </p>
 
                         <h2 class="article-section-title">06. Check your understanding</h2>
@@ -526,7 +541,7 @@ Transitioning successful</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=c67e655b" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
         <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
         <script src="assets/js/learning.js?v=804c1706" defer></script>
         <script src="assets/js/widgets.js?v=67d2c404" defer></script>
