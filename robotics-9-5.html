@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "revolution counter",
                 "fine calibration",
@@ -218,17 +218,17 @@
                             A robot only knows where its joints are if its position sensors and its stored calibration data agree with the real arm (<a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a> covers the joints). After some repairs, that agreement is lost and has to be restored. This lesson uses ABB and Universal Robots (UR) procedures as examples. Always follow the manual for your own robot.
                         </p>
                         <p>
-                            On ABB robots, each motor has a resolver that measures its angle. The controller also counts whole motor turns with a revolution counter.
+                            On ABB robots, each motor has a resolver (the position sensor on the motor that measures its angle). The controller also counts whole motor turns with a revolution counter.
                         </p>
                         <p>
-                            Updating the revolution counter is necessary when you enter calibration values manually, or when an axis revolution counter must be updated against the synchronization position.<sup><a href="#ref-1">[1]</a></sup>
+                            Updating the revolution counter is necessary when you enter calibration values manually, or when an axis revolution counter must be updated against the synchronization position.<sup><a href="#ref-1">[1]</a></sup> (If the cell also has a positioner&mdash;a motorized table that turns or holds the workpiece, as in <a href="robotics-1-7.html">1.7 The Industrial Robot Cell</a>&mdash;its axes are included.)
                         </p>
                         <p>
-                            The first step is to move the robot and positioner axes to their zero positions at the synchronization marking.<sup><a href="#ref-1">[1]</a></sup> Then you update the counters on the FlexPendant. In the service window, tap <code>Calibration</code>, select the mechanical unit, tap <code>Revolution Counters</code>, and tap <code>Update Rev. Counters</code>.<sup><a href="#ref-1">[1]</a></sup>
+                            The first step is to move the robot and positioner axes to their zero positions at the synchronization marking.<sup><a href="#ref-1">[1]</a></sup> Then you update the counters on the FlexPendant (ABB&rsquo;s handheld teach pendant, <a href="robotics-2-1.html">2.1 Types of Programming</a>). In the service window, tap <code>Calibration</code>, select the mechanical unit, tap <code>Revolution Counters</code>, and tap <code>Update Rev. Counters</code>.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
                         <p>
-                            A backup battery keeps those turn counts alive while the robot is switched off. On the ABB IRB 120, an alert warns you when remaining backup capacity with the robot powered off is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> To avoid an unsynchronized robot, keep power to the controller turned on until you replace the battery.<sup><a href="#ref-2">[2]</a></sup> After replacing it, you update the counters again. The last step of that manual&rsquo;s battery replacement procedure is &ldquo;Update the revolution counters.&rdquo;<sup><a href="#ref-2">[2]</a></sup>
+                            A backup battery keeps those turn counts alive while the robot is switched off; if the controller loses them, the robot becomes unsynchronized (loses track of its whole-turn counts). On the ABB IRB 120, an alert warns you when remaining backup capacity with the robot powered off is less than 2 months.<sup><a href="#ref-2">[2]</a></sup> To avoid an unsynchronized robot, keep power to the controller turned on until you replace the battery.<sup><a href="#ref-2">[2]</a></sup> After replacing it, you update the counters again. The last step of that manual&rsquo;s battery replacement procedure is &ldquo;Update the revolution counters.&rdquo;<sup><a href="#ref-2">[2]</a></sup>
                         </p>
 
                         <details class="deeper">
@@ -260,11 +260,11 @@
                             You teach a TCP by touching a fixed point in the workspace from several different directions. On ABB robots, defining a TCP uses a 5-point method when the robot weaves during welding. Without weaving, a 4-point method is sufficient.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
-                            The tool data also includes the load: its mass and center of gravity. Getting that weight right keeps the controller&rsquo;s safety checks accurate. A correct tool load in the tool data matters most when collision detection is used.<sup><a href="#ref-1">[1]</a></sup> 9.3 showed the same point for UR: wrong payload settings are a common cause of protective stops.
+                            The tool data also includes the load: its mass and center of gravity. Getting that weight right keeps the controller&rsquo;s safety checks accurate. A correct tool load in the tool data matters most when collision detection is used.<sup><a href="#ref-1">[1]</a></sup> <a href="robotics-9-3.html">9.3 Mechanical Problems</a> listed payload among the installation settings to check after repeated protective stops.
                         </p>
 
                         <p>
-                            On a UR robot, you can let PolyScope calculate the TCP position for you. Choose a fixed point in the robot&rsquo;s workspace. Then use the position arrows to move the TCP from at least three different angles, and save the matching positions of the tool output flange.<sup><a href="#ref-3">[3]</a></sup> Those positions must be sufficiently diverse for the calculation to work correctly. If they are not diverse enough, the status light-emitting diode (LED) above the buttons turns red.<sup><a href="#ref-3">[3]</a></sup> Though three positions are sufficient to determine the TCP, a fourth position lets you further verify the calculation is correct.<sup><a href="#ref-3">[3]</a></sup>
+                            On a UR robot, you can let PolyScope calculate the TCP position from the position of the tool output flange (the mounting surface at the wrist where the tool bolts on, <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>). Choose a fixed point in the robot&rsquo;s workspace. Then use the position arrows to move the TCP from at least three different angles, and save the matching positions of the tool output flange.<sup><a href="#ref-3">[3]</a></sup> Those positions must be sufficiently diverse for the calculation to work correctly. If they are not diverse enough, the status light-emitting diode (LED) above the buttons turns red.<sup><a href="#ref-3">[3]</a></sup> Though three positions are sufficient to determine the TCP, a fourth position lets you further verify the calculation is correct.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
 
                         <p>
@@ -292,7 +292,7 @@
                             The replacement must match the robot model. Replacing robot joints with joints from a different robot model can trigger error <code>C364A1</code>, which indicates a robot type disagreement in the joints when attempting to release the brakes.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            After fitting a matching joint, the controller needs a validation step before normal work. UR's joint validation procedure is a service-technician task. Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
+                            After fitting a matching joint, the controller needs a validation step before normal work. UR's joint validation procedure is a service-technician task (PolyScope X is UR&rsquo;s newer software alongside PolyScope 5, <a href="robotics-2-6.html">2.6 Your First Pick-and-Place</a>). Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
                         </p>
 
                         <h2 class="article-section-title">05. Fixing program accuracy after a joint swap</h2>
@@ -387,7 +387,7 @@
                         <ul class="article-spec-list">
                             <li class="article-spec-item">What is the difference between a 4-point and a 5-point method when defining a tool center point (TCP), and when does a correct tool load matter most?<details class="check-answer"><summary>Show answer</summary><p>A 5-point method is used when the robot weaves during welding; without weaving, a 4-point method is sufficient. A correct tool load in the tool data matters most when collision detection is used. <span class="check-answer-src">(Section 03)</span></p></details></li>
                             <li class="article-spec-item">What error code appears when a UR joint from a different robot model is fitted, and why must the storage card be backed up before it is replaced or reflashed?<details class="check-answer"><summary>Show answer</summary><p>Error C364A1 appears; it indicates a robot type disagreement in the joints when the brakes are released. The storage card must be backed up first because all files, including joint calibration data, can be permanently lost, and reflashing deletes all robot programs and calibration files. <span class="check-answer-src">(Sections 04 and 06)</span></p></details></li>
-                            <li class="article-spec-item">What data must be copied during a manual backup of the SD card <code>datafs</code> partition, and why must storage media never be removed while controller power is on?<details class="check-answer"><summary>Show answer</summary><p>A manual backup of the datafs partition requires copying the programs directory, the root serial and log files, and the urcontrol calibration files (but UR&rsquo;s current Robot Image guide says not to back up <code>.urcontrol</code> on e-Series and UR Series robots). The media must never be removed while power is on because the flashcard, USB drive or SD card is the robot&rsquo;s hard drive, and removing it could corrupt the operating system. <span class="check-answer-src">(Section 06)</span></p></details></li>
+                            <li class="article-spec-item">What data must be copied during a manual backup of the SD card <code>datafs</code> partition, and why must storage media never be removed while controller power is on?<details class="check-answer"><summary>Show answer</summary><p>A manual backup of the datafs partition requires copying the programs directory, the root serial and log files, and the urcontrol calibration files. However, UR&rsquo;s current Robot Image guide says not to back up <code>.urcontrol</code> on e-Series and UR Series robots. The media must never be removed while power is on because the flashcard, USB drive or SD card is the robot&rsquo;s hard drive, and removing it could corrupt the operating system. <span class="check-answer-src">(Section 06)</span></p></details></li>
                         </ul>
 
                             <div class="article-callout try-it">
@@ -447,10 +447,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

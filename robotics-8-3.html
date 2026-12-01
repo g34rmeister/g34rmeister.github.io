@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -218,7 +218,7 @@
                             Before you move cell signals onto a network, keep in mind that safety wiring stays separate. <a href="robotics-1-7.html">Lesson 1.7 The Industrial Robot Cell</a> showed how the PLC and the robot coordinate through handshake signals, and why safety signals travel on a separate, safety-rated path. <a href="robotics-2-5.html">Lesson 2.5 End-of-Arm Tooling and I/O</a> showed the digital input and output (I/O) on the controller and tool flange. This lab moves those non-safety signals onto a network.
                         </p>
                         <p>
-                            Universal Robots controllers support common industrial Ethernet protocols so they can link directly into plant networks. On EtherNet/IP networks, Universal Robots controllers only support EtherNet/IP Class 1 implicit I/O messaging and do not support Class 3 explicit messaging.<sup><a href="#ref-1">[1]</a></sup> Class 1 implicit messaging gives you time-scheduled, cyclic transport for real-time I/O updates between a scanner and an adapter, as <a href="robotics-8-2.html">Lesson 8.2</a> introduced. To support that link, the robot reserves the lower range of its general-purpose boolean (true or false), integer, and float (decimal) registers for the PLC fieldbus interface.<sup><a href="#ref-1">[1]</a></sup>
+                            Universal Robots controllers support common industrial Ethernet protocols so they can link directly into plant networks. On EtherNet/IP networks, Universal Robots controllers only support EtherNet/IP Class 1 implicit I/O messaging and do not support Class 3 explicit messaging.<sup><a href="#ref-1">[1]</a></sup> Class 1 implicit messaging gives you the time-scheduled, cyclic I/O transport that <a href="robotics-8-2.html">Lesson 8.2</a> introduced, whereas Class 3 explicit messaging is the on-demand request-reply mode. To support that link, the robot reserves the lower range of its general-purpose boolean (true or false), integer, and float (decimal) registers for the PLC fieldbus interface.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
                             Universal Robots controllers also support PROFINET. The PLC reads robot data through read modules and sends commands back through set modules.
@@ -252,7 +252,7 @@
 
                         <h2 class="article-section-title">03. Register mapping: packing signals into one register</h2>
                         <p>
-                            In a robot cell, you often need to trade both numbers and simple yes/no flags. Instead of spending a separate Modbus address on every single on/off signal, you can pack up to 16 of them into one 16-bit register. That lets the PLC read or write the cell&rsquo;s whole handshake state in one message.
+                            In a robot cell, you often need to trade both numbers and simple yes/no flags. Instead of spending a separate Modbus address on every single on/off signal, you can pack up to 16 of them into one 16-bit register (each bit holds one on/off signal). That lets the PLC read or write the cell&rsquo;s whole handshake state in one message.
                         </p>
                         <p>
                             The Universal Robots Modbus TCP server provides 128 general-purpose 16-bit registers at addresses 128 to 255.<sup><a href="#ref-6">[6]</a></sup> You can use these registers to carry recipe numbers, part counters, and handshaking flags.
@@ -277,7 +277,7 @@
                             The remaining upper bits can hold task completion flags or error codes. Instead of sending several separate requests, the supervisory PLC can read or write the whole cell handshake state in a single 16-bit transaction.
                         </p>
                         <p>
-                            Within a running robot program, local scripts can access these registers directly. You can read a register using <code>read_port_register</code>, which returns an integer value between 0 and 65535.<sup><a href="#ref-6">[6]</a></sup> To inspect individual bits, the URScript command <code>integer_to_binary_list</code> converts that integer into a list of <code>True</code> and <code>False</code> values.<sup><a href="#ref-6">[6]</a></sup> The converted binary list uses little-endian notation, so the first element represents the least significant bit.<sup><a href="#ref-6">[6]</a></sup>
+                            Within a running robot program, local scripts can access these registers directly. You can read a register using <code>read_port_register</code>, which returns an integer value between 0 and 65535.<sup><a href="#ref-6">[6]</a></sup> To inspect individual bits, the URScript command <code>integer_to_binary_list</code> converts that integer into a list of <code>True</code> and <code>False</code> values.<sup><a href="#ref-6">[6]</a></sup> The converted binary list uses little-endian notation, so the first element represents the least significant bit.<sup><a href="#ref-6">[6]</a></sup> Here the least significant bit is Index 0 (the bit for value 1), and this bit order inside a URScript list is separate from the big-endian byte order Modbus uses on the wire (Section 02).
                         </p>
                         <p>
                             For example, suppose register 128 holds the integer value <code>5</code>. Calling <code>integer_to_binary_list(5)</code> returns a 16-element boolean list:
@@ -304,7 +304,7 @@
                             You do not need a PLC on your desk just to test a robot&rsquo;s Modbus connection. Python is handy for testing a cell right from a laptop. This lab uses <code>pymodbus</code>, a Python library that implements Modbus clients and servers. You create a client, connect to the target address, and call Python methods instead of building packets by hand.
                         </p>
                         <p>
-                            In <code>pymodbus</code>, you create a client object with <code>ModbusTcpClient</code> and connect to the target device using the <code>connect</code> method.<sup><a href="#ref-7">[7]</a></sup> You pass the target host Internet Protocol (IP) address and network port, and the client opens a TCP socket to the server. By default, <code>ModbusTcpClient</code> connects using socket framing on default port 502.<sup><a href="#ref-7">[7]</a></sup>
+                            In <code>pymodbus</code>, you create a client object with <code>ModbusTcpClient</code> and connect to the target device using the <code>connect</code> method.<sup><a href="#ref-7">[7]</a></sup> You pass the target host Internet Protocol (IP) address and network port, and the client opens a TCP socket to the server. By default, <code>ModbusTcpClient</code> connects using socket framing on default port 502.<sup><a href="#ref-7">[7]</a></sup> A TCP socket is an IP address paired with a port number (the numbered service slot on that host; see Lesson 1.4), and socket framing is the default TCP connection mode <code>pymodbus</code> uses.
                         </p>
                         <p>
                             The library builds the MBAP header and function code for each call. It gives you dedicated methods for reading and writing holding registers:
@@ -496,10 +496,10 @@ Exception code: 2</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

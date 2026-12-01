@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -222,7 +222,7 @@
                                 Industrial 3D perception follows one of two approaches: direct physical sensing or learned visual inference. Direct 3D sensing resolves range in hardware, using Light Detection and Ranging (LiDAR) pulses for optical precision or radar waves to penetrate dust, rain, and fog.<sup><a href="#ref-1">[1]</a></sup> These sensors measure distance directly, either by timing an emitted signal or by triangulation (measuring angles from two viewpoints).
                             </p>
                             <p>
-                                Structured light and stereo vision qualify as 3D sensing because they calculate depth through deterministic geometry from a calibrated physical baseline (a fixed, measured spacing built into the sensor). Neural network inference, by contrast, predicts 3D structure from 2D images without geometric anchors.<sup><a href="#ref-1">[1]</a></sup> When an algorithm infers depth from a single 2D image, it guesses distance based on learned patterns like shading and perspective cues. That works well on scenes like the ones it was trained on, but an unfamiliar object or a lighting change can throw the estimate off.
+                                Structured light and stereo vision qualify as 3D sensing because they calculate depth through deterministic geometry from a calibrated physical baseline (a fixed, measured spacing built into the sensor). Neural network inference, by contrast, predicts 3D structure from 2D images without geometric anchors.<sup><a href="#ref-1">[1]</a></sup> (In plain words, geometry-based 3D sensors compute distance using a fixed spacing built into the sensor, rather than guessing from a single 2D photo.) When an algorithm infers depth from a single 2D image, it guesses distance based on learned patterns like shading and perspective cues. That works well on scenes like the ones it was trained on, but an unfamiliar object or a lighting change can throw the estimate off.
                             </p>
 
                             <h2 class="article-section-title">02. How stereo cameras measure depth from disparity</h2>
@@ -230,7 +230,7 @@
                                 Stereo vision copies how biological depth perception works. You mount two calibrated cameras side by side, separated by a fixed horizontal distance called the physical baseline. Because the two cameras sit in different spots, the same object appears at slightly different horizontal pixel positions in the left and right sensor frames. This horizontal shift between corresponding image points is called <strong>disparity</strong>.
                             </p>
                             <p>
-                                Disparity and depth are linked by simple geometry. In stereo vision triangulation, depth <code>Z</code> is inversely proportional to disparity: as depth goes up, disparity goes down. Specifically, disparity equals baseline <code>B</code> times focal length <code>f</code> divided by depth <code>Z</code>.<sup><a href="#ref-2">[2]</a></sup> Expressed algebraically:
+                                Disparity and depth are linked by simple geometry. In stereo vision triangulation, depth <code>Z</code> is inversely proportional to disparity: as depth goes up, disparity goes down. Specifically, disparity equals baseline <code>B</code> times focal length <code>f</code> divided by depth <code>Z</code>.<sup><a href="#ref-2">[2]</a></sup> (Here <code>f</code> is measured in pixels, and baseline and depth use the same length unit so their units cancel out.) Expressed algebraically:
                             </p>
                             <pre class="article-code"><code>disparity = (baseline * f) / depth
 depth = (baseline * f) / disparity</code></pre>
@@ -242,7 +242,7 @@ depth = (baseline * f) / disparity</code></pre>
                                 Try picturing a part close to the camera and then far away. When a part sits very close to the stereo camera, the horizontal shift between the two camera views is large, giving a large disparity value. As the part moves farther away toward infinity, the light rays entering the lenses become nearly parallel, and disparity approaches zero.
                             </p>
                             <p>
-                                To build a depth map, the software matches small patches between the left and right images. Matching fails if a surface is completely smooth and featureless, such as unpainted polished sheet metal. Leaving those regions empty is better than filling them with guessed depths.
+                                To build a depth map (a pixel-by-pixel distance image computed from those shifts), the software matches small patches between the left and right images. Matching fails if a surface is completely smooth and featureless, such as unpainted polished sheet metal. Leaving those regions empty is better than filling them with guessed depths.
                             </p>
                             <p>
                                 System designers also trade measurement depth range against computation time. Searching across more disparity steps lets the vision system see objects that sit both very close to and far from the sensor. However, every extra disparity level adds more pixel-matching math, which increases delay (latency) on the robot controller.
@@ -262,10 +262,10 @@ depth = (baseline * f) / disparity</code></pre>
                                 Direct 3D sensors—such as stereo cameras, structured light projectors, and laser line scanners—output a <strong>point cloud</strong>. Think of a point cloud as a 3D cloud of dots, where each dot is an <code>(x, y, z)</code> coordinate on a surface the sensor saw. Before these points can guide a robot manipulator, you must clean up the raw cloud using a library such as the Point Cloud Library (PCL).
                             </p>
                             <p>
-                                First, you trim away points outside the robot work volume. Cameras in a cell also see fences, the floor, and other equipment. The PCL <code>PassThrough</code> filter discards point cloud data whose coordinates along a specified axis fall outside user-defined minimum and maximum limits.<sup><a href="#ref-3">[3]</a></sup> Setting strict bounds along the X, Y, and Z axes removes background structures and isolates only the bin or conveyor zone where parts arrive.
+                                First, you trim away points outside the robot work volume. Cameras in a cell also see fences, the floor, and other equipment. The PCL <code>PassThrough</code> filter (a PassThrough filter) discards point cloud data whose coordinates along a specified axis fall outside user-defined minimum and maximum limits.<sup><a href="#ref-3">[3]</a></sup> Setting strict bounds along the X, Y, and Z axes removes background structures and isolates only the bin or conveyor zone where parts arrive.
                             </p>
                             <p>
-                                Second, you shrink the point count so later steps stay fast. A 3D camera can return a point for nearly every pixel, so one frame can hold hundreds of thousands of points. The PCL <code>VoxelGrid</code> filter downsamples point clouds by partitioning 3D space into voxel boxes (volumetric cubes) and replacing all points inside each box with their centroid, or center of mass.<sup><a href="#ref-4">[4]</a></sup> This preserves the physical shape of the object while cutting the number of points.
+                                Second, you shrink the point count so later steps stay fast. A 3D camera can return a point for nearly every pixel, so one frame can hold hundreds of thousands of points. The PCL <code>VoxelGrid</code> filter (a VoxelGrid filter) downsamples point clouds by partitioning 3D space into voxel boxes (volumetric cubes) and replacing all points inside each box with their centroid, or center of mass.<sup><a href="#ref-4">[4]</a></sup> This preserves the physical shape of the object while cutting the number of points.
                             </p>
                             <p>
                                 Third, you remove stray floating points. Reflections, dust, and sensor noise add outlier points that hover above or below actual workpiece surfaces. Outlier filtering checks how close each point sits to its neighbors and discards isolated noise artifacts so only clean part surfaces remain.
@@ -291,7 +291,7 @@ depth = (baseline * f) / disparity</code></pre>
                                 PCL finds the flat plane with Random Sample Consensus (RANSAC). RANSAC repeatedly picks random points, estimates the plane's coefficients, and counts how many points fall within a set distance threshold (called inliers). Once the dominant table plane is found, its inlier points are extracted and subtracted from the scene, leaving only the elevated workpieces.
                             </p>
                             <p>
-                                The C++ snippet below shows how to configure this search in PCL. In PCL <code>SACSegmentation</code>, <code>setModelType</code> specifies geometric shapes like <code>SACMODEL_PLANE</code> while <code>setDistanceThreshold</code> defines how close points must be to the model to qualify as inliers.<sup><a href="#ref-6">[6]</a></sup> Here, setting the threshold to <code>0.01</code> meters (1 centimeter, or cm) groups points within 1 cm of the fitted plane into the table surface.
+                                The C++ snippet below shows how to configure this search in PCL. In PCL <code>SACSegmentation</code>, <code>setModelType</code> specifies geometric shapes like <code>SACMODEL_PLANE</code> while <code>setDistanceThreshold</code> defines how close points must be to the model to qualify as inliers.<sup><a href="#ref-6">[6]</a></sup> (In plain words, those calls tell PCL to fit a flat plane using RANSAC.) Here, setting the threshold to <code>0.01</code> meters (1 centimeter, or cm) groups points within 1 cm of the fitted plane into the table surface.
                             </p>
                             <pre class="article-code"><code>// C++ snippet demonstrating planar RANSAC segmentation in PCL
 pcl::SACSegmentation&lt;pcl::PointXYZ&gt; seg;
@@ -311,7 +311,7 @@ seg.segment(*inliers, *coefficients);</code></pre>
                                 After you remove the table plane and noise artifacts, only the parts remain in the cloud. However, those points are still one unorganized list belonging to multiple separate items. To pick one part at a time, the vision pipeline must group these points into distinct clusters, where each cluster is one physical object.
                             </p>
                             <p>
-                                PCL groups nearby points using Euclidean cluster extraction. It segments unorganized point clouds into distinct object clusters using nearest-neighbor searches structured similar to a flood fill algorithm.<sup><a href="#ref-7">[7]</a></sup> Starting at one point, it keeps expanding the cluster until no more neighbors are found within the set radius, putting each separate item in its own cluster.
+                                PCL groups nearby points using Euclidean cluster extraction. It segments unorganized point clouds into distinct object clusters using nearest-neighbor searches structured similar to a flood fill algorithm.<sup><a href="#ref-7">[7]</a></sup> (That simply means starting at one point and spreading outward to touching neighbors, as the next sentence describes.) Starting at one point, it keeps expanding the cluster until no more neighbors are found within the set radius, putting each separate item in its own cluster.
                             </p>
                             <p>
                                 Distance and size bounds keep the clusters accurate. Two parts separated by a gap wider than the search radius become distinct items. Rejecting clusters with too few points clears remaining noise, while capping maximum cluster size keeps large leftover structures from being treated as parts.
@@ -331,7 +331,7 @@ seg.segment(*inliers, *coefficients);</code></pre>
                                 Grouping an object's points is only half the task. The robot also needs a pick pose it can reach without collisions. On a busy factory or warehouse line, the vision system must finish this math fast enough that the robot arm never waits idle.
                             </p>
                             <p>
-                                Vision guidance systems use 3D point clouds for object segmentation and robot picking pose estimation via computer-aided design (CAD) model matching or geometry matching.<sup><a href="#ref-8">[8]</a></sup> The vision software aligns a pre-loaded CAD model against a cluster or checks local surface geometry. It then chooses a grasp point and reports the target's six degrees of freedom (6-DoF) pose <code>(X, Y, Z, Roll, Pitch, Yaw)</code> to the robot controller.
+                                Vision guidance systems use 3D point clouds for object segmentation and robot picking pose estimation via computer-aided design (CAD) model matching or geometry matching.<sup><a href="#ref-8">[8]</a></sup> The vision software aligns a pre-loaded CAD model against a cluster or checks local surface geometry. It then chooses a grasp point and reports the target's six degrees of freedom (6-DoF) pose <code>(X, Y, Z, Roll, Pitch, Yaw)</code> (three positions and three rotation angles, introduced in <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>) to the robot controller.
                             </p>
                             <p>
                                 Deep bins give the camera a larger time budget. In industrial random bin picking, robot cycles generally range from 10 to 15 seconds, allowing camera time budgets between 700 milliseconds (ms) and 1500 ms.<sup><a href="#ref-8">[8]</a></sup> Because the arm must reach into a deep bin and clear its walls, the 3D vision system gets up to 1.5 seconds to capture high-density scans and compute collision-free grasp trajectories.
@@ -400,7 +400,7 @@ seg.segment(*inliers, *coefficients);</code></pre>
                             </figure>
 
                             <p>
-                                The final stage links directly to the kinematic concepts introduced in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>. First, CAD model matching or surface geometry fitting finds the target workpiece pose in camera coordinates. Next, hand-eye calibration maps that transform into the robot base coordinate frame. The robot controller then plans a collision-free approach vector and drives the end-effector to the target pose. Finally, it activates suction and transfers the item, repeating the cycle thousands of times per shift.
+                                The final stage links directly to the calibration and coordinate-frame concepts introduced in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>. First, CAD model matching or surface geometry fitting finds the target workpiece pose in camera coordinates. Next, hand-eye calibration maps that transform into the robot base coordinate frame. The robot controller then plans a collision-free approach vector and drives the end-effector to the target pose. Finally, it activates suction and transfers the item, repeating the cycle thousands of times per shift.
                             </p>
 
                             <h2 class="article-section-title">08. Check your understanding</h2>
@@ -475,10 +475,10 @@ seg.segment(*inliers, *coefficients);</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
-            <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
+            <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

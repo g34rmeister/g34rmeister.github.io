@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
 <!--
     Gerald Lê | Personal Developer Portfolio
-    robOSStics: 5.1 Arduino for Robotics
+    robOSStics: 6.1 Arduino for Robotics
 -->
 <html lang="en">
     <head>
@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT20M",
+            "timeRequired": "PT21M",
             "teaches": [
                 "Arduino Uno",
                 "ATmega328P",
@@ -218,7 +218,7 @@
                                 A robot needs tight, predictable timing when it talks directly to hardware. Switching a motor, counting encoder pulses, or timing an ultrasonic echo cannot wait for a busy computer. That is why robots split the work between a main computer and a small control chip.
                             </p>
                             <p>
-                                High-level robot software such as Robot Operating System 2 (ROS 2) often runs on single-board computers or personal computers (PCs) with a general-purpose operating system (OS) like Linux. A standard Linux kernel is not set up as a real-time OS. Without a real-time setup, a time-critical thread can be held up by other work, so its timing is not guaranteed.<sup><a href="#ref-1">[1]</a></sup>
+                                High-level robot software such as Robot Operating System 2 (ROS 2) often runs on single-board computers or personal computers (PCs) with a general-purpose operating system (OS) like Linux. A standard Linux kernel is not set up as a real-time OS. Without a real-time setup, a time-critical thread can be held up by other work, so its timing is not guaranteed.<sup><a href="#ref-1">[1]</a></sup> In plain words, a thread is one running stream of work, and a standard OS can pause it when other tasks need the processor. Those pauses are scheduling delays, and <a href="robotics-6-3.html">6.3 Encoders and Shaft Encoders</a> covers quadrature encoder counting.
                             </p>
                             <p>
                                 Motor switching, quadrature encoder counting, and ultrasonic echo measurements cannot tolerate long scheduling delays. For this low-level control, roboticists use <strong>microcontrollers</strong>: single chips that combine a processor core, program memory, working memory, and input/output (I/O) pins. The ATmega328P is one example.<sup><a href="#ref-2">[2]</a></sup> The <strong>Arduino Uno</strong>, built around this chip, is a common starting point for prototyping robot control electronics.<sup><a href="#ref-3">[3]</a></sup>
@@ -304,6 +304,9 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <p class="plain-words">
+                                <strong>Reading the table:</strong> On a first read, focus on Operating Voltage, DC Current per I/O Pin, and PWM pins, which set the wiring rules below. You can skip the board-level chip and interface names (FPU, bootloader, DAC, ADC, USART, SPI, I2C, CAN, op-amp, HID, and buck converter) for now.
+                            </p>
                             <p>
                                 Never power heavy parts straight from an Arduino pin. Each general-purpose input/output (GPIO) pin can supply only a small current, and the limit differs between boards. On the Uno R3, Arduino lists 20 mA per I/O pin, and the ATmega328P's absolute maximum rating is 40 mA per pin. The 20 mA figure is the datasheet's test condition at 5 V, not a safe target to run at continuously.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup> On the Uno R4, Arduino states that the RA4M1's GPIOs can handle up to 8 mA and warns never to connect devices that draw more current directly to a GPIO.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
@@ -330,7 +333,7 @@
                                     </li>
                                     <li class="article-spec-item">
                                         <span class="spec-label">3. Examine the power regulator and USB bridge:</span>
-                                        Find callout chip <strong>3</strong> (Voltage Regulator) and callout chip <strong>4</strong> (2.1 mm center-positive DC barrel jack). External power from a 7&ndash;12 V battery or adapter enters through the barrel jack (or VIN pin) and steps down to 5 V through the onboard linear regulator. Next, look at callout chip <strong>2</strong> (ATmega16U2 Universal Serial Bus, or USB, interface) beside the silver USB-B port (callout chip <strong>5</strong>) and the 16 MHz quartz crystal. The dedicated ATmega16U2 translates USB packets from your computer into Universal Asynchronous Receiver-Transmitter (UART) serial data on digital pins 0 (receive, RX) and 1 (transmit, TX). That lets you upload sketches and read serial telemetry while the main ATmega328P focuses on your code.
+                                        Find callout chip <strong>3</strong> (Voltage Regulator) and callout chip <strong>4</strong> (2.1 mm center-positive DC barrel jack). External power from a 7&ndash;12 V battery or adapter enters through the barrel jack (or VIN pin) and steps down to 5 V through the onboard linear regulator. Next, look at callout chip <strong>2</strong> (ATmega16U2 Universal Serial Bus, or USB, interface) beside the silver USB-B port (callout chip <strong>5</strong>) and the 16 MHz quartz crystal. The dedicated ATmega16U2 translates USB packets from your computer into Universal Asynchronous Receiver-Transmitter (UART) serial data on digital pins 0 (receive, RX) and 1 (transmit, TX). That lets you upload sketches (Arduino programs) and read serial telemetry while the main ATmega328P focuses on your code.
                                     </li>
                                     <li class="article-spec-item">
                                         <span class="spec-label">4. Explore pin limits and header groupings:</span>
@@ -352,7 +355,7 @@
                                 <li class="article-spec-item"><span class="spec-label">Analog Input Pins (A0&ndash;A5):</span> Connect to the microcontroller's Analog-to-Digital Converter (ADC). On the Uno R3, <code>analogRead(pin)</code> maps voltages between 0 V and 5 V to a whole number between 0 and 1023. Each step is about \(5\text{ V} / 1024 \approx 4.9\text{ mV}\).<sup><a href="#ref-8">[8]</a></sup></li>
                             </ul>
                             <p>
-                                When you set a digital pin with <code>pinMode(pin, INPUT)</code> and leave nothing connected, the pin becomes a <strong>floating input</strong>. It picks up nearby electrical noise and reports random flips between HIGH and LOW.<sup><a href="#ref-11">[11]</a></sup>
+                                When you set a digital pin with <code>pinMode(pin, INPUT)</code> and leave nothing connected, the pin becomes a <strong>floating input</strong>. It picks up nearby electrical noise and reports random flips between HIGH and LOW.<sup><a href="#ref-11">[11]</a></sup> (In Arduino code, <code>pinMode(pin, INPUT)</code> puts that pin into input mode.)
                             </p>
                             <p>
                                 To stop floating inputs when you wire switches or bumpers, set the pin with <code>pinMode(pin, INPUT_PULLUP)</code>. This turns on an internal pull-up resistor inside the chip, holding the pin at HIGH while the switch is open.<sup><a href="#ref-11">[11]</a></sup> When the robot's bumper switch closes, it connects the pin to Ground and the pin reads LOW. That makes the logic inverted: LOW means pressed.<sup><a href="#ref-11">[11]</a></sup>
@@ -375,7 +378,7 @@
                                 Arduino's own documentation notes that a pin's current is not enough to run most relays, solenoids or motors. Short circuits or high-current loads on a pin can damage or destroy the pin or even the whole chip.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Current demands versus pin limits:</span> An Uno R3 pin is listed for 20 mA (absolute maximum 40 mA) and an Uno R4 pin for 8 mA.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-5">[5]</a></sup> Even small DC gearmotors need far more than this when running, and much more again when starting or stalled, so they must be fed from a driver circuit, not from a pin.<sup><a href="#ref-11">[11]</a></sup> Always check the stall current on your motor's datasheet before choosing a driver.</li>
+                                <li class="article-spec-item"><span class="spec-label">Current demands versus pin limits:</span> An Uno R3 pin is listed for 20 mA (absolute maximum 40 mA) and an Uno R4 pin for 8 mA.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-5">[5]</a></sup> Even small DC gearmotors need far more than this when running, and much more again when starting or stalled, so they must be fed from a driver circuit, not from a pin.<sup><a href="#ref-11">[11]</a></sup> Always check the stall current on your motor's datasheet (the maker's specification sheet) before choosing a driver.</li>
                                 <li class="article-spec-item"><span class="spec-label">Inductive kickback:</span> Inside a motor, the wire winding is a coil, which is an inductor. An inductor resists sudden changes in current, so when a switch abruptly cuts the current, the coil produces a voltage spike that can damage the switching electronics. This is why datasheets for motor drivers such as the L298 require diodes to carry this current when inductive loads are driven.<sup><a href="#ref-12">[12]</a></sup></li>
                             </ul>
 
@@ -405,7 +408,7 @@
 
                             <h2 class="article-section-title">06. Wiring two power sources: the common ground rule</h2>
                             <p>
-                                A robot normally uses two separate power sources: one clean supply for the Arduino and a stronger battery for the motors. Even though their positive wires stay separate, their Ground (GND) wires must be tied together. Without that shared ground wire, your control signals have no reference and the motors can act unpredictably.
+                                A robot normally uses two separate power sources: one clean supply for the Arduino and a stronger battery for the motors. Even though their positive wires stay separate, their Ground (GND) wires must be tied together. Without that shared ground wire (a common ground), your control signals have no reference and the motors can act unpredictably.
                             </p>
                             <p>
                                 Power a DC motor in an Arduino robot <strong>from a separate battery through a motor driver, with grounds connected</strong>. Arduino's Servo library documentation gives the same advice for servos, which draw considerable power. It advises using a separate supply and connecting the grounds of the Arduino and the external supply together.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-14">[14]</a></sup>
@@ -433,7 +436,7 @@
 
                             <h2 class="article-section-title">07. Mobile robot power: Lithium Polymer (LiPo) safety</h2>
                             <p>
-                                Autonomous mobile robots need light, energy-dense power sources, so many use rechargeable lithium-based batteries such as Lithium Polymer (LiPo) packs. Their energy has to be handled with care. If a lithium-based cell is mistreated, it can go into thermal runaway, which means it overheats out of control. Battery University lists a thermal runaway temperature of about 150 &deg;C for lithium cobalt oxide. So every robotics engineer should know the basic voltage limits.<sup><a href="#ref-15">[15]</a></sup> The figures below are for cobalt-based lithium cells. Always check your own pack's datasheet.
+                                Autonomous mobile robots need light, energy-dense power sources, so many use rechargeable lithium-based batteries such as Lithium Polymer (LiPo) packs (each a LiPo battery). Their energy has to be handled with care. If a lithium-based cell is mistreated, it can go into thermal runaway, which means it overheats out of control. Battery University lists a thermal runaway temperature of about 150 &deg;C for lithium cobalt oxide. So every robotics engineer should know the basic voltage limits.<sup><a href="#ref-15">[15]</a></sup> The figures below are for cobalt-based lithium cells. Always check your own pack's datasheet.
                             </p>
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">Nominal cell voltage:</span> Battery University lists a nominal voltage of 3.60 V per cell for lithium cobalt oxide.<sup><a href="#ref-15">[15]</a></sup> Cells are wired in series to raise the voltage: a 2S pack has two cells in series and a 3S pack has three, so their nominal voltages are about twice and three times the cell value. Hobby packs are often labeled with a slightly higher nominal value per cell, so read the label.</li>
@@ -470,7 +473,7 @@ void loop() {
                                 In this starter sketch, <code>setup()</code> opens the serial monitor link, prepares pin 9 as a motor output, and sets pin 2 as a bumper-switch input.
                             </p>
                             <p>
-                                A classic beginner pitfall is using <code>delay(milliseconds)</code> to sequence robot movements. While <code>delay()</code> runs, no other reading of sensors, calculations or pin manipulation can happen in your sketch; only interrupts, incoming serial data and running PWM outputs carry on.<sup><a href="#ref-19">[19]</a></sup> If a robot is told to turn using <code>delay(1000)</code>, it cannot read its bumper switches, measure distance sensors or check for an emergency stop command during that entire second.
+                                A classic beginner pitfall is using <code>delay(milliseconds)</code> to sequence robot movements. While <code>delay()</code> runs, no other reading of sensors, calculations or pin manipulation can happen in your sketch; only interrupts, incoming serial data and running PWM outputs carry on.<sup><a href="#ref-19">[19]</a></sup> If a robot is told to turn using <code>delay(1000)</code>, it cannot read its bumper switches, measure distance sensors or check for an emergency stop command during that entire second. (In plain words, an interrupt is a signal that pauses the main microcontroller program to run a short handler right away; <a href="robotics-6-3.html">6.3 Encoders and Shaft Encoders</a> shows how interrupts work.)
                             </p>
                             <p>
                                 The alternative, shown in Arduino's &ldquo;Blink Without Delay&rdquo; example, is <strong>non-blocking timing</strong>. Instead of pausing, your <code>loop()</code> keeps running and checks <code>millis()</code> on every pass until enough time has passed.<sup><a href="#ref-19">[19]</a></sup> <code>millis()</code> returns the number of milliseconds since the program started. For short intervals, <code>micros()</code> gives finer timing.<sup><a href="#ref-20">[20]</a></sup>
@@ -597,10 +600,10 @@ void loop() {
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
-            <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
+            <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

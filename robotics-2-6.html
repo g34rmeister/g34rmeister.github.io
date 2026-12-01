@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -252,14 +252,14 @@
                                 You do not need a real robot arm on your desk to write and test pick-and-place programs. A free simulator lets you practice on your computer without risking hardware. You can build a cell, teach points, and watch the virtual arm move before touching a real machine.
                             </p>
                             <p>
-                                Universal Robots (UR) publishes its simulator, URSim, as an official Docker image called <code>universalrobots/ursim_e-series</code>. It runs the PolyScope 5 teach-pendant software and the robot controller inside a container.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup> With Docker installed, one command starts it and forwards the two ports you need:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                                Universal Robots (UR) publishes its simulator, URSim, as an official Docker image called <code>universalrobots/ursim_e-series</code>. It runs the PolyScope 5 teach-pendant software and the robot controller inside a container.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup> (A Docker container runs the simulator in a self-contained environment isolated from your host computer. Forwarding those ports connects the network port numbers on your computer, as in <a href="robotics-1-4.html">lesson 1.4</a>, to the simulator inside the container.) With Docker installed, one command starts it and forwards the two ports you need:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>docker run --rm -it -p 127.0.0.1:5900:5900 -p 127.0.0.1:6080:6080 --name ursim universalrobots/ursim_e-series</code></pre>
                             <p>
                                 Then open <code>http://127.0.0.1:6080/vnc.html</code> in a web browser, and the PolyScope screen appears.<sup><a href="#ref-6">[6]</a></sup> Port 5900 is plain Virtual Network Computing (VNC), a remote graphical desktop protocol used here to access the simulated teach pendant. Port 6080 serves VNC inside a browser page.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
                             <p>
-                                The <code>127.0.0.1</code> part matters for your computer&rsquo;s security. UR&rsquo;s client-library documentation recommends binding to the loopback address, because leaving it out exposes the simulator&rsquo;s interface on every network interface of your computer.<sup><a href="#ref-6">[6]</a></sup> The default arm is a UR5. The <code>ROBOT_MODEL</code> environment variable selects another model, such as <code>-e ROBOT_MODEL=UR10</code>.<sup><a href="#ref-5">[5]</a></sup>
+                                The <code>127.0.0.1</code> part matters for your computer&rsquo;s security. UR&rsquo;s client-library documentation recommends binding to the loopback address, because leaving it out exposes the simulator&rsquo;s interface on every network interface of your computer.<sup><a href="#ref-6">[6]</a></sup> The default arm is a UR5. The <code>ROBOT_MODEL</code> environment variable selects another model, such as <code>-e ROBOT_MODEL=UR10</code>.<sup><a href="#ref-5">[5]</a></sup> (In plain words, <code>127.0.0.1</code> is the loopback address for your own computer only, as in <a href="robotics-1-4.html">lesson 1.4</a>, so leaving it out lets other computers on your network reach the simulator. An environment variable is a named setting, written <code>NAME=VALUE</code>, passed when the program starts.)
                             </p>
                             <p>
                                 Take one warning before you spend an hour teaching points. The <code>--rm</code> flag deletes the container when it stops, and your programs go with it.<sup><a href="#ref-7">[7]</a></sup> To keep them, mount a folder from your computer into the container. Just add <code>-v ${HOME}/.ursim/programs:/ursim/programs</code> to the command.<sup><a href="#ref-6">[6]</a></sup> This lesson uses PolyScope 5 URSim as its main path.
@@ -462,7 +462,7 @@ ENDMODULE</code></pre>
                                 <li class="article-spec-item"><span class="spec-label">Wrong tool or frame active:</span> the robot goes somewhere unexpected. Check which tool and work object each instruction uses, and name them explicitly, as real modules do.<sup><a href="#ref-3">[3]</a></sup> Jogging in the wrong frame is also a common source of bad work objects.<sup><a href="#ref-20">[20]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Blending into the grip point:</span> the gripper closes while the robot is still moving. Use <code>fine</code> or <code>r=0</code> at pick and release.<sup><a href="#ref-30">[30]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Approach too low:</span> the approach height must clear the tallest part plus the length of the gripper fingers. The transfer must also happen above everything in the cell.</li>
-                                <li class="article-spec-item"><span class="spec-label">Wrist singularity:</span> on a UR, a wrist singularity happens when wrist 2 lines up with the plane of the shoulder, elbow and wrist 1. It can happen anywhere in the workspace.<sup><a href="#ref-33">[33]</a></sup> UR&rsquo;s manual warns that the arm can stop or make sudden fast movements near a singularity.<sup><a href="#ref-34">[34]</a></sup> A straight-line move that cannot be done often shows up as a joint-limit error, and the fix is to move or add waypoints.<sup><a href="#ref-35">[35]</a></sup> Laying out the task differently, tilting the tool, or using a joint move when a straight line is not needed all help.<sup><a href="#ref-33">[33]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Wrist singularity:</span> on a UR, a wrist singularity happens when wrist 2 lines up with the plane of the shoulder, elbow and wrist 1. It can happen anywhere in the workspace.<sup><a href="#ref-33">[33]</a></sup> UR&rsquo;s manual warns that the arm can stop or make sudden fast movements near a singularity.<sup><a href="#ref-34">[34]</a></sup> A straight-line move that cannot be done often shows up as a joint-limit error, and the fix is to move or add waypoints.<sup><a href="#ref-35">[35]</a></sup> Laying out the task differently, tilting the tool, or using a joint move when a straight line is not needed all help.<sup><a href="#ref-33">[33]</a></sup> (See <a href="robotics-1-6.html">lesson 1.6</a>, section 11, for how singularities work.)</li>
                                 <li class="article-spec-item"><span class="spec-label">Mixed offset conventions:</span> on ABB, using <code>Offs</code> signs with <code>RelTool</code> (or the reverse) sends the robot down into the part instead of up.<sup><a href="#ref-25">[25]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">Wrong units:</span> typing millimeters into URScript (<code>150</code> instead of <code>0.150</code>) usually gives a &ldquo;cannot reach&rdquo; error rather than motion. Even so, it is still a wasted half hour.</li>
                                 <li class="article-spec-item"><span class="spec-label">Full speed on the first run:</span> always run a new program slowly first, using the speed slider in URSim or the speed override in RobotStudio.</li>
@@ -553,10 +553,10 @@ ENDMODULE</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
-            <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
+            <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

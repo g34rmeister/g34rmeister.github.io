@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT27M",
+            "timeRequired": "PT29M",
             "teaches": [
                 "loopback simulator",
                 "initial pose",
@@ -226,16 +226,16 @@
 
                         <h2 class="article-section-title">02. What you need and how to install it</h2>
                         <p>
-                            You do not need a physical robot or administrator rights to set up this lab. Everything installs into a single folder inside your own home directory, so deleting that folder removes the entire setup cleanly. To get started, you need a computer running Linux on the x86-64 architecture, several gigabytes of free disk space, and standard user permissions. You do not need root access or <code>sudo</code> privileges.
+                            You do not need a physical robot or administrator rights to set up this lab. Everything installs into a single folder inside your own home directory, so deleting that folder removes the entire setup cleanly. To get started, you need a computer running Linux on the x86-64 architecture, several gigabytes of free disk space, and standard user permissions. You do not need root access or <code>sudo</code> (administrator) privileges. This lab was only run on Linux (<a href="robotics-4-3.html">4.3 Installing ROS on Your Local Environment</a> covers Linux, Windows, and macOS setups, though Windows and macOS were not tested here).
                         </p>
                         <p>
-                            This lab installs ROS 2 and Nav2 from RoboStack, a project that packages ROS for the conda family of package managers. RoboStack packages can be installed with Pixi, Micromamba or conda.<sup><a href="#ref-2">[2]</a></sup> RoboStack recommends Pixi for new installations.<sup><a href="#ref-2">[2]</a></sup> This lab uses micromamba because that is what was tested. A channel is an online location that a package manager downloads packages from. The commands below use two channels: <code>conda-forge</code> for general software and <code>robostack-lyrical</code> for ROS 2 Lyrical.<sup><a href="#ref-3">[3]</a></sup>
+                            This lab installs ROS 2 and Nav2 from RoboStack, a project that packages ROS for the conda family of package managers. RoboStack packages can be installed with Pixi, Micromamba or conda.<sup><a href="#ref-2">[2]</a></sup> RoboStack recommends Pixi for new installations.<sup><a href="#ref-2">[2]</a></sup> (Pixi, Micromamba and conda are all package managers in that family.) This lab uses micromamba because that is what was tested. A channel is an online location that a package manager downloads packages from. The commands below use two channels: <code>conda-forge</code> for general software and <code>robostack-lyrical</code> for ROS 2 Lyrical.<sup><a href="#ref-3">[3]</a></sup>
                         </p>
                         <p>
-                            Micromamba is a single, self-contained program file that needs nothing else installed first.<sup><a href="#ref-4">[4]</a></sup> It keeps its environments under a folder named by the <code>MAMBA_ROOT_PREFIX</code> variable.<sup><a href="#ref-4">[4]</a></sup> An environment is a folder that holds its own set of packages, separate from the rest of your computer. Installing in user space means installing only inside your own home folder, with no administrator rights. The commands below put micromamba and the environment in one folder, <code>~/robosstics-lab</code>, and deleting that folder removes them again.
+                            Micromamba is a fully statically linked, self-contained executable.<sup><a href="#ref-4">[4]</a></sup> It keeps its environments under a folder named by the <code>MAMBA_ROOT_PREFIX</code> variable.<sup><a href="#ref-4">[4]</a></sup> An environment is a folder that holds its own set of packages, separate from the rest of your computer. Installing in user space means installing only inside your own home folder, with no administrator rights. The commands below put micromamba and the environment in one folder, <code>~/robosstics-lab</code>, and deleting that folder removes them again.
                         </p>
                         <p>
-                            RoboStack&rsquo;s micromamba page gives two cautions.<sup><a href="#ref-3">[3]</a></sup> Do not install ROS packages in the <code>base</code> environment. Also do not source a system ROS install (for example one from <code>/opt/ros</code>) in the same terminal. The paths it sets conflict with the environment.<sup><a href="#ref-3">[3]</a></sup> Use a separate, named environment, as the commands below do.
+                            RoboStack&rsquo;s micromamba page gives two cautions.<sup><a href="#ref-3">[3]</a></sup> Do not install ROS packages in the default <code>base</code> environment. Also do not <code>source</code> (load, as in <a href="robotics-4-3.html">4.3 Installing ROS on Your Local Environment</a>) a system ROS install (for example one from <code>/opt/ros</code>) in the same terminal. The paths it sets conflict with the environment.<sup><a href="#ref-3">[3]</a></sup> Use a separate, named environment, as the commands below do.
                         </p>
                         <p>
                             This lab was not tested with the <code>apt</code> install from <a href="robotics-4-3.html">lesson 4.3</a>. The same <code>ros2</code> commands should work there once the Nav2 packages are installed, though that route was not run. If you already have ROS 2 from lesson 4.3, keep it out of the terminals you use for this lab, as the caution above says.
@@ -255,7 +255,7 @@ lyrical
 $ ros2 pkg list | grep -c nav2
 36</code></pre>
                         <p>
-                            The first two commands create a folder for the lab and move into it. Next, the <code>export</code> line tells micromamba where to store its environments. The <code>eval</code> line makes the <code>micromamba</code> command work in this terminal. Running <code>micromamba activate nav2</code> switches your terminal into the new environment. Then <code>echo $ROS_DISTRO</code> prints <code>lyrical</code>, and the final command counts installed packages with &ldquo;nav2&rdquo; in their names, printing 36. Plan ahead for a large download: a first install transfers several gigabytes.
+                            The first two commands create a folder for the lab and move into it. The <code>curl</code> line downloads micromamba and pipes it to <code>tar</code> to unpack <code>bin/micromamba</code>. Next, the <code>export</code> line tells micromamba where to store its environments. The <code>eval</code> line makes the <code>micromamba</code> command work in this terminal. The <code>create</code> line installs five packages: <code>ros-lyrical-ros-base</code> (the core non-GUI ROS 2 tools from <a href="robotics-4-3.html">4.3 Installing ROS on Your Local Environment</a>), <code>ros-lyrical-nav2-bringup</code> (which starts the Nav2 nodes), <code>ros-lyrical-nav2-loopback-sim</code> (the simulator from Section 03), <code>ros-lyrical-nav2-simple-commander</code> (the Python helper from Section 08), and <code>ros-lyrical-nav2-minimal-tb3-sim</code>. Running <code>micromamba activate nav2</code> switches your terminal into the new environment. Then <code>echo $ROS_DISTRO</code> prints <code>lyrical</code>, and the final command counts installed packages with &ldquo;nav2&rdquo; in their names, printing 36. Plan ahead for a large download: a first install transfers several gigabytes.
                         </p>
                         <p>
                             A new terminal window does not know about micromamba yet. Running <code>micromamba activate nav2</code> on its own there fails with &ldquo;command not found&rdquo;. In every new terminal, run these three lines first:
@@ -290,12 +290,12 @@ $ micromamba activate nav2</code></pre>
                             Specifically, the loopback simulator handles three jobs:
                         </p>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item"><span class="spec-label">The map to odom transform.</span> It stands in for global localization (<a href="robotics-10-1.html">10.1</a>), so no Adaptive Monte Carlo Localization (AMCL) is needed.<sup><a href="#ref-1">[1]</a></sup></li>
+                            <li class="article-spec-item"><span class="spec-label">The map to odom transform.</span> It is drop-in replaceable with global localization (<a href="robotics-10-1.html">10.1</a>), so no separate localization node such as Adaptive Monte Carlo Localization (AMCL, Nav2&rsquo;s default localizer) is needed.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-5">[5]</a></sup></li>
                             <li class="article-spec-item"><span class="spec-label">The odom to base_link transform and odometry.</span> It publishes odometry on the <code>odom</code> topic and both transforms on <code>tf</code>.<sup><a href="#ref-1">[1]</a></sup></li>
                             <li class="article-spec-item"><span class="spec-label">The initial pose.</span> It listens on the standard <code>/initialpose</code> topic, so you can place the robot anywhere on the map.<sup><a href="#ref-1">[1]</a></sup></li>
                         </ul>
                         <p>
-                            It does not simulate real sensors. Instead, it can publish a laser scan computed from the static map to keep the collision monitor fed.<sup><a href="#ref-1">[1]</a></sup> You will see that scan switch on in this lab&rsquo;s launch log (&ldquo;Laser scan will be populated using map data&rdquo;). Even so, the README notes that the global (and probably the local) costmap must include the static layer from <a href="robotics-10-2.html">10.2</a> so the robot avoids obstacles.<sup><a href="#ref-1">[1]</a></sup>
+                            It does not provide real sensor data. Instead, it can publish a laser scan based on the static map to keep the collision monitor fed.<sup><a href="#ref-1">[1]</a></sup> You will see that scan switch on in this lab&rsquo;s launch log (&ldquo;Laser scan will be populated using map data&rdquo;). Even so, the README notes that the global (and probably the local) costmap must include the static layer from <a href="robotics-10-2.html">10.2</a> so the robot avoids obstacles.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
                             These are the frames from <a href="robotics-10-1.html">10.1</a>. The <code>map</code> frame is fixed to the world, <code>odom</code> moves smoothly with the robot, and <code>base_link</code> is the robot itself. On a real robot, the <code>map</code> to <code>odom</code> link comes from localization and the <code>odom</code> to <code>base_link</code> link comes from odometry. Here the loopback simulator publishes both.<sup><a href="#ref-1">[1]</a></sup>
@@ -310,10 +310,10 @@ $ micromamba activate nav2</code></pre>
                         </p>
                         <pre class="article-code"><code>$ ros2 launch nav2_bringup tb3_loopback_simulation_launch.py use_rviz:=False</code></pre>
                         <p>
-                            The launch file takes a <code>use_rviz</code> argument, &ldquo;Whether to start RVIZ&rdquo;, which defaults to <code>True</code>.<sup><a href="#ref-5">[5]</a></sup> Setting <code>use_rviz:=False</code> skips starting the RViz graphical visualizer. That helps when you work over Secure Shell (SSH) or on a machine without a screen. On a desktop with a monitor, you can leave <code>use_rviz:=False</code> out to watch the robot in RViz. The recorded runs had no display, so that view was not tested here.
+                            The launch file takes a <code>use_rviz</code> argument, &ldquo;Whether to start RVIZ&rdquo;, which defaults to <code>True</code>.<sup><a href="#ref-6">[6]</a></sup> Setting <code>use_rviz:=False</code> skips starting the RViz graphical visualizer (the 3D visualizer for ROS from <a href="robotics-4-8.html">4.8 Moving an Arm with MoveIt 2</a>). That helps when you work over Secure Shell (SSH) or on a machine without a screen. On a desktop with a monitor, you can leave <code>use_rviz:=False</code> out to watch the robot in RViz. The recorded runs had no display, so that view was not tested here.
                         </p>
                         <p>
-                            By default, this launch file loads the map <code>tb3_sandbox.yaml</code>.<sup><a href="#ref-5">[5]</a></sup> It also sets <code>use_composition</code> to <code>True</code>, so all Nav2 servers start inside one process.<sup><a href="#ref-5">[5]</a></sup> As the <code>nav2_bringup</code> README explains, composed bringup runs all Nav2 nodes in a single process.<sup><a href="#ref-6">[6]</a></sup> Here are selected lines that Terminal 1 printed during startup:
+                            By default, this launch file loads the map <code>tb3_sandbox.yaml</code>.<sup><a href="#ref-6">[6]</a></sup> It also sets <code>use_composition</code> to <code>True</code>, so all Nav2 servers start inside one process.<sup><a href="#ref-6">[6]</a></sup> As the <code>nav2_bringup</code> README explains, composed bringup runs all Nav2 nodes in a single process.<sup><a href="#ref-7">[7]</a></sup> (<a href="robotics-4-2.html">4.2 ROS 1 vs. ROS 2</a> called these composable nodes, and <code>tb3</code> in these filenames stands for the TurtleBot3 teaching robot.) Here are selected lines that Terminal 1 printed during startup:
                         </p>
                         <pre class="article-code"><code>[loopback_simulator]: Configuring
 [lifecycle_manager_nav2]: Creating
@@ -348,7 +348,7 @@ $ micromamba activate nav2</code></pre>
 [lifecycle_manager_nav2]: Server smoother_server connected with bond.
 [lifecycle_manager_nav2]: Activating planner_server</code></pre>
                         <p>
-                            You are watching the node lifecycle from <a href="robotics-10-4.html">10.4</a> run live. First, <code>lifecycle_manager_nav2</code> configures every server, moving each one from unconfigured to inactive. Then it activates them one by one: <code>map_server</code>, <code>controller_server</code>, <code>smoother_server</code>, and <code>planner_server</code>.
+                            You are watching the node lifecycle from <a href="robotics-10-4.html">10.4</a> run live. First, <code>lifecycle_manager_nav2</code> configures every server, moving each one from unconfigured to inactive. Then it activates them one by one: <code>map_server</code>, <code>controller_server</code>, <code>smoother_server</code>, and <code>planner_server</code>. The log also shows <code>velocity_smoother</code>, <code>collision_monitor</code>, <code>docking_server</code>, and <code>following_server</code> being configured alongside the five servers from <a href="robotics-10-3.html">10.3 Planners, Controllers and Recoveries</a>. In the recorded log, the simulator prints <code>Map server returned empty/invalid map (0x0, res=0.000), will retry</code> while the servers are still being configured, before <code>map_server</code> is activated.
                         </p>
                         <p>
                             Notice that startup pauses at <code>Activating planner_server</code>. The launch system stops there and waits before bringing up the rest of the nodes.
@@ -359,7 +359,7 @@ $ micromamba activate nav2</code></pre>
                             Before a robot can plan a route on a map, it has to know where it is standing. Right now Nav2 has loaded the map, but it does not know where on that map to place the robot. That starting position and facing direction is called the initial pose. In this lab, the loopback simulator needs an initial pose before it can tell the rest of Nav2 where the robot is.
                         </p>
                         <p>
-                            The loopback simulator reads that starting pose from the <code>/initialpose</code> topic.<sup><a href="#ref-1">[1]</a></sup> Until a pose arrives, Terminal 1 keeps printing a warning from the global costmap: &ldquo;Timed out waiting for transform from base_link to map&rdquo;. Without that transform, the planner server cannot finish starting, so bringup pauses and waits for you.
+                            The loopback simulator reads that starting pose from the <code>/initialpose</code> topic.<sup><a href="#ref-1">[1]</a></sup> Until a pose arrives, Terminal 1 keeps printing a warning from the global costmap: &ldquo;Timed out waiting for transform from base_link to map&rdquo; (spanning the <code>map</code> to <code>odom</code> to <code>base_link</code> chain from <a href="robotics-10-1.html">10.1 Where Is the Robot? Frames, Odometry and Localization</a>). Without that transform, the planner server cannot finish starting, so bringup pauses and waits for you.
                         </p>
                         <p>
                             Do not wait too long to send it. In one exploratory run, the pose was sent too late. Bringup gave up 60.5 seconds after &ldquo;Activating planner_server&rdquo; and printed these error lines:
@@ -386,7 +386,7 @@ publishing #1: geometry_msgs.msg.PoseWithCovarianceStamped(header=std_msgs.msg.H
                         <pre class="article-code"><code>[loopback_simulator]: Received initial pose!
 [lifecycle_manager_nav2]: Managed nodes are active</code></pre>
                         <p>
-                            The loopback simulator now has the robot&rsquo;s starting coordinates, and the transform tree is online. The lifecycle manager has brought every navigation server into the active state.
+                            The loopback simulator now has the robot&rsquo;s starting coordinates, and the transform tree is online. The lifecycle manager has brought every navigation server into the active state. Notice that <code>pose</code> appears twice in the command because <code>PoseWithCovarianceStamped</code> wraps the <code>Pose</code> together with a <code>covariance</code> array (uncertainty values, left at zero here). The <code>orientation</code> is a quaternion, a compact way to store a 3D rotation (<a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>). The command gives only its <code>w</code> value, and the echo below shows the other three numbers as zero.
                         </p>
 
                         <figure class="lesson-diagram">
@@ -473,7 +473,7 @@ active [3]</code></pre>
                             <li class="article-spec-item"><span class="spec-label">Planning:</span> <code>/compute_path_to_pose</code> and <code>/compute_path_through_poses</code> ask the planner for a path, and <code>/compute_route</code> asks the route server (10.3).</li>
                             <li class="article-spec-item"><span class="spec-label">Control:</span> <code>/follow_path</code> asks the controller to follow a path (10.3).</li>
                             <li class="article-spec-item"><span class="spec-label">Smoothing:</span> <code>/smooth_path</code> asks the smoother to improve a path (10.3).</li>
-                            <li class="article-spec-item"><span class="spec-label">Behaviors:</span> <code>/spin</code>, <code>/backup</code> and <code>/wait</code> match the behavior plugins loaded by the behavior server in the default parameters (<code>spin</code>, <code>backup</code>, <code>drive_on_heading</code>, <code>assisted_teleop</code> and <code>wait</code>).<sup><a href="#ref-7">[7]</a></sup> These are the recovery behaviors from 10.3.</li>
+                            <li class="article-spec-item"><span class="spec-label">Behaviors:</span> <code>/spin</code>, <code>/backup</code> and <code>/wait</code> match the behavior plugins loaded by the behavior server in the default parameters (<code>spin</code>, <code>backup</code>, <code>drive_on_heading</code>, <code>assisted_teleop</code> and <code>wait</code>).<sup><a href="#ref-8">[8]</a></sup> These are the recovery behaviors from 10.3.</li>
                         </ul>
                         <p>
                             Finally, check the live coordinate transform between the <code>map</code> frame and the robot&rsquo;s <code>base_link</code>:
@@ -484,7 +484,7 @@ At time 12.400043765
 - Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.000, 1.000]
 - Rotation: in RPY (radian) [0.000, -0.000, 0.000]</code></pre>
                         <p>
-                            Press Ctrl+C to stop the echo after the first reading. The robot base sits at x = &minus;2.000, y = &minus;0.500, and z = 0.010 meters, matching the initial pose you published.
+                            Press Ctrl+C to stop the echo after the first reading. The robot base sits at x = &minus;2.000, y = &minus;0.500, and z = 0.010 meters, matching the initial pose you published. Rotation is printed in two formats: a four-number quaternion (a compact way to store a 3D rotation, <a href="robotics-1-6.html">1.6 Robot Anatomy and Coordinate Frames</a>) and RPY (Roll-Pitch-Yaw, three rotation angles in radians). Both formats show the rotation you published in the initial pose (<code>orientation: {w: 1.0}</code>): the quaternion&rsquo;s last number, <code>w</code>, is 1.000, and every other number is zero.
                         </p>
 
                         <h2 class="article-section-title">07. Send a goal from the command line</h2>
@@ -587,7 +587,7 @@ error_msg: ''
 
 Goal finished with status: SUCCEEDED</code></pre>
                         <p>
-                            Each feedback field comes from the action&rsquo;s definition, which sets the field names and types.<sup><a href="#ref-8">[8]</a></sup> Here is what each field showed in this run:
+                            Each feedback field comes from the action&rsquo;s definition, which sets the field names and types.<sup><a href="#ref-9">[9]</a></sup> Here is what each field showed in this run:
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item"><span class="spec-label">current_pose:</span> where the robot is, in the map frame.</li>
@@ -613,7 +613,7 @@ At time 31.77976
                             $$\sqrt{(1.5 - 1.292)^2 + (-0.5 - (-0.591))^2} = \sqrt{0.208^2 + 0.091^2} = 0.227\text{ m}$$
                         </p>
                         <p>
-                            Why did Nav2 report success when the robot stopped 0.23 meters short of the exact point? In the default Nav2 parameters, the controller server uses a <code>general_goal_checker</code> with an <code>xy_goal_tolerance</code> of 0.25 meters and a <code>yaw_goal_tolerance</code> of 0.25 radians.<sup><a href="#ref-7">[7]</a></sup> Since 0.227 meters is inside that 0.25-meter margin, the goal checker marks the job done. In the other recorded run, the trip ended after 900 feedback messages at (1.293, &minus;0.591), which also sits inside the tolerance.
+                            Why did Nav2 report success when the robot stopped 0.23 meters short of the exact point? In the default Nav2 parameters, the controller server uses a <code>general_goal_checker</code> with an <code>xy_goal_tolerance</code> of 0.25 meters and a <code>yaw_goal_tolerance</code> of 0.25 radians.<sup><a href="#ref-8">[8]</a></sup> Since 0.227 meters is inside that 0.25-meter margin, the goal checker marks the job done. (Here, <code>xy_goal_tolerance</code> checks position, and <code>yaw_goal_tolerance</code> checks the heading angle, called yaw, in radians.) In the other recorded run, the trip ended after 900 feedback messages at (1.293, &minus;0.591), which also sits inside the tolerance.
                         </p>
 
                         <h2 class="article-section-title">08. The same task from Python</h2>
@@ -621,7 +621,7 @@ At time 31.77976
                             Typing long goal messages by hand works for a quick test, yet real robot programs need to send goals from code. In this section you will write a short Python script that drives the robot back to where it started. You will use a helper package called <code>nav2_simple_commander</code> so you do not have to build raw ROS 2 action messages yourself.
                         </p>
                         <p>
-                            The <code>nav2_simple_commander</code> package gives Python users &ldquo;navigation as a library&rdquo;.<sup><a href="#ref-9">[9]</a></sup> Its application programming interface (API) handles the ROS 2 and action server details for you, so you can focus on your application.<sup><a href="#ref-9">[9]</a></sup> You create a <code>BasicNavigator</code> object and call its methods instead of writing an action client from scratch.
+                            The <code>nav2_simple_commander</code> package gives Python users &ldquo;navigation as a library&rdquo;.<sup><a href="#ref-10">[10]</a></sup> Its application programming interface (API) handles the ROS 2 and action server details for you, so you can focus on your application.<sup><a href="#ref-10">[10]</a></sup> You create a <code>BasicNavigator</code> object and call its methods instead of writing an action client from scratch.
                         </p>
                         <p>
                             Create a file named <code>go_to_goal.py</code> with this code:
@@ -708,7 +708,7 @@ At time 56.230141789
                         </p>
                         <ul class="article-spec-list">
                             <li class="article-spec-item"><span class="spec-label">Start:</span> <code>rclpy.init()</code> starts the ROS 2 client library, and <code>BasicNavigator()</code> creates the navigator node. If the first output line says <code>bt_navigator/get_state service not available, waiting...</code>, that is normal while the script connects.</li>
-                            <li class="article-spec-item"><span class="spec-label">Wait for Nav2:</span> <code>waitUntilNav2Active()</code> pauses until Nav2 is ready. By default it expects AMCL as the localizer: it waits for the AMCL node, then keeps setting the initial pose until AMCL reports a pose.<sup><a href="#ref-10">[10]</a></sup> This lab has no AMCL node because the loopback simulator replaces it, so the script avoids that default. Passing <code>localizer=&#39;robot_localization&#39;</code> skips both localizer checks and waits only for <code>bt_navigator</code>.<sup><a href="#ref-10">[10]</a></sup> The name is misleading here, because nothing in this lab uses the <code>robot_localization</code> package. It is simply the setting that turns those checks off.</li>
+                            <li class="article-spec-item"><span class="spec-label">Wait for Nav2:</span> This line waits for Nav2 to start up without checking for AMCL, which is not running in this lab. <code>waitUntilNav2Active()</code> pauses until Nav2 is ready. By default it expects AMCL as the localizer: it waits for the AMCL node, then keeps setting the initial pose until AMCL reports a pose.<sup><a href="#ref-5">[5]</a></sup> This lab has no AMCL node because the loopback simulator replaces it, so the script avoids that default. Passing <code>localizer=&#39;robot_localization&#39;</code> skips both localizer checks and waits only for <code>bt_navigator</code>.<sup><a href="#ref-5">[5]</a></sup> The name is misleading here, because nothing in this lab uses the <code>robot_localization</code> package. It is simply the setting that turns those checks off.</li>
                             <li class="article-spec-item"><span class="spec-label">The goal:</span> A <code>PoseStamped</code> message holds the goal: back to (&minus;2.0, &minus;0.5) in the <code>map</code> frame. Calling <code>goToPose(goal)</code> sends it to the BT Navigator and returns a task for the loop below to check.</li>
                             <li class="article-spec-item"><span class="spec-label">Progress:</span> The loop runs until <code>isTaskComplete(task=task)</code> becomes true. Inside it, <code>getFeedback()</code> grabs the latest feedback message. Because the loop runs many times per second, the script prints only when the whole second in <code>navigation_time</code> changes.</li>
                             <li class="article-spec-item"><span class="spec-label">Completion and cleanup:</span> When the task ends, <code>navigator.getResult()</code> checks the outcome against the <code>TaskResult</code> values (<code>SUCCEEDED</code>, <code>CANCELED</code>, or <code>FAILED</code>). Then <code>navigator.destroy_node()</code> and <code>rclpy.shutdown()</code> close the ROS 2 client cleanly.</li>
@@ -779,12 +779,12 @@ The daemon has been stopped</code></pre>
                             <li id="ref-2">RoboStack, &ldquo;Getting Started.&rdquo; <a href="https://robostack.github.io/GettingStarted.html" target="_blank" rel="noopener noreferrer">https://robostack.github.io/GettingStarted.html</a></li>
                             <li id="ref-3">RoboStack, &ldquo;Install RoboStack packages with micromamba.&rdquo; <a href="https://robostack.github.io/micromamba.html" target="_blank" rel="noopener noreferrer">https://robostack.github.io/micromamba.html</a></li>
                             <li id="ref-4">mamba developers, &ldquo;Micromamba Installation,&rdquo; mamba documentation. <a href="https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html" target="_blank" rel="noopener noreferrer">https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html</a></li>
-                            <li id="ref-5">Nav2 developers, tb3_loopback_simulation_launch.py, nav2_bringup package, ros-navigation/navigation2 repository, lyrical branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py</a></li>
-                            <li id="ref-6">Nav2 developers, nav2_bringup README, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md</a></li>
-                            <li id="ref-7">Nav2 developers, nav2_params.yaml, nav2_bringup package, ros-navigation/navigation2 repository, lyrical branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml</a></li>
-                            <li id="ref-8">Nav2 developers, NavigateToPose.action, nav2_msgs package, ros-navigation/navigation2 repository, lyrical branch. Available: <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action</a>.</li>
-                            <li id="ref-9">Nav2 developers, nav2_simple_commander README, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md</a></li>
-                            <li id="ref-10">Nav2 developers, robot_navigator.py, nav2_simple_commander package, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py</a></li>
+                            <li id="ref-5">Nav2 developers, robot_navigator.py, nav2_simple_commander package, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/robot_navigator.py</a></li>
+                            <li id="ref-6">Nav2 developers, tb3_loopback_simulation_launch.py, nav2_bringup package, ros-navigation/navigation2 repository, lyrical branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/launch/tb3_loopback_simulation_launch.py</a></li>
+                            <li id="ref-7">Nav2 developers, nav2_bringup README, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/README.md</a></li>
+                            <li id="ref-8">Nav2 developers, nav2_params.yaml, nav2_bringup package, ros-navigation/navigation2 repository, lyrical branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_bringup/params/nav2_params.yaml</a></li>
+                            <li id="ref-9">Nav2 developers, NavigateToPose.action, nav2_msgs package, ros-navigation/navigation2 repository, lyrical branch. Available: <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/lyrical/nav2_msgs/action/NavigateToPose.action</a>.</li>
+                            <li id="ref-10">Nav2 developers, nav2_simple_commander README, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/README.md</a></li>
                             <li id="ref-11">Nav2 developers, example_nav_to_pose.py, nav2_simple_commander package, same repository and branch. <a href="https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/example_nav_to_pose.py" target="_blank" rel="noopener noreferrer">https://github.com/ros-navigation/navigation2/blob/lyrical/nav2_simple_commander/nav2_simple_commander/example_nav_to_pose.py</a></li>
                         </ol>
 
@@ -822,9 +822,9 @@ The daemon has been stopped</code></pre>
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
 
     </body>
 </html>

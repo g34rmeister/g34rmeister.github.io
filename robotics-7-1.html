@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -240,6 +240,9 @@
                         <p>
                             Resolution is tied to the size of each pixel, and pixel size sets trade-offs in noise and dynamic range. Larger pixels generally hold more charge before they saturate and have better signal-to-noise ratios.<sup><a href="#ref-1">[1]</a></sup> Small pixels let camera makers pack millions of pixels into compact sensor formats. They make it easier to reach high resolution for a given sensor size, but pixel crosstalk can lower contrast at high spatial frequencies.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
+                        <p class="plain-words">
+                            <strong>In plain words:</strong> Larger pixels hold more charge and have less noise, while packing smaller pixels onto a compact sensor gives higher resolution at the cost of lower contrast on fine black-and-white bars (spatial frequencies, explained next).
+                        </p>
                         <p>
                             To relate pixel resolution to the lens, engineers measure spatial frequency using alternating black and white bars. Optical resolution is defined as a spatial frequency measured in line pairs per millimeter, where one line pair is alternating black and white bars in object space.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
@@ -316,7 +319,7 @@
 
                         <h2 class="article-section-title">04. Choosing a lens: focal length, field of view, and distortion</h2>
                         <p>
-                            A sensor alone cannot form a sharp picture; it needs an imaging lens to focus incoming light. When you mount a camera over a robot cell, you must pick a lens that frames the work area cleanly from your mounting height. An imaging lens collects diverging light rays from each object point and focuses them onto a conjugate point on the sensor plane. Its most fundamental property is focal length, which describes how strongly it focuses or diverges light.<sup><a href="#ref-5">[5]</a></sup>
+                            A sensor alone cannot form a sharp picture; it needs an imaging lens to focus incoming light. When you mount a camera over a robot cell, you must pick a lens that frames the work area cleanly from your mounting height. An imaging lens collects diverging light rays from each object point and focuses them to a matching point on the sensor plane. Its most fundamental property is focal length, which describes how strongly it focuses or diverges light.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
                             Focal length sets how sharply the lens bends light. A lens with a large focal length bends light gradually, while a short focal length bends light at sharp angles.<sup><a href="#ref-5">[5]</a></sup> Because a short focal length lens bends rays steeply, it produces a wide angular field of view (AFOV). A long focal length lens bends rays gently over a longer distance, giving a narrow viewing angle and higher optical magnification.
@@ -325,7 +328,7 @@
                             In robotic work cell integration, two physical dimensions set the focal length you need: field of view (FOV) and working distance (WD). The field of view is the area being inspected, which must fill the camera sensor. Working distance is the clearance between the front of the lens and the inspected object. For a given sensor format, increasing the working distance enlarges the field of view. Shortening the focal length gives a broad field of view within a compact space.
                         </p>
                         <p>
-                            For a fixed focal length lens, three formulas tie these numbers together. With sensor width <em>H</em> and focal length <em>f</em>, the angular field of view is AFOV = 2 &times; arctan(<em>H</em> / 2<em>f</em>). At a working distance WD, the field of view is FOV = 2 &times; WD &times; tan(AFOV / 2). Solving for the lens gives <em>f</em> = <em>H</em> &times; WD / FOV.<sup><a href="#ref-5">[5]</a></sup> These are approximations. Treat the result as a starting point and pick the real lens from its specification table.<sup><a href="#ref-5">[5]</a></sup> As an example, a 35 mm lens on a 2/3&Prime; sensor (8.8 mm wide) gives an AFOV of roughly 14.5&deg;.<sup><a href="#ref-5">[5]</a></sup>
+                            For a fixed focal length lens, three formulas tie these numbers together. With sensor width <em>H</em> and focal length <em>f</em>, the angular field of view is AFOV = 2 &times; arctan(<em>H</em> / 2<em>f</em>). At a working distance WD, the field of view is FOV = 2 &times; WD &times; tan(AFOV / 2). Solving for the lens gives <em>f</em> = <em>H</em> &times; WD / FOV.<sup><a href="#ref-5">[5]</a></sup> (Here <code>arctan</code> turns a ratio into an angle, and <code>2/3&Prime;</code> below is the sensor format name for an 8.8 mm wide sensor.) These are approximations. Treat the result as a starting point and pick the real lens from its specification table.<sup><a href="#ref-5">[5]</a></sup> As an example, a 35 mm lens on a 2/3&Prime; sensor (8.8 mm wide) gives an AFOV of roughly 14.5&deg;.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <div data-widget="fov">
                             <p class="widget-note">The field-of-view calculator needs JavaScript. With it on, you can set the sensor width, focal length and working distance and see the angular and linear field of view.</p>
@@ -334,7 +337,7 @@
                             Real optical lenses do not project perfectly straight geometry across the whole image. In <a href="robotics-2-8.html">2.8</a>, you saw that lenses introduce geometric distortions that must be modeled during intrinsic calibration. Distortion is an optical aberration that misplaces image information geometrically without blurring or discarding information, allowing it to be calibrated and corrected in software.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Lens distortion follows predictable geometric patterns across the field of view. Negative barrel distortion shifts points toward the optical center, while positive pincushion distortion shifts points away from the center.<sup><a href="#ref-6">[6]</a></sup> Short focal length, wide-angle lenses frequently show barrel distortion, where straight rectangular outlines bow outward. Long focal length lenses tend toward pincushion distortion, pulling corners outward. Because distortion misplaces points without destroying image information, vision software can map calibration grids and unwarp distorted frames into geometrically rectified images.
+                            Lens distortion follows predictable geometric patterns across the field of view. Negative barrel distortion shifts points toward the optical center, while positive pincushion distortion shifts points away from the center.<sup><a href="#ref-6">[6]</a></sup> (Here &ldquo;negative&rdquo; and &ldquo;positive&rdquo; refer to whether magnification decreases or increases toward the edges, which makes straight outlines bow outward for barrel distortion or pull corners outward for pincushion distortion.) Short focal length, wide-angle lenses frequently show barrel distortion, where straight rectangular outlines bow outward. Long focal length lenses tend toward pincushion distortion, pulling corners outward. Because distortion misplaces points without destroying image information, vision software can map calibration grids and unwarp distorted frames into geometrically rectified images.
                         </p>
                         <details class="deeper">
                             <summary>For the curious: rear principal plane and other lens aberrations</summary>
@@ -351,14 +354,14 @@
                             The optical setting of the iris is measured by its f-number. The f-number of a lens is defined as the ratio of its focal length to the effective aperture diameter.<sup><a href="#ref-7">[7]</a></sup> Written f/# or N, the f-number is a standard measure of light throughput that you can compare across lenses of very different focal lengths.
                         </p>
                         <p>
-                            Standard iris markings follow from two links: diameter sets aperture area, and area sets light throughput. Increasing the f-number by a factor of the square root of two halves the aperture area and reduces lens light throughput by a factor of two.<sup><a href="#ref-7">[7]</a></sup> For example, each full stop increases the f-number by approximately 1.414 (the square root of two), cutting the circular aperture area in half.
+                            Standard iris markings follow from two links: diameter sets aperture area, and area sets light throughput. Increasing the f-number by a factor of the square root of two halves the aperture area and reduces lens light throughput by a factor of two.<sup><a href="#ref-7">[7]</a></sup> For example, each full stop (one standard step that cuts the aperture area in half) increases the f-number by approximately 1.414 (the square root of two), cutting the circular aperture area in half.
                         </p>
 
                         <div data-widget="f-number-aperture">
                             <p class="widget-note">The f-number simulation needs JavaScript. With it on, you can select standard f-number stops to see effective aperture diameter, area, and light throughput.</p>
                         </div>
                         <p>
-                            The f-number setting puts light throughput in direct competition with depth of field (DOF). Depth of field is the axial range of object distances where features remain acceptably in focus without refocusing the lens. Stopping down a lens to a higher f-number, such as moving from f/2.8 to f/8, narrows the optical cone. This narrower cone reduces the diameter of blur circles for objects slightly in front of or behind the nominal focal plane, increasing depth of field. In robotic bin picking or packaging where parts arrive at varying heights, large depth of field is critical.
+                            The f-number setting puts light throughput in direct competition with depth of field (DOF). Depth of field is the axial range of object distances where features remain acceptably in focus without refocusing the lens. Stopping down a lens to a higher f-number (making the lens opening smaller), such as moving from f/2.8 to f/8, narrows the optical cone. This narrower cone shrinks how wide out-of-focus points spread on the sensor (reducing the diameter of blur circles) for objects slightly in front of or behind the nominal focal plane, increasing depth of field. In robotic bin picking or packaging where parts arrive at varying heights, large depth of field is critical.
                         </p>
                         <p>
                             However, increasing the f-number cuts light throughput by factors of two at each step. To keep proper pixel exposure at f/8, your vision system must either lengthen its exposure time or install auxiliary illumination. You must choose an f-number that gives enough depth of field while allowing short exposure times under available factory lighting.
@@ -456,10 +459,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT12M",
+            "timeRequired": "PT13M",
             "teaches": [
                 "backlighting",
                 "darkfield illumination",
@@ -215,13 +215,13 @@
                             Suppose a vision camera on a conveyor belt cannot tell a dark part from the belt, or misses the part&rsquo;s real edge. Many beginners assume they need a sharper camera or smarter software. In the factory, however, machine vision starts with good lighting. Before you upgrade a lens or rewrite code, fix the light on the part.
                         </p>
                         <p>
-                            In <a href="robotics-7-1.html">7.1 Industrial Cameras and Optics</a>, you learned about camera sensors, pixel pitch, shutter mechanisms, and lenses. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots use vision data to calculate physical grasping offsets. All of that depends on what the camera can actually see.
+                            In <a href="robotics-7-1.html">7.1 Industrial Cameras and Optics</a>, you learned about camera sensors, pixel size, shutter mechanisms, and lenses. In <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, you saw how robots use vision data to calculate physical grasping offsets. All of that depends on what the camera can actually see.
                         </p>
                         <p>
                             A machine vision camera cannot inspect features it cannot see. You can typically achieve your desired image quality by improving system illumination rather than investing in higher-resolution detectors or lenses.<sup><a href="#ref-1">[1]</a></sup> Even an expensive high-resolution camera paired with a precision lens produces unusable results if improper lighting causes harsh glare or deep shadows. By contrast, an inexpensive sensor under well-arranged lighting captures clean, consistent images that simple, fast algorithms can process reliably.
                         </p>
                         <p>
-                            Uneven light across a scene also hurts software checks. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-1">[1]</a></sup> For example, suppose light intensity varies across a conveyor belt. An intensity threshold that isolates a dark component on one side of the belt may fail on the other side.
+                            Uneven light across a scene also hurts software checks. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks more difficult.<sup><a href="#ref-1">[1]</a></sup> (<a href="robotics-7-3.html">7.3 Image Processing Basics</a> covers thresholding.) For example, suppose light intensity varies across a conveyor belt. An intensity threshold that isolates a dark component on one side of the belt may fail on the other side.
                         </p>
                         <p>
                             Lighting geometry also matters for accuracy. Shadowing caused by improper lighting can create false edge calculations that degrade measurement accuracy.<sup><a href="#ref-1">[1]</a></sup> For example, an overhead light might cast an uneven shadow along the edge of a machined part. An edge filter can register that shadow boundary instead of the physical edge. In pick-and-place work, this false edge shifts grasping coordinates and can cause gripper collisions.
@@ -273,7 +273,7 @@
                             A specialized setup for spotting surface flaws is <strong>darkfield illumination</strong>. In a darkfield setup, light hits a flat, shiny surface at such a low angle that its mirror-like reflection bounces away from the lens. As a result, a smooth, defect-free surface reflects no light into the camera and appears completely black.
                         </p>
                         <p>
-                            Darkfield lighting produces high contrast for surface flaws by highlighting scratches, cracks, and bubbles in clear materials.<sup><a href="#ref-1">[1]</a></sup> Any scratch, dust particle, fracture, or internal bubble refracts or scatters those shallow light rays upward into the camera lens opening (aperture). The flaw appears as a bright line or spot on a black background, which edge detection and blob analysis can pick out easily.
+                            Darkfield lighting produces high contrast for surface flaws by highlighting scratches, cracks, and bubbles in clear materials.<sup><a href="#ref-1">[1]</a></sup> Any scratch, dust particle, fracture, or internal bubble refracts or scatters those shallow light rays upward into the camera lens opening (aperture). The flaw appears as a bright line or spot on a black background, which edge detection and blob analysis (covered in <a href="robotics-7-3.html">7.3 Image Processing Basics</a>) can pick out easily.
                         </p>
                         <details class="deeper">
                             <summary>For the curious: how darkfield light interacts with clear materials</summary>
@@ -304,7 +304,7 @@
                             <strong>Coaxial illumination</strong> uses a beamsplitter to project diffuse light along the same optical axis as the camera lens.<sup><a href="#ref-1">[1]</a></sup> A beamsplitter is a semi-transparent mirror placed in front of the lens. An external light shines horizontally into the beamsplitter, which reflects part of the light downward along the optical axis onto the object. Light bouncing back off the object passes upward through the beamsplitter and into the camera sensor.
                         </p>
                         <p>
-                            This on-axis geometry creates brightfield illumination across flat reflective objects. Coaxial illumination provides diffuse on-axis lighting that greatly reduces shadowing and glare on flat reflective objects.<sup><a href="#ref-1">[1]</a></sup> Flat shiny areas reflect light directly back through the beamsplitter into the sensor, appearing bright and uniform. By contrast, engraved markings, stamped pits, edge bevels, or surface scratches scatter light away from the optical axis and appear as dark, high-contrast features against the bright background.
+                            This on-axis geometry creates brightfield illumination across flat reflective objects (where shiny flat areas bounce light straight back to look bright against dark marks). Coaxial illumination provides diffuse on-axis lighting that greatly reduces shadowing and glare on flat reflective objects.<sup><a href="#ref-1">[1]</a></sup> Flat shiny areas reflect light directly back through the beamsplitter into the sensor, appearing bright and uniform. By contrast, engraved markings, stamped pits, edge bevels, or surface scratches scatter light away from the optical axis and appear as dark, high-contrast features against the bright background.
                         </p>
                         <figure class="lesson-diagram">
                             <svg viewBox="0 0 400 456" role="img" aria-label="Five side-view sketches of machine vision lighting: backlight behind the part, glancing light at a grazing angle, darkfield light at low angles whose reflection misses the lens, a diffuse dome lighting from every angle, and coaxial light sent along the camera axis by a beamsplitter" xmlns="http://www.w3.org/2000/svg">
@@ -313,13 +313,13 @@
                             <figcaption>Side-view sketches of machine vision lighting geometries: backlight, directional glancing, darkfield, diffuse dome, and coaxial illumination with a beamsplitter.<sup><a href="#ref-1">[1]</a></sup></figcaption>
                         </figure>
                         <p>
-                            For very high-precision jobs, the beamsplitter sits inside the lens itself. <strong>In-line illumination</strong> builds lighting into the lens optical train using a beamsplitter to fold the lighting path onto the imaging path.<sup><a href="#ref-5">[5]</a></sup>
+                            For very high-precision jobs, the beamsplitter sits inside the lens itself. <strong>In-line illumination</strong> builds lighting into the lens optical train using a beamsplitter to fold the lighting path onto the imaging path.<sup><a href="#ref-5">[5]</a></sup> (That puts the beamsplitter inside the lens assembly itself.)
                         </p>
                         <p>
                             This built-in design works well on mirror-like and semi-shiny (specular and semi-specular) parts such as semiconductor wafers and charge-coupled devices (CCDs).<sup><a href="#ref-5">[5]</a></sup> Microscopic wire bonds, metallic interconnect traces, and silicon wafer defects stand out with sharp, uniform contrast.
                         </p>
                         <p>
-                            Using a beamsplitter comes with a cost, however. Placing a beamsplitter in the optical path adds stray light that creates an image haze and keeps black regions from looking truly black.<sup><a href="#ref-5">[5]</a></sup> Internal reflections from the beamsplitter reach the sensor without touching the part. That extra light lowers overall dynamic range and washes out faint details in low-signal or dull (diffuse) scenes.
+                            Using a beamsplitter comes with a cost, however. Placing a beamsplitter in the optical path adds stray light that creates an image haze and keeps black regions from looking truly black.<sup><a href="#ref-5">[5]</a></sup> Internal reflections from the beamsplitter reach the sensor without touching the part. That extra light lowers overall dynamic range (keeping black areas from looking truly black and washing out faint details) in low-signal or dull (diffuse) scenes.
                         </p>
                         <details class="deeper">
                             <summary>For the curious: why telecentric lenses rely on in-line lighting</summary>
@@ -438,10 +438,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

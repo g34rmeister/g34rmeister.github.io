@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT26M",
+            "timeRequired": "PT27M",
             "teaches": [
                 "robot cell",
                 "robot system",
@@ -278,7 +278,7 @@
                                 <li class="article-spec-item"><span class="spec-label">2. Robot controller:</span> the cabinet that holds the drives and the computer that runs the robot program.<sup><a href="#ref-2">[2]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">3. Teach pendant:</span> the handheld unit used to jog, teach and test the robot.<sup><a href="#ref-2">[2]</a></sup> It has an emergency stop button and an enabling device (see below).</li>
                                 <li class="article-spec-item"><span class="spec-label">4. End-of-arm tooling (EOAT):</span> the end-effector that does the work,<sup><a href="#ref-2">[2]</a></sup> such as a gripper, a vacuum cup, a weld torch or a tool changer.</li>
-                                <li class="article-spec-item"><span class="spec-label">5. Part presentation:</span> the hardware that brings parts to the robot in a known position and takes finished parts away. Common examples include infeed and outfeed conveyors, fixtures, and pallet stations. Other examples include nests (holders that seat a part in an exact spot) and bowl feeders (vibrating bowls that line up small parts).</li>
+                                <li class="article-spec-item"><span class="spec-label">5. Part presentation:</span> the hardware that brings parts to the robot in a known position and takes finished parts away. Common examples include infeed and outfeed conveyors, fixtures (frames that hold the part in place, <a href="robotics-1-6.html">lesson 1.6</a>), and pallet stations. Other examples include nests (holders that seat a part in an exact spot) and bowl feeders (vibrating bowls that line up small parts).</li>
                                 <li class="article-spec-item"><span class="spec-label">6. Sensors:</span> contact sensors such as limit switches (for example part-present or door position switches) and often an optical, camera-based sensor that locates parts.<sup><a href="#ref-2">[2]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">7. Cell programmable logic controller (PLC) and human-machine interface (HMI):</span> the PLC is a rugged industrial computer that acts as the cell's traffic controller and coordinates the sequence. The HMI is a touch screen where operators can start operations, stop the cell and see alarms.</li>
                                 <li class="article-spec-item"><span class="spec-label">8. Network:</span> an industrial Ethernet switch or fieldbus (a cable network that links factory devices) that links the PLC, robot and other devices.</li>
@@ -339,7 +339,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                                 Inside a cell, devices exchange two very different kinds of information. One kind says <em>what to do</em>: run job 3, the part is in place, the cycle is done. The other kind says <em>whether motion is allowed at all</em>: the emergency stops are not pressed and the gate is closed. Keeping these two apart is the most important idea in cell wiring.
                             </p>
                             <p>
-                                In most cells, the cell PLC is in charge. One device acts as the controller in charge, and the robot responds. Status and command bits pass back and forth on a regular loop, and one tutorial suggests a 1 ms update time as a starting point.<sup><a href="#ref-16">[16]</a></sup> Even on newer networks, many engineers still call those two roles &ldquo;master&rdquo; and &ldquo;slave.&rdquo;<sup><a href="#ref-17">[17]</a></sup> In smaller single-robot cells, such as a collaborative robot (cobot) tending one machine, the robot controller often runs the logic itself. It reads simple inputs from the gripper, sensors and machine directly.
+                                In most cells, the cell PLC is in charge. One device acts as the controller in charge, and the robot responds. Status and command bits pass back and forth on a regular loop, and one tutorial suggests a 1 ms update time as a starting point.<sup><a href="#ref-16">[16]</a></sup> (Here, a bit is a single on/off signal, and the update time is how often the loop refreshes.) Even on newer networks, many engineers still call those two roles &ldquo;master&rdquo; and &ldquo;slave.&rdquo;<sup><a href="#ref-17">[17]</a></sup> In smaller single-robot cells, such as a collaborative robot (cobot) tending one machine, the robot controller often runs the logic itself. It reads simple inputs from the gripper, sensors and machine directly.
                             </p>
                             <p>
                                 Because the robot and the PLC run separate programs, they coordinate through <strong>handshake signals</strong>. In everyday words, a handshake is a back-and-forth check so neither machine runs ahead of the other. An engineering guide explains that handshakes are needed because external devices such as robots and CNC machines &ldquo;do not have direct access to the internal programs of the control system or PLC.&rdquo;<sup><a href="#ref-18">[18]</a></sup> A simple handshake for one job looks like this (the signal names are examples):
@@ -419,7 +419,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                             </details>
 
                             <h2 class="article-section-title">07. How a cell gets built: from idea to production</h2>
-                            <p class="optional-note"><i class="fas fa-route" aria-hidden="true"></i> <strong>Optional on first reading.</strong> This section traces a cell project from quote to testing. You will walk through these steps in <a href="robotics-11-1.html">lesson 11.1</a>.</p>
+                            <p class="optional-note"><i class="fas fa-route" aria-hidden="true"></i> <strong>Optional on first reading.</strong> This section traces a cell project from quote to testing. You will plan, simulate, and test a small cell yourself with a FAT-style checklist in <a href="robotics-11-1.html">lesson 11.1</a>.</p>
                             <p>
                                 Turning an empty corner of a factory into a working robot cell takes months of planning and testing. You do not just bolt down a robot and press start. Builders test the cell first in software, then in their own shop, and finally on the customer's factory floor.
                             </p>
@@ -427,7 +427,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                                 A cell project follows a fairly standard path, although each integrator names and splits the steps a little differently. The early phases usually include an application study with real part samples, a cycle-time estimate, a concept layout and a quote. The team then carries out detailed mechanical, tooling, electrical and controls design, along with a risk assessment. Next come simulation, offline programming, and building and debugging at the integrator's shop. The project then moves through formal acceptance tests, followed by training, documentation and support. Two key tests check the build: a factory test at the builder's shop, and a site test at the customer's plant.
                             </p>
                             <p>
-                                Simulation can save robot time on the factory floor. In one software vendor's case study, a welding integrator programmed and validated its cells offline with a digital twin. That avoided &ldquo;tedious and time-consuming teach-in&rdquo; at the robot.<sup><a href="#ref-26">[26]</a></sup> Treat vendor savings claims with care.
+                                Simulation can save robot time on the factory floor. In one software vendor's case study, a welding integrator programmed and validated its cells offline with a digital twin. That avoided &ldquo;tedious and time-consuming teach-in&rdquo; at the robot.<sup><a href="#ref-26">[26]</a></sup> (A digital twin is a virtual 3D copy of the cell used to test and program offline; see <a href="robotics-2-4.html">lesson 2.4</a>.) Treat vendor savings claims with care.
                             </p>
                             <p>
                                 Commissioning a turnkey cell usually has two formal checkpoints.<sup><a href="#ref-27">[27]</a></sup>
@@ -437,7 +437,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                                 <li class="article-spec-item"><span class="spec-label">Site acceptance test (SAT):</span> held after installation at the customer's plant. It proves safe operation, output and quality targets. It also proves the customer's operators and maintenance staff can run the cell without the integrator.<sup><a href="#ref-27">[27]</a></sup></li>
                             </ul>
                             <p>
-                                A fuller sequence runs FAT, site preparation and installation, SAT, ramp-up, and finally handover to the customer.<sup><a href="#ref-27">[27]</a></sup> Problems found in either test are logged on a punch list, which must be closed before final approval.<sup><a href="#ref-28">[28]</a></sup>
+                                A fuller sequence runs FAT, site preparation and installation, SAT, ramp-up, and finally handover to the customer.<sup><a href="#ref-27">[27]</a></sup> Problems found in either test are logged on a punch list, which must be closed before final approval.<sup><a href="#ref-28">[28]</a></sup> (That punch list is the list of open problems to fix.)
                             </p>
 
                             <h2 class="article-section-title">08. Three typical cells</h2>
@@ -446,7 +446,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                             </p>
                             <h3>Machine tending</h3>
                             <p>
-                                In a machine-tending cell, the robot loads raw blanks into a CNC machine and unloads finished parts. The robot and the CNC exchange I/O signals so loading and unloading stay in step with the cut. They use either discrete signals or a standard such as MTConnect.<sup><a href="#ref-29">[29]</a></sup> The interlocks must be based on evidence, not on timing. A &ldquo;door open&rdquo; state should come from a proven door position, not from the time elapsed since the door output was switched. Before each step, the cell needs proof. For example, the spindle must be stopped and the door confirmed open before the robot enters, and the right program must be loaded before cycle start.<sup><a href="#ref-30">[30]</a></sup>
+                                In a machine-tending cell, the robot loads raw blanks (uncut parts before machining) into a CNC machine and unloads finished parts. The robot and the CNC exchange I/O signals so loading and unloading stay in step with the cut. They use either discrete signals or a standard such as MTConnect.<sup><a href="#ref-29">[29]</a></sup> The interlocks must be based on evidence, not on timing. A &ldquo;door open&rdquo; state should come from a proven door position, not from the time elapsed since the door output was switched. Before each step, the cell needs proof. For example, the spindle must be stopped and the door confirmed open before the robot enters, and the right program must be loaded before cycle start.<sup><a href="#ref-30">[30]</a></sup>
                             </p>
                             <p>
                                 The robot is rarely the slow part here. Cycle time in machine tending is driven by machining time, the door and chuck sequence, and reliable part presentation, not by the robot's top speed.<sup><a href="#ref-31">[31]</a></sup> On an older machine, the robot can open and close the CNC door itself. That means the cell does not need an automatic door driven by a signal. Robotiq reports this works well in many integrations, while for a new machine an automatic door is generally worth its cost.<sup><a href="#ref-32">[32]</a></sup>
@@ -486,7 +486,7 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
                                 <li class="article-spec-item"><span class="spec-label">Given:</span> welding takes 90 s, operator unload and load takes 60 s, and the positioner index takes 2 s.</li>
                                 <li class="article-spec-item"><span class="spec-label">One station:</span> the robot waits while the operator works, so the cycle is about 90 + 60 = 150 s.</li>
                                 <li class="article-spec-item"><span class="spec-label">Two stations:</span> the operator works while the robot welds, so the cycle is about max(90, 60) + 2 = 92 s.</li>
-                                <li class="article-spec-item"><span class="spec-label">Result:</span> the robot is now busy about 90 of every 92 s (roughly 98%), and output rises by about 60% with the same robot.</li>
+                                <li class="article-spec-item"><span class="spec-label">Result:</span> the robot is now busy about 90 of every 92 s (roughly 98%), and output rises by about 63% with the same robot.</li>
                             </ul>
 
                             <h2 class="article-section-title">10. What a cell costs</h2>
@@ -595,10 +595,10 @@ C = extra distance that depends on the curtain's resolution d (mm)</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
-            <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
+            <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

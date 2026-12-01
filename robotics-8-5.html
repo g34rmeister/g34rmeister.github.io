@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT11M",
+            "timeRequired": "PT12M",
             "teaches": [
                 "IO-Link",
                 "OPC UA",
@@ -302,7 +302,7 @@
                             Instead of flat numeric registers, OPC UA organizes data into an object-oriented information model. All nodes in the OPC UA address space sit in a hierarchy and can hold references to one another.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Nodes represent objects, variables, and executable methods. References connect those nodes into an address space graph. For example, a robot controller's OPC UA server could model an arm as a parent Object node named <code>RobotArm</code>. Inside it sit child Object nodes for each axis (<code>Joint1</code> through <code>Joint6</code>). Each joint provides Variable nodes for position and velocity with engineering units, plus Method nodes to trigger calibration routines.
+                            Nodes represent objects, variables, and executable methods. References connect those nodes into a linked hierarchy (called an address space graph). For example, a robot controller's OPC UA server could model an arm as a parent Object node named <code>RobotArm</code>. Inside it sit child Object nodes for each axis (<code>Joint1</code> through <code>Joint6</code>). Each joint provides Variable nodes for position and velocity with engineering units, plus Method nodes to trigger calibration routines.
                         </p>
                         <p>
                             Security is built directly into OPC UA. An OPC UA SecurityPolicy sets which encryption algorithms protect the traffic.<sup><a href="#ref-2">[2]</a></sup> Both sides also check each other's identity over secure connections using digital certificates.<sup><a href="#ref-2">[2]</a></sup>
@@ -311,7 +311,7 @@
                             The information model is the heart of OPC UA. Its object-oriented design lets you model and extend even complex multi-level structures.<sup><a href="#ref-3">[3]</a></sup> OPC UA defines core models, and other groups build more specific models on top of them and expose that data with OPC UA.<sup><a href="#ref-3">[3]</a></sup> That idea powers the companion specifications in the next section.
                         </p>
                         <p>
-                            Client-server is not the only way to move data. In client-server communication, each notification goes to a single client with guaranteed delivery.<sup><a href="#ref-3">[3]</a></sup> When many listeners need updates at once, OPC UA offers publish-subscribe (PubSub), which is optimized for many-to-many setups.<sup><a href="#ref-3">[3]</a></sup> Publishers send messages to message-oriented middleware without knowing which subscribers are listening, if any.<sup><a href="#ref-3">[3]</a></sup> The PubSub part of the standard covers sending data and events from an OPC UA source to observers inside a device network and in IT and analytics cloud systems.<sup><a href="#ref-4">[4]</a></sup>
+                            Client-server is not the only way to move data. In client-server communication, each notification goes to a single client with guaranteed delivery.<sup><a href="#ref-3">[3]</a></sup> When many listeners need updates at once, OPC UA offers publish-subscribe (PubSub), which is optimized for many-to-many setups.<sup><a href="#ref-3">[3]</a></sup> Publishers send messages to message-oriented middleware without knowing which subscribers are listening, if any.<sup><a href="#ref-3">[3]</a></sup> The PubSub part of the standard covers sending data and events from an OPC UA source to observers inside a device network and in IT and analytics cloud systems.<sup><a href="#ref-4">[4]</a></sup> In everyday words, middleware is the messaging software between sender and receivers (Lesson 2.4), &ldquo;many-to-many&rdquo; means many senders can send to many listeners at once, and &ldquo;observers&rdquo; are the subscribers receiving those updates.
                         </p>
                         <details class="deeper">
                             <summary>For the curious: OPC UA standards, port registration, and encryption</summary>
@@ -345,10 +345,10 @@
                             MQTT is a client-server publish/subscribe messaging transport protocol built to be lightweight, open, and easy to implement.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
-                            Publishers and subscribers never connect to each other directly. Instead, clients publish messages to a server (often called a broker) under a topic name such as <code>plant/cell_2/robot_1/temperature</code>. The server then forwards each message to the clients subscribed to that topic. Every MQTT application message carries a Topic Name and a Quality of Service (QoS).<sup><a href="#ref-6">[6]</a></sup>
+                            Publishers and subscribers never connect to each other directly. Instead, clients publish messages to a server (often called a broker) under a topic name such as <code>plant/cell_2/robot_1/temperature</code>. The server then forwards each message to the clients subscribed to that topic. Every MQTT application message carries a Topic Name and a Quality of Service (QoS).<sup><a href="#ref-6">[6]</a></sup> This is MQTT&rsquo;s own Quality of Service (three delivery levels); <a href="robotics-4-2.html">4.2 ROS 1 vs. ROS 2</a> uses a similar idea for ROS 2 topics.
                         </p>
                         <p>
-                            Underneath, MQTT needs a transport that provides an ordered, lossless stream of bytes between client and server, which in practice is standard TCP/IP.<sup><a href="#ref-6">[6]</a></sup> TCP ports 1883 and 8883 are registered with IANA for non-TLS and TLS MQTT communication respectively.<sup><a href="#ref-6">[6]</a></sup>
+                            Underneath, MQTT needs a transport that provides an ordered, lossless stream of bytes between client and server, which in practice is standard TCP/IP.<sup><a href="#ref-6">[6]</a></sup> TCP ports 1883 and 8883 are registered with IANA for non-TLS and TLS MQTT communication respectively.<sup><a href="#ref-6">[6]</a></sup> Here TLS stands for Transport Layer Security (which adds authentication and message-integrity protection, Lesson 8.1), and a port is the numbered service slot on a device (Lesson 1.4).
                         </p>
                         <p>
                             You can also choose how hard MQTT tries to deliver each message. MQTT defines three qualities of service: At most once, At least once, and Exactly once.<sup><a href="#ref-6">[6]</a></sup>
@@ -379,7 +379,7 @@
                             In a vision-guided sorting cell, a ROS 2 computer plans how the arm reaches each part. At the same time, shop-floor controllers expect steady joint commands, and factory dashboards want part counts. How does ROS 2 fit alongside PLCs, fieldbuses, and enterprise IT networks?
                         </p>
                         <p>
-                            Chapter 4 introduced ROS 2, and <a href="robotics-4-6.html">4.6</a> had you write a ROS 2 package.
+                            Chapter 4 introduced ROS 2, <a href="robotics-4-6.html">4.6</a> had you write a ROS 2 package, and <a href="robotics-4-8.html">4.8 Moving an Arm with MoveIt 2</a> introduced <code>ros2_control</code>.
                         </p>
                         <p>
                             In this course, ROS 2 is treated as robot software that connects to the plant networks, not as a fieldbus or a safety system. Safety signals stay on the safety protocols from <a href="robotics-8-4.html">8.4</a>.
@@ -388,20 +388,23 @@
                             To link ROS 2 motion planning to industrial robot controllers, the robotics community uses the <code>ros2_control</code> framework. Inside <code>ros2_control</code>, the Controller Manager connects the controllers to the hardware-abstraction side of the framework.<sup><a href="#ref-8">[8]</a></sup>
                         </p>
                         <p>
-                            The control loop runs in the Controller Manager's <code>update()</code> method.<sup><a href="#ref-8">[8]</a></sup> Meanwhile, the Resource Manager stands for the hardware, using its <code>read()</code> and <code>write()</code> methods to talk to hardware components during each loop.<sup><a href="#ref-8">[8]</a></sup>
-                        </p>
-                        <p>
                             The Controller Manager is the main component in <code>ros2_control</code>. It manages controller lifecycles, controls access to hardware interfaces, and offers services to the ROS world.<sup><a href="#ref-9">[9]</a></sup> You set how fast the loop runs with the <code>update_rate</code> parameter. Each pass of this real-time loop reads states from hardware, updates the controllers, and writes commands back to hardware.<sup><a href="#ref-9">[9]</a></sup>
-                        </p>
-                        <p>
-                            Controllers can fail. The Controller Manager lets you name fallback controllers, which are activated as a fallback strategy when the running controllers fail by returning <code>return_type::ERROR</code> during the update cycle.<sup><a href="#ref-9">[9]</a></sup> The docs recommend testing the fallback strategy in simulation before deploying it on the real robot.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
                             In our vision-guided sorting cell, a ROS 2 computer can plan the arm's motions through <code>ros2_control</code>. Meanwhile, a separate node on the same computer reads part pick counts and sends those metrics to factory dashboards over MQTT or OPC UA.
                         </p>
                         <p>
-                            In short, each tool has its own job. Deterministic fieldbuses handle motion, and IO-Link connects sensors. OPC UA standardizes machine-to-machine models, MQTT streams enterprise telemetry, and ROS 2 handles advanced perception and path planning.
+                            In short, each tool has its own job. Deterministic fieldbuses handle motion, and IO-Link connects sensors. OPC UA standardizes machine-to-machine models, MQTT streams enterprise telemetry (sensor readings and status updates sent to IT dashboards), and ROS 2 handles advanced perception and path planning.
                         </p>
+                        <details class="deeper">
+                            <summary>For the curious: inside the ros2_control loop and fallback controllers</summary>
+                            <p>
+                                The control loop runs in the Controller Manager's <code>update()</code> method.<sup><a href="#ref-8">[8]</a></sup> Meanwhile, the Resource Manager stands for the hardware, using its <code>read()</code> and <code>write()</code> methods to talk to hardware components during each loop.<sup><a href="#ref-8">[8]</a></sup>
+                            </p>
+                            <p>
+                                Controllers can fail. The Controller Manager lets you name fallback controllers, which are activated as a fallback strategy when the running controllers fail by returning <code>return_type::ERROR</code> during the update cycle.<sup><a href="#ref-9">[9]</a></sup> The docs recommend testing the fallback strategy in simulation before deploying it on the real robot.<sup><a href="#ref-9">[9]</a></sup>
+                            </p>
+                        </details>
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
                         <ul class="article-spec-list">
@@ -474,9 +477,9 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
 
     </body>
 </html>

@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -224,7 +224,7 @@
                             However, standard commercial Ethernet was not built for industrial machinery. A late message on a machine network can make moving equipment act on old data. Factory automation requires determinism, meaning data packets must arrive within a defined, predictable time interval.
                         </p>
                         <p>
-                            To make Ethernet deterministic, automation makers created specialized industrial Ethernet protocols. This lesson covers four of them: EtherNet/IP, PROFINET, EtherCAT, and Modbus TCP. They differ in how they structure process data and how they cut protocol overhead to respond in real time.
+                            To make Ethernet deterministic, automation makers created specialized industrial Ethernet protocols. This lesson covers four of them: EtherNet/IP, PROFINET (Process Field Network), EtherCAT, and Modbus TCP. (Lesson 8.1 introduced these four protocols; this lesson shows how each one works.) They differ in how they structure process data and how they cut protocol overhead (extra header data around the message) to respond in real time.
                         </p>
 
                         <h2 class="article-section-title">02. EtherNet/IP: cyclic I/O and on-demand requests</h2>
@@ -238,16 +238,13 @@
                             Instead of a one-to-one source/destination model, CIP uses a Producer/Consumer networking model to reduce traffic and increase transmission speed.<sup><a href="#ref-2">[2]</a></sup> A transmitting device produces a message onto the network with an identifier attached. Any interested consumer devices can listen for that identifier and process the data at the same time from that single transmission.
                         </p>
                         <p>
-                            A CIP network also manages when devices send updates so they do not waste bandwidth. Digital input modules on CIP networks produce data either upon a change of state or at a requested packet interval.<sup><a href="#ref-2">[2]</a></sup> With change-of-state (COS) transmission, a sensor module sends an update as soon as an input flips from off to on, without waiting for a polling cycle. The requested packet interval (RPI) sets the regular cyclic rate at which data is produced even when nothing changes.
+                            EtherNet/IP has two main kinds of message: implicit (implicit messaging) and explicit. Implicit messages carry repeating I/O data over User Datagram Protocol (UDP). Explicit messages carry as-needed requests over TCP.
                         </p>
                         <p>
-                            EtherNet/IP has two main kinds of message: implicit and explicit. Implicit messages carry repeating I/O data over User Datagram Protocol (UDP). Explicit messages carry as-needed requests over TCP.
+                            Implicit messages are time-critical connected communications that transport I/O data over UDP without embedded protocol headers.<sup><a href="#ref-2">[2]</a></sup> During startup, the scanner (the controlling PLC) and the adapter (such as a robot controller) set up an association called a connection. Both endpoints already know the meaning, length, and position (byte offset) of every value in the exchange. Because the layout is agreed in advance, the message needs no headers to decode it. Sending only the I/O data (payload) over lightweight UDP gives cyclic real-time control the speed it needs.
                         </p>
                         <p>
-                            Implicit messages are time-critical connected communications that transport I/O data over UDP without embedded protocol headers.<sup><a href="#ref-2">[2]</a></sup> During startup, the scanner (the controlling PLC) and the adapter (such as a robot controller) set up an association called a connection. Both endpoints already know the meaning, length, and byte offset of every value in the exchange. Because the layout is agreed in advance, the message needs no headers to decode it. Sending only the I/O payload over lightweight UDP gives cyclic real-time control the speed it needs.
-                        </p>
-                        <p>
-                            Explicit messages use TCP for request-reply client-server transactions addressed to the Message Router object.<sup><a href="#ref-2">[2]</a></sup> Unlike cyclic I/O, explicit messages are acyclic, meaning they are sent only as needed. Each explicit message names the requested service, the object class, the instance number, and the attribute identifier. TCP gives explicit messages reliable point-to-point delivery with error checking and retries. You use explicit messaging for tasks that do not need deterministic timing every cycle, such as reading fault logs, changing drive parameters, or querying firmware versions.
+                            Explicit messages use TCP for request-reply client-server transactions. Unlike cyclic I/O, explicit messages are acyclic, meaning they are sent only as needed. TCP gives explicit messages reliable point-to-point delivery with error checking and retries. You use explicit messaging for tasks that do not need deterministic timing every cycle, such as reading fault logs, changing drive parameters, or querying firmware versions.
                         </p>
 
                         <div data-widget="ethernet-ip-messaging">
@@ -255,7 +252,9 @@
                         </div>
 
                         <details class="deeper">
-                            <summary>For the curious: EtherNet/IP and the OSI reference model</summary>
+                            <summary>For the curious: EtherNet/IP COS/RPI, the CIP object model, and the OSI reference model</summary>
+                            <p>A CIP network also manages when devices send updates so they do not waste bandwidth. Digital input modules on CIP networks produce data either upon a change of state or at a requested packet interval.<sup><a href="#ref-2">[2]</a></sup> With change-of-state (COS) transmission, a sensor module sends an update as soon as an input flips from off to on, without waiting for a polling cycle. The requested packet interval (RPI) sets the regular cyclic rate at which data is produced even when nothing changes.</p>
+                            <p>Explicit messages use TCP for request-reply client-server transactions addressed to the Message Router object.<sup><a href="#ref-2">[2]</a></sup> Each explicit message names the requested service, the object class, the instance number, and the attribute identifier.</p>
                             <p>The Common Industrial Protocol follows the Open Systems Interconnection (OSI) seven-layer reference model across physical and application layers.<sup><a href="#ref-1">[1]</a></sup></p>
                         </details>
 
@@ -270,7 +269,7 @@
                             In a PROFINET installation, the PLC acts as the IO Controller. Field devices—such as industrial robot controllers, pneumatic valve manifolds, and vision sensors—act as IO Devices. While running, the IO Controller and its IO Devices continuously exchange cyclic input and output data.
                         </p>
                         <p>
-                            Because plants have different speed needs, PROFINET defines separate communication channels over the same physical network. For standard factory automation, PROFINET Real-Time (RT) bypasses the TCP/IP layers to achieve deterministic communication in the 1 to 10 millisecond range.<sup><a href="#ref-4">[4]</a></sup> Skipping the TCP/IP layers removes the processing time and delay those layers add.
+                            Because plants have different speed needs, PROFINET defines separate communication channels over the same physical network. For standard factory automation, PROFINET Real-Time (RT) bypasses the TCP/IP layers to achieve deterministic communication in the 1 to 10 millisecond range.<sup><a href="#ref-4">[4]</a></sup> Skipping those normal TCP/IP software steps removes the processing time and delay they add.
                         </p>
                         <p>
                             Coordinating multiple robot axes or synchronizing printing rolls is more demanding. In those motion control tasks, even a few milliseconds of timing variation, or jitter, is unacceptable. PROFINET Isochronous Real-Time (IRT) solves this with scheduled switching and hardware application-specific integrated circuits (ASICs). Together, they achieve sub-millisecond cycle times with microsecond-level jitter.<sup><a href="#ref-4">[4]</a></sup>
@@ -289,7 +288,7 @@
 
                         <h2 class="article-section-title">04. EtherCAT: processing on the fly</h2>
                         <p>
-                            Instead of trading separate packets with each device one by one, EtherCAT sends a single Ethernet frame around the whole line. That one frame leaves the master controller, passes straight through every slave device in turn, and returns to the master with every device's data updated.
+                            Instead of trading separate packets with each device one by one, EtherCAT sends a single Ethernet frame around the whole line. That one frame leaves the master controller (called the main device in Lesson 8.1), passes straight through every slave device (called a sub-device in Lesson 8.1) in turn, and returns to the master with every device's data updated.
                         </p>
                         <p>
                             In an EtherCAT network, the master controller sends a single Ethernet frame that travels sequentially through every node in the segment. As the frame passes downstream, slave devices read incoming data and insert outgoing data on the fly.<sup><a href="#ref-5">[5]</a></sup>
@@ -336,10 +335,10 @@
                             <figcaption>EtherCAT processing on the fly: the master sends a single frame that passes through each slave device to read and insert data, then returns to the master.<sup><a href="#ref-5">[5]</a></sup></figcaption>
                         </figure>
                         <p>
-                            This design places the specialized hardware in the slave nodes rather than the controller. An EtherCAT master runs using a standard Ethernet controller, so a PC with an ordinary Ethernet port can act as the master. Slave devices, however, require a dedicated hardware EtherCAT Slave Controller.<sup><a href="#ref-5">[5]</a></sup>
+                            This design places the specialized hardware in the slave nodes rather than the controller. An EtherCAT master runs using a standard Ethernet controller, so a personal computer (PC) with an ordinary Ethernet port can act as the master. Slave devices, however, require a dedicated hardware EtherCAT Slave Controller.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            Coordinated multi-axis motion—such as synchronizing robot joints or moving a cartesian gantry—requires simultaneous sampling and actuation across drives. EtherCAT distributed clocks line up device clocks in hardware so system synchronization jitter stays significantly below 1 microsecond (&mu;s).<sup><a href="#ref-5">[5]</a></sup> One device serves as the reference clock. Because its time messages reach the other devices slightly late, that propagation delay is measured and compensated.<sup><a href="#ref-6">[6]</a></sup>
+                            Coordinated multi-axis motion—such as synchronizing robot joints or moving a cartesian gantry (a three-axis linear robot; Lesson 1.3)—requires simultaneous sampling and actuation across drives. EtherCAT distributed clocks line up device clocks in hardware so system synchronization jitter stays significantly below 1 microsecond (&mu;s).<sup><a href="#ref-5">[5]</a></sup> One device serves as the reference clock. Because its time messages reach the other devices slightly late, that propagation delay is measured and compensated.<sup><a href="#ref-6">[6]</a></sup>
                         </p>
                         <p>
                             EtherCAT also keeps cyclic traffic fast by leaving network-layer stacks out of its frames.
@@ -373,7 +372,7 @@
                             Because industrial controllers use different processor architectures, a network protocol must fix its byte order. Modbus sends numbers and addresses in big-endian representation, meaning the most significant byte goes first.<sup><a href="#ref-7">[7]</a></sup> For example, the 16-bit value <code>0x1234</code> goes onto the wire as byte <code>0x12</code> followed by byte <code>0x34</code>.
                         </p>
                         <p>
-                            Modbus TCP messages include a 7-byte Modbus Application Protocol (MBAP) header before the command and transmit over TCP on registered port <code>502</code>.<sup><a href="#ref-8">[8]</a></sup>
+                            Modbus TCP messages include a 7-byte Modbus Application Protocol (MBAP) header before the command and transmit over TCP on registered port <code>502</code>.<sup><a href="#ref-8">[8]</a></sup> A port is the numbered service slot a program listens on, and port <code>502</code> is the number reserved for Modbus (see Lesson 1.4).
                         </p>
                         <p>
                             In <a href="robotics-8-3.html">Lesson 8.3 Lab: Connecting a Robot to a PLC</a>, you will put these ideas into practice. You will write and read holding registers from a Python client, using a stand-in for a robot's Modbus TCP server.
@@ -411,7 +410,7 @@
 
                         <h2 class="article-section-title">07. Check your understanding</h2>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item">In EtherNet/IP, how do implicit messages and explicit messages differ in their underlying transport protocol, header structure, and operational purpose?<details class="check-answer"><summary>Show answer</summary><p>Implicit messages are time-critical connected communications that carry cyclic I/O data over UDP, without embedded protocol headers, because both endpoints agreed the structure in advance. Explicit messages use TCP for request-reply client-server transactions addressed to the Message Router object; they are acyclic, sent only as needed, and each one names the requested service, the object class, the instance number and the attribute identifier. <span class="check-answer-src">(Section 02)</span></p></details></li>
+                            <li class="article-spec-item">In EtherNet/IP, how do implicit messages and explicit messages differ in their underlying transport protocol, header structure, and operational purpose?<details class="check-answer"><summary>Show answer</summary><p>Implicit messages are time-critical connected communications that carry cyclic I/O data over UDP, without embedded protocol headers, because both endpoints agreed the structure in advance. Explicit messages use TCP for request-reply client-server transactions addressed to the Message Router object. They are acyclic, sent only as needed, and each one names the requested service, the object class, the instance number and the attribute identifier. <span class="check-answer-src">(Section 02)</span></p></details></li>
                             <li class="article-spec-item">What architectural mechanism enables PROFINET IRT to achieve sub-millisecond cycle times with microsecond-level jitter compared to the 1 to 10 millisecond range of PROFINET RT?<details class="check-answer"><summary>Show answer</summary><p>PROFINET IRT uses scheduled switching and hardware ASICs to achieve sub-millisecond cycle times with microsecond-level jitter. PROFINET RT, by comparison, bypasses the TCP/IP layers to reach deterministic communication in the 1 to 10 millisecond range. <span class="check-answer-src">(Section 03)</span></p></details></li>
                             <li class="article-spec-item">How does the "processing on the fly" mechanism of an EtherCAT slave device work, and what hardware is required on the master and slave devices?<details class="check-answer"><summary>Show answer</summary><p>The master transmits a single Ethernet frame that passes sequentially through every node in the segment. As the frame passes, each slave device reads its incoming data and inserts its outgoing data on the fly. The master runs on a standard Ethernet controller, whereas slave devices require a dedicated hardware EtherCAT Slave Controller. <span class="check-answer-src">(Section 04)</span></p></details></li>
                         </ul>
@@ -473,10 +472,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

@@ -1,0 +1,323 @@
+diff --git a/robotics-10-3.html b/robotics-10-3.html
+index 70249e4..69904a9 100644
+--- a/robotics-10-3.html
++++ b/robotics-10-3.html
+@@ -214,6 +214,9 @@
+                        <p>
+                            Picture a mobile robot moving down a warehouse aisle. It has to plan a route across the building, smooth out sharp turns, [-follow the route-]{+steer+} around [-moving obstacles,-]{+people or carts,+} and recover if something blocks the way. Instead of cramming all of that work into one giant program loop, Nav2 splits navigation into separate task servers that work together.
+                        </p>
+                        <p>
+                            Planners and controllers sit at the heart of a mobile navigation stack.<sup><a href="#ref-1">[1]</a></sup> In Nav2, five dedicated action servers [-run navigation-]{+(ROS nodes that carry out long-running+} tasks [-(<a-]{+on request; <a+} href="robotics-10-4.html">10.4</a> explains [-actions):-]{+how actions work) handle these jobs:+} the planner, smoother, route, controller, and behavior servers.<sup><a href="#ref-1">[1]</a></sup> {+(Note that in Nav2, &ldquo;controller&rdquo; means the server that turns a path into wheel commands, rather than the robot&rsquo;s physical computer.)+}
+{+                        </p>+}
+{+                        <p>+}
+                            Instead of hardcoding one fixed [-loop,-]{+algorithm,+} the planner, smoother, controller, and behavior servers host interchangeable {+add-on+} modules called [-plugins-]{+<strong>plugins</strong>+} at [-runtime, while-]{+runtime. Meanwhile,+} the route server uses plugins for scoring edges, parsing graphs, and route operations.<sup><a href="#ref-1">[1]</a></sup> [-You can-]{+That design lets you+} swap a planner or controller in your Robot Operating System 2 (ROS 2) settings without rewriting the code.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+@@ -223,9 +226,9 @@
+                            </svg>
+                            <figcaption>Four of Nav2&rsquo;s {+five+} task [-servers.-]{+servers (the route server is not shown).+} Each one hosts plugins, so the algorithm inside a box can be swapped.<sup><a href="#ref-1">[1]</a></sup></figcaption>
+                        </figure>
+                        <p>
+                            Before a robot can plan or follow a path, it needs a map showing open floor and obstacles. Both the global planner and the local controller each use a 2D grid map (a [-costmap)-]{+<strong>costmap</strong>)+} built by <code>nav2_costmap_2d</code>: the planner uses a global [-one,-]{+one for the whole area,+} and the controller uses a local [-one.<sup><a-]{+one right around the robot.<sup><a+} href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-3">[3]</a></sup>
+                        </p>
+                        <p>
+                            Each cell in that costmap grid holds an 8-bit number from 0 to 255.<sup><a href="#ref-4">[4]</a></sup> A cost of 0 means free space, 254 means a lethal [-collision,-]{+collision (hitting an obstacle),+} and 255 means unknown [-space.<sup><a-]{+space (these match the unknown, free, occupied, and inflated cell states from <a href="robotics-10-2.html">10.2</a>).<sup><a+} href="#ref-4">[4]</a></sup> A robot can carry several kinds of sensor, such as lidar, radar, sonar and depth [-cameras, and an-]{+cameras. An+} obstacle layer can read either {+2D+} laser scans or 3D point [-clouds (<code>LaserScan</code>-]{+clouds—sets of 3D surface points—via <code>LaserScan</code>+} or <code>PointCloud2</code> [-messages).<sup><a-]{+messages.<sup><a+} href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup> To combine them into one map, Nav2 builds the costmap as a stack of plugin layers:<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                        </p>
+@@ -233,9 +236,9 @@
+                            <li class="article-spec-item">
+                                <strong>StaticLayer:</strong> Takes in a saved map from Simultaneous Localization and Mapping [-(SLAM)-]{+(SLAM, building a map while tracking the robot&rsquo;s location)+} or <code>map_server</code> [-(on-]{+on+} the <code>/map</code> topic by [-default).<sup><a-]{+default.<sup><a+} href="#ref-7">[7]</a></sup> It places static obstacles such as walls and rooms onto the planning [-space and, by-]{+space. By+} default, {+it also+} resizes a non-rolling costmap {+(a fixed map that does not move with the robot)+} to match the incoming map.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-8">[8]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>ObstacleLayer:</strong> Uses 2D raycasting {+(tracing beams outward from the sensor)+} with live sensors such as 2D Light Detection and Ranging (LiDAR), depth sensors, or <code>PointCloud2</code> point clouds.<sup><a href="#ref-5">[5]</a></sup> It marks obstacles [-in the costmap-]{+where a beam hits,+} and raytraces to clear cells where obstacles have moved away.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>InflationLayer:</strong> Runs last, after the obstacle layers: it is the last plugin in both costmaps in Nav2&rsquo;s example parameters.<sup><a href="#ref-6">[6]</a></sup> It places an exponential decay function {+(a penalty that drops off rapidly with distance)+} around lethal obstacles to increase the cost near [-collisions, helping steer-]{+collisions. That guides+} navigation algorithms away from walls and [-quickly detect collisions.<sup><a-]{+lets them spot collisions quickly.<sup><a+} href="#ref-9">[9]</a></sup><sup><a href="#ref-8">[8]</a></sup>
+                            </li>
+@@ -243,5 +246,18 @@
+                        <p>
+                            Think of inflation as a safety buffer around every obstacle. Cost drops off with distance <code>d</code> from the nearest lethal obstacle according to [-this-]{+a+} piecewise [-rule,-]{+rule+} taken from the layer&rsquo;s source [-code:<sup><a-]{+code (the exact formula is in the curious box below).<sup><a+} href="#ref-10">[10]</a></sup> {+Right on the obstacle, the cell cost is 254. Inside the robot&rsquo;s <strong>inscribed radius</strong> (<code>r<sub>inscribed</sub></code>)—the distance from the robot&rsquo;s center to the nearest edge of its outline (footprint), so a circle of that size stays inside the robot—any position guarantees a hit.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup> You set the robot&rsquo;s shape with <code>robot_radius</code> (for a round robot) or <code>footprint</code> (a list of corner points), and Nav2 computes <code>r<sub>inscribed</sub></code> from it.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-12">[12]</a></sup> Because hitting an obstacle inside that radius is certain regardless of heading, Nav2&rsquo;s parameter guide calls it a lethal cost, even though the code labels that band <code>INSCRIBED_INFLATED_OBSTACLE</code> (253).<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-4">[4]</a></sup>+}
+{+                        </p>+}
+{+                        <p>+}
+{+                            Beyond <code>r<sub>inscribed</sub></code>, the buffer reaches out to <code>inflation_radius</code>, and beyond that limit the inflation layer adds no cost. Two settings control this buffer: <code>inflation_radius</code> sets how wide the safety ring is, and <code>cost_scaling_factor</code> sets how steeply the penalty drops with distance.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup> A larger <code>cost_scaling_factor</code> makes the cost drop faster, leaving wider open low-cost space; a smaller value makes it fall more gently across the inflation radius.<sup><a href="#ref-10">[10]</a></sup> Nav2&rsquo;s tuning guide recommends a smooth potential field (a gentle cost slope) across the inflation radius so planners keep paths in the middle of halls and aisles.<sup><a href="#ref-8">[8]</a></sup>+}
+                        </p>
+                        {+<p>+}
+{+                            Nav2&rsquo;s example parameters set up two separate costmaps in a YAML parameter file (a plain-text settings file; <a href="robotics-4-7.html">4.7</a> showed how ROS 2 parameter files work)—one hosted by the planner server and one by the controller server.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-14">[14]</a></sup> Notice how the two costmaps play different roles:<sup><a href="#ref-6">[6]</a></sup>+}
+{+                        </p>+}
+{+                        <ul class="article-spec-list">+}
+{+                            <li class="article-spec-item"><strong>global_costmap:</strong> Uses the fixed <code>map</code> frame and includes <code>static_layer</code>. It updates once per second (1&nbsp;Hz, where hertz means times per second) and is the map the planner server searches.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-14">[14]</a></sup></li>+}
+{+                            <li class="article-spec-item"><strong>local_costmap:</strong> Uses the odometry (<code>odom</code>) frame with a rolling window (<code>rolling_window: true</code>) that moves with the robot, keeping a 3&times;3&nbsp;m local view centered on it.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-3">[3]</a></sup> It updates 5 times per second (5&nbsp;Hz) using 3D obstacle cells (<code>voxel_layer</code>) and <code>inflation_layer</code>, and has no <code>static_layer</code> in its plugins list.<sup><a href="#ref-6">[6]</a></sup></li>+}
+{+                        </ul>+}
+{+                        <details class="deeper">+}
+{+                            <summary>For the curious: inflation formula and costmap YAML parameters</summary>+}
+{+                            <p>The inflation layer computes each cell&rsquo;s cost with this piecewise rule from its source code:</p>+}
+                            <div class="article-callout key-formula">
+                            <div class="article-callout-header"><i class="fas fa-calculator"></i> Nav2 Inflation Cost Formula</div>
+@@ -257,12 +273,4 @@
+                        </div>
+                            [-<p>-]
+[-                            Here <code>r<sub>inscribed</sub></code> is the distance from the robot&rsquo;s center to the nearest edge of its footprint, so a circle of that radius around the center stays inside the robot.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup> You describe the robot&rsquo;s shape with <code>robot_radius</code> (a round robot) or <code>footprint</code> (a list of corner points), and Nav2 works out <code>r<sub>inscribed</sub></code> from that shape.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-12">[12]</a></sup> Inside that radius the robot would hit the obstacle whichever way it faced, which is why Nav2&rsquo;s parameter guide calls it a lethal cost, even though the code labels this band <code>INSCRIBED_INFLATED_OBSTACLE</code> (253).<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-4">[4]</a></sup>-]
+[-                        </p>-]
+[-                        <p>-]
+[-                            The <code>cost_scaling_factor</code> sets how steeply that penalty drops with distance.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup>-]{+<p>In+} Nav2&rsquo;s example [-parameters use-]{+parameters, <code>cost_scaling_factor</code> is set to+} 3.0 for both costmaps, while the built-in default is 10.0.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-6">[6]</a></sup> [-In the exponential formula above, a larger value makes the cost drop faster, leaving wider open low-cost space; a smaller value makes it fall more gently across the inflation radius.<sup><a href="#ref-10">[10]</a></sup> Nav2&rsquo;s tuning guide recommends a smooth potential field across the inflation radius, so that planners keep paths in-]{+Here is+} the[-middle of halls and aisles.<sup><a href="#ref-8">[8]</a></sup>-]
+[-                        </p>-]
+[-                        <p>-]
+[-                            Nav2&rsquo;s example parameters configure two separate costmaps in a-] YAML [-configuration file (one hosted by the planner server and one by the controller server):<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-14">[14]</a></sup>-]
+[-                        </p>-]{+excerpt configuring both costmaps:</p>+}
+                            <pre class="article-code"><code># Excerpt from nav2_params.yaml
+global_costmap:
+@@ -315,9 +323,3 @@ local_costmap:
+        inflation_radius: 0.70</code></pre>
+                        [-<p>-]
+[-                            Notice how the two costmaps play different roles:<sup><a href="#ref-6">[6]</a></sup>-]
+[-                        </p>-]
+[-                        <ul class="article-spec-list">-]
+[-                            <li class="article-spec-item"><strong>global_costmap:</strong> Uses the fixed <code>map</code> frame and includes <code>static_layer</code>. It updates at 1&nbsp;Hz and is the map the planner server searches.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-14">[14]</a></sup></li>-]
+[-                            <li class="article-spec-item"><strong>local_costmap:</strong> Uses the odometry (<code>odom</code>) frame with <code>rolling_window: true</code>, maintaining a 3&times;3&nbsp;m local view centered on the robot.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-3">[3]</a></sup> It updates at 5&nbsp;Hz using <code>voxel_layer</code> and <code>inflation_layer</code>, and has no <code>static_layer</code> in its plugins list.<sup><a href="#ref-6">[6]</a></sup></li>-]
+[-                        </ul>-]{+</details>+}
+                        <details class="deeper">
+@@ -330,6 +332,6 @@ local_costmap:
+                        <p>
+                            Once the robot has a costmap of the building, it needs a route from its current spot to its destination. A global planner works like a map app before you start driving: it draws [-an obstacle-free-]{+a+} path across the global costmap. Not every robot can follow the same shape of path, though. A route that works for a round robot that spins in place may be impossible for a car-like vehicle that needs room to turn.
+                        </p>
+                        <p>
+                            The planner server computes a valid path from the robot&rsquo;s current [-pose-]{+<strong>pose</strong> (its position and heading)+} to a goal pose using the global costmap.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-14">[14]</a></sup> Nav2 supports several swappable planner plugins (including the three below, State Lattice, and others):<sup><a href="#ref-17">[17]</a></sup><sup><a href="#ref-18">[18]</a></sup>
+                        </p>
+@@ -337,9 +339,9 @@ local_costmap:
+                            <li class="article-spec-item">
+                                <strong>NavFn Planner:</strong> [-Uses-]{+Searches the 2D grid using+} wavefront Dijkstra [-(or A*) and-]{+or A* grid search. It+} assumes a [-holonomic robot-]{+<strong>holonomic</strong> robot—one+} that can move in any [-direction.<sup><a-]{+direction without needing room to turn first.<sup><a+} href="#ref-18">[18]</a></sup> Its paths can [-have-]{+leave+} small {+jagged+} discontinuity artifacts (particularly near the end of paths), so a smoother is often run afterward.<sup><a href="#ref-17">[17]</a></sup><sup><a href="#ref-19">[19]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Smac Planner 2D:</strong> A cost-aware 2D A* grid planner.<sup><a href="#ref-17">[17]</a></sup> [-Using-]{+By weighting high-cost cells with+} <code>cost_travel_multiplier</code>, it steers away from [-high-cost areas-]{+obstacles+} and can place paths in the center of aisles.<sup><a href="#ref-20">[20]</a></sup> It also includes a built-in smoother and fits circular differential-drive {+robots (two driven wheels on one axis)+} or omnidirectional [-robots.<sup><a-]{+robots (which can move in any direction).<sup><a+} href="#ref-17">[17]</a></sup><sup><a href="#ref-20">[20]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Smac Planner Hybrid-A*:</strong> Built for car-like [-(Ackermann)-]{+(<strong>Ackermann</strong>, steering front wheels like an automobile)+} and legged vehicles [-with-]{+that have+} a minimum turning [-radius.<sup><a-]{+radius (a tightest turning circle).<sup><a+} href="#ref-17">[17]</a></sup><sup><a href="#ref-21">[21]</a></sup> [-It-]{+Unlike a holonomic base, these vehicles are <strong>non-holonomic</strong>: they cannot slide sideways. This planner+} computes curvature-constrained, [-kinematically feasible paths, supports-]{+<strong>kinematically feasible</strong> paths—paths the vehicle&rsquo;s steering can actually drive—supports+} reversing, and [-(in-]{+in+} its default [-goal heading mode)-]{+mode+} plans {+right up+} to the[-orientation of the-] user&rsquo;s goal [-pose.<sup><a-]{+heading.<sup><a+} href="#ref-17">[17]</a></sup><sup><a href="#ref-21">[21]</a></sup><sup><a href="#ref-22">[22]</a></sup>
+                            </li>
+@@ -347,3 +349,3 @@ local_costmap:
+                        <p>
+                            The table below compares these three planner plugins side by [-side:-]{+side. In the <strong>State Space</strong> column, a 2D grid tracks only <code>(x, y)</code> position (treating the robot like a point mass with no heading constraint), while <code>SE(2) (x, y, &theta;)</code> tracks position and heading angle <code>&theta;</code>. Under <strong>Reversing Support</strong>, <strong>Reeds-Shepp</strong> is a car-like motion model that allows both forward and reverse driving. Under <strong>Typical Drivetrain</strong>, <strong>AMRs</strong> stands for autonomous mobile robots (robots that map their surroundings and plan their own paths).+}
+                        </p>
+@@ -389,6 +391,6 @@ local_costmap:
+                        </div>
+                        [-<p>-]
+[-                            Here-]{+<details class="deeper">+}
+{+                            <summary>For the curious: planner YAML, class names, search graphs and kinematic models</summary>+}
+{+                            <p>Here+} is how to configure a planner in <code>nav2_params.yaml</code>. This example, adapted from the Smac 2D configuration page and Nav2&rsquo;s example parameters, selects <code>SmacPlanner2D</code> under the alias <code>GridBased</code>, with a 2.0&nbsp;s planning time limit and its built-in smoother. Nav2&rsquo;s own example parameters put the NavFn planner under <code>GridBased</code> instead:<sup><a href="#ref-20">[20]</a></sup><sup><a [-href="#ref-6">[6]</a></sup>-]
+[-                        </p>-]{+href="#ref-6">[6]</a></sup></p>+}
+                            <pre class="article-code"><code>planner_server:
+  ros__parameters:
+@@ -409,4 +411,2 @@ local_costmap:
+        tolerance: 1.0e-10</code></pre>
+[-                        <details class="deeper">-]
+[-                            <summary>For the curious: planner class names, search graphs and kinematic models</summary>-]
+                            <p><strong>NavFn (<code>nav2_navfn_planner::NavfnPlanner</code>):</strong> Uses wavefront Dijkstra&rsquo;s expansion or A* (<code>use_astar</code>) as a holonomic planner.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-18">[18]</a></sup> In the Smac comparison on a roughly 75&nbsp;m path, it took 146&nbsp;ms and left path discontinuity artifacts.<sup><a href="#ref-17">[17]</a></sup></p>
+@@ -418,13 +418,13 @@ local_costmap:
+                        <p>
+                            A raw path from a grid planner can look jagged, with sudden turns where the grid steps diagonally. A [-smoother-]{+<strong>smoother</strong>+} cleans up that path before the robot drives it. Meanwhile, a [-route server-]{+<strong>route server</strong>+} skips open-floor grid search altogether when a robot should stick to fixed travel lanes.
+                        </p>
+                        <p>
+                            A smoother takes a planned path and returns an improved version.<sup><a href="#ref-1">[1]</a></sup> It softens abrupt rotations, reduces jaggedness, and nudges the path farther away from high-cost obstacles.<sup><a href="#ref-1">[1]</a></sup> When paired with a car-like planner that switches between forward and reverse, the smoother can [-preserve-]{+keep+} those direction-change points [-via <code>enforce_path_inversion: true</code>.<sup><a-]{+instead of rounding them away.<sup><a+} href="#ref-6">[6]</a></sup>
+                        </p>
+                        <p>
+                            The route server is a specialized planner.<sup><a href="#ref-1">[1]</a></sup> Instead of searching through the free-space costmap, it finds a route across a predefined [-navigation graph.<sup><a-]{+<strong>navigation graph</strong> (a network of connected nodes and travel edges).<sup><a+} href="#ref-1">[1]</a></sup> That graph can represent lanes, areas the robot is allowed to navigate, a teach-and-repeat route, or urban roadways.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <details class="deeper">
+                            <summary>For the curious: smoother [-optimizers-]{+optimizers, cusps+} and route graph scorers</summary>
+                            <p>Smoother plugins include <code>SimpleSmoother</code>, which weights the original and the smoothed path points, and <code>SavitzkyGolaySmoother</code>, a signal-processing filter that reduces noise in the path.<sup><a href="#ref-23">[23]</a></sup><sup><a href="#ref-19">[19]</a></sup> With planners like Hybrid-A* or State Lattice, setting <code>enforce_path_inversion: true</code> ensures the smoother does not smooth over direction changes [-(also-]{+(gear changes, also+} called [-cusps).<sup><a-]{+<strong>cusps</strong>).<sup><a+} href="#ref-6">[6]</a></sup><sup><a href="#ref-21">[21]</a></sup></p>
+                            <p>Route graphs are scored by plugins such as <code>DistanceScorer</code> and <code>CostmapScorer</code>.<sup><a href="#ref-6">[6]</a></sup></p>
+@@ -434,6 +434,6 @@ local_costmap:
+                        <p>
+                            A global path on a map does not move the robot&rsquo;s wheels on its own. Once the robot starts driving, people walk across the corridor and carts appear in its lane. A local controller [-converts-]{+turns+} the planned path into live wheel speeds many times a second, steering around surprises as they show up.
+                        </p>
+                        <p>
+                            The global planner runs when the behavior tree asks it for a new path.<sup><a href="#ref-1">[1]</a></sup> Controllers, once called &ldquo;local planners&rdquo; in ROS 1, run in a fast loop: 20 times a second by default [-(<code>controller_frequency:-]{+(20&nbsp;Hz, set by <code>controller_frequency:+} 20.0</code>).<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-1">[1]</a></sup> Each cycle, a controller accesses the local costmap [-(local-]{+(its local+} environment representation) and filtered odometry velocity, then computes feasible control efforts {+(forward and turning speeds)+} for the robot base to follow.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-13">[13]</a></sup> Three of Nav2&rsquo;s controllers are:<sup><a href="#ref-24">[24]</a></sup><sup><a href="#ref-25">[25]</a></sup><sup><a href="#ref-26">[26]</a></sup>
+                        </p>
+@@ -441,9 +441,9 @@ local_costmap:
+                            <li class="article-spec-item">
+                                <strong>DWB Controller:</strong> A ROS 2 controller using the Dynamic Window Approach (DWA).<sup><a href="#ref-24">[24]</a></sup> It [-samples velocities-]{+tests candidate forward and turning speeds+} and scores [-trajectories-]{+the resulting short arcs (trajectories)+} with a stack of [-critic plugins:<sup><a-]{+scoring plugins called <strong>critics</strong>:<sup><a+} href="#ref-24">[24]</a></sup>
+                                <ul>
+                                    [-<li><code>ObstacleFootprintCritic</code> / <code>BaseObstacleCritic</code>: <code>ObstacleFootprint</code>-]{+<li><strong>Obstacle checking:</strong> One critic+} checks the full robot footprint against [-obstacles; <code>BaseObstacle</code>-]{+obstacles, and another+} penalizes trajectories {+that pass+} near obstacles.<sup><a href="#ref-24">[24]</a></sup></li>
+                                    [-<li><code>PathAlignCritic</code>-]{+<li><strong>Path alignment+} and [-<code>PathDistCritic</code>: Scores-]{+distance:</strong> Two critics score+} how well the arc lines up with the path heading and stays close to the planned path.</li>
+                                    [-<li><code>GoalAlignCritic</code>-]{+<li><strong>Goal alignment+} and [-<code>GoalDistCritic</code>: Pulls-]{+distance:</strong> Two critics pull+} the robot toward the final goal pose once it is in sight.</li>
+                                    [-<li><code>RotateToGoalCritic</code>:-]{+<li><strong>Rotate to goal:</strong>+} Encourages in-place rotation to match the goal heading.<sup><a href="#ref-24">[24]</a></sup></li>
+                                    [-<li><code>OscillationCritic</code>:-]{+<li><strong>Anti-oscillation:</strong>+} Penalizes oscillating back-and-forth motion.<sup><a href="#ref-24">[24]</a></sup></li>
+                                </ul>
+@@ -451,12 +451,12 @@ local_costmap:
+                            <li class="article-spec-item">
+                                <strong>Regulated Pure [-Pursuit:</strong>-]{+Pursuit (RPP):</strong>+} A controller [-specifically targeting-]{+built for+} service and industrial robot needs.<sup><a href="#ref-25">[25]</a></sup> It picks a [-lookahead-]{+<strong>lookahead+} point [-(&ldquo;carrot&rdquo;)-]{+(&ldquo;carrot&rdquo;)</strong>+} on the path [-in front-]{+ahead+} of the robot and computes the linear and angular [-velocity-]{+speeds+} that drive[-it-] toward [-that point.<sup><a-]{+it.<sup><a+} href="#ref-27">[27]</a></sup> It [-uses adaptive velocity regulation features, including:<sup><a-]{+adjusts speed automatically with three rules:<sup><a+} href="#ref-25">[25]</a></sup>
+                                <ul>
+                                    <li><strong>Curvature [-Regulation:</strong> Regulates linear velocity by path curvature (triggered when-]{+regulation:</strong> Slows forward speed on tight curves (when+} the turning radius drops below [-<code>regulated_linear_scaling_min_radius</code>; sharper turns have smaller radii)-]{+a threshold)+} to reduce overshoot[-at high speeds-] around blind corners.<sup><a href="#ref-25">[25]</a></sup></li>
+                                    <li><strong>Cost[-Proximity Regulation:</strong> Slows linear velocity in-] proximity [-to obstacles, triggered-]{+regulation:</strong> Slows forward speed+} when [-within <code>cost_scaling_dist</code> of an obstacle.<sup><a-]{+the robot passes close to obstacles.<sup><a+} href="#ref-25">[25]</a></sup></li>
+                                    <li><strong>Approach [-Velocity Scaling:</strong>-]{+velocity scaling:</strong>+} Starts slowing down [-at <code>approach_velocity_scaling_dist</code> from-]{+near+} the end of the [-path, down to-]{+path while keeping+} a minimum [-threshold of <code>min_approach_linear_velocity</code> to ensure progress when approaching-]{+speed so the robot reaches+} the goal.<sup><a href="#ref-25">[25]</a></sup></li>
+                                </ul>
+                                [-To keep the robot from driving into an obstacle,-]{+Before moving,+} it [-checks the space ahead before moving. It verifies safety by projecting-]{+projects+} the [-robot-]{+robot&rsquo;s+} footprint forward along the lookahead arc [-up to <code>max_allowed_time_to_collision_up_to_carrot</code>, halting-]{+and stops+} immediately if a collision is [-imminent.<sup><a-]{+ahead.<sup><a+} href="#ref-25">[25]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>MPPI Controller:</strong> {+The+} Model Predictive Path Integral (MPPI) [-controller,-]{+controller is+} a {+variant of+} Model Predictive Control [-(MPC) variant-]{+(MPC, which plans several seconds ahead using a motion model)+} and {+a+} successor to [-TEB and pure-]{+older+} path-tracking MPC controllers.<sup><a href="#ref-26">[26]</a></sup> [-It supports objective functions-]{+Unlike methods+} that[-do not-] need [-to be convex-]{+smooth, convex,+} or [-differentiable.<sup><a-]{+differentiable formulas, MPPI works with general scoring rules.<sup><a+} href="#ref-26">[26]</a></sup> At each cycle, it [-applies-]{+takes+} a {+large+} batch (for example, 1,000 at 50&nbsp;Hz or 2,000 at 30&nbsp;Hz) of [-randomly sampled Gaussian perturbations-]{+random speed variations (Gaussian perturbations)+} over a [-prediction horizon (<code>time_steps * model_dt</code>,-]{+multi-second lookahead window (prediction horizon,+} such as 2.8&nbsp;s in Nav2&rsquo;s example [-parameters)-]{+parameters). It simulates those candidate paths (rollouts)+} using the robot&rsquo;s motion model (Differential, Omnidirectional, or Ackermann) and scores them with critics.<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-6">[6]</a></sup> It [-sets-]{+then blends+} the [-best control using-]{+scores with+} a [-softmax-]{+<strong>softmax</strong>+} function [-and has been measured-]{+(a weighted rule that favors the best paths) to pick the winning control command, running+} at 100+&nbsp;Hz on a 4th-generation Intel i5 processor (or 50+&nbsp;Hz in its README).<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-28">[28]</a></sup>
+                            </li>
+@@ -464,3 +464,3 @@ local_costmap:
+                        <p>
+                            The table below compares the three [-controllers:-]{+controllers. In the table, <strong>stochastic sampling</strong> means testing many random candidate variations, <strong>rollouts</strong> are those simulated candidate trajectories, and <strong>SIMD</strong> (Single Instruction, Multiple Data) refers to CPU vector hardware that evaluates many candidate trajectories at once.+}
+                        </p>
+@@ -506,6 +506,9 @@ local_costmap:
+                        </div>
+                        [-<p>-]
+[-                            Here-]{+<details class="deeper">+}
+{+                            <summary>For the curious: controller YAML, critic class names, equations and MPPI batch math</summary>+}
+{+                            <p><strong>DWB (<code>dwb_core::DWBLocalPlanner</code>) critics:</strong> <code>ObstacleFootprintCritic</code> (checks the full robot footprint against obstacles) and <code>BaseObstacleCritic</code> (penalizes trajectories near obstacles); <code>PathAlignCritic</code> and <code>PathDistCritic</code>; <code>GoalAlignCritic</code> and <code>GoalDistCritic</code>; <code>RotateToGoalCritic</code> (encourages in-place rotation to match goal heading); and <code>OscillationCritic</code> (penalizes oscillating back-and-forth motion). DWB discretely samples reachable velocity pairs <code>(v<sub>x</sub>, v<sub>y</sub>, &omega;)</code> within acceleration limits (<code>acc_lim_x</code>, <code>acc_lim_theta</code>) and forward-simulates arcs over <code>sim_time</code> (typically 1.7&nbsp;s).<sup><a href="#ref-24">[24]</a></sup></p>+}
+{+                            <p><strong>Regulated Pure Pursuit (<code>nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController</code>) parameters:</strong> Places the lookahead carrot at distance <code>L = clamp(v &middot; t<sub>lookahead</sub>, L<sub>min</sub>, L<sub>max</sub>)</code>.<sup><a href="#ref-25">[25]</a></sup> Curvature regulation triggers when the turning radius drops below <code>regulated_linear_scaling_min_radius</code> (sharper turns have smaller radii); cost proximity regulation slows within <code>cost_scaling_dist</code> of an obstacle; approach scaling starts at <code>approach_velocity_scaling_dist</code> down to <code>min_approach_linear_velocity</code>; and forward collision checks project the footprint up to <code>max_allowed_time_to_collision_up_to_carrot</code>.</p>+}
+{+                            <p><strong>MPPI (<code>nav2_mppi_controller::MPPIController</code>):</strong> A stochastic MPC algorithm that does not require objective functions to be convex or mathematically differentiable. At each cycle, it applies Gaussian perturbations to the previous optimal control sequence across a prediction horizon (<code>time_steps * model_dt</code>, such as <code>time_steps: 56</code> with <code>model_dt: 0.05</code>, yielding 2.8&nbsp;seconds). It then uses a soft max function over the batch scores to set the best control, accelerated with CPU vectorization (AVX2 and MFMA).<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-28">[28]</a></sup></p>+}
+{+                            <p>Here+} is an example YAML snippet configuring the controller server, with a progress checker, a goal checker, and Regulated Pure Pursuit under <code>FollowPath</code>. The server and checker settings come from Nav2&rsquo;s example parameters, which use the MPPI controller under <code>FollowPath</code> instead; the Regulated Pure Pursuit settings come from its own configuration page:<sup><a href="#ref-6">[6]</a></sup><sup><a [-href="#ref-25">[25]</a></sup>-]
+[-                        </p>-]{+href="#ref-25">[25]</a></sup></p>+}
+                            <pre class="article-code"><code>controller_server:
+  ros__parameters:
+@@ -547,7 +550,2 @@ local_costmap:
+      max_allowed_time_to_collision_up_to_carrot: 1.0</code></pre>
+[-                        <details class="deeper">-]
+[-                            <summary>For the curious: controller class names, equations and MPPI batch math</summary>-]
+[-                            <p><strong>DWB (<code>dwb_core::DWBLocalPlanner</code>):</strong> Discretely samples reachable velocity pairs <code>(v<sub>x</sub>, v<sub>y</sub>, &omega;)</code> within acceleration limits (<code>acc_lim_x</code>, <code>acc_lim_theta</code>) and forward-simulates arcs over <code>sim_time</code> (typically 1.7&nbsp;s).<sup><a href="#ref-24">[24]</a></sup></p>-]
+[-                            <p><strong>Regulated Pure Pursuit (<code>nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController</code>):</strong> Places the lookahead carrot at distance <code>L = clamp(v &middot; t<sub>lookahead</sub>, L<sub>min</sub>, L<sub>max</sub>)</code>.<sup><a href="#ref-25">[25]</a></sup></p>-]
+[-                            <p><strong>MPPI (<code>nav2_mppi_controller::MPPIController</code>):</strong> A stochastic MPC algorithm that does not require objective functions to be convex or mathematically differentiable. At each cycle, it applies Gaussian perturbations to the previous optimal control sequence across a prediction horizon (such as <code>time_steps: 56</code> with <code>model_dt: 0.05</code>, yielding 2.8&nbsp;seconds). It then uses a soft max function over the batch scores to set the best control, accelerated with CPU vectorization (AVX2 and MFMA).<sup><a href="#ref-26">[26]</a></sup><sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-28">[28]</a></sup></p>-]
+                        </details>
+@@ -562,3 +560,3 @@ local_costmap:
+                        <p>
+                            [-Recovery behaviors-]{+<strong>Recovery behaviors</strong>+} handle unknown or failure conditions autonomously.<sup><a href="#ref-1">[1]</a></sup> In Nav2, the <code>behavior_server</code> hosts modular behavior plugins (such as spin, backup, and [-wait) that-]{+wait). They+} share costmaps and transform (TF) buffers without duplicating expensive [-memory instances,-]{+copies in memory,+} while costmap clearing is called as a {+quick+} service from the behavior tree:<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-29">[29]</a></sup><sup><a href="#ref-30">[30]</a></sup>
+                        </p>
+@@ -566,5 +564,5 @@ local_costmap:
+                            <li class="article-spec-item"><strong>ClearCostmap (called from the behavior tree):</strong> Clears fake obstacles left in the costmap when faults occur in the perception system.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-30">[30]</a></sup></li>
+                            <li class="article-spec-item"><strong>Spin:</strong> Rotates the robot in place by an angle given in the action request (Nav2&rsquo;s default behavior tree uses [-1.57&nbsp;rad), so-]{+1.57&nbsp;radians, or rad, about 90 degrees). That helps+} a robot in a poor spot[-can-] move into free space it can navigate.<sup><a href="#ref-29">[29]</a></sup><sup><a href="#ref-30">[30]</a></sup><sup><a href="#ref-1">[1]</a></sup></li>
+                            <li class="article-spec-item"><strong>BackUp:</strong> When the robot is wedged forward, it backs out carefully. It reverses a distance given in the action request (the default behavior tree backs up 0.30&nbsp;m at 0.15&nbsp;m/s) to free a stuck robot.<sup><a href="#ref-29">[29]</a></sup><sup><a href="#ref-30">[30]</a></sup></li>
+                            <li class="article-spec-item"><strong>Wait:</strong> When a moving obstacle is[-only-] blocking the path for a while, the robot can [-wait for it-]{+pause+} instead of driving around it. It [-pauses-]{+waits+} for a duration given in the action request (the default behavior tree waits 5.0&nbsp;s), [-so a moving-]{+giving the+} obstacle[-has-] time to [-clear the path.<sup><a-]{+move away.<sup><a+} href="#ref-29">[29]</a></sup><sup><a href="#ref-30">[30]</a></sup><sup><a href="#ref-1">[1]</a></sup></li>
+                        </ul>
+@@ -576,6 +574,6 @@ local_costmap:
+                        <p>
+                            Most real jobs take more than driving to one point and stopping. A warehouse or inspection robot often visits a sequence of stops {+(waypoints)+} and performs a task at each one.
+                        </p>
+                        <p>
+                            The <code>nav2_waypoint_follower</code> sends the robot through several destinations in order [-(waypoint following).<sup><a-]{+(<strong>waypoint following</strong>).<sup><a+} href="#ref-1">[1]</a></sup> A plugin interface lets it run an action at each stop, such as taking a picture, picking up a box, or waiting for user input.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+@@ -585,3 +583,3 @@ local_costmap:
+                        <ul class="article-spec-list">
+                            <li class="article-spec-item"><strong>A simple robot with a smart centralized [-dispatcher:</strong>-]{+dispatcher (fleet manager):</strong>+} Each request to the waypoint follower is one unit of work, such as a single warehouse pick. When it finishes, the robot reports back to the dispatcher for its next task.<sup><a href="#ref-1">[1]</a></sup></li>
+                            <li class="article-spec-item"><strong>A smart robot with a simple dispatcher:</strong> The robot runs its own high-level mission behavior tree, managing battery levels, docking, and multi-step tasks locally.<sup><a href="#ref-1">[1]</a></sup></li>
+diff --git a/robotics-10-4.html b/robotics-10-4.html
+index b1e4897..018e13f 100644
+--- a/robotics-10-4.html
++++ b/robotics-10-4.html
+@@ -213,9 +213,9 @@
+                        <p>
+                            Suppose you tell an autonomous mobile robot (AMR) to drive across a warehouse or factory floor. {+Unlike flipping a switch, driving across a building takes minutes.+} Navigation takes time, and the client may want to cancel or preempt {+(replace)+} the goal mid-trip.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup>
+                        </p>
+                        <p>
+                            In Robot Operating System 2 (ROS 2), an [-action-]{+<strong>action</strong>+} supports a long-running task: a node sends a goal, receives progress feedback, and can cancel the request before it completes.<sup><a href="#ref-2">[2]</a></sup> Because navigation takes time, Nav2 uses ROS 2 actions for it.<sup><a href="#ref-1">[1]</a></sup> An [-action server-]{+<strong>action server</strong>+} handles a long-running task [-asynchronously (returning-]{+asynchronously—it hands back a placeholder called+} a future [-to-]{+for+} its [-result) and-]{+result instead of freezing—and+} supports canceling or preempting the goal.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup> First, a client {+node+} sends a goal. Next, the server streams live feedback while working, and returns a result when the job ends.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+                        <p>
+                            To start a {+delivery+} trip, a client calls the <code>NavigateToPose</code> action hosted by Nav2&rsquo;s Behavior Tree (BT) Navigator [-server:<sup><a-]{+server.<sup><a+} href="#ref-1">[1]</a></sup><sup><a href="#ref-3">[3]</a></sup> {+Every action has three parts: a <strong>Goal</strong> (what you ask for), <strong>Feedback</strong> (live progress updates while driving), and a <strong>Result</strong> (an error code and message when the trip finishes):+}
+                        </p>
+@@ -253,2 +253,5 @@
+                        </div>
+                        {+<p>+}
+{+                            In the table, <code>geometry_msgs/PoseStamped</code> is a ROS 2 message that holds a position and orientation together with a coordinate frame name (such as <code>map</code>), and <code>builtin_interfaces/Duration</code> holds a span of time.+}
+{+                        </p>+}
+                        <p>
+@@ -260,6 +263,6 @@
+                        <p>
+                            This command sends the robot to coordinates <code>x: 1.5</code> and <code>y: -0.5</code> in the <code>map</code> frame, facing forward (<code>w: [-1.0</code>).-]{+1.0</code> in ROS 2&rsquo;s orientation format).+} Adding <code>--feedback</code> prints live progress updates in your terminal while the robot moves.
+                        </p>
+                        <p>
+                            The <strong>BT Navigator</strong> (<code>bt_navigator</code>) acts as the central coordinator for the trip. It does not plan paths or spin the wheels directly. Instead, it parses [-an-]{+a plain-text+} Extensible Markup Language (XML) behavior tree.<sup><a href="#ref-5">[5]</a></sup> [-As the tree ticks (Section 02 explains behavior trees and ticks), its behavior tree-]{+On each step—called a <strong>tick</strong>, explained in Section 02—the tree&rsquo;s+} nodes call the action servers from <a href="robotics-10-3.html">10.3</a> to [-process-]{+handle+} each [-task:-]{+task.+} <code>ComputePathToPose</code> calls the planner server, <code>FollowPath</code> calls the controller server, and <code>Spin</code>, <code>Wait</code>, and <code>BackUp</code> call the behavior server (where action server names match[-the-] plugin names such as <code>spin</code> and <code>backup</code>).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-8">[8]</a></sup>
+                        </p>
+@@ -272,6 +275,9 @@
+                        <p>
+                            Traditional mobile robot control often relied on Finite State Machines (FSMs, {+taught in optional+} <a [-href="robotics-6-7.html">6.7</a>).-]{+href="robotics-6-7.html">6.7</a>), where a robot stays in one state at a time and jumps along transition arrows.+} With many possible states and rules, an FSM can have dozens of states and hundreds of transitions, which becomes challenging and error prone.<sup><a href="#ref-5">[5]</a></sup>
+                        {+</p>+}
+{+                        <p>+}
+{+                            Nav2 replaces big state machines with <strong>Behavior Trees</strong> powered by the BehaviorTree.CPP V4 library.<sup><a href="#ref-5">[5]</a></sup> Instead of jumping between tangled states, control logic forms a branching tree of reusable nodes.+}
+                        </p>
+                        <p>
+                            Nav2 [-replaces big state machines with <strong>Behavior Trees</strong> powered by the BehaviorTree.CPP V4 library.<sup><a href="#ref-5">[5]</a></sup> Instead of jumping between tangled states, control logic forms a branching tree of reusable nodes. Nav2 drives-]{+runs+} the tree by [-ticking-]{+sending a <strong>tick</strong> (one top-to-bottom check pass) into+} its top root node in a steady [-loop: one pass-]{+loop. That loop runs once+} every <code>bt_loop_duration</code> [-milliseconds, 10&nbsp;ms-]{+milliseconds—10&nbsp;ms+} by default, [-which is-]{+or+} about 100 ticks per second.<sup><a href="#ref-9">[9]</a></sup> On every tick, each node returns one of three status codes:<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup>
+                        </p>
+@@ -280,3 +286,3 @@
+                            <li class="article-spec-item"><strong>FAILURE:</strong> The node hit an error it could not fix, or its check was not met.</li>
+                            <li class="article-spec-item"><strong>RUNNING:</strong> The node is [-actively-]{+still+} working on [-an asynchronous-]{+a+} task [-across multiple ticks.</li>-]{+that takes more than one tick.</li>+}
+                        </ul>
+@@ -287,3 +293,3 @@
+                            <li class="article-spec-item">
+                                <strong>Action Nodes:</strong> [-Leaf nodes-]{+Endpoints at the tips of branches (leaf nodes)+} that do the actual work. In Nav2, an action node is often connected to a ROS 2 action server, though some (such as costmap clearing) wrap a ROS 2 service client {+for a quick one-off request+} instead. Examples include <code>ComputePathToPose</code> (asks the planner server for a path), <code>FollowPath</code> (asks the controller server to drive it), <code>Spin</code>, <code>Wait</code>, <code>BackUp</code>, and <code>ClearEntireCostmap</code>. They return <code>RUNNING</code> while still running, and <code>SUCCESS</code> or <code>FAILURE</code> otherwise.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                            </li>
+@@ -293,3 +299,3 @@
+                            <li class="article-spec-item">
+                                <strong>Control Nodes:</strong> Branching nodes inside the tree that hold one or more children and decide [-their-]{+which ones to tick and in what+} order:<sup><a href="#ref-7">[7]</a></sup>
+                                <ul>
+@@ -303,3 +309,3 @@
+                            <li class="article-spec-item">
+                                <strong>Decorator Nodes:</strong> [-Nodes-]{+Wrapper nodes placed above a single child,+} such as <code>RateController</code> (controls how often its child node ticks at a constant frequency, such as <code>hz="1.0"</code> in the default tree) and <code>Inverter</code> (used in the default tree around <code>GlobalUpdatedGoal</code>).<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                            </li>
+@@ -307,3 +313,3 @@
+                        <p>
+                            Nodes pass data to each other through the [-<strong>Blackboard</strong>, a-]{+<strong>Blackboard</strong>—a+} simple[-key/value storage-] shared [-by all the nodes of-]{+notice board (key/value storage) that every node in+} the [-tree.<sup><a-]{+tree can read from and write to.<sup><a+} href="#ref-12">[12]</a></sup> [-One-]{+A node connects to the Blackboard through named slots called <strong>ports</strong>: one+} node can write a [-port value (such as <code>ComputePathToPose</code>-]{+path (<code>ComputePathToPose</code>+} writing <code>path="{path}"</code>) and another node can read it [-(such as <code>FollowPath</code>-]{+(<code>FollowPath</code>+} reading <code>path="{path}"</code>) without tying their internal code together.<sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                        </p>
+@@ -313,3 +319,6 @@
+                        <p>
+                            Once you know what each node type does, it helps to trace a full [-tree-]{+delivery trip+} from top to bottom. Nav2 stores behavior trees in XML files and loads them at runtime. {+On a normal trip, the tree plans a path, refreshes it once a second while driving, tries a quick local fix if blocked, and escalates to spinning, waiting, or backing up if stuck.+}
+{+                        </p>+}
+{+                        <p>+}
+                            Below is [-the-]{+Nav2&rsquo;s+} default tree, <code>navigate_to_pose_w_replanning_and_recovery.xml</code> (shortened to omit the selector nodes {+that pick plugin names+} and {+the+} <code>error_msg</code> attributes), that runs inside the BT [-Navigator to guide a robot, refresh its path, and recover if it gets stuck:<sup><a-]{+Navigator:<sup><a+} href="#ref-10">[10]</a></sup>
+                        </p>
+@@ -368,3 +377,3 @@
+                        <p>
+                            {+Notice two tag names in the XML that were not listed in Section 02: <code>ReactiveSequence</code> (around <code>CheckIfNewPathNeeded</code>, checking <code>GlobalUpdatedGoal</code>, <code>IsGoalNearby</code>, <code>TruncatePathLocal</code>, and <code>ValidatePath</code>) and <code>ReactiveFallback</code> (around <code>RecoveryFallback</code>, checking <code>GoalUpdated</code> before running <code>RecoveryActions</code>).+} Here is how [-this XML-]{+the+} tree works step by step during a real trip (the walkthrough skips [-minor helper tags like-]{+the reactive re-ticking rules of+} <code>ReactiveSequence</code>, <code>ReactiveFallback</code>, and {+those inner+} condition [-checks inside the XML):<sup><a-]{+checks):<sup><a+} href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                        </p>
+@@ -372,12 +381,18 @@
+                            <li class="article-spec-item">
+                                <strong>Top-level Recovery Loop:</strong> The root element is a <code>RecoveryNode</code> named <code>NavigateRecovery</code> with <code>number_of_retries="6"</code>. Its first child is the main navigation pipeline (<code>NavigateWithReplanning</code>). If that pipeline fails, it runs its second [-child, the-]{+child (the+} recovery [-subtree,-]{+subtree)+} and retries up to six times.
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Continuous Pipelined Replanning:</strong> Inside <code>NavigateWithReplanning</code>, a <code>PipelineSequence</code> runs two steps [-at the same time.-]{+together.+} First, <code>RateController hz="1.0"</code> limits the planner {+branch+} to once per second. Each second, it checks [-if-]{+whether+} the current path is still [-valid. If-]{+valid; if+} not, it calls <code>ComputePathToPose</code> to [-update-]{+write a fresh+} <code>{path}</code> [-on-]{+onto+} the [-blackboard. Meanwhile,-]{+Blackboard. At the same time,+} <code>FollowPath</code> runs concurrently, reading <code>{path}</code> {+from the Blackboard+} and calling the controller server to [-follow the path.<sup><a-]{+steer along it.<sup><a+} href="#ref-7">[7]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Contextual Server Recoveries:</strong> If <code>ComputePathToPose</code> or <code>FollowPath</code> fails, its own local <code>RecoveryNode</code> catches the failure. It {+checks whether clearing would help and+} tries a quick local fix [-(such as <code>ClearEntireCostmap</code>)-]{+(<code>ClearEntireCostmap</code>)+} before passing the problem up the tree.
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Escalating Recovery Subtree:</strong> If local fixes fail and <code>NavigateWithReplanning</code> returns <code>FAILURE</code>, the second branch of <code>NavigateRecovery</code> runs. <code>RoundRobin</code> tries {+stronger recovery+} actions one by [-one: first-]{+one to move the robot from a poor location into free space:<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-10">[10]</a></sup>+}
+{+                                <ul>+}
+{+                                    <li>first,+} clearing both {+the+} local and global [-costmaps, then-]{+costmaps;</li>+}
+{+                                    <li>next,+} spinning <code>1.57</code>&nbsp;radians (rad, about 90 [-degrees),-]{+degrees);</li>+}
+{+                                    <li>next,+} waiting [-<code>5.0</code>&nbsp;seconds, and-]{+<code>5.0</code>&nbsp;seconds;</li>+}
+{+                                    <li>finally,+} backing up <code>0.30</code>&nbsp;meters [-(at <code>0.15</code>&nbsp;m/s) to move from a poor location into free space.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-10">[10]</a></sup>-]{+at <code>0.15</code>&nbsp;m/s.</li>+}
+{+                                </ul>+}
+                            </li>
+@@ -390,3 +405,3 @@
+                        <p>
+                            Imagine turning on a mobile robot and having its path follower try to [-act-]{+drive+} before the map has even finished loading. To [-achieve-]{+start up and shut down predictably (achieve+} deterministic behavior during startup and [-shutdown,-]{+shutdown),+} every Nav2 server runs as a <strong>managed lifecycle node</strong>.<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+@@ -399,3 +414,3 @@
+                        <p>
+                            [-Each-]{+Instead of starting everything at once, each+} lifecycle node moves {+step by step+} through four main states:<sup><a href="#ref-1">[1]</a></sup>
+                        </p>
+@@ -403,12 +418,12 @@
+                            <li class="article-spec-item">
+                                <strong>Unconfigured:</strong> The node has just been created in [-memory by its C++ constructor. At this stage, the constructor must <em>never</em> read-]{+memory, before any+} ROS parameters {+are read+} or[-set up-] topics and [-services.-]{+services are set up.+}
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Inactive:</strong> The <code>configure</code> [-transition runs <code>on_configure()</code> and puts-]{+step moves+} the node here. Now it [-sets up all parameters,-]{+reads its settings, creates its+} ROS networking [-interfaces,-]{+connections,+} and [-(for-]{+reserves any dynamic memory needed by+} safety [-systems) dynamically allocated memory,-]{+systems,+} while staying [-inactive-]{+quiet+} and not yet processing data.
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Active:</strong> The <code>activate</code> [-transition runs <code>on_activate()</code> and-]{+step+} brings the node online. [-It activates the-]{+Its+} ROS networking [-interfaces-]{+connections turn on+} and [-sets program states to start-]{+the server starts+} processing [-information.-]{+incoming requests and data.+}
+                            </li>
+                            <li class="article-spec-item">
+                                <strong>Finalized:</strong> [-Stopping transitions-]{+When stopping,+} the node [-through deactivating, cleaning-]{+deactivates, cleans+} up, and [-shutting-]{+shuts+} down to [-end in the finalized-]{+reach this final+} state, where networking [-interfaces stop processing,-]{+stops,+} memory is [-deallocated,-]{+freed,+} and the node exits cleanly.
+                            </li>
+@@ -416,6 +431,6 @@
+                        <p>
+                            The <strong>Nav2 Lifecycle Manager</strong> (<code>nav2_lifecycle_manager</code>) [-takes-]{+reads+} an ordered list of [-nodes (its <code>node_names</code> parameter)-]{+node names+} and steps them one by one [-through configuring-]{+from Unconfigured to Inactive+} and [-activating.-]{+Active.+} It brings the stack down in the opposite order.<sup><a href="#ref-13">[13]</a></sup> Each managed node keeps a <code>bond</code> connection with the lifecycle manager. That bond acts as a safety watch over the navigation [-stack. If-]{+stack: if+} a server crashes, the bond breaks, and the lifecycle manager transitions the system down to prevent a critical failure. The manager also [-takes-]{+brings+} every node down if any of them stops responding.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-13">[13]</a></sup>
+                        </p>
+                        <p>
+                            You can check and change the lifecycle state of a node from the ROS 2 command line with <code>ros2 lifecycle get</code> and <code>ros2 lifecycle [-set</code>, the-]{+set</code> (the same+} commands {+shown in+} the ROS 2 lifecycle demo[-uses-] on its[-own-] example [-node:<sup><a-]{+node):<sup><a+} href="#ref-14">[14]</a></sup>
+                        </p>
+@@ -437,3 +452,3 @@ Transitioning successful</code></pre>
+                        </p>
+                        <details class="deeper"><summary>For the curious: [-where-]{+lifecycle callbacks, node_names and design source</summary><p>In C++, a lifecycle node&rsquo;s constructor runs in+} the {+<strong>Unconfigured</strong> state and must <em>never</em> set up ROS networking or read ROS parameters. The <code>configure</code> transition calls <code>on_configure()</code> to set up parameters, ROS networking interfaces, and dynamically allocated memory; the <code>activate</code> transition calls <code>on_activate()</code> to activate those interfaces and start processing. The+} lifecycle [-states come from</summary><p>Nav2&rsquo;s-]{+manager reads the list from its <code>node_names</code> parameter. Nav2&rsquo;s+} managed nodes follow the ROS 2 node lifecycle design article, which describes {+the+} four primary [-states, Unconfigured,-]{+states (Unconfigured,+} Inactive, [-Active-]{+Active,+} and [-Finalized,-]{+Finalized)+} and the transitions between them.<sup><a href="#ref-15">[15]</a></sup></p></details>
+
+@@ -444,3 +459,3 @@ Transitioning successful</code></pre>
+                        <p>
+                            As you explore more of the codebase, remember that Nav2 groups its architectural concepts under five core headings: ROS 2, behavior trees, navigation servers, state estimation, and environmental representation.<sup><a href="#ref-16">[16]</a></sup> Want to contribute plugins or documentation back to Nav2? Revisit <a href="robotics-3-5.html">3.5 Case Study: Contributing to Nav2</a> for Developer Certificate of Origin (DCO) sign-off requirements and pull request guidelines. You can also check <a href="robotics-4-10.html">4.10</a> to see how to run [-colcon-]{+<code>colcon</code>+} test suites and write structured bug reports.
+                        </p>
