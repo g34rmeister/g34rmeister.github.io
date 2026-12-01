@@ -1,0 +1,212 @@
+[
+ {
+  "ref": 1,
+  "status": "verified",
+  "claim": "Nav2's five servers host swappable plugins (route server uses plugins for scoring edges, parsing graphs, route operations); planner uses a global and controller a local environment representation; planner computes a path using the global costmap; controller uses local costmap; behavior server shares costmaps/TF; recovery and operator alerts.",
+  "evidence": "Five of the action servers in this project are the planner, behavior, smoother, route, and controller servers.; These action servers are used to host a map of algorithm plugins to complete various tasks.; The route server does not contain multiple \"routing algorithms\" like the planner or controller servers.; Instead, it computes a route using a navigation graph using a set of plugins for scoring edges in the graph, parsing graph files, and performing operations along the route, if necessary.; The planner will have access to a global environmental representation and sensor data buffered into it.; The controller will have access to a local environment representation to attempt to compute feasible control efforts for the base to follow.; the behavior server can hold any behavior to share access to expensive resources like costmaps or TF buffers; Examples may include faults in the perception system resulting in the environmental representation being full of fake obstacles.; This can be done via email, SMS, Slack, Matrix, etc.",
+  "note": "Step 84 check by Claude Sonnet: 'The route server is a specialized planner' (line 425) is a loose paraphrase (source says it does not contain multiple routing algorithms like the planner server); the Wait rationale clause (line 569) is editorial. Both unchanged by agy."
+ },
+ {
+  "ref": 2,
+  "status": "verified",
+  "claim": "Costmap is a 2D grid used for planning and control, built from sensor layers implemented as plugins.",
+  "evidence": "A costmap is a regular 2D grid of cells containing a cost from unknown, free, occupied, or inflated cost.; This costmap is then searched to compute a global plan or sampled to compute local control efforts.; Various costmap layers are implemented as pluginlib plugins to buffer information into the costmap.; This includes information from LIDAR, RADAR, sonar, depth images, etc.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 3,
+  "status": "verified",
+  "claim": "Costmap 2D is used in planner and controller servers; footprint/robot_radius describe robot shape; rolling_window keeps a local view centered on the robot.",
+  "evidence": "It is used in the planner and controller servers for creating the space to check for collisions or higher cost areas to negotiate around.; Ordered set of footprint points passed in as a string, must be closed set.; Robot radius to use, if footprint coordinates not provided.; If `true`, the costmap moves with the robot, maintaining a local view centered around it.; Width of costmap (m).",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 4,
+  "status": "verified",
+  "claim": "Costmap cell values: 0 free, 254 lethal, 255 unknown, 253 inscribed-inflated.",
+  "evidence": "static constexpr unsigned char NO_INFORMATION = 255;; static constexpr unsigned char LETHAL_OBSTACLE = 254;; static constexpr unsigned char INSCRIBED_INFLATED_OBSTACLE = 253;; static constexpr unsigned char FREE_SPACE = 0;",
+  "note": "Step 84 check by Claude Sonnet: The sentence 'the cell keeps the cost from the other layers' (line 255) is an inference from the layered design, not stated in the cited text."
+ },
+ {
+  "ref": 5,
+  "status": "verified",
+  "claim": "ObstacleLayer uses 2D raycasting with lidar/depth/PointCloud2 sources and raytrace-clears cells.",
+  "evidence": "This costmap layer implements a plugin that uses 2D raycasting for 2D lidars, depth, or other sensors.; Data type of input, `\"LaserScan\"` or `\"PointCloud2\"`.; Whether source should raytrace clear in costmap.; Maximum range to raytrace clear obstacles from costmap.",
+  "note": "Step 84 check by Claude Sonnet: 'where obstacles have moved away' is an interpretation of raytrace clearing."
+ },
+ {
+  "ref": 6,
+  "status": "verified",
+  "claim": "Nav2 example parameters: layer order and class names, cost_scaling_factor 3.0, two costmaps (global 1 Hz with static_layer, local 5 Hz rolling 3x3 with voxel+inflation), raytrace 3.0/obstacle 2.5, enforce_path_inversion true in smoother, route scorers, planner GridBased=NavFn, MPPI time_steps 56 x model_dt 0.05, behavior plugins spin/backup/wait.",
+  "evidence": "global_costmap: update_frequency: 1.0; global_frame: map; plugins: [\"static_layer\", \"obstacle_layer\", \"inflation_layer\"]; local_costmap: update_frequency: 5.0; global_frame: odom; rolling_window: true; width: 3; height: 3; plugins: [\"voxel_layer\", \"inflation_layer\"]; cost_scaling_factor: 3.0; # True for Hybrid A* or State Lattice to not smooth over directional changes; enforce_path_inversion: true; edge_cost_functions: [\"DistanceScorer\", \"CostmapScorer\"]; GridBased: plugin: \"nav2_navfn_planner::NavfnPlanner\"; use_astar: false; time_steps: 56; model_dt: 0.05; behavior_plugins: [\"spin\", \"backup\", \"drive_on_heading\", \"assisted_teleop\", \"wait\"]; raytrace_max_range: 3.0; obstacle_max_range: 2.5",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 7,
+  "status": "verified",
+  "claim": "StaticLayer takes a map from SLAM or map_server (topic map) and by default resizes a non-rolling costmap.",
+  "evidence": "This implements a costmap layer taking in a map from either SLAM or `map_server` (or other) to place into the costmap. By default, it resizes a non-rolling costmap to match the incoming map and places the static obstacles on the planning space.; Type: `string` Default: `\"map\"`",
+  "note": "Step 84 check by Claude Sonnet: The default topic is the relative name 'map' (namespace-dependent); '/map' in the lesson is the usual global form."
+ },
+ {
+  "ref": 8,
+  "status": "verified",
+  "claim": "Tuning guide: StaticLayer sets walls and rooms; InflationLayer exponential; VoxelLayer/SpatioTemporalVoxelLayer for 3D; smooth potential fields keep planners in the middle of halls and aisles.",
+  "evidence": "`StaticLayer`: Used to set the map from SLAM (either pre-built or currently being built live) for sizing the environment and setting key features like walls and rooms for global planning.; `InflationLayer`: Inflates with an exponential function the lethal costs to help steer navigation algorithms away from walls and quickly detect collisions; `VoxelLayer`: 3D costmap layer for non-planar 2D lidars or depth camera processing based on raycast clearing.; `SpatioTemporalVoxelLayer`: 3D costmap layer for 3D lidars; stay in the middle of spaces; for halls, aisles, and similar; **please create a smooth potential to provide the best performance**.",
+  "note": "Step 84 check by Claude Sonnet: Line 262: the guide says to 'increase your inflation layer cost scale and radius' to get a smooth potential field and never names cost_scaling_factor, so citing it for 'a smaller value creates a smooth potential field' can read as the opposite. The direction follows from the formula in inflation_layer.hpp (ref 10), so drop ref 8 from that clause or phrase it as the formula's effect. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text."
+ },
+ {
+  "ref": 9,
+  "status": "verified",
+  "claim": "InflationLayer places exponential decay around obstacles and a lethal cost within the inscribed radius; cost_scaling_factor default 10.0; inflation radius.",
+  "evidence": "This layer places an exponential decay functions around obstacles to increase cost to traverse near collision. It also places a lethal cost around obstacles within the robot's fully inscribed radius; Radius to inflate costmap around lethal obstacles.; Type: `double` Default: `10.0`",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 10,
+  "status": "verified",
+  "claim": "inflation_layer.hpp gives the exponential decay formula, so a larger cost_scaling_factor drops the cost faster and a smaller one makes it fall more gently.",
+  "evidence": "exp(-1.0 * cost_scaling_factor_ * (distance * resolution_ - inscribed_radius_)); cost = static_cast<unsigned char>((INSCRIBED_INFLATED_OBSTACLE - 1) * factor);; } else if (distance * resolution_ <= inscribed_radius_) {; cost = INSCRIBED_INFLATED_OBSTACLE;",
+  "note": "Step 84 check by Claude Sonnet: The 'stay in the middle of halls and aisles' half of the line-262 sentence comes from the tuning guide, not this header; see ref 8 note. Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text."
+ },
+ {
+  "ref": 11,
+  "status": "verified",
+  "claim": "Inscribed radius is the footprint's inner distance (text only renumbered, not changed).",
+  "evidence": "Page resolves (HTTP 200) and is nav2_costmap_2d/src/footprint.cpp as named.",
+  "note": "Step 84 check by Claude Sonnet: Citing text not changed in this step; claim status carried over from the Step 83 check."
+ },
+ {
+  "ref": 12,
+  "status": "verified",
+  "claim": "Nav2 computes the inscribed radius from the robot shape (text only renumbered).",
+  "evidence": "Page resolves (HTTP 200) and is nav2_costmap_2d/src/layered_costmap.cpp as named.",
+  "note": "Step 84 check by Claude Sonnet: Citing text not changed in this step; claim status carried over from the Step 83 check."
+ },
+ {
+  "ref": 13,
+  "status": "verified",
+  "claim": "Controller server hosts the local costmap, runs at controller_frequency 20.0 Hz and filters odometry velocity before the controller plugin.",
+  "evidence": "It also hosts the local costmap.; Type: `double` Default: `20.0`; Frequency to run controller (Hz).; The controller server filters the velocity portion of the odometry messages received before sending them to the controller plugin.",
+  "note": "Step 84 check by Claude Sonnet: Line 438: 'Controllers, once called local planners in ROS 1' is cited only to [13], which does not say that; it comes from navigation_servers.md (ref 1: 'Controllers, also known as local planners in ROS 1'). Unchanged text; add [1] to that sentence. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text. \"Controllers, once called local planners in ROS 1\" now also cites [1]: \"Controllers, also known as local planners in ROS 1, are the way we follow the globally computed path\"."
+ },
+ {
+  "ref": 14,
+  "status": "verified",
+  "claim": "Planner server hosts the global costmap and computes planning requests against it.",
+  "evidence": "It also hosts the global costmap.; The timeout value (seconds) for the costmap to be fully updated before a planning request.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 15,
+  "status": "verified",
+  "claim": "nav2_util provides a 2D Bresenham raytracing function.",
+  "evidence": "A 2D implementation of Bresenham's raytracing algorithm...; inline void bresenham2D(",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 16,
+  "status": "verified",
+  "claim": "ObstacleLayer source reads LaserScan or PointCloud2 sources with clearing, marking and raytrace ranges.",
+  "evidence": "if (!(data_type == \"PointCloud2\" || data_type == \"LaserScan\")) {; name_ + \".\" + source + \".\" + \"raytrace_max_range\", 3.0); if (clearing) {; #include \"nav2_util/raytrace_line_2d.hpp\"",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 17,
+  "status": "verified",
+  "claim": "Smac Planner page: three Smac planners incl. State Lattice, NavFn discontinuity artifacts and 146 ms in the 75 m comparison, Smac 2D and Hybrid-A* use cases.",
+  "evidence": "The Smac Planner plugin implements three A\\* based planning algorithms: 2D A\\*, Hybrid-A\\*, and State Lattice path planners.; An example of the 3 planners can be seen below, planning a roughly 75 m path.; For reference: NavFn compute the path in 146ms, including some nasty path discontinuity artifacts; We support circular differential-drive and omni-directional drive robots using the `SmacPlanner2D` planner which implements a cost-aware A\\* planner. We support car-like (ackermann) and legged vehicles using the `SmacPlannerHybrid` plugin",
+  "note": "Step 84 check by Claude Sonnet: Line 413 cites this ref together with 20 and 22 for a parameter written downsample_factor; the real parameter is downsampling_factor (see report). Fix the name. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text."
+ },
+ {
+  "ref": 18,
+  "status": "verified",
+  "claim": "NavFn is a wavefront Dijkstra or A* holonomic planner.",
+  "evidence": "The Navfn Planner plugin implements a wavefront Dijkstra or A\\* expanded holonomic planner.; Whether to use A\\*. If `false`, uses Dijkstra's expansion.",
+  "note": "Step 84 check by Claude Sonnet: 'and others' in the planner-list sentence (line 334) is not backed by this page; Theta* is mentioned only in ref 19/8."
+ },
+ {
+  "ref": 19,
+  "status": "verified",
+  "claim": "Savitzky-Golay smoother removes tiny artifacts that NavFn can leave near the end of paths and is recommended for planners with slight discontinuities.",
+  "evidence": "It uses a digital signal processing technique designed to reduce noise distorting a reference signal, in this case, a path.; particularly in NavFn to remove tiny artifacts that can occur near the end of paths; recommended default for planners that may result in slight discontinuities.",
+  "note": "Step 84 check by Claude Sonnet: 'so a smoother is often run afterward' is a mild generalisation of the page's recommendation."
+ },
+ {
+  "ref": 20,
+  "status": "verified",
+  "claim": "Smac 2D config page: cost_travel_multiplier steers away from high cost and centers paths in aisles; built-in smoother; downsampling parameters.",
+  "evidence": "Cost multiplier to apply to search to steer away from high cost areas. Larger values will place in the center of aisles more exactly; Type: `double` Default: `2.0`; max_planning_time: 2.0; Multiplier factor to downsample costmap by (e.g. if 5cm costmap at 2 `downsample_factor`, 10cm output).; downsampling_factor: 1",
+  "note": "Step 84 check by Claude Sonnet: The parameter name in this page's parameter list and YAML is downsampling_factor; the lesson (line 413) now writes downsample_factor. Revert to downsampling_factor: 2. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text."
+ },
+ {
+  "ref": 21,
+  "status": "verified",
+  "claim": "Smac Hybrid-A* config page: DUBIN default, 72 bins = 5 degree increments, minimum_turning_radius 0.4, reverse_penalty for REEDS_SHEPP, analytic expansion ratio, goal heading default, cusps.",
+  "evidence": "Options for SE2 are `\"DUBIN\"` or `\"REEDS_SHEPP\"`.; Type: `int` Default: `72`; a good baseline is `64` or `72` (for 5 degree increments).; Type: `double` Default: `0.4`; Heuristic penalty to apply to SE2 node if searching in reverse direction. Only used in `\"REEDS_SHEPP\"` motion model.; Planner will attempt to complete an analytic expansions in a frequency proportional to this value and the minimum heuristic.; With default mode, the planner will plan the goal with the orientation of the goal pose as was sent by the user.; commonly called gear changes or cusps.",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 22,
+  "status": "verified",
+  "claim": "Smac planner README: 4- or 8-connected 2D search, SE2 (X, Y, theta) Hybrid-A* with collision checking, Dubin/Reeds-Shepp, 72 bins.",
+  "evidence": "The 2D node template (`Node2D`) which does 2D grid-search with either 4 or 8-connected neighborhoods.; Hybrid A\\* node template (`NodeHybrid`) which does SE2 (X, Y, theta) search and collision checking on Dubin or Reeds-Shepp motion models.; Multi-resolution search allowing planning to occur at a coarser resolution for wider spaces; with 72 angular bins.",
+  "note": "Step 84 check by Claude Sonnet: Cited with 17/20 for the line-413 sentence that contains the wrong parameter name downsample_factor. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text."
+ },
+ {
+  "ref": 23,
+  "status": "verified",
+  "claim": "SimpleSmoother weights original and smoothed path points.",
+  "evidence": "It weights the initial path points and the smoothed path points to create a balanced result; Weight to apply to path data given (bounds it); Weight to apply to smooth the path (smooths it)",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 24,
+  "status": "verified",
+  "claim": "DWB is the Dynamic Window Approach controller for ROS 2 with velocity sampling and critics.",
+  "evidence": "modified for ROS 2 using the Dynamic Window Approach.; Velocity space sampling configuration.; Penalizes trajectories near obstacles.; Checks full robot footprint against obstacles.; Encourages in-place rotation to match goal heading.; Penalizes oscillating back-and-forth motion.; sim_time: 1.7; acc_lim_theta: 3.2",
+  "note": "Step 84 check by Claude Sonnet: none"
+ },
+ {
+  "ref": 25,
+  "status": "verified",
+  "claim": "Regulated Pure Pursuit targets service/industrial robots; curvature regulation, cost proximity, approach velocity scaling, collision look-ahead.",
+  "evidence": "The Regulated Pure Pursuit controller implements a variation on the Pure Pursuit controller that specifically targeting service / industrial robot needs.; It regulates the linear velocities by curvature of the path to help reduce overshoot at high speeds around blind corners; The turning radius (m) for which the regulation features are triggered; Remember, sharper turns have smaller radii.; The minimum distance from an obstacle to trigger the scaling of linear velocity; The distance (m) left on the path at which to start slowing down.; The minimum velocity (m/s) threshold to apply when approaching the goal to ensure progress.; At each simulation step, the robot's footprint is projected forward by the costmap resolution.; If a collision is detected at any projected pose, the robot will stop.",
+  "note": "Step 84 check by Claude Sonnet: Line 538 snippet sets use_velocity_scaled_lookahead_dist: true while the page's own example has false (unchanged text, min/max/time values still apply)."
+ },
+ {
+  "ref": 26,
+  "status": "verified",
+  "claim": "MPPI config page: successor to TEB and pure path-tracking MPC, convex/differentiable not required, batch 1000@50Hz or 2000@30Hz, Gaussian perturbations, softmax, horizon time_steps*model_dt, 100+ Hz on 4th gen i5.",
+  "evidence": "The new Nav2 MPPI Controller is a predictive controller - a successor to TEB and pure path tracking MPC controllers.; This controller is measured to run at 100+ Hz on a modest Intel processor (4th gen i5).; a set of randomly sampled perturbations from a Gaussian distribution are applied.; The output scores are used to set the best control with a soft max function.; the ability to utilize objective functions which are not require to be convex nor differentiable; `1000` @ 50 Hz or `2000` @ 30 Hz seems to produce good results.; `time_steps * model_dt` is the prediction horizon.; It works currently with Differential, Omnidirectional, and Ackermann robots.",
+  "note": "Step 84 check by Claude Sonnet: Line 552 'softmax-weighted sum across the batch': sources only say the scores 'set the best control with a soft max function'; 'weighted sum' is not stated. Reword to 'uses a softmax function to set the best control'. Step 84 follow-up by Opus: the sentence the check flagged was fixed and the quote re-checked in the fetched text."
+ },
+ {
+  "ref": 27,
+  "status": "verified",
+  "claim": "RPP picks a lookahead point (carrot) on the path and computes the linear and angular velocity to drive toward it.",
+  "evidence": "\"The core idea is to find a point on the path in front of the robot and find the linear and angular velocity to help drive towards it\"",
+  "note": "Step 84 check by Claude Sonnet: Line 452 'it follows the drivable arc between the robot and a lookahead point': in the README the 'drivable arc' is the published lookahead_arc (collision-check/speed-gauge path), not what the controller follows. Reword: 'it picks a lookahead point (carrot) on the path and computes the curvature and velocity to drive toward it'. 'Instead of testing many velocity combinations' is an unsourced contrast. Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text."
+ },
+ {
+  "ref": 28,
+  "status": "verified",
+  "claim": "MPPI README: 50+ Hz on a 4th gen i5, soft max function sets best control, CPU vectorization via AVX2 and MFMA.",
+  "evidence": "This controller is measured to run at 50+ Hz on a modest Intel processor (4th gen i5).; The output scores are used to set the best control with a soft max function.; This MPPI is made possible to run on CPU-only by using a very well optimized implementation that rely on CPU vectorization through AVX2 and MFMA.",
+  "note": "Step 84 check by Claude Sonnet: Same 'softmax-weighted sum' wording issue as ref 26 (line 552). Step 84 follow-up by Opus: sentence reworded to match the source; quote re-checked in the fetched text."
+ },
+ {
+  "ref": 29,
+  "status": "verified",
+  "claim": "Behavior server hosts behavior plugins sharing costmaps/TF; spin/backup/wait plugin names; wait duration from the action request.",
+  "evidence": "hosting a vector of plugins implementing various C++ behaviors.; this server will allow multiple behaviors to share resources such as costmaps and TF buffers; Note: the wait recovery behavior has no parameters, the duration to wait is given in the action request.; Spin distance is given from the action request; Backup distance, speed and time_allowance is given from the action request.; Default: `[\"spin\", \"backup\", \"drive_on_heading\", \"wait\"]`",
+  "note": "Step 84 check by Claude Sonnet: Unchanged editorial clauses ('waiting is safer than driving around it', 'so a moving obstacle has time to clear the path', line 569) are not in any cited source."
+ },
+ {
+  "ref": 30,
+  "status": "verified",
+  "claim": "Default behavior tree: clear costmaps via services, Spin 1.57, Wait 5.0, BackUp 0.30 at 0.15.",
+  "evidence": "<ClearEntireCostmap name=\"ClearLocalCostmap-Subtree\" service_name=\"local_costmap/clear_entirely_local_costmap\"/>; <Spin spin_dist=\"1.57\"; <Wait wait_duration=\"5.0\"; <BackUp backup_dist=\"0.30\" backup_speed=\"0.15\"",
+  "note": "Step 84 check by Claude Sonnet: none"
+ }
+]

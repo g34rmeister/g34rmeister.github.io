@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -215,7 +215,7 @@
                             Before a mobile robot can drive across a warehouse without hitting anything, it needs to know what is around it. Its sensors and saved maps each hold only part of that picture. Instead of making each program read every sensor on its own, the robot merges them into one shared view.
                         </p>
                         <p>
-                            In Nav2, that shared view is called the <strong>environmental representation</strong>. It is the way the robot perceives its environment.<sup><a href="#ref-1">[1]</a></sup> It is also where different algorithms and data sources combine their information into a single space.<sup><a href="#ref-1">[1]</a></sup> The controllers, planners, and recoveries then use that single space to compute their tasks.<sup><a href="#ref-1">[1]</a></sup>
+                            In Nav2, that shared view is called the <strong>environmental representation</strong>. It is the way the robot perceives its environment.<sup><a href="#ref-1">[1]</a></sup> It is also where different algorithms and data sources combine their information into a single space.<sup><a href="#ref-1">[1]</a></sup> Nav2&rsquo;s planning, steering, and recovery programs (the planners, controllers, and recoveries in <a href="robotics-10-3.html">10.3</a>) then use that single space to compute their tasks.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
                         <h2 class="article-section-title">02. What a costmap is</h2>
@@ -240,7 +240,7 @@
                             A robot rarely gets its view of a room from just one place. You might combine a saved floor plan with live laser scans and sonar readings. Rather than mixing everything into one tangle of code, Nav2 builds a costmap out of separate <strong>layers</strong>. Each layer works like a clear sheet laid over the graph paper, adding its own costs on top.
                         </p>
                         <p>
-                            Costmap layers are plugins that buffer information into the costmap, including data from lidar, radar, sonar, and depth images.<sup><a href="#ref-1">[1]</a></sup> You can also write layers to detect and track obstacles using camera or depth sensors.<sup><a href="#ref-1">[1]</a></sup> Other layers change the underlying costmap by some rule or heuristic.<sup><a href="#ref-1">[1]</a></sup>
+                            Costmap layers are plugins (interchangeable modules Nav2 loads at runtime) that buffer information into the costmap, including data from lidar, radar, sonar, and depth images.<sup><a href="#ref-1">[1]</a></sup> You can also write layers to detect and track obstacles using camera or depth sensors.<sup><a href="#ref-1">[1]</a></sup> Other layers change the underlying costmap by a rule or rule of thumb (heuristic).<sup><a href="#ref-1">[1]</a></sup>
                         </p>
                         <p>
                             Each layer adds its own part to a cell&rsquo;s overall cost. Nav2&rsquo;s costmap package ships with five layers, and because they are plugins you can add new ones:<sup><a href="#ref-2">[2]</a></sup>
@@ -257,7 +257,7 @@
                         </p>
                         <details class="deeper">
                             <summary>For the curious: how inflation cost drops off with distance</summary>
-                            <p>The cost does not just switch off at the edge of <code>inflation_radius</code>. It falls away gradually, following an exponential decay, and the <code>cost_scaling_factor</code> parameter (default 10.0) sets how fast it falls.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-2">[2]</a></sup> Right next to an obstacle, within the robot&rsquo;s fully inscribed radius, the layer marks the cost as lethal, even for a non-circular robot.<sup><a href="#ref-3">[3]</a></sup></p>
+                            <p>The cost does not just switch off at the edge of <code>inflation_radius</code>. It falls away gradually, following an exponential decay, and the <code>cost_scaling_factor</code> parameter (default 10.0) sets how fast it falls.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-2">[2]</a></sup> Right next to an obstacle, within the robot&rsquo;s fully inscribed radius, Nav2 marks the cost as an inscribed guaranteed collision (which Nav2&rsquo;s parameter guide simply calls lethal), even for a non-circular robot (<a href="robotics-10-3.html">10.3</a> gives the exact 253/254 cost values).<sup><a href="#ref-3">[3]</a></sup></p>
                         </details>
 
                         <h2 class="article-section-title">04. Two costmaps and one robot shape</h2>
@@ -268,10 +268,10 @@
                             The two views have different jobs. The <code>global_costmap</code> is mainly used for long-term planning over the whole map. The <code>local_costmap</code> is used for short-term planning and collision avoidance.<sup><a href="#ref-2">[2]</a></sup>
                         </p>
                         <p>
-                            Nav2&rsquo;s servers share those two views (<a href="robotics-10-3.html">10.3</a> covers the three servers). The planner has access to the global environmental representation, and the controller has access to the local one.<sup><a href="#ref-5">[5]</a></sup> The behavior server subscribes to the local costmap instead of building its own, because costmaps are computationally expensive to duplicate.<sup><a href="#ref-5">[5]</a></sup>
+                            Nav2&rsquo;s servers share those two views (<a href="robotics-10-3.html">10.3</a> covers these servers). The planner has access to the global environmental representation, and the controller has access to the local one.<sup><a href="#ref-5">[5]</a></sup> The behavior server subscribes to the local costmap instead of building its own, because costmaps are computationally expensive to duplicate.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
-                            The costmap also needs the robot&rsquo;s <strong>footprint</strong>. The footprint is the robot&rsquo;s 2D shape when projected onto the ground, and Nav2 uses it mainly to avoid collisions during planning.<sup><a href="#ref-6">[6]</a></sup> You set the footprint as a circle using <code>robot_radius</code>. For a non-circular robot, you use a list of points called <code>footprint</code> that describes a polygon.<sup><a href="#ref-5">[5]</a></sup> The footprint can change while the robot runs, for example when it picks up a pallet. When it does, the planners and controllers use the new polygon automatically.<sup><a href="#ref-5">[5]</a></sup>
+                            The costmap also needs the robot&rsquo;s <strong>footprint</strong>. This robot footprint is the robot&rsquo;s 2D shape when projected onto the ground, and Nav2 uses it mainly to avoid collisions during planning.<sup><a href="#ref-6">[6]</a></sup> You set the footprint as a circle using <code>robot_radius</code>. For a non-circular robot, you use a list of points called <code>footprint</code> that describes a polygon.<sup><a href="#ref-5">[5]</a></sup> The footprint can change while the robot runs, for example when it picks up a pallet. When it does, the planners and controllers use the new polygon automatically.<sup><a href="#ref-5">[5]</a></sup>
                         </p>
                         <p>
                             Which one should you pick? For the local costmap, non-circular robots are typically set up with the polygon. That is because the local trajectory planner should generally use the robot&rsquo;s actual shape.<sup><a href="#ref-6">[6]</a></sup> For the global costmap a circle is often good enough.<sup><a href="#ref-6">[6]</a></sup>
@@ -376,10 +376,10 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-        <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-        <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-        <script src="assets/js/learning.js?v=be02af3b" defer></script>
-        <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+        <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+        <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+        <script src="assets/js/learning.js?v=804c1706" defer></script>
+        <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

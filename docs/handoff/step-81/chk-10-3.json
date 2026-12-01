@@ -1,0 +1,37 @@
+[
+ {
+  "ref": 2,
+  "status": "verified",
+  "claim": "Each costmap cell holds an 8-bit value 0-255: 0 free, 254 lethal, 255 unknown; an empty cell stays at FREE_SPACE (0).",
+  "evidence": "static constexpr unsigned char NO_INFORMATION = 255; static constexpr unsigned char LETHAL_OBSTACLE = 254; static constexpr unsigned char INSCRIBED_INFLATED_OBSTACLE = 253; static constexpr unsigned char MAX_NON_OBSTACLE = 252; static constexpr unsigned char FREE_SPACE = 0;",
+  "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30)."
+ },
+ {
+  "ref": 5,
+  "status": "verified",
+  "claim": "Inflation cost rule: 254 at the obstacle, 253 within the inscribed radius, then (INSCRIBED_INFLATED_OBSTACLE - 1) * exp(-cost_scaling_factor * (d - r_inscribed)).",
+  "evidence": "if (distance == 0) { cost = LETHAL_OBSTACLE; } else if (distance * resolution_ <= inscribed_radius_) { cost = INSCRIBED_INFLATED_OBSTACLE; } else { double factor = exp(-1.0 * cost_scaling_factor_ * (distance * resolution_ - inscribed_radius_)); cost = static_cast<unsigned char>((INSCRIBED_INFLATED_OBSTACLE - 1) * factor); }",
+  "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30)."
+ },
+ {
+  "ref": 6,
+  "status": "verified",
+  "claim": "The inscribed radius is the smallest distance from the robot's center to the footprint's edges and corners.",
+  "evidence": "calculateMinAndMaxDistances: \"// check the distance from the robot center point to the first vertex\" double vertex_dist = distance(0.0, 0.0, footprint[i].x, footprint[i].y); double edge_dist = distanceToLine(0.0, 0.0, ...); min_dist = std::min(min_dist, std::min(vertex_dist, edge_dist));",
+  "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30)."
+ },
+ {
+  "ref": 7,
+  "status": "verified",
+  "claim": "Nav2 sets the inscribed radius from the footprint (the minimum of calculateMinAndMaxDistances).",
+  "evidence": "std::pair<double, double> inside_outside = nav2_costmap_2d::calculateMinAndMaxDistances(footprint_spec); ... inscribed_radius_.store(std::get<0>(inside_outside)); circumscribed_radius_.store(std::get<1>(inside_outside));",
+  "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30)."
+ },
+ {
+  "ref": 8,
+  "status": "verified",
+  "claim": "The robot's shape is set with robot_radius (round robot) or footprint (corner points).",
+  "evidence": "robot_radius: \"Robot radius to use, if footprint coordinates not provided.\"; footprint: \"Ordered set of footprint points passed in as a string, must be closed set.\"",
+  "note": "Step 81: 10.3 cited the Inflation Layer Parameters page for code values it does not contain; re-cited to the source code. Read by Opus (lyrical branch, fetched 2026-11-30)."
+ }
+]

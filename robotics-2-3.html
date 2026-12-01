@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -235,7 +235,7 @@
                                 One big reason is timing. A robot controller is not a desktop computer that runs programs whenever it gets around to them. It runs a real-time motion system that sends fresh commands to the arm on a fixed, tiny schedule. For example, Universal Robots&rsquo; e-Series manual states that the robot must be controlled at 500 hertz (Hz), or 500 times every second. That means the controller must tell the arm what to do every 0.002 seconds. The manual also states that URScript programs run in real time inside the controller&rsquo;s RuntimeMachine.<sup><a href="#ref-2">[2]</a></sup> A brand&rsquo;s own language lets user code run right inside that strict loop.
                             </p>
                             <p>
-                                These languages are also built around the physics of robot arms. Their basic building blocks are not just strings and integers. They center on target positions, tool definitions, speeds, and corner-blending zones. A single RAPID motion command names its target, speed, zone, and tool all at once.<sup><a href="#ref-6">[6]</a></sup> Visual tools such as ABB&rsquo;s RobotStudio and UR&rsquo;s PolyScope sit on top of these languages. When RobotStudio syncs its three-dimensional (3D) view to the controller, it turns placed targets into RAPID <code>robtarget</code> data.<sup><a href="#ref-7">[7]</a></sup> PolyScope connects to the UR controller as a client.<sup><a href="#ref-2">[2]</a></sup> Writing the language directly unlocks most of what the controller can do.
+                                These languages are also built around the physics of robot arms. Their basic building blocks are not just strings and integers. They center on target positions, tool definitions, speeds, and corner-blending zones. A single RAPID motion command names its target, speed, zone, and tool all at once.<sup><a href="#ref-6">[6]</a></sup> Visual tools such as ABB&rsquo;s RobotStudio and UR&rsquo;s PolyScope sit on top of these languages. When RobotStudio syncs its three-dimensional (3D) view to the controller, it turns placed targets into RAPID <code>robtarget</code> data.<sup><a href="#ref-7">[7]</a></sup> PolyScope connects to the UR controller as a client.<sup><a href="#ref-2">[2]</a></sup> (In other words, PolyScope is the interface talking to the controller.) Writing the language directly unlocks most of what the controller can do.
                             </p>
 
                             <h2 class="article-section-title">02. How an ABB RAPID program is organized</h2>
@@ -274,7 +274,7 @@
                             <ul class="article-spec-list">
                                 <li class="article-spec-item"><span class="spec-label">robtarget:</span> Stores one full destination in four bracketed parts:<sup><a href="#ref-6">[6]</a></sup>
                                     <pre class="article-code" style="margin-top: 0.5rem;"><code>[[500, 0, 600], [0, 0, 1, 0], [0, -1, 1, 0], [9E9, 9E9, 9E9, 9E9, 9E9, 9E9]]</code></pre>
-                                    The first array gives the X, Y, and Z position. The second array sets tool orientation as a four-number quaternion.<sup><a href="#ref-9">[9]</a></sup> Quaternions avoid gimbal lock, a snag where a three-angle (Euler angle) description loses one direction of rotation at certain poses.<sup><a href="#ref-10">[10]</a></sup> The third array stores the axis configuration. Those integers tell the controller which arm posture to pick when more than one posture can reach the same spot.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-7">[7]</a></sup> The fourth array tracks up to six extra (external) axes, like a linear track or rotating positioner. Any unused external axis is set to <code>9E9</code>.<sup><a href="#ref-6">[6]</a></sup>
+                                    The first array gives the X, Y, and Z position. The second array sets tool orientation as a four-number quaternion.<sup><a href="#ref-9">[9]</a></sup> Quaternions avoid gimbal lock, a snag where a three-angle (Euler angle) description loses one direction of rotation at certain poses.<sup><a href="#ref-10">[10]</a></sup> The third array stores the axis configuration. Those integers tell the controller which arm posture to pick when more than one posture can reach the same spot.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-7">[7]</a></sup> The fourth array tracks up to six extra (external) axes, like a linear track or rotating positioner. Any unused external axis is set to <code>9E9</code>.<sup><a href="#ref-6">[6]</a></sup> (In plain words: a quaternion is just a compact way to store a 3D rotation, as in <a href="robotics-1-6.html">lesson 1.6</a>. You can skip the math here and just note that RAPID uses four numbers for orientation while URScript in section 06 uses three.)
                                 </li>
                                 <li class="article-spec-item"><span class="spec-label">speeddata:</span> Sets how fast the arm moves. Its main value is <code>v_tcp</code>, the speed of the tool center point (TCP). Predefined names make common speeds easy to read. For example, <code>v1000</code> means 1000 millimeters per second (mm/s), <code>v100</code> means 100 mm/s, and <code>vmax</code> means the robot&rsquo;s top speed.<sup><a href="#ref-6">[6]</a></sup></li>
                                 <li class="article-spec-item"><span class="spec-label">zonedata:</span> Controls corner blending between moves. If you choose <code>fine</code>, the robot moves all the way to the exact point and stops before starting the next move. If you choose a zone such as <code>z50</code>, the arm may round the corner once it comes within 50 millimeters (mm) of the point. Cutting corners keeps the arm moving smoothly and saves cycle time.<sup><a href="#ref-6">[6]</a></sup></li>
@@ -471,6 +471,7 @@ end</code></pre>
                             <p>
                                 KRL stores Cartesian targets in built-in types such as <code>FRAME</code>, <code>POS</code>, and <code>E6POS</code>. A <code>FRAME</code> holds a 3D position and three orientation angles. <code>POS</code> adds two integers, <strong>Status (S)</strong> and <strong>Turn (T)</strong>, which act as flags to choose one arm posture when several postures can reach the same point. <code>E6POS</code> adds up to six external axis values.<sup><a href="#ref-14">[14]</a></sup><sup><a href="#ref-3">[3]</a></sup> To blend smoothly past a corner instead of stopping, KRL uses approximate positioning with parameters such as <code>C_DIS</code>.<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-3">[3]</a></sup>
                             </p>
+                            <p class="plain-words"><strong>In plain words:</strong> you do not need to memorize KRL&rsquo;s data names here. Just remember the two-file split: <code>.src</code> holds the moves, and <code>.dat</code> holds the saved positions (summarized in section 11).</p>
                             <details class="deeper">
                                 <summary>For the curious: exact target fields inside FRAME, POS, and E6POS</summary>
                                 <p>Inside <code>FRAME</code>, the position fields are <code>X, Y, Z</code> and the orientation angles are <code>A, B, C</code>. <code>E6POS</code> adds external axis fields named <code>E1</code> to <code>E6</code>.<sup><a href="#ref-14">[14]</a></sup><sup><a href="#ref-3">[3]</a></sup></p>
@@ -581,7 +582,7 @@ end</code></pre>
                                 <div class="article-callout-header"><i class="fas fa-hand-pointer"></i> Try it</div>
                                 <ol>
                                     <li>In the RAPID pick-and-place code, modify the <code>MoveL</code> command approaching the pick position so that it blends through the point with a 30 mm radius instead of stopping fine. Write out the exact instruction.</li>
-                                    <li>Calculate the Euclidean length of the rotation vector <code>[0.0, 1.5708, 0.0]</code> in URScript. What physical rotation does this vector represent in degrees, and around which axis?</li>
+                                    <li>Calculate the Euclidean length (using the square-root formula in section 06) of the rotation vector <code>[0.0, 1.5708, 0.0]</code> in URScript. What physical rotation does this vector represent in degrees, and around which axis?</li>
                                     <li>Why does KUKA KRL divide programs into separate <code>.src</code> and <code>.dat</code> files? How does this benefit an operator teaching points on a factory floor?</li>
                                 </ol>
                             </div>
@@ -643,10 +644,10 @@ end</code></pre>
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
-            <script src="assets/js/widgets.js?v=bc72ff1f" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
+            <script src="assets/js/widgets.js?v=67d2c404" defer></script>
 
     </body>
 </html>

@@ -1081,6 +1081,7 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	details.check-answer > :not(summary) { display: block !important; }
 
 	/* Keep figures, formulas, code and callouts whole where the browser can */
+	.diagram-enlarge { display: none !important; }
 	figure, .lesson-diagram, .rise-widget, pre, table, .katex-display, .article-callout, .wp-toc,
 	.check-answer, .article-spec-list > li { break-inside: avoid; page-break-inside: avoid; }
 	.katex-display { overflow: visible; }
@@ -1478,7 +1479,20 @@ ol.article-spec-list { list-style: decimal; }
 .widget-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .widget-plot,
 .lesson-diagram svg { display: block; width: 100%; height: auto; margin: 8px 0; overflow: visible; }
-.robotics-article-body figure.lesson-diagram:not([style]) > svg:not(.widget-plot) { max-width: 560px; margin-left: auto; margin-right: auto; }
+.robotics-article-body figure.lesson-diagram:not([style]) > svg:not(.widget-plot) { max-width: calc(var(--plot-w, 483) * 650px / 560); margin-left: auto; margin-right: auto; } /* --plot-w = viewBox width, set by learning.js; without it, 560 px */
+/* Phones: "Enlarge diagram" opens a static diagram full screen at a readable scale (learning.js initDiagrams) */
+.diagram-enlarge { margin: 2px 0 4px; font-size: 13px; }
+.diagram-enlarge[hidden] { display: none; }
+.diagram-dialog { box-sizing: border-box; inset: 0; width: 100vw; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--wp-bg); color: var(--wp-text); }
+.diagram-dialog[open] { display: flex; flex-direction: column; }
+.diagram-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.diagram-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--wp-border); }
+.diagram-dialog-title { margin: 0; font-family: var(--wp-sans); font-size: 15px; font-weight: 700; }
+.diagram-dialog-hint { margin: 2px 0 0; font-size: 13px; color: var(--wp-text-muted); }
+.lesson-diagram.diagram-dialog-body { display: flex; flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 12px; border: 0; }
+.diagram-dialog-body > svg { flex: none; margin: auto; max-width: none; } /* auto margins centre it, and never clip it when it overflows */
+.diagram-dialog-caption { margin: 0; padding: 8px 12px 12px; max-height: 30%; overflow: auto; font-size: 13px; color: var(--wp-text-muted); border-top: 1px solid var(--wp-border); }
+html.diagram-open { overflow: hidden; }
 .widget-readout { margin: 4px 0 0; font-family: var(--wp-mono); font-size: 13px; }
 .widget-note { margin: 4px 0 8px; font-size: 13px; color: var(--wp-text-muted); }
 .plot-axis { stroke: var(--wp-border); stroke-width: 1; }
@@ -1510,7 +1524,7 @@ ol.article-spec-list { list-style: decimal; }
 .rise-widget .btn-copy-bibtex[aria-pressed="true"] { outline: 2px solid var(--wp-link); outline-offset: 1px; }
 .rise-widget .lesson-diagram { margin: 8px 0; padding: 0; border: 0; }
 .rise-widget .widget-plot-compact,
-.widget-plot.widget-plot-compact { max-width: 440px; margin-left: auto; margin-right: auto; } /* 380-unit SVGs match 560-unit desktop scale (~1.16x) */
+.widget-plot.widget-plot-compact { max-width: calc(var(--plot-w, 380) * 650px / 560); margin-left: auto; margin-right: auto; } /* 360-400-unit SVGs match the 560-unit widgets' desktop scale (650/560) */
 .lesson-diagram g.d-active > rect { fill: var(--wp-gold-soft); stroke: var(--wp-gold-text); stroke-width: 3.5; }
 .fsm-log { margin: 6px 0 0 1.4em; padding: 0; font-family: var(--wp-mono); font-size: 13px; }
 .references-note { margin: -4px 0 12px; font-size: 13px; color: var(--wp-text-muted); }

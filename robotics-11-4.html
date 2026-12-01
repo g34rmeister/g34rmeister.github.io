@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
 <!--
     Gerald Lê | Personal Developer Portfolio
-    robOSStics: 6.1 Capstone: Build a Simulated Work Cell
+    robOSStics: 11.4 Capstone: An Open-Source Cell Monitor
 -->
 <html lang="en">
     <head>
@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=db34e336" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b88e6b0c" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -52,7 +52,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "cell monitor",
                 "maintenance log",
@@ -209,7 +209,7 @@
 
                             <h2 class="article-section-title">01. What you will build and why</h2>
                             <p>
-                                The first three capstones each go deep in one area. This capstone pulls together a little of everything you have learned. You will build a small open-source Robot Operating System 2 (ROS 2) program that watches a robot cell. It reads the robot's state, the cell's handshake signals, and a camera check. It also writes those updates to a maintenance log. Finally, you will publish your code so someone else can use it and contribute to it.
+                                The first three capstones each go deep in one area. This capstone pulls together a little of everything you have learned. You will build a small open-source Robot Operating System 2 (ROS 2) program that watches a robot cell (a cell monitor). It reads the robot's state, the cell's handshake signals, and a camera check. It also writes those updates to a maintenance log. Finally, you will publish your code so someone else can use it and contribute to it.
                             </p>
                             <p>
                                 Everything runs on your own computer. The robot and the cell input/output (I/O) signals are the stand-in servers from the labs in <a href="robotics-8-3.html">8.3</a> and <a href="robotics-9-6.html">9.6</a>. The camera is the test image publisher from <a href="robotics-7-6.html">7.6</a>. On a real cell, you would point the same program at the robot's Internet Protocol (IP) address.
@@ -274,7 +274,7 @@
                                 Everything you need for this capstone is free and runs on your own computer. Make sure you have these four items ready before you start building.
                             </p>
                             <ul class="article-spec-list">
-                                <li>ROS 2 as installed in <a href="robotics-4-3.html">4.3</a>, Python 3, and <code>pymodbus==3.16.1</code>.</li>
+                                <li>ROS 2 as installed in <a href="robotics-4-3.html">4.3</a>, Python 3, and <code>pymodbus==3.16.1</code> (<code>==3.16.1</code> installs that exact version with <code>pip</code>, as in <a href="robotics-8-3.html">8.3</a>).</li>
                                 <li>The stand-in servers <code>fake_ur_server.py</code> (8.3) and <code>fake_dashboard_server.py</code> (9.6).</li>
                                 <li>The <code>image_tools</code> demo: with <code>burger_mode</code> turned on, <code>cam2image</code> publishes a generated test image instead of a camera feed.<sup><a href="#ref-2">[2]</a></sup></li>
                                 <li>A GitHub account.</li>
@@ -284,10 +284,11 @@
                             <p>
                                 You will build the monitor in six small steps, from M0 to M5. Breaking the project into milestones lets you test each piece on its own before you combine them. Each milestone below lists what to build and what to hand in.
                             </p>
+                            <p><strong>Working on your own?</strong> Treat &ldquo;hand in&rdquo; as &ldquo;save to your repository&rdquo; and use the milestones and rubric as a self-check.</p>
                             <ol class="article-spec-list">
                                 <li><span class="spec-label">M0 Plan and repository:</span> a public repository with a README that says what the monitor does and how to run it, and a LICENSE file. ROS 2's developer guide asks every package to have a LICENSE file, typically Apache 2.0, and a README with a description, usage examples, and build and test instructions.<sup><a href="#ref-3">[3]</a></sup> Hand in: the repository link.</li>
                                 <li><span class="spec-label">M1 Robot state:</span> a ROS 2 node that connects to the Dashboard Server stand-in on port 29999, asks <code>robotmode</code> and <code>safetystatus</code> once a second, and publishes the answers on a topic.<sup><a href="#ref-4">[4]</a></sup> Hand in: <code>ros2 topic echo</code> output while you trigger and clear the stand-in's protective stop by hand.</li>
-                                <li><span class="spec-label">M2 Cell handshake:</span> read and write the handshake signals on the Modbus stand-in. Put up to 16 on/off signals in one general-purpose register (UR's general-purpose registers are 128 to 255).<sup><a href="#ref-5">[5]</a></sup> Hand in: a table of which bit means what, and a short run log.</li>
+                                <li><span class="spec-label">M2 Cell handshake:</span> read and write the handshake signals on the Modbus stand-in. Put up to 16 on/off signals in one general-purpose register (UR's general-purpose registers are 128 to 255).<sup><a href="#ref-5">[5]</a></sup> (<a href="robotics-8-3.html">8.3 Lab: Connecting a Robot to a PLC</a> Section 03 shows how each on/off signal takes one bit position&mdash;values 1, 2, 4, and so on&mdash;so value 5 turns on bits 0 and 2.) Hand in: a table of which bit means what, and a short run log.</li>
                                 <li><span class="spec-label">M3 Camera check:</span> subscribe to the <code>cam2image</code> images and publish a simple "part present" flag from a threshold or contour count, as in 7.3 and 7.6. Hand in: the threshold you chose and why.</li>
                                 <li><span class="spec-label">M4 Maintenance log:</span> write every state change to a log file with a time stamp, and raise a warning, not a reset, when protective stops repeat. Hand in: a log excerpt and the checklist from <a href="robotics-9-3.html">9.3</a> you would follow next.</li>
                                 <li><span class="spec-label">M5 Open it up:</span> add a CONTRIBUTING file and open one issue that a newcomer could take. Then open one real pull request: to your classmates' monitor, to robOSStics, or to a robotics project from Chapter 3. Pull requests do not have to be finished; you can open one early as a draft pull request to get feedback.<sup><a href="#ref-6">[6]</a></sup> Hand in: the links.</li>
@@ -363,7 +364,7 @@
                                 A grading rubric lets you check your finished work before you hand it in. Each row covers one milestone or safety rule from your project.
                             </p>
                             <p>
-                                Use the same four-level rubric format as <a href="robotics-11-1.html">11.1</a>, with one row per milestone (M0 to M5) and two more rows: "the monitor never resets a stop" (pass/fail) and "someone else could run it from your README".
+                                Use the same four-level rubric format as <a href="robotics-11-1.html">11.1</a>, with one row per milestone (M0 to M5). Add two more rows: &ldquo;the monitor never resets a stop&rdquo; (pass/fail) and &ldquo;someone else could run it from your README&rdquo;.
                             </p>
 
                             <h2 class="article-section-title">07. Reflection questions and stretch goals</h2>
@@ -373,19 +374,19 @@
                             <ul class="article-spec-list">
                                 <li>Which signal in your monitor would you trust least on a real cell, and why?</li>
                                 <li>What would a maintainer of your repository need to know before accepting a pull request?</li>
-                                <li>Stretch: show the robot state and the "part present" flag in RViz2 or a small web page.</li>
+                                <li>Stretch: show the robot state and the "part present" flag in RViz2 (the ROS 3D visualization tool from <a href="robotics-4-8.html">4.8</a>) or a small web page.</li>
                                 <li>Stretch: watch your own monitor's Modbus traffic in Wireshark, as in <a href="robotics-8-6.html">8.6</a>.</li>
                             </ul>
 
                             <div class="article-callout try-it lesson-try">
                                 <div class="article-callout-header"><i class="fas fa-hand-pointer"></i> Try it</div>
                                 <ol>
-                                    <li><strong>Reproducible build check:</strong> In a separate test folder or fresh virtual workspace, clone your capstone repository. Run <code>colcon build --packages-select cell_monitor</code> and then source the local workspace overlay. Confirm that the package builds without warnings and that ROS 2 recognizes your monitor node entry point.</li>
+                                    <li><strong>Reproducible build check:</strong> In a separate test folder or fresh virtual workspace, clone your capstone repository. Run <code>colcon build --packages-select cell_monitor</code> (<code>--packages-select</code> builds just that one package, as in <a href="robotics-4-6.html">4.6</a>) and then source the local workspace overlay. Confirm that the package builds without warnings and that ROS 2 recognizes your monitor node entry point.</li>
                                     <li><strong>README demo checklist:</strong> Step through your repository's <code>README.md</code> instructions from scratch as a newcomer. Confirm that each command appears in order: launching the Dashboard Server stand-in (port 29999), launching the Modbus stand-in (8.3), running the <code>cam2image</code> burger-mode demo, and starting the cell monitor. Document the expected console output for each step.</li>
-                                    <li><strong>Automated test harness:</strong> Add a test script or pytest suite under <code>test/</code> to automate the pass conditions from Section 05:
+                                    <li><strong>Automated test harness:</strong> Add a test script or <code>pytest</code> suite (the Python test runner from <a href="robotics-4-10.html">4.10 Lab: From a Failing Test to a Bug Report</a>) under <code>test/</code> to automate the pass conditions from Section 05:
                                         <ul>
                                             <li>Trigger a simulated protective stop on the Dashboard server and verify that the monitor publishes <code>PROTECTIVE_STOP</code> within two seconds.</li>
-                                            <li>Verify that handshake bitmask patterns written to Modbus general-purpose registers (128&ndash;255) are correctly decoded.</li>
+                                            <li>Verify that handshake bitmask (packed bit-pattern) values written to Modbus general-purpose registers (128&ndash;255) are correctly decoded (as in <a href="robotics-8-3.html">8.3</a>).</li>
                                             <li>Confirm that repeated protective stops trigger a warning in the maintenance log without ever sending an automated stop unlock or reset command.</li>
                                         </ul>
                                     </li>
@@ -450,9 +451,9 @@
 
         <!-- Scripts -->
             <script src="assets/js/robotics.js?v=9e9569bf" defer></script>
-            <script src="assets/js/course-data.js?v=cc7be5d7" defer></script>
-            <script src="assets/js/glossary-data.js?v=9f30a875" defer></script>
-            <script src="assets/js/learning.js?v=be02af3b" defer></script>
+            <script src="assets/js/course-data.js?v=13fa2e26" defer></script>
+            <script src="assets/js/glossary-data.js?v=7e095f41" defer></script>
+            <script src="assets/js/learning.js?v=804c1706" defer></script>
 
     </body>
 </html>

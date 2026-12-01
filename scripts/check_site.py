@@ -45,6 +45,13 @@ def check_citations(page, text):
     declared = re.findall(r'<li id="ref-(\d+)">', text)
     if declared != [str(i) for i in range(1, len(declared) + 1)]:
         fail(f'{page.name}: References are not numbered 1..{len(declared)} in order')
+    # Every link to a ref must be a standard one-citation <sup>: grouped forms such as
+    # <sup>[2], [3]</sup> escape this check and renumber_refs.py, and then point at the wrong source.
+    links = len(re.findall(r'href="#ref-\d+"', text[:refs_at]))
+    standard = len(CITE_RE.findall(text[:refs_at]))
+    if links != standard:
+        fail(f'{page.name}: {links - standard} citation links are not in the form '
+             '<sup><a href="#ref-N">[N]</a></sup> (one citation per <sup>)')
     order = []
     for href_n, label_n in CITE_RE.findall(text[:refs_at]):
         if href_n != label_n:
