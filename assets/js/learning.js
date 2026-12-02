@@ -280,6 +280,8 @@
 		document.body.setAttribute('data-lesson-id', id);
 		addReadingTime(body, lesson.minutes);
 		addCitationBacklinks(body);
+		foldReferences(body);
+		addReferencePreviews(body);
 		initDiagrams(body);
 
 		if (lesson.objectives && lesson.objectives.length) {
@@ -592,6 +594,110 @@
 			});
 			li.appendChild(wrap);
 		});
+	}
+
+	function hashId() {
+		try { return location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : ''; } catch (e) { return ''; }
+	}
+
+	// The reference list starts folded behind one bar (Gerald, 2026-12-02: "easier on the eyes"). A link into the list,
+	// a page opened at #ref-N and printing all open it first, so nothing that points into it breaks. Without JS it stays open.
+	function foldReferences(body) {
+		var first = body.querySelector('li[id^="ref-"]');
+		var list = first && first.parentNode;
+		if (!list || list.tagName !== 'OL' || list.closest('details')) return;
+		var n = list.querySelectorAll(':scope > li[id^="ref-"]').length;
+		var fold = el('details', { 'class': 'ref-fold' });
+		var summary = el('summary', {});
+		function label() { summary.textContent = fold.open ? 'Hide the references' : 'Show all ' + n + ' references'; }
+		list.parentNode.insertBefore(fold, list);
+		fold.appendChild(summary);
+		fold.appendChild(list);
+		label();
+		fold.addEventListener('toggle', label);
+		function openFor(id) {
+			var t = id ? document.getElementById(id) : null;
+			if (!t || !fold.contains(t) || fold.open) return null;
+			fold.open = true;
+			return t;
+		}
+		// Capture phase: the list is open before the browser follows the link.
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest && e.target.closest('a[href^="#"]');
+			if (a) { try { openFor(decodeURIComponent(a.getAttribute('href').slice(1))); } catch (err) { /* bad escape */ } }
+		}, true);
+		window.addEventListener('hashchange', function () {
+			var t = openFor(hashId());
+			if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' });
+		});
+		var target = openFor(hashId());
+		if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+		var wasOpen = false;
+		window.addEventListener('beforeprint', function () { wasOpen = fold.open; fold.open = true; });
+		window.addEventListener('afterprint', function () { fold.open = wasOpen; });
+	}
+
+	// Pointing at a [N] (or tabbing to it) shows that reference in a small box, so the reader keeps their place.
+	// On touch screens a tap shows the box instead of jumping; the box links on to the list.
+	function addReferencePreviews(body) {
+		var links = body.querySelectorAll('sup > a[href^="#ref-"]');
+		if (!links.length) return;
+		var pop = el('div', { 'class': 'ref-pop', role: 'dialog', 'aria-label': 'Reference preview' });
+		pop.hidden = true;
+		document.body.appendChild(pop);
+		var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+		var showTimer = 0, hideTimer = 0, current = null;
+		function hide() { clearTimeout(showTimer); pop.hidden = true; current = null; }
+		function show(a) {
+			var id = a.getAttribute('href').slice(1), li = document.getElementById(id);
+			if (!li) return;
+			clearTimeout(hideTimer);
+			current = a;
+			var copy = li.cloneNode(true);
+			Array.prototype.forEach.call(copy.querySelectorAll('.ref-backlinks'), function (x) { x.parentNode.removeChild(x); });
+			Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+			var text = el('div', {});
+			while (copy.firstChild) text.appendChild(copy.firstChild);
+			var go = el('a', { 'class': 'ref-pop-go', href: '#' + id, text: 'Go to the reference list' });
+			go.addEventListener('click', hide);
+			pop.innerHTML = '';
+			pop.appendChild(el('span', { 'class': 'ref-pop-n', text: 'Reference ' + id.slice(4) }));
+			pop.appendChild(text);
+			pop.appendChild(go);
+			pop.hidden = false;
+			var r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+			var top = r.bottom + 8;
+			if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+			pop.style.left = Math.min(Math.max(8, r.left - 20), document.documentElement.clientWidth - w - 8) + 'px';
+			pop.style.top = top + 'px';
+		}
+		Array.prototype.forEach.call(links, function (a) {
+			a.addEventListener('mouseenter', function () {
+				if (!fine.matches) return;
+				clearTimeout(showTimer);
+				showTimer = setTimeout(function () { show(a); }, 250);
+			});
+			// Touch screens send emulated mouse and focus events around a tap; only a real mouse or keyboard closes on leave.
+			a.addEventListener('mouseleave', function () { if (!fine.matches) return; clearTimeout(showTimer); hideTimer = setTimeout(hide, 250); });
+			a.addEventListener('focus', function () { if (fine.matches) show(a); });
+			a.addEventListener('blur', function () {
+				if (!fine.matches) return;
+				hideTimer = setTimeout(function () { if (!pop.contains(document.activeElement)) hide(); }, 200);
+			});
+			a.addEventListener('click', function (e) {
+				if (fine.matches) { hide(); return; }
+				e.preventDefault();
+				if (current === a && !pop.hidden) hide(); else show(a);
+			});
+		});
+		pop.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+		pop.addEventListener('mouseleave', function () { hideTimer = setTimeout(hide, 250); });
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) hide(); });
+		document.addEventListener('click', function (e) {
+			if (pop.hidden || pop.contains(e.target) || (e.target.closest && e.target.closest('sup > a[href^="#ref-"]'))) return;
+			hide();
+		});
+		window.addEventListener('scroll', function () { if (!pop.hidden && fine.matches) hide(); }, { passive: true });
 	}
 
 	/* ---------- Lessons: "Check yourself" questions from the chapter quiz ---------- */

@@ -13,13 +13,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: A working definition · What counts as a robot: the ISO 8373 definition · Other definitions you will meet · Autonomy is a matter of degree · Edge cases: is it a robot? · Where the word came from · Asimov and the word “robotics” · What a robot is made of · Sense, think, act · Does a robot always think before it acts? · Robots by the numbers
 
 ### 1.2 History and Evolution of Robots
-`robotics-1-2.html` · 21 min · 41 refs (fixed 1, verified 40) · 1 figures · 1 Try it
+`robotics-1-2.html` · 21 min · 41 refs (fixed 1, verified 40) · 6 figures · 1 Try it
 - Objectives: Describe early automata (Hero, al-Jazari, Su Song, Jaquet-Droz) and the stored-program idea behind Jacquard's loom and numerical control. / Place Unimate, the Stanford Arm, the 1970s European and Japanese firsts, SCARA, cobots and ROS on a timeline. / Trace how robots went from fixed arms to machines that move around, from Grey Walter's tortoises and Shakey to Kiva and humanoids. / Quote the current installed base of industrial robots from IFR World Robotics 2026.
 - Key terms: automaton, escapement, Jacquard loom, numerical control, Unimate, degree of freedom, Stanford Arm, SCARA, cobot, ROS
 - Sections: Early self-moving machines · Clockwork machines you could reset · How punched cards led to stored programs · The idea arrives before the machine · Unimate, the first industrial robot · Robots spread to Europe and Japan · From the 1980s to collaborative robots · A shared software platform: ROS · Robots that move around · Where robots stand today
 
 ### 1.3 Types of Robots
-`robotics-1-3.html` · 21 min · 31 refs (fixed 1, verified 30) · 1 figures · 1 Try it
+`robotics-1-3.html` · 21 min · 31 refs (fixed 1, verified 30) · 9 figures · 1 Try it
 - Objectives: Classify an industrial robot by mechanical structure (articulated, SCARA, Cartesian, parallel/delta, cylindrical, polar) separately from its application. / Read a robot spec sheet and compare payload, reach and repeatability across real models. / Explain why ISO 10218:2025 speaks of collaborative applications and describe the four collaborative modes. / Tell AGVs from AMRs by how they navigate, and place service robots and humanoids in the wider robot population.
 - Key terms: industrial robot, articulated robot, SCARA, delta robot, Cartesian robot, repeatability, cobot, collaborative application, AGV, AMR, mobile robot
 - Sections: Two ways to sort robots · Six basic robot shapes · Articulated robots · SCARA robots · Parallel (delta) robots · Cartesian, cylindrical and polar robots · How to read a spec sheet · Cobots and working safely with people · Automated Guided Vehicles (AGVs) · Autonomous Mobile Robots (AMRs) · Choosing between an AGV and an AMR · Service robots, humanoids and drones
@@ -31,27 +31,27 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Safety first: before you touch a real robot · Python for quick scripting and testing · C++ for speed and microcontrollers · Vendor robot languages · Math: turning joint angles into positions · Physics and electronics basics · Linux, git and simulators · Networking basics · Learning mentality: test, adjust, and try again · Optional: do you need assembly language? · Careers and a learning path
 
 ### 1.5 Common Applications of Robotics
-`robotics-1-5.html` · 20 min · 42 refs (fixed 1, verified 41) · 1 figures · 1 Try it
+`robotics-1-5.html` · 20 min · 42 refs (fixed 1, verified 41) · 4 figures · 1 Try it
 - Objectives: Use IFR World Robotics figures to describe how many industrial robots are installed and operating, and which countries and industries use them most. / Explain the difference between total robot numbers and robot density, using China and Korea as examples. / Describe real applications in logistics, car plants, medicine, service, space and agriculture, and say what each case shows about current robot capabilities. / Explain how robots protect lives in the Mars, World Trade Center and Fukushima cases, and why humanoids and AI foundation models are still early.
 - Key terms: industrial robot, operational stock, robot density, service robot, teleoperation, humanoid robot, foundation model, Mars rover, AutoNav, search and rescue
 - Sections: Robots at work: the big picture · Where the robots are: countries and robot density · What factory robots do: tasks and industries · Case studies: warehouses and car plants · Robots in medicine · Service robots around people · Exploring space and the deep sea · A closer look: robots on Mars · Robots that protect human lives · Case study: rescue robots at the World Trade Center · Case study: robots at Fukushima Daiichi · What is new: humanoids and AI foundation models
 
 ### 1.6 Robot Anatomy and Coordinate Frames
-`robotics-1-6.html` · 24 min · 26 refs (fixed 1, verified 25) · 1 figures · 1 Try it
+`robotics-1-6.html` · 24 min · 26 refs (fixed 1, verified 25) · 3 figures · 1 Try it
 - Objectives: Distinguish joint types, count degrees of freedom with Grübler's formula, and explain why six axes are needed to position and orient a tool. / Read a robot datasheet, explain how reducers affect precision, and tell pose accuracy from pose repeatability (ISO 9283). / Explain the tool center point, tool frame and work object, how a TCP is taught with the 4-point method, and why defining frames makes a program reusable. / Solve forward and inverse kinematics for a two-link arm, recognize singularities, and compare joint, linear and circular moves with blending.
 - Key terms: degree of freedom, Grübler's formula, reducer, backlash, pose repeatability, tool center point (TCP), work object (user frame), inverse kinematics, singularity, blending (zone), end effector, workspace (work envelope), linear interpolation (MoveL)
 - Sections: Links and joints · Counting degrees of freedom · Why six axes? · Inside a joint: motors and reducers · Reading a datasheet · Accuracy versus repeatability · End effector and workspace · Coordinate frames · Teaching a tool tip: the 4-point method · Joint angles, tool positions, and kinematics · Singularities: poses where an arm struggles · Motion types and blending
 
 ### 1.7 The Industrial Robot Cell
-`robotics-1-7.html` · 27 min · 43 refs (fixed 9, unreachable 1, verified 33) · 1 figures · 1 Try it
+`robotics-1-7.html` · 27 min · 43 refs (fixed 9, unreachable 1, verified 33) · 4 figures · 1 Try it
 - Objectives: List the main components of an industrial robot cell and explain what each one does, including the teach pendant and its enabling device. / Describe common safeguards and calculate a light-curtain safety distance with the ISO 13855 formula S = K × T + C. / Explain how a cell PLC and a robot coordinate through handshake signals while safety signals travel on a separate, safety-rated path. / Describe the roles of the robot maker, system integrator and end user, the FAT and SAT checkpoints, and how overlapping work sets cycle time and how integration drives cell cost.
 - Key terms: robot cell, robot system, system integrator, enabling device, end effector, light curtain, handshake signal, programmable logic controller (PLC), factory acceptance test (FAT), takt time
 - Sections: From robot arm to robot cell · How a robot, system, cell, and line fit together · What is inside a typical cell · Safeguarding: keeping people out of harm's way · How the parts talk: PLC, robot and handshakes · Who does what: robot maker, integrator, end user · How a cell gets built: from idea to production · Three typical cells · Cycle time basics · What a cell costs
 
-## Chapter 2: Robot Programming (`robotics-programming.html`, 8 lessons, 178 min)
+## Chapter 2: Robot Programming (`robotics-programming.html`, 8 lessons, 180 min)
 
 ### 2.1 Types of Programming
-`robotics-2-1.html` · 17 min · 26 refs (fixed 1, verified 25) · 1 figures · 1 Try it
+`robotics-2-1.html` · 18 min · 26 refs (fixed 1, verified 25) · 2 figures · 1 Try it
 - Objectives: Compare online programming (teach pendant, lead-through) with offline programming (OLP) and block-based visual tools. / Explain the safety interlocks on an industrial teach pendant, including the three-position enabling device and the 250 mm/s reduced teach speed. / Explain how the simulation-to-reality gap is bridged through work object and robot kinematic calibration. / Compare the economic and operational trade-offs of programming methods based on cell downtime and batch size.
 - Key terms: offline programming, teach pendant, lead-through, enabling device, reduced teach speed, simulation-to-reality gap, kinematic calibration, post-processor, block-based programming
 - Sections: Ways to program a robot · Teaching on the robot with a pendant · Staying safe while teaching up close · Choosing how the arm moves when you jog · Guiding a collaborative robot by hand · Programming in 3D on a computer (OLP) · Closing the simulation-to-reality gap · Programming with drag-and-drop blocks · Comparing cost, precision, and downtime · Worked examples: spot welding vs. custom deburring · Comparing online and offline workflows
@@ -69,13 +69,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Why every robot brand has its own language · How an ABB RAPID program is organized · RAPID targets, speeds, and corner zones · Walking through a RAPID pick-and-place program · Universal Robots URScript: how it looks and runs · How URScript describes poses and moves · Walking through a URScript pick-and-place program · How KUKA Robot Language (KRL) splits logic and points · FANUC’s two languages: Teach Pendant (TP) and KAREL · Past attempts at one universal robot language · Side-by-side comparison of all four languages
 
 ### 2.4 Intro to ROS (Vendor-Agnostic)
-`robotics-2-4.html` · 18 min · 22 refs (fixed 3, verified 19) · 1 figures · 1 Try it
+`robotics-2-4.html` · 18 min · 22 refs (fixed 3, verified 19) · 2 figures · 1 Try it
 - Objectives: Trace the evolution of ROS from Willow Garage and PR2 to decentralized, real-time ROS 2 targeting releases like Lyrical Luth. / Explain how Data Distribution Service (DDS) eliminates the central roscore single point of failure and provides configurable Quality of Service (QoS). / Describe the problems ROS solves in robotics: hardware abstraction, message passing, package management, and reusable community stacks (Nav2, MoveIt 2). / Examine how ROS-Industrial consortia and vendor drivers (e.g. Universal Robots ROS 2 Driver) bring open-source software to factory manipulators.
 - Key terms: middleware, ROS, digital twin, ROS-Industrial, ROS driver, DDS, roscore, hardware abstraction layer, MoveIt 2, Nav2
 - Sections: Why robot brands do not speak the same language · What problem does ROS solve? · How ROS got its start · Why ROS 1 struggled in factories · How ROS 2 fixes those limits with DDS · Which ROS 2 version this course uses: Lyrical Luth · The four pillars of ROS · Ready-made software for driving and robot arms · ROS-Industrial: open source on the factory floor · Example: how a ROS 2 driver controls a factory arm · Should you use ROS 2 or a vendor language?
 
 ### 2.5 End-of-Arm Tooling and I/O
-`robotics-2-5.html` · 29 min · 42 refs (fixed 11, verified 31) · 1 figures · 1 Try it
+`robotics-2-5.html` · 29 min · 42 refs (fixed 11, verified 31) · 3 figures · 1 Try it
 - Objectives: Choose a gripper family (vacuum, finger, soft, magnetic) from the part and the cell's utilities, and size suction cups with a safety factor. / Describe ISO 9409-1 tool mounting, and set payload and center of gravity with set_target_payload in URScript or tooldata and GripLoad in RAPID. / Read and write controller and tool-flange digital I/O with get_standard_digital_in, set_tool_digital_out, SetDO and WaitDI with a timeout. / Confirm a grip before moving, handle a failed grip safely, and follow a latched PLC handshake sequence.
 - Key terms: end effector, end-of-arm tooling, vacuum ejector, suction cup safety factor, ISO 9409-1, payload, tooldata, tool I/O, WaitDI, PLC handshake
 - Sections: What the robot holds, and how it is told to hold it · Choosing a gripper family · Vacuum grippers: sizing the cups · Finger grippers and soft grippers · How grippers bolt onto the robot · Telling the controller about the tool: payload and center of gravity · Where I/O signals connect on UR and ABB robots · Reading and writing I/O in code · Confirming the grip and handling failures · Worked example: one pick, two languages · Handshaking with a PLC
@@ -93,7 +93,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: From one cycle to a program that keeps running · How a RAPID program is organized · How RAPID data survives a restart: CONST, VAR, and PERS · How a URScript and PolyScope program is organized · How to write loops and checks in both languages · One taught point, nine pallet slots · How RAPID handles errors: ERROR, ERRNO, and four ways out · The RETRY trap, and how to avoid it · Handling errors without exceptions: URScript and FANUC · Putting it together: a structure that survives restarts
 
 ### 2.8 Vision-Guided Picking
-`robotics-2-8.html` · 22 min · 21 refs (fixed 9, verified 12) · 1 figures · 1 Try it
+`robotics-2-8.html` · 23 min · 21 refs (fixed 9, verified 12) · 2 figures · 1 Try it
 - Objectives: Choose between 2D, 2.5D and 3D vision guidance, and between a fixed (eye-to-hand) and a wrist-mounted (eye-in-hand) camera, for a given picking job. / Explain intrinsic camera calibration (camera matrix, lens distortion, checkerboard images, re-projection error) and hand-eye calibration as the AX = XB problem. / Describe how a vision result shifts a robot frame so that taught pick points follow the part, using ABB, FANUC and UR as examples. / Compute a corrected 2D pick point with a rigid transform, explain why adding offsets alone fails, and estimate pixel resolution from field of view.
 - Key terms: vision-guided robotics, eye-in-hand, eye-to-hand, snapshot position, intrinsic calibration, camera matrix, lens distortion, re-projection error, hand-eye calibration, work object (user frame)
 - Sections: Why a taught point is not enough · Choosing 2D, 2.5D, or 3D vision · Where to mount the camera: fixed or on the wrist · Calibrating the lens: pixels to millimeters · Finding where the camera sits: hand-eye calibration · The 2D factory shortcut: calibrate to a user frame · Turning a camera result into a robot move · Step-by-step math: shifting and rotating a pick point · How accurate can it be? Pixels, calibration and light
@@ -133,7 +133,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 ## Chapter 4: Robot Operating System (ROS) (`robotics-ros.html`, 10 lessons, 208 min)
 
 ### 4.1 Definition and Introduction
-`robotics-4-1.html` · 17 min · 32 refs (fixed 1, verified 31) · 1 figures · 1 Try it
+`robotics-4-1.html` · 17 min · 32 refs (fixed 1, verified 31) · 2 figures · 1 Try it
 - Objectives: Define ROS 2 as open-source robot middleware and contrast its design with traditional monolithic robot controllers. / Compare the core communication primitives: nodes, topics (pub/sub), services (req/res), actions (goal/feedback), and parameters. / Explain network discovery under DDS and how ROS_DOMAIN_ID calculates port offsets to isolate robots on a shared subnet. / Quote global ROS adoption trends from the annual ROS Metrics Report, highlighting the transition to ROS 2.
 - Key terms: node, topic, service, action, parameter, SLAM, ROS_DOMAIN_ID, Willow Garage, publish-subscribe, Open Source Robotics Alliance, callback, multicast, environment variable
 - Sections: What ROS actually is · How ROS started · Splitting a robot into nodes · Topics: streaming data between nodes · Putting nodes and topics together · Services: asking for a quick answer · Actions: running long tasks you can cancel · Parameters: settings for each node · Keeping robots separate on shared Wi-Fi: ROS_DOMAIN_ID · ROS by the numbers · Who runs the ROS 2 project
@@ -175,13 +175,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Starting many nodes with one command · Choosing a launch format and why ROS 2 changed · Reading your first Python launch file · Running the launch file and reading XML · Putting launch files inside a package · Passing arguments into launch files · Combining launch files and reacting to events · Parameters belong to nodes · Saving and loading parameter files · Common mistakes, and what is new in Lyrical
 
 ### 4.8 Moving an Arm with MoveIt 2
-`robotics-4-8.html` · 25 min · 35 refs (fixed 2, verified 33) · 1 figures · 1 Try it
+`robotics-4-8.html` · 25 min · 35 refs (fixed 2, verified 33) · 2 figures · 1 Try it
 - Objectives: Explain what the URDF and the SRDF each tell MoveIt, using the UR description's xacro macro and the ur_manipulator planning group as examples. / Describe how ros2_control mock hardware, the joint_trajectory_controller and the joint_state_broadcaster connect move_group to a robot, and name the legacy use_fake_hardware argument. / Compare OMPL with the Pilz PTP, LIN and CIRC planners and map them to MoveJ, MoveL and MoveC. / Launch a UR5e on mock hardware with ur_moveit_config on ROS 2 Lyrical and plan and execute a pre-grasp and straight-line approach of tool0 in RViz.
 - Key terms: MoveIt 2, URDF, SRDF, planning group, ros2_control, mock hardware, joint_trajectory_controller, move_group, planning scene, Pilz industrial motion planner
 - Sections: From teach-pendant moves to motion planning · Building the arm model: URDF and xacro · Teaching MoveIt how the arm is grouped: the SRDF · Testing motions safely with ros2_control and mock hardware · How move_group connects everything · Avoiding obstacles and solving joint angles · Choosing how the arm moves: OMPL or Pilz · Turning a path into timed robot motion · Setting up a new robot and planning from code · Launching a UR5e on mock hardware
 
 ### 4.9 ROS-Industrial and Vendor Drivers
-`robotics-4-9.html` · 25 min · 51 refs (fixed 8, verified 43) · 1 figures · 1 Try it
+`robotics-4-9.html` · 25 min · 51 refs (fixed 8, verified 43) · 5 figures · 1 Try it
 - Objectives: Describe what ROS-Industrial is and why the support level of a driver matters / Explain the common driver pattern: a vendor-language program on the controller, a ros2_control hardware interface, and a FollowJointTrajectory action / Compare UR, ABB, FANUC, KUKA and Yaskawa ROS 2 drivers by controller program, network link, distros, and maintainer, including UR's Lyrical trajectory controller update. / Explain why the robot controller's safety system stays in charge and decide when to use ROS 2, the vendor language, or both
 - Key terms: ROS-Industrial, ROS driver, ros2_control, hardware interface, FollowJointTrajectory, External Control URCap, speed scaling, Externally Guided Motion (EGM), MotoROS2, real-time kernel, TCP socket, freedrive
 - Sections: Why ROS needs a driver for every robot brand · ROS-Industrial: a community, not a single program · How every driver works: three layers · Universal Robots: the official driver · ABB: a community driver built on EGM · FANUC and KUKA: drivers from the robot makers · Yaskawa MotoROS2 and a side-by-side comparison · Real time and safety: the controller stays in charge · ROS or the vendor language? · Hands-on: one move, two languages
@@ -201,7 +201,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Why ethics is part of engineering · Putting safety first: the NSPE Code of Ethics · Global robotics rules: the IEEE Code of Ethics · Conflicts of interest and working within your skills · The main robot safety standard: ISO 10218 · Four ways people and robots can share space · How hard may a robot touch you? Body-region limits · When robot accidents really happen: OSHA and NIOSH data · European rules for smart robots: EU Machinery Regulation · Legal responsibility and the duty to speak up · Case study: choosing safety over a deadline
 
 ### 5.2 Ethics in Robotics (Hardware, Software)
-`robotics-5-2.html` · 16 min · 32 refs (fixed 2, verified 30) · 1 figures · 1 Try it
+`robotics-5-2.html` · 16 min · 32 refs (fixed 2, verified 30) · 2 figures · 1 Try it
 - Objectives: Explain hardware safety systems, including ISO 13850 emergency stop categories, three-position enabling devices, and dual-channel redundant safety circuits. / Explain software safety systems, including hardware watchdog timers, geofencing safety zones, and ISO 13849 Performance Levels (PL d/e). / Examine privacy risks and algorithmic bias in robotics perception systems, from sensor data harvesting to demographic disparities in vision models. / Compare governance frameworks for autonomous systems, including the UN CCW lethal autonomous weapons debate, IEEE 7000, and EU AI Act risk tiers.
 - Key terms: emergency stop, watchdog timer, enabling device, functional safety, geofencing, algorithmic bias, meaningful human control, IEEE 7000, EU AI Act
 - Sections: Keeping people safe comes first · Hardware safeguards and emergency stops · Staying safe while you teach: the enabling device · Safety controllers that check themselves · Software safety layers: watchdogs and virtual fences · Protecting privacy around robot sensors · Fair vision: why robot cameras miss some people · Autonomous weapons and meaningful human control · Rules for ethical design: IEEE 7000 and the EU AI Act
@@ -213,7 +213,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Beyond the factory: how robots affect society · What the data says about robots and jobs · How automation removes, grows, and creates tasks · Where robots are used most: global robot density · How jobs change and how to help workers adapt · Privacy risks: robots see and map private spaces · Designing for privacy: keep less data, process on the robot · Who is responsible when an autonomous robot fails? · Five questions to ask before you build
 
 ### 5.4 Making a Robot Cell Safe
-`robotics-5-4.html` · 27 min · 49 refs (fixed 20, verified 29) · 1 figures · 1 Try it
+`robotics-5-4.html` · 27 min · 49 refs (fixed 20, verified 29) · 4 figures · 1 Try it
 - Objectives: Apply the ISO 12100 three-step method and a task-based S/E/A risk assessment to a robot cell. / Select fences, interlocked doors, light curtains and emergency stops for each access point, and calculate a light curtain safety distance with S = K × T + C. / Explain how Performance Levels, architecture categories and robot controller safety functions make safeguards reliable. / Distinguish teach-mode protection from lockout/tagout, and review a real robot fatality (NIOSH FACE 8420) layer by layer.
 - Key terms: three-step method, task-based risk assessment, residual risk, safety distance, light curtain, interlock, Performance Level, emergency stop, enabling device, lockout/tagout
 - Sections: From principles to a working safety plan · Three ways to reduce risk, best one first (ISO 12100) · Finding and ranking the hazards, task by task (S, E and A) · Fences, and doors that stop the robot · Light curtains and the safety distance S = K × T + C · Emergency stops, and staying safe while you teach · How reliable must a safety circuit be? Performance Levels · Safety functions inside the robot controller · Lockout/tagout: all energy off and locked before repairs · Case study: a fatal accident, layer by layer (NIOSH FACE 8420)
@@ -224,22 +224,22 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Key terms: large language model, hallucination, vision-language-action model, foundation model, predictive maintenance, safety configuration, provenance, pose_trans, URSim
 - Sections: Why this lesson exists · Helping robots see: bin picking, pose estimation and inspection · Spotting wear early: predictive maintenance · AI coding assistants for robots and PLCs · Models that turn images and words into robot motion · How often AI-written code gets things wrong · Three dangerous mistakes AI makes in robot code · The safety layer stays predictable, with no AI in it · What the law says about AI in machinery (as of October 2026) · Who is responsible, and how to read this course
 
-## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 203 min)
+## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 205 min)
 
 ### 6.1 Arduino for Robotics
-`robotics-6-1.html` · 21 min · 22 refs (fixed 1, verified 21) · 1 figures · 1 Try it
+`robotics-6-1.html` · 21 min · 22 refs (fixed 1, verified 21) · 4 figures · 1 Try it
 - Objectives: Compare the hardware of the Arduino Uno R3 (ATmega328P) and Uno R4 (Renesas RA4M1), checking pin current limits and voltage ratings. / Configure digital GPIO modes including high-impedance floating inputs and internal pull-up resistors (INPUT_PULLUP). / Compare H-bridge motor drivers (L298N vs. MOSFET TB6612FNG) and set up proper power isolation with shared electrical grounds. / Apply critical Lithium Polymer (LiPo) battery safety rules, including cell voltage thresholds, C-ratings, and thermal runaway prevention.
 - Key terms: Arduino Uno, ATmega328P, pinMode, INPUT_PULLUP, H-bridge, L298N, TB6612FNG, LiPo battery, common ground
 - Sections: Why robots need a microcontroller · Inside the Arduino Uno: R3 and R4 · How Arduino pins read and send signals · Why you cannot wire a motor straight to a pin · Motor drivers: controlling speed and direction safely · Wiring two power sources: the common ground rule · Mobile robot power: Lithium Polymer (LiPo) safety · Writing Arduino code that never freezes
 
 ### 6.2 Pulse Width Modulation (PWM)
-`robotics-6-2.html` · 15 min · 16 refs (fixed 1, verified 15) · 1 figures · 1 Try it
+`robotics-6-2.html` · 15 min · 16 refs (fixed 1, verified 15) · 2 figures · 1 Try it
 - Objectives: Calculate duty cycle, period, and average output voltage for high-speed PWM motor drives. / Explain microcontroller hardware timers (Timer0, Timer1, Timer2 on ATmega328P) and their default carrier frequencies. / Compare DC motor duty-cycle modulation with RC servomotor microsecond pulse width control (1.0 ms to 2.0 ms at 50 Hz). / Identify real-world actuation challenges including acoustic coil whine, gearbox stiction dead zones, and inductive flyback suppression.
 - Key terms: pulse width modulation, duty cycle, carrier frequency, average voltage, Timer1, servo pulse timing, acoustic whine, dead zone, flyback protection
 - Sections: How a digital pin controls speed and power · Duty cycle and average voltage · Interactive PWM simulation · How Arduino pins generate PWM in hardware · DC motor speed versus RC servo position · Why the Servo library disables PWM on pins 9 and 10 · Stopping motor whine with ultrasonic PWM · Real-world motor limits: stiction and voltage spikes · Example: a robotic gripper using PWM
 
 ### 6.3 Encoders and Shaft Encoders
-`robotics-6-3.html` · 17 min · 18 refs (fixed 1, verified 17) · 1 figures · 1 Try it
+`robotics-6-3.html` · 18 min · 18 refs (fixed 1, verified 17) · 3 figures · 1 Try it
 - Objectives: Compare incremental and absolute rotary encoders, examining power-loss recovery and homing requirements. / Apply quadrature decoding mathematics (1x, 2x, 4x) to calculate Counts Per Revolution (CPR) from Pulses Per Revolution (PPR). / Compare sensor technologies (optical, magnetic, capacitive) and their operational trade-offs in harsh robotic environments. / Write interrupt-driven microcontroller decoding routines and compare industrial serial protocols (SSI, BiSS) used in articulated robot arms.
 - Key terms: rotary encoder, incremental encoder, absolute encoder, quadrature decoding, PPR, CPR, hardware interrupt, BiSS, homing
 - Sections: How encoders track a robot's motion · Two kinds of encoders: incremental and absolute · Telling direction and resolution with quadrature · Try it yourself: quadrature encoder simulator · How encoders sense movement · Turning encoder counts into distance and speed · Reading fast encoders with microcontroller interrupts · Why industrial robot arms need absolute encoders · Three common encoder problems and how to avoid them
@@ -251,13 +251,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Why robots need feedback to move accurately · Where PID came from: steering a ship · How the P, I, and D terms work · The PID loop diagram and equations · Writing a PID loop in robot code · Tuning your PID gains · Interactive PID simulation · Fixing three real-world PID problems · Nested loops and feed-forward in servo drives
 
 ### 6.5 Sensors for Robots
-`robotics-6-5.html` · 16 min · 20 refs (unreachable 1, verified 19) · 1 figures · 1 Try it
+`robotics-6-5.html` · 17 min · 20 refs (unreachable 1, verified 19) · 5 figures · 1 Try it
 - Objectives: Categorize robotic sensors into proprioceptive, exteroceptive, active, and passive functional classifications. / Compare distance sensors, contrasting ultrasonic acoustics (HC-SR04), optical triangulation (Sharp GP2Y0A21YK0F), and laser Time-of-Flight (VL53L1X). / Analyze MEMS Inertial Measurement Unit (IMU) architectures (MPU-6050 and ICM-20948), calculating tilt angles and evaluating mathematical mechanisms of gyroscope bias drift. / Compare line reflectance (QTR-8RC) and color sensing (TCS34725), using sensor fusion to reduce single-sensor noise.
 - Key terms: proprioceptive sensor, exteroceptive sensor, ultrasonic rangefinder, time-of-flight, optical triangulation, IMU, gyroscope drift, reflectance sensor, sensor fusion
 - Sections: Why robots need sensors · Two ways to group robot sensors · Measuring distance with sound: the HC-SR04 · Measuring distance with light: infrared vs. laser Time-of-Flight · Sensing tilt, turning, and compass direction with an IMU · Why a gyroscope slowly loses its heading (drift) · Following lines and reading colors · Seeing whole rooms with LiDAR and cameras · Picking a sensor and combining them (sensor fusion)
 
 ### 6.6 Odometry
-`robotics-6-6.html` · 20 min · 15 refs (fixed 1, unreachable 1, verified 13) · 1 figures · 1 Try it
+`robotics-6-6.html` · 20 min · 15 refs (fixed 1, unreachable 1, verified 13) · 2 figures · 1 Try it
 - Objectives: Write forward kinematic odometry update equations for two-wheeled differential-drive robots. / Program midpoint numerical integration (2nd-order Runge-Kutta) and heading normalization in embedded robot software. / Classify odometry drift using Borenstein and Feng's taxonomy into systematic and non-systematic error sources. / Apply calibration procedures including the University of Michigan Benchmark (UMBmark) and design sensor fusion pipelines using IMU gyroscopes.
 - Key terms: odometry, dead reckoning, differential drive, wheelbase, midpoint integration, systematic error, non-systematic error, UMBmark, heading error
 - Sections: Dead reckoning: how a wheeled robot tracks its pose · Differential drive: turning wheel counts into distance · Finding forward movement and turning angle · Updating x, y, and heading step by step · Writing odometry code in C++ · Why odometry drifts and why heading error hurts most · Two kinds of odometry error: repeatable vs. unpredictable · Calibrating wheel size and wheelbase with a square test · Combining wheel odometry with a gyroscope
@@ -286,16 +286,16 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Key terms: forward kinematics, inverse kinematics, workspace (work envelope), law of cosines, atan2, elbow-up / elbow-down, Jacobian, singularity, spherical wrist, numerical inverse kinematics
 - Sections: From the idea to the full math · Forward kinematics: finding the tool from the angles · The workspace is a ring · Solving for the joint angles (closed-form inverse kinematics) · Worked example: two answers for one target · Why atan2, and not atan or acos · Edge cases: rounding at the boundary · Robust IK in Python · How joint speeds move the tool (the Jacobian and singularities) · From two links to a six-axis robot
 
-## Chapter 7: Machine Vision (`robotics-vision.html`, 6 lessons, 81 min)
+## Chapter 7: Machine Vision (`robotics-vision.html`, 6 lessons, 82 min)
 
 ### 7.1 Industrial Cameras and Optics
-`robotics-7-1.html` · 14 min · 9 refs (verified 9) · 1 figures · 1 Try it
+`robotics-7-1.html` · 15 min · 9 refs (verified 9) · 4 figures · 1 Try it
 - Objectives: Compare CMOS and CCD image sensors, looking at readout speed, blooming resistance, and pixel saturation capacity. / Distinguish global shutter from rolling shutter cameras, explaining how exposure timing affects moving parts and how strobe lighting prevents distortion. / Calculate lens aperture stops using f-numbers, and explain the trade-off between depth of field and light throughput. / Explain how telecentric lenses eliminate parallax error in precision dimensional gauging and describe how the GenICam standard provides hardware-independent camera control.
 - Key terms: CMOS sensor, global shutter, rolling shutter, f-number, telecentric lens, GenICam
 - Sections: How a machine vision camera turns light into pixels · Pixel size, resolution, and image detail · Global shutter versus rolling shutter for moving parts · Choosing a lens: focal length, field of view, and distortion · Aperture and f-number: trading light for focus range · Telecentric lenses: measuring parts without size distortion · Connecting cameras to computers with GenICam · Check your understanding
 
 ### 7.2 Lighting for Machine Vision
-`robotics-7-2.html` · 13 min · 8 refs (verified 8) · 1 figures · 1 Try it
+`robotics-7-2.html` · 13 min · 8 refs (verified 8) · 3 figures · 1 Try it
 - Objectives: Select appropriate illumination geometries—including backlighting, ring lighting, glancing, and darkfield—based on part geometry, surface finish, and inspection goals. / Explain how diffuse dome lights and coaxial beamsplitters reduce glare and hot spots on curved and flat shiny surfaces. / Use colored filters matched to the light, infrared cut-off filters and cross-polarization to bring out target features and reject ambient factory light. / Explain the benefits of pulsed strobe illumination and LED overdriving for freezing rapid part motion and extending emitter life.
 - Key terms: backlighting, darkfield illumination, coaxial illumination, diffuse dome light, cross-polarization, strobe mode
 - Sections: Why lighting comes first · Backlighting: turning parts into sharp silhouettes · Front lighting: ring, glancing, and darkfield · Diffuse dome lights for curved, shiny parts · Coaxial lighting: shining light straight down the lens · Filters, colored light, and blocking glare · Flashing the light (strobing) to freeze motion · Check your understanding
@@ -307,13 +307,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Color spaces: grayscale and color masks · Brightness histograms, contrast, and equalization · Separating parts from the background with thresholding · Grouping pixels into parts and finding their centers · Finding spots and round parts with blob analysis · Finding crisp outlines with the Canny edge detector · Finding logos and complex patterns with template matching · Check your understanding
 
 ### 7.4 3D Sensing
-`robotics-7-4.html` · 12 min · 9 refs (verified 9) · 1 figures · 1 Try it
+`robotics-7-4.html` · 12 min · 9 refs (verified 9) · 3 figures · 1 Try it
 - Objectives: Compare direct physical 3D sensing (LiDAR, structured light, stereo) with neural network 2D depth inference. / Calculate physical depth from stereo camera disparity, baseline distance, and focal length using triangulation geometry. / Filter and downsample raw point clouds using PCL PassThrough, VoxelGrid, and StatisticalOutlierRemoval algorithms. / Segment planar supporting surfaces with RANSAC and extract individual workpiece clusters using Euclidean cluster extraction.
 - Key terms: point cloud, disparity, PassThrough filter, VoxelGrid filter, StatisticalOutlierRemoval, RANSAC, Euclidean cluster extraction
 - Sections: Measuring 3D depth directly versus 2D inference · How stereo cameras measure depth from disparity · Cleaning up a 3D point cloud · Removing the table surface with RANSAC · Splitting the remaining points into separate objects · Speed and gripper needs for bin picking and piece picking · Putting the whole 3D picking pipeline together · Check your understanding
 
 ### 7.5 Inspection and Measurement
-`robotics-7-5.html` · 12 min · 13 refs (verified 13) · 1 figures · 1 Try it
+`robotics-7-5.html` · 12 min · 13 refs (verified 13) · 2 figures · 1 Try it
 - Objectives: Explain the two kinds of inspection error, missed defects and false alarms, and what each costs a production line. / Apply spatial resolution metrics and the Nyquist sampling limit to determine the optical tolerance limits of a camera sensor. / Explain how optical distortion is classified into barrel and pincushion types and corrected through camera calibration. / Name the ISO/IEC 15416 and 15415 print quality standards for 1D and 2D codes, and explain how Reed-Solomon error correction lets a damaged Data Matrix ECC 200 symbol still be read.
 - Key terms: Nyquist limit, dimensional gauging, barrel distortion, pincushion distortion, presence verification, Data Matrix ECC 200
 - Sections: Checking part quality with cameras · How small a detail a camera can see · Measuring part sizes accurately with telecentric lenses · Fixing bent lines with camera calibration · Checking that parts are present and undamaged · Reading and grading barcodes on parts · Check your understanding
@@ -327,7 +327,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 ## Chapter 8: Industrial Networks (`robotics-networks.html`, 6 lessons, 74 min)
 
 ### 8.1 From Wires to Networks
-`robotics-8-1.html` · 14 min · 9 refs (verified 9) · 1 figures · 1 Try it
+`robotics-8-1.html` · 14 min · 9 refs (verified 9) · 5 figures · 1 Try it
 - Objectives: Compare sinking and sourcing DC circuits, looking at how NPN and PNP 3-wire field devices connect to PLC I/O modules. / Explain how fieldbuses replaced point-to-point wiring and how industrial Ethernet supports multiple protocols on shared media. / Compare cyclic I/O data exchange with acyclic diagnostic messaging between controllers and field devices. / Compare line, star, and ring physical topologies, examining recovery times and node limits in Device Level Ring networks.
 - Key terms: sinking, sourcing, fieldbus, cyclic communication, acyclic communication, Device Level Ring
 - Sections: How DC inputs and outputs wire up: sinking and sourcing · Three-wire sensors: NPN and PNP wiring · Replacing bundles of wires with a fieldbus · Moving from serial fieldbuses to industrial Ethernet · Scheduled vs. on-demand data: cyclic and acyclic communication · Cable layouts and how a Device Level Ring survives a break · Four industrial Ethernet protocols you will meet · Check your understanding
@@ -339,7 +339,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Why factories need industrial Ethernet · EtherNet/IP: cyclic I/O and on-demand requests · PROFINET: real-time channels on one network · EtherCAT: processing on the fly · Modbus TCP: reading and writing robot data on port 502 · Device description files: adding new hardware to a project · Check your understanding
 
 ### 8.3 Lab: Connecting a Robot to a PLC
-`robotics-8-3.html` · 12 min · 9 refs (verified 9) · 1 figures · 1 Try it
+`robotics-8-3.html` · 12 min · 9 refs (verified 9) · 2 figures · 1 Try it
 - Objectives: Describe how a Universal Robots controller connects to a PLC over EtherNet/IP, PROFINET and Modbus TCP. / Find UR Modbus TCP general-purpose registers (128 to 255) and pack up to 16 handshake bits into one register with URScript. / Write and read holding registers from Python with the pymodbus ModbusTcpClient against a stand-in server. / Read a Modbus exception response: the function code plus 0x80 and exception code 02 (ILLEGAL DATA ADDRESS).
 - Key terms: ModbusTcpClient, holding register, read_port_register, integer_to_binary_list, exception response, ILLEGAL DATA ADDRESS
 - Sections: Connecting robots to cell PLCs · How the robot acts as a Modbus TCP server · Register mapping: packing signals into one register · Talking to Modbus from Python with pymodbus · Lab: Talk to a Modbus server from Python · Handling Modbus errors and trying a robot simulator · Check your understanding
@@ -357,7 +357,7 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Sections: Connecting the plant floor to business IT · Getting smarter data from shop-floor sensors with IO-Link · Organizing machine data with OPC UA · Speaking one language across robot brands: VDMA 40010 · Streaming sensor and status updates with MQTT · Connecting ROS 2 robot software to the plant · Check your understanding
 
 ### 8.6 Network Design, Security and Diagnostics
-`robotics-8-6.html` · 13 min · 10 refs (verified 10) · 1 figures · 1 Try it
+`robotics-8-6.html` · 13 min · 10 refs (verified 10) · 2 figures · 1 Try it
 - Objectives: Apply the ISA/IEC 62443 standard framework, shared stakeholder responsibility, and security zones and conduits. / Structure industrial demilitarized zones (DMZs) with push and pull data boundaries and multifactor authentication jump boxes. / Explain how VLANs, static access ports and a dedicated management VLAN protect a managed switch. / Capture Modbus traffic in Wireshark using the loopback interface, Decode As and the mbtcp and modbus display filters, and name the main TSN standards.
 - Key terms: ISA/IEC 62443, demilitarized zone, VLAN, Time-Sensitive Networking, IEEE 802.1AS, mbtcp
 - Sections: Keeping a networked robot cell secure · Separating robot cells from office networks · Dividing one switch into virtual networks · Giving standard Ethernet reliable timing · Troubleshooting network traffic with Wireshark · Lab: Watching Modbus traffic on the wire · Check your understanding
@@ -365,25 +365,25 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 ## Chapter 9: Maintenance and Troubleshooting (`robotics-maintenance.html`, 6 lessons, 75 min)
 
 ### 9.1 Preventive Maintenance
-`robotics-9-1.html` · 12 min · 8 refs (verified 8) · 1 figures · 1 Try it
+`robotics-9-1.html` · 12 min · 8 refs (verified 8) · 4 figures · 1 Try it
 - Objectives: Distinguish between preventive, predictive, and reactive maintenance strategies and compare their impact on machine downtime and defect rates. / Identify the maintenance intervals recommended for robot inspection, safety function testing, and service center checks. / Follow a robot maker's inspection checklist (UR's plan) for the arm, monthly safety tests, and control box, including cleaning and ESD precautions. / Check fasteners and joints after collisions using calibrated torque wrenches, and explain the role of joint grease.
 - Key terms: preventive maintenance, predictive maintenance, reactive maintenance, CMOS battery, ESD vacuum, torque wrench
 - Sections: Three ways factories maintain their robots · Picking a schedule and keeping records that help · Service schedules and monthly safety checks · Cleaning the arm and checking joint grease · Cleaning the control box without static damage · A step-by-step checklist from Universal Robots · Checking bolts after a collision · Check your understanding
 
 ### 9.2 A Troubleshooting Method
-`robotics-9-2.html` · 12 min · 9 refs (verified 9) · 1 figures · 0 Try it
+`robotics-9-2.html` · 12 min · 9 refs (verified 9) · 2 figures · 0 Try it
 - Objectives: Follow the five-step OSHA 29 CFR 1910.147 lockout/tagout sequence to isolate machinery and relieve stored hazardous energy. / Compare energy isolating devices with control circuit devices and check lock and tag hardware specifications. / Read robot controller log entries, error code numbering ranges across controller generations, and flight record diagnostics. / Interpret Safety Control Board status LEDs and explain why resetting faults without root cause analysis risks component failure and injury.
 - Key terms: lockout/tagout, energy isolating device, stored energy, Support File, flight record, Safety Control Board
 - Sections: Safety first: controlling hazardous energy · Lockout and tagout procedures · Gathering symptoms and the risk of unverified resets · Reading controller logs and error codes · Flight reports and testing one cause at a time · Documenting root causes and repairs · Check your understanding
 
 ### 9.3 Mechanical Problems
-`robotics-9-3.html` · 11 min · 9 refs (verified 9) · 1 figures · 1 Try it
+`robotics-9-3.html` · 11 min · 9 refs (verified 9) · 3 figures · 1 Try it
 - Objectives: Apply cable routing rules for dress packs: bend radius, stress loops, cable ties and corners, and explain what cable retraction systems do. / Recognize seal wear and leakage, and state the replacement rule for flat rings and the torque for joint lid screws. / Work through UR's checklist for repeated protective stops and use backdrive mode to move an arm away from an obstacle. / Recognize a joint brake fault, explain why the arm may drop when power is removed, and check brake engagement.
 - Key terms: cable retraction system, cable carrier, stress loop, backdrive mode, flat ring, brake solenoid
 - Sections: Joint seals, gear play, and lid screws · Collisions, protective stops, and loose joints · Repeated protective stops: what to check · Safe joint brake operation and inspection · Shaft alignment and flexible couplings · Routing tool cables without pinching or stress · Cable carriers and dress pack retraction · Check your understanding
 
 ### 9.4 Electrical and I/O Faults
-`robotics-9-4.html` · 13 min · 15 refs (verified 15) · 1 figures · 1 Try it
+`robotics-9-4.html` · 13 min · 15 refs (verified 15) · 4 figures · 1 Try it
 - Objectives: Configure a digital multimeter for DC/AC voltage and continuity testing, observing probe jack selection and polarity conventions. / Diagnose discrete sensor wiring failures, current limitations of internal versus external 24 V supplies, and leakage current issues. / Explain how galvanic isolation through a relay and off-delay pulse stretchers prevent noise problems and missed short signals. / Troubleshoot industrial communication faults using Link/Activity LEDs, Modbus watchdog timeouts, and EtherCAT Working Counters and Lost Link Counters.
 - Key terms: continuity testing, pulse stretcher, galvanic isolation, Working Counter, Lost Link Counter, TRIAC
 - Sections: Power supplies and multimeter safety · Measuring DC voltages and testing continuity · Sensor wiring mistakes and protection limits · Sensor switching, leakage, and missed pulses · Controller I/O limits, isolation, and noise · Finding network and fieldbus faults · Check your understanding
@@ -403,13 +403,13 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 ## Chapter 10: Mobile Robots and Navigation (`robotics-mobile.html`, 5 lessons, 82 min)
 
 ### 10.1 Where Is the Robot? Frames, Odometry and Localization
-`robotics-10-1.html` · 10 min · 5 refs (verified 5) · 1 figures · 1 Try it
+`robotics-10-1.html` · 10 min · 5 refs (verified 5) · 4 figures · 1 Try it
 - Objectives: Explain what the map, odom and base_link frames are for and how they differ in drift and continuity. / Describe the transform chain Nav2 needs and which system provides each link. / Say what odometry, AMCL and SLAM Toolbox each contribute to knowing where the robot is.
 - Key terms: base_link, odom frame, map frame, REP 105, tf2, odometry, robot_localization, AMCL, SLAM
 - Sections: From a fixed arm to a moving base · Three coordinate frames · The transform chain Nav2 needs · Odometry: smooth, but it drifts · Global positioning: correcting the drift · Check your understanding
 
 ### 10.2 Costmaps: How the Robot Sees Its Surroundings
-`robotics-10-2.html` · 8 min · 8 refs (verified 8) · 1 figures · 1 Try it
+`robotics-10-2.html` · 8 min · 8 refs (verified 8) · 2 figures · 1 Try it
 - Objectives: Describe a costmap and the four kinds of cost a cell can hold. / Explain what costmap layers and the inflation layer add. / Give examples of what costmap filters and the robot footprint are used for.
 - Key terms: costmap, costmap layer, inflation layer, robot footprint, costmap filter, filter mask
 - Sections: One shared picture of the world · What a costmap is · Layers and inflation · Two costmaps and one robot shape · Costmap filters: rules painted on the map · Other ways to map the world · Check your understanding
@@ -432,22 +432,22 @@ Source checks, all lessons: fixed 154, unreachable 7, verified 1319.
 - Key terms: loopback simulator, initial pose, goal tolerance, feedback message, user space, channel
 - Sections: Why this lab · What you need and how to install it · What the loopback simulator is · Start Nav2 · Tell Nav2 where the robot is · Look before you drive · Send a goal from the command line · The same task from Python · Stop Nav2 · From here to a contribution · Check your understanding
 
-## Chapter 11: Capstone Projects (`robotics-capstone.html`, 4 lessons, 84 min)
+## Chapter 11: Capstone Projects (`robotics-capstone.html`, 4 lessons, 85 min)
 
 ### 11.1 Capstone: Build a Simulated Work Cell
-`robotics-11-1.html` · 22 min · 23 refs (fixed 8, verified 15) · 1 figures · 1 Try it
+`robotics-11-1.html` · 22 min · 23 refs (fixed 8, verified 15) · 2 figures · 1 Try it
 - Objectives: Plan a robot work cell on paper with a layout sketch, an I/O list and a sequence chart before programming it. / Run a complete pick-and-place cell in URSim (Docker) or ABB RobotStudio with simulated gripper outputs and a part-present input. / Set up and test a simulated safety configuration (UR safety plane and reduced limits, or an ABB stand-in) and explain why it does not carry over to a real cell. / Verify the cell with a FAT-style test sheet and reflect on the results against a four-level rubric.
 - Key terms: URSim, factory acceptance test (FAT), safety planes, safety configuration, SafeMove, sequence chart, I/O list, analytic rubric
 - Sections: What you will build and why · Prerequisites · Software and equipment (free options first) · Milestones and what to hand in · Build guidance: M0 plan and M1 cell up · Build guidance: M2 integrated pick-and-place · Build guidance: M3 safety configuration · Testing and verification: M4 FAT-style test sheet · Common problems · Grading rubric · Reflection questions and stretch goals
 
 ### 11.2 Capstone: ROS 2 Pick-and-Place with MoveIt 2
-`robotics-11-2.html` · 23 min · 9 refs (fixed 4, verified 5) · 1 figures · 1 Try it
+`robotics-11-2.html` · 24 min · 9 refs (fixed 4, verified 5) · 2 figures · 1 Try it
 - Objectives: Build and run the MoveIt Task Constructor pick-and-place demo and explain its stage tree using generator, propagator and connector stages. / Run a UR5e on ros2_control mock hardware with MoveIt, add table and part collision objects, and describe mock hardware limits. / Port the MTC pick-and-place node to UR group and frame names, using attach and detach when the arm has no gripper. / Test the task over randomized object poses, classify failures by stage, and grade the work against a four-level rubric that includes sim-to-real limits.
 - Key terms: MoveIt Task Constructor, MTC stage, generator stage, connector stage, ComputeIK, collision object, attached object, mock hardware, planning scene
 - Sections: What you will build and why · Prerequisites · Equipment and software · Milestones and what to hand in · M0: run the Panda demo and read the stage tree · M1 and M2: a UR5e and its planning scene · M3: port the MTC node to the UR · M4 (optional): run it in Gazebo · M5: testing and verification · Common problems · Grading rubric · Reflection questions · Stretch goals
 
 ### 11.3 Capstone: Speed-Controlled Wheel
-`robotics-11-3.html` · 28 min · 18 refs (fixed 8, verified 10) · 1 figures · 1 Try it
+`robotics-11-3.html` · 28 min · 18 refs (fixed 8, verified 10) · 2 figures · 1 Try it
 - Objectives: Wire an Arduino, quadrature-encoder gearmotor and TB6612FNG H-bridge with separate supplies, a common ground, a fuse and pins that avoid interrupt/PWM conflicts. / Convert encoder counts per sample period into RPM using CPR times gear ratio, and explain how the sample time sets speed resolution. / Close a PID speed loop with the Arduino PID Library and integrate it into a state machine with ramps and a manually reset FAULT state for stalls and encoder loss. / Plan milestones, test the system against pass conditions set in advance, and assess the result with a four-level rubric and written reflection.
 - Key terms: H-bridge, TB6612FNG, CPR, interrupt, setpoint, integral windup, state machine, stall current, sample time
 - Sections: What you will build and why · What to review before you start · Equipment and software · Electrical and mechanical safety · Milestones and what to hand in · Milestone 1: measure speed with the encoder · Milestone 2: open-loop drive, then the PID speed loop · Milestone 3: the state machine, ramps and FAULT · Testing, verification and common problems · Grading rubric, reflection and stretch goals

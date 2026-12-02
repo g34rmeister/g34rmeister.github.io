@@ -2663,7 +2663,7 @@ input[type="range"] { min-height: 24px; }
 /* Design review, 2026-11-11 */
 /* Body text at the browser default size: about 85 characters per line in the 680px column instead of 92. */
 .robotics-article-body { font-size: clamp(16px, 0.25vw + 12.5px, 18.5px); } /* 16px on laptops, about 17px at 1920, 18.5px at 2560 */
-.article-callout p { font-size: 15px; }
+.article-callout p { font-size: 0.94em; } /* 15px beside 16px body text; grows with the body font on big screens */
 /* An inline command that wraps keeps its box on both lines. */
 .robotics-article-body code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Breadcrumb links underline on hover and focus, like the other navigation links. */
@@ -2805,8 +2805,10 @@ details.deeper > :last-child { margin-bottom: 4px; }
 @media screen {
 	.robotics-article-container { padding-top: clamp(24px, 4vh, 64px); padding-bottom: clamp(32px, 8vh, 120px); }
 	.robotics-article-body { line-height: 1.85; }
-	.robotics-article-body p { margin: 0 0 1.4em; }
-	.robotics-article-body li + li { margin-top: 0.6em; }
+	/* Direct children only, so component rules (callouts, self-check answers, widget cards, objectives) keep their own spacing. */
+	.robotics-article-body > p { margin: 0 0 1.4em; }
+	.robotics-article-body > ul > li + li,
+	.robotics-article-body > ol > li + li { margin-top: 0.6em; }
 	.robotics-article-body .article-section-title { margin-top: clamp(2.4em, 8vh, 4.5em); margin-bottom: 0.9em; padding-bottom: 0.3em; }
 	.robotics-article-body .article-callout { padding: 1.3em 1.6em; margin: 2em 0; }
 	.robotics-article-body details.deeper { margin: 2em 0; }
@@ -2816,4 +2818,60 @@ details.deeper > :last-child { margin-bottom: 4px; }
 }
 @media screen and (max-width: 480px) {
 	.robotics-article-body .article-callout { padding: 1em 1.1em; } /* keep the text width on small phones */
+}
+
+/* Photos, 2026-12-01: real photographs from Wikimedia Commons, framed like Wikipedia thumbnails, with the
+   caption and then the author, licence and source (docs/images.json lists each one). Floated right in the
+   column; on wide screens they move out into the empty right margin, so the text keeps its full width. */
+.wp-thumb { float: right; clear: right; width: 260px; margin: 0.4em 0 1.2em 1.6em; padding: 4px; box-sizing: border-box;
+	background: var(--wp-bg-subtle); border: 1px solid var(--wp-border-light); font-size: 0.84em; line-height: 1.45; } /* 13.5px at 16px body */
+.wp-thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--wp-border-light); box-sizing: border-box; }
+.wp-thumb figcaption { padding: 6px 4px 2px; }
+.wp-credit { display: block; margin-top: 3px; color: var(--wp-text-muted); font-size: 0.89em; }
+.wp-thumb-upright { width: 190px; } /* tall photos take less width, like Wikipedia's "upright" */
+@media screen and (min-width: 1400px) {
+	.wp-thumb { --thumb-w: clamp(260px, calc((100vw - var(--wp-content)) / 2 - 72px), 380px);
+		width: var(--thumb-w); margin: 0.3em calc(-1 * var(--thumb-w) - 40px) 1.2em 0; } /* clear: right stacks photos in short sections */
+	.wp-thumb-upright { --thumb-w: clamp(190px, calc(((100vw - var(--wp-content)) / 2 - 72px) * 0.7), 260px); }
+}
+@media screen and (max-width: 1399px) {
+	/* Inside the column, boxed blocks and the next heading start below a photo instead of running under it. */
+	.robotics-article-body .article-section-title,
+	.robotics-article-body [data-widget],
+	.robotics-article-body figure.lesson-diagram,
+	.robotics-article-body .article-callout,
+	.robotics-article-body details.deeper,
+	.robotics-article-body table,
+	.robotics-article-body pre { clear: right; }
+}
+@media screen and (max-width: 640px) {
+	.wp-thumb, .wp-thumb-upright { float: none; width: 100%; max-width: 420px; margin: 1.2em auto; }
+}
+@media print { .wp-thumb { width: 45%; break-inside: avoid; } .wp-thumb-upright { width: 25%; } }
+
+/* Reference list folded behind one bar, and [N] previews (2026-12-02). learning.js builds both; the list
+   opens for links into it, for a page opened at #ref-N, and for printing. */
+.ref-fold { margin: 0.8em 0 1.2em; border: 1px solid var(--wp-border-light); background: var(--wp-bg-subtle); }
+.ref-fold > summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--wp-link); font-size: 0.92em; cursor: pointer; list-style: none; }
+.ref-fold > summary::-webkit-details-marker { display: none; }
+.ref-fold > summary::before { content: ""; flex: none; width: 0.45em; height: 0.45em; margin-top: -0.15em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg); transition: transform 0.15s; }
+.ref-fold[open] > summary::before { transform: rotate(45deg); }
+.ref-fold > summary:hover { background: var(--wp-bg-muted); }
+.ref-fold[open] > summary { border-bottom: 1px solid var(--wp-border-light); }
+.robotics-article-body .ref-fold > ol { margin: 0; padding: 12px 16px 12px 2.6em; background: var(--wp-bg); column-width: 26em; column-gap: 2.5em; }
+.robotics-article-body .ref-fold > ol > li { break-inside: avoid; }
+.ref-pop { position: fixed; z-index: 1100; box-sizing: border-box; width: min(380px, calc(100vw - 16px)); padding: 12px 14px; background: var(--wp-bg); color: var(--wp-text);
+	border: 1px solid var(--wp-border-light); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.1); font-size: 13.5px; line-height: 1.5; }
+.ref-pop-n { display: block; margin-bottom: 4px; color: var(--wp-text-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.ref-pop a { overflow-wrap: anywhere; }
+.ref-pop-go { display: inline-block; margin-top: 8px; font-size: 12.5px; }
+@media screen and (max-width: 640px) {
+	.ref-pop { left: 8px !important; right: 8px; top: auto !important; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .ref-fold > summary::before { transition: none; } }
+@media print {
+	.ref-fold { border: 0; background: none; }
+	.ref-fold > summary, .ref-pop { display: none !important; }
+	.robotics-article-body .ref-fold > ol { padding: 0 0 0 2em; columns: auto; }
 }
