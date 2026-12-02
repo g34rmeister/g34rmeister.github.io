@@ -3053,21 +3053,23 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 }
 
 /* ---------- Phones: sections fold like Wikipedia's mobile site ---------- */
-.lay-fold-btn { display: none; }
 @media screen and (max-width: 719px) {
 	body.lesson-layout .lay-infobox > summary { display: flex; justify-content: space-between; text-align: left; cursor: pointer; }
 	body.lesson-layout .lay-infobox > summary::after { content: "Show"; color: var(--wp-link); font-weight: 400; }
 	body.lesson-layout .lay-infobox[open] > summary::after { content: "Hide"; }
 	body.lesson-layout .lay-infobox dl { grid-template-columns: 1fr; }
-	body.lesson-layout .robotics-article-body > h2.article-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
 	body.lesson-layout .robotics-article-body > h2.article-section-title.is-folded { margin-top: 0.8em; margin-bottom: 0; }
-	.lay-fold-btn { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: var(--wp-text-muted); cursor: pointer; }
-	.lay-fold-btn .lay-ico { width: 18px; height: 18px; transition: transform 0.15s; }
-	.is-folded .lay-fold-btn .lay-ico { transform: rotate(-90deg); }
+	/* The toggle is the heading text itself (learning.js foldSections), with the chevron at the end of the row */
+	.lay-fold-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 0;
+		border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+	.lay-fold-btn:focus-visible { outline: 2px solid var(--wp-link); outline-offset: 2px; }
+	.lay-fold-ico { flex: none; width: 18px; height: 18px; color: var(--wp-text-muted); transition: transform 0.15s; }
+	.is-folded .lay-fold-ico { transform: rotate(-90deg); }
 	.lay-fold-hidden { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .lay-fold-btn .lay-ico { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lay-fold-ico { transition: none; } }
 @media print {
-	.lay-hdr-btn, .lay-panel, .lay-tabs, .lay-fold-btn, .lay-hdr-title { display: none !important; }
+	.lay-hdr-btn, .lay-panel, .lay-tabs, .lay-fold-ico, .lay-hdr-title { display: none !important; }
+	.lay-fold-btn { display: inline; width: auto; min-height: 0; } /* the heading text prints, the chevron does not */
 	.lay-infobox { float: none !important; width: auto !important; margin: 0 0 1em !important; break-inside: avoid; }
 }

@@ -742,21 +742,35 @@
 			for (var n = h.nextElementSibling; n && !n.matches('h2.article-section-title, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot'); n = n.nextElementSibling) list.push(n);
 			return list;
 		}
+		// The WAI-ARIA accordion pattern: on phones the heading's own text becomes the toggle button, so the heading's
+		// name stays the section title. Wider than that the button is taken out again and nothing folds.
+		function btnOf(h) { return h.firstElementChild && h.firstElementChild.classList.contains('lay-fold-btn') ? h.firstElementChild : null; }
+		function wrap(h) {
+			if (btnOf(h)) return;
+			var b = el('button', { type: 'button', 'class': 'lay-fold-btn', 'aria-expanded': h.classList.contains('is-folded') ? 'false' : 'true' });
+			while (h.firstChild) b.appendChild(h.firstChild);
+			b.insertAdjacentHTML('beforeend', '<svg class="lay-ico lay-fold-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>');
+			b.addEventListener('click', function () { setOpen(h, h.classList.contains('is-folded')); });
+			h.appendChild(b);
+		}
+		function unwrap(h) {
+			var b = btnOf(h);
+			if (!b) return;
+			b.removeChild(b.querySelector('.lay-fold-ico'));
+			while (b.firstChild) h.insertBefore(b.firstChild, b);
+			h.removeChild(b);
+		}
+		function fit() { heads.forEach(layoutPhone.matches ? wrap : unwrap); }
 		function setOpen(h, open) {
 			h.classList.toggle('is-folded', !open);
-			h.querySelector('.lay-fold-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+			var b = btnOf(h);
+			if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
 			members(h).forEach(function (n) { n.classList.toggle('lay-fold-hidden', !open); });
 			if (open && layoutPhone.matches) window.dispatchEvent(new Event('resize')); // widgets measure their width again
 		}
-		heads.forEach(function (h, i) {
-			var btn = el('button', { type: 'button', 'class': 'lay-fold-btn', 'aria-label': 'Show or hide this section', html: layIcon('<path d="m6 9 6 6 6-6"/>') });
-			h.appendChild(btn);
-			h.addEventListener('click', function (e) {
-				if (!layoutPhone.matches || e.target.closest('a')) return;
-				setOpen(h, h.classList.contains('is-folded'));
-			});
-			setOpen(h, i === 0);
-		});
+		heads.forEach(function (h, i) { setOpen(h, i === 0); });
+		fit();
+		layoutPhone.addEventListener('change', fit);
 		function openFor(target) {
 			if (!target || !body.contains(target)) return;
 			var h = heads.indexOf(target) !== -1 ? target : sectionHeadingOf(body, target);
@@ -769,6 +783,8 @@
 		document.addEventListener('click', function (e) {
 			var a = e.target.closest && e.target.closest('a[href^="#"]');
 			if (!a || a.getAttribute('href').length < 2) return;
+			// On touch screens a citation tap only shows the reference preview (addReferencePreviews), so nothing opens.
+			if (a.closest('sup') && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 			try { openFor(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (err) { /* malformed link */ }
 		}, true);
 		window.addEventListener('hashchange', openForHash);
