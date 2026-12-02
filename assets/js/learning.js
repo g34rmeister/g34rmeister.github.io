@@ -275,7 +275,7 @@
 		var lesson = getLesson(id);
 		var chapter = chapterOfLesson(id);
 		var body = document.querySelector('.robotics-article-body');
-		if (!lesson || !body) { done(); return; }
+		if (!lesson || !body) { document.body.classList.remove('lesson-layout'); done(); return; }
 
 		document.body.setAttribute('data-lesson-id', id);
 		addReadingTime(body, lesson.minutes);
@@ -529,7 +529,7 @@
 			var m = note && note.textContent.match(/Source check \(([^)]+)\):\s*(\d+) of (\d+)/);
 			var src = String(refs);
 			if (m && m[2] === m[3]) src += ', each checked against its source text (' + m[1] + ')';
-			else if (m) src += '; ' + m[2] + ' of ' + m[3] + ' match their source text (' + m[1] + ')';
+			else if (m) src += ' (' + m[2] + ' of ' + m[3] + ' match their source text, checked ' + m[1] + ')';
 			row('Sources', src);
 		}
 
@@ -581,13 +581,27 @@
 		});
 		if (pager.length) row('Around it', el('div', { 'class': 'lay-pager' }, pager), true);
 
-		var box = el('details', { 'class': 'lay-infobox', id: 'lesson-infobox' }, [el('summary', { text: 'About this lesson' }), dl]);
-		var summary = box.firstChild;
-		// Open beside the lesson; folded on phones until tapped.
-		function fit() { box.open = !layoutPhone.matches; }
-		fit();
-		layoutPhone.addEventListener('change', fit);
-		summary.addEventListener('click', function (e) { if (!layoutPhone.matches) e.preventDefault(); });
+		// Folded, the summary line still gives the position, time and sources.
+		var meta = ['Lesson ' + (at + 1) + ' of ' + lessons.length];
+		if (lesson.minutes) meta.push(lesson.minutes + ' min');
+		if (refs) meta.push(refs + ' source' + (refs === 1 ? '' : 's'));
+		var summary = el('summary', {}, [el('span', { 'class': 'lay-sum-title', text: 'About this lesson' }), el('span', { 'class': 'lay-sum-meta', text: meta.join(' \u00b7 ') })]);
+		var box = el('details', { 'class': 'lay-infobox', id: 'lesson-infobox' }, [summary, dl]);
+		// Always open in the right rail (1400px+, standard width). Anywhere else it sits above the lesson, so it starts
+		// folded to its summary line (Gerald, 2026-12-02: it filled a laptop's first screen); opening it there is remembered.
+		var rail = window.matchMedia('(min-width: 1400px)');
+		function inRail() { return rail.matches && document.documentElement.getAttribute('data-lesson-width') !== 'wide'; }
+		box.fit = function () {
+			box.classList.toggle('is-foldable', !inRail());
+			box.open = inRail() || loadAppearance().infobox === 'open';
+		};
+		box.fit();
+		rail.addEventListener('change', box.fit);
+		// A click (or Enter/Space) on the summary is always the reader's own choice; the box flips after this handler.
+		summary.addEventListener('click', function (e) {
+			if (inRail()) { e.preventDefault(); return; }
+			saveAppearance('infobox', box.open ? 'closed' : 'open');
+		});
 		return box;
 	}
 
@@ -616,7 +630,8 @@
 		var masthead = document.querySelector('.robotics-article-masthead');
 		var h1 = masthead && masthead.querySelector('h1');
 		var side = document.querySelector('.wp-toc-side');
-		if (!actions || !main || !h1 || !side) return;
+		// The page's inline script set .lesson-layout before the first paint; without these parts there is no layout.
+		if (!actions || !main || !h1 || !side) { document.body.classList.remove('lesson-layout'); return; }
 		applyAppearance();
 		document.body.classList.add('lesson-layout');
 		if (!document.getElementById('top')) masthead.id = 'top';
@@ -624,7 +639,8 @@
 		// Masthead: tabs and the Wikipedia-style "From ..." line; the CSS moves the breadcrumb above the title.
 		h1.parentNode.insertBefore(lessonTabs(chapter), h1.nextSibling);
 		masthead.appendChild(el('p', { 'class': 'lay-tagline', text: 'From robOSStics, the open course in industrial robotics, by Gerald Lê' }));
-		body.insertBefore(lessonInfobox(id, lesson, chapter, body, completeBtn), body.firstChild);
+		var infobox = lessonInfobox(id, lesson, chapter, body, completeBtn);
+		body.insertBefore(infobox, body.firstChild);
 
 		// Header: a Contents button (when the column is not showing), the condensed title, and Aa.
 		var tocBtn = el('button', { type: 'button', 'class': 'lay-hdr-btn lay-toc-btn', 'aria-label': 'Contents', 'aria-expanded': 'false', 'aria-controls': 'lesson-toc',
@@ -656,7 +672,7 @@
 		});
 		main.insertBefore(side, main.firstChild);
 
-		var panel = appearancePanel(function () { closeToc(); queue(); });
+		var panel = appearancePanel(function () { closeToc(); infobox.fit(); queue(); });
 		document.body.appendChild(panel);
 
 		function tocIsColumn() { return layoutColumn.matches && document.documentElement.getAttribute('data-lesson-toc') !== 'hidden'; }
@@ -1897,6 +1913,7 @@
 		addEditLink(page);
 		initNavSearch();
 		if (page.type === 'lesson') { initLesson(page.id, ready); return; }
+		document.body.classList.remove('lesson-layout'); // a renamed or unknown lesson file gets the plain page
 		if (page.type === 'quiz') { initQuiz(ready); return; }
 		if (page.type === 'hub') initHub();
 		else if (page.type === 'chapter') initChapter(page.id);

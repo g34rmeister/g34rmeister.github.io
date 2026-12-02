@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=52f4087d" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=b56dccf6" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -40,6 +40,13 @@
                 } else {
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
+                // Lesson Appearance (Aa menu, learning.js): set before the page draws, so large text or a wide column does not jump in
+                try {
+                    var a = JSON.parse(localStorage.getItem('robosstics-appearance')) || {};
+                    if (a.text === 'small' || a.text === 'large') document.documentElement.setAttribute('data-lesson-text', a.text);
+                    if (a.width === 'wide') document.documentElement.setAttribute('data-lesson-width', 'wide');
+                    if (a.toc === 'hidden') document.documentElement.setAttribute('data-lesson-toc', 'hidden');
+                } catch (e) { /* private window */ }
             })();
         </script>
         <script type="application/ld+json" id="lesson-ld">
@@ -79,6 +86,7 @@
         </script>
     </head>
     <body class="is-preload">
+        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
@@ -728,7 +736,7 @@ def generate_launch_description():
             <script src="assets/js/robotics.js?v=4ca70308" defer></script>
             <script src="assets/js/course-data.js?v=f2b1b19a" defer></script>
             <script src="assets/js/glossary-data.js?v=ebec3682" defer></script>
-            <script src="assets/js/learning.js?v=48f02690" defer></script>
+            <script src="assets/js/learning.js?v=3a7b46a1" defer></script>
             <script src="assets/js/widgets.js?v=abe65297" defer></script>
 
     </body>
