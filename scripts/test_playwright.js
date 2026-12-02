@@ -167,6 +167,41 @@ const viewports = [
     }));
     if (!w.crumb || !w.quick || !w.back || w.icons || !w.navCurrent) { console.error(`FAIL: wayfinding ${JSON.stringify(w)}`); totalErrors++; }
     else console.log('PASS: breadcrumb nav, position line, citation backlinks, hidden icons, aria-current in menu');
+    // Lesson layout (2026-12-02, the approved 1.3 prototype): infobox in the right rail, page tabs, contents as a sticky
+    // column, a header that condenses to the lesson and section; on phones folded sections and a contents sheet.
+    {
+      const lp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await lp.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+      await lp.evaluate(() => window.scrollTo({ top: 2500, behavior: 'instant' }));
+      await lp.waitForTimeout(300);
+      const d = await lp.evaluate(() => {
+        const info = document.getElementById('lesson-infobox'), toc = document.getElementById('lesson-toc');
+        const body = document.querySelector('.robotics-article-body').getBoundingClientRect();
+        return { layout: document.body.classList.contains('lesson-layout'),
+          info: !!info && info.open && info.querySelectorAll('.lay-dots a').length === 7 && !!info.querySelector('.lay-dots a.here[aria-current="page"]'),
+          rail: !!info && info.getBoundingClientRect().left >= body.right, tabs: document.querySelectorAll('.lay-tabs a').length,
+          column: !!toc && toc.parentElement.id === 'main' && getComputedStyle(toc).position === 'sticky',
+          condensed: document.querySelector('.thesis-navbar').classList.contains('is-condensed') && /^\d\d\. /.test(document.querySelector('.lay-hdr-title span').textContent) };
+      });
+      if (!d.layout || !d.info || !d.rail || d.tabs !== 4 || !d.column || !d.condensed) { console.error(`FAIL: lesson layout ${JSON.stringify(d)}`); totalErrors++; }
+      else console.log('PASS: lesson layout has the infobox in the rail, four tabs, a contents column and a condensed header');
+      await lp.setViewportSize({ width: 390, height: 800 });
+      await lp.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+      await lp.waitForSelector('.is-folded', { timeout: 10000 }).catch(() => {});
+      const m = await lp.evaluate(() => {
+        const hs = [...document.querySelectorAll('.robotics-article-body > h2.article-section-title')];
+        return { first: !hs[0].classList.contains('is-folded'), rest: hs.length > 2 && hs.slice(1).every(h => h.classList.contains('is-folded')),
+          infoClosed: !document.getElementById('lesson-infobox').open };
+      });
+      await lp.click('.lesson-bottom-bar a[href="#contents"]');
+      await lp.click('#lesson-toc ol li:last-child a');
+      await lp.waitForTimeout(600);
+      const opened = await lp.evaluate(() => { const hs = [...document.querySelectorAll('.robotics-article-body > h2.article-section-title')];
+        return !hs[hs.length - 1].classList.contains('is-folded') && !document.getElementById('lesson-toc').classList.contains('is-open'); });
+      if (!m.first || !m.rest || !m.infoClosed || !opened) { console.error(`FAIL: phone lesson layout ${JSON.stringify(Object.assign(m, { opened }))}`); totalErrors++; }
+      else console.log('PASS: phone lesson folds all but the first section, and a contents link opens its section and closes the sheet');
+      await lp.close();
+    }
     await pg.goto(base + 'robotics-4-4.html#ref-3', { waitUntil: 'networkidle' });
     const hl = await pg.evaluate(() => getComputedStyle(document.getElementById('ref-3')).outlineStyle);
     if (hl === 'none') { console.error('FAIL: targeted reference is not highlighted'); totalErrors++; } else console.log('PASS: targeted reference is highlighted');

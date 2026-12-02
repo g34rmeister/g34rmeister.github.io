@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        window.roboticsApplyTheme = applyTheme; // the lesson Appearance menu (learning.js) sets the colour through this
         const initialTheme = getPreferredTheme();
         applyTheme(initialTheme, false);
 
@@ -456,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!side.offsetParent && getComputedStyle(side).display === 'none') return;
             let idx = -1;
             headings.forEach((h, i) => {
-                if (h.getBoundingClientRect().top <= 110) idx = i;
+                if (h.getClientRects().length && h.getBoundingClientRect().top <= 110) idx = i; // skip headings in folded sections
             });
             if (idx < 0) idx = 0;
             if (idx === current) return;

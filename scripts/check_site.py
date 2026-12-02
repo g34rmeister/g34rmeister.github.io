@@ -7,6 +7,7 @@ Runs in CI (.github/workflows/site-sync.yml). Checks:
               every ref is cited, refs are numbered by first use, no duplicate ids
   anchors     every href="#id" and href="page.html#id" points to an id that exists
   assets      every local src/href (images, css, js) points to a file that exists
+  photos      every figure.wp-thumb photo is in docs/images.json and credited (author, licence, source, "resized")
   externals   links in References open in a new tab with rel="noopener noreferrer"
   course      course-data.js + assets/js/quiz/ch<N>.js: quiz answers in range, quiz lessons exist, quizCounts, every key term
               has a glossary definition, every lesson page is listed and vice versa
@@ -149,6 +150,49 @@ def check_stray_backrefs(all_pages):
             fail(f'{page.name}: stray backreference {m.group(0)!r} in page text: ...{text[max(0, m.start() - 40):m.end() + 40]!r}')
 
 
+def check_photos(all_pages):
+    """Every photo (figure.wp-thumb) is in docs/images.json, and the page credits it the way the ledger says.
+
+    The image has alt text, width and height; the caption is the ledger caption; the credit names the author,
+    the licence and the Commons page and says "resized"; no NC/ND licence. Every file in assets/img/ is
+    listed in the ledger, and every ledger entry is used by some page."""
+    ledger_path = ROOT / 'docs' / 'images.json'
+    ledger = json.loads(ledger_path.read_text(encoding='utf-8')) if ledger_path.exists() else {}
+    used = set()
+    for page in all_pages:
+        text = page.read_text(encoding='utf-8')
+        for m in re.finditer(r'<figure class="wp-thumb[^"]*">(.*?)</figure>', text, re.S):
+            fig = m.group(1)
+            src = re.search(r'<img src="([^"?]+)', fig)
+            if not src:
+                fail(f'{page.name}: wp-thumb without an <img>'); continue
+            path = src.group(1)
+            used.add(path)
+            rec = ledger.get(path)
+            if not rec:
+                fail(f'{page.name}: photo {path} is not in docs/images.json'); continue
+            if not re.search(r'\salt="[^"]{10,}"', fig) or not re.search(r'\swidth="\d+"', fig) or not re.search(r'\sheight="\d+"', fig):
+                fail(f'{page.name}: photo {path} needs alt text (10+ characters), width and height')
+            cap = re.search(r'<figcaption>(.*?)<span class="wp-credit">(.*?)</span></figcaption>', fig, re.S)
+            if not cap:
+                fail(f'{page.name}: photo {path} needs <figcaption>caption<span class="wp-credit">credit</span></figcaption>'); continue
+            if unescape(re.sub(r'<[^>]+>', '', cap.group(1))).strip() != rec.get('caption'):
+                fail(f'{page.name}: caption of {path} differs from docs/images.json')
+            credit = unescape(cap.group(2))
+            for need in (rec.get('credited_as', ''), rec.get('licence', ''), rec.get('source', ''), 'resized'):
+                if need and need not in credit:
+                    fail(f'{page.name}: credit of {path} lacks {need!r}')
+            if re.search(r'\b(NC|ND)\b|fair use|non-commercial|no deriv', rec.get('licence', ''), re.I):
+                fail(f'{path}: licence {rec.get("licence")!r} is not free to reuse')
+    for path in ledger:
+        if path not in used:
+            fail(f'docs/images.json: {path} is listed but no page uses it')
+    for f in sorted((ROOT / 'assets' / 'img').rglob('*')) if (ROOT / 'assets' / 'img').exists() else []:
+        rel = f.relative_to(ROOT).as_posix()
+        if f.is_file() and rel not in ledger:
+            fail(f'{rel}: photo file has no entry in docs/images.json')
+
+
 def check_answers(page, text):
     """Every self-check answer (details.check-answer) is non-empty and names its lesson section."""
     for m in re.finditer(r'<details class="check-answer">(.*?)</details>', text, re.S):
@@ -166,12 +210,13 @@ def main():
     check_ids_and_links(all_pages)
     check_course(lesson_pages)
     check_stray_backrefs(all_pages)
+    check_photos(all_pages)
     if failures:
         print(f'{len(failures)} problems:')
         for f in failures:
             print(f'  {f}')
         return 1
-    print(f'OK: {len(all_pages)} pages, {len(lesson_pages)} lessons: citations, anchors, assets and course data check out.')
+    print(f'OK: {len(all_pages)} pages, {len(lesson_pages)} lessons: citations, anchors, assets, photos and course data check out.')
     return 0
 
 
