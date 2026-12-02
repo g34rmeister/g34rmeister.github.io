@@ -14,7 +14,6 @@ The site is becoming an open-source platform for robotics newcomers (renamed rob
 - Extras: `robotics-quiz.html`, `robotics-glossary.html`, `robotics-method.html` (how the course was made; update its sources/AI table if the process changes).
 - Data and scripts: `assets/js/course-data.js` (objectives, keyTerms, minutes, generated `quizCounts`), `assets/js/quiz/ch<N>.js` (each chapter's quiz questions, loaded on demand by `learning.js`; bump `version` in course-data.js when questions change), `assets/js/glossary-data.js`, `assets/js/learning.js`, `assets/js/widgets.js`, `assets/css/robotics.css`.
 - Non-course pages (index, about, resume, portfolio, etc.) are the original HTML5 UP site.
-- `.planning/` is stale tooling output from an older setup; ignore it.
 
 ## Rules
 - Keep the Wikipedia-style theming already live. Do not reuse the abandoned "sketchbook" redesign.
