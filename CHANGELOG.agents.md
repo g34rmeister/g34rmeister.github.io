@@ -318,4 +318,57 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - The reading progress bar is one solid `var(--wp-link)` (purple; light purple in dark mode), 4px instead of 3px.
   - Checks: the four CI checks, hygiene, Playwright, and text spill at 320 and 2560 px (47 widgets, none spill).
   - Next (part 2, after `/ship stop`): photos where they help, like a Wikipedia article. Only real photographs that are free to reuse (public domain or CC0 first, then CC BY or CC BY-SA with credit), from Wikimedia Commons. Each is stored in `assets/img/` with its author, licence and source under it. The prototype's thumbnail and gallery styles go in with the first photos.
-
+- Step 86, part 2: photo pilot on 1.3 (2026-12-01, branch `iterate-81`; Opus). Gerald: "copyright trouble free" photos, non-AI, "just like real wiki page where applicable".
+  - Eight Commons photos, one per section, in `assets/img/1-3/`:
+    - 03 articulated: FANUC welding arm (CC BY 3.0);
+    - 04 SCARA: Hirata SCARA cell (CC BY-SA 3.0 de);
+    - 05 delta: TOSY robots at Automatica 2010 (CC BY-SA 3.0);
+    - 06 gantry: tecno-840 (CC BY 3.0);
+    - 08 cobot: UR5 (CC BY-SA 4.0, upright);
+    - 09 AGV with trolley (CC BY-SA 4.0);
+    - 10 MiR 500 (CC BY-SA 4.0);
+    - 12 Robonaut 2 (NASA, public domain).
+    Each is re-encoded at 760 px (520 px for the upright one), 41-107 KB, and lazy-loaded.
+  - How they were chosen:
+    - Candidates came from the photos the matching English Wikipedia articles use, plus Commons categories.
+    - A script read each file's licence, author, date, attribution and restrictions fields and its categories. It flagged AI-generated categories, NC/ND licences and personality-rights or trademark warnings. A ChatGPT-made "AMR" image in the search was caught this way.
+    - Opus looked at every candidate and rejected three that look like renders: a SCARA CAD image, a glossy "SCARA with BNS" and a CC0 "Stäubli line".
+    - The photos date from 1993 to 2019.
+  - Each caption uses only the words of the Commons file title and description: no new facts, no `<sup>`. The credit line gives the author as Commons names them, the licence (linked), the file page (linked) and "resized" (the CC licences ask for a note of changes).
+  - `docs/images.json` (new) records each photo's source, author, licence, Commons description, caption, alt text and check date.
+  - `robotics.css`: `.wp-thumb` (and `-upright`) frames. They float right in the column and sit in the empty right margin from 1400px, stacking with `clear: right`. Below 1400px, headings and boxed blocks clear them. They run full width under 640px and at 45% in print.
+  - `robotics-method.html` gets a "Real photos, free to reuse" sources rule and a Photos row in the AI table. The README licence section says the photos keep their own licences.
+  - Checks: the four CI checks, citations, hygiene, Playwright, and text spill on 1.3 at 320 and 1280 px. Screenshots at 390, 1100, 1440 and 1920 px and in dark mode.
+  - Code review of parts 1 and 2 (seven findings, all fixed):
+    - The spacing rules overrode component spacing (self-check answers, callouts, 3D widget cards, objectives, key points and contents lists). They now apply only to the article's direct `p`, `ul > li` and `ol > li`.
+    - Callout text (`0.94em`) and photo captions (`0.84em`, credit `0.89em`) now grow with the body font instead of staying at 15px and 13.5px.
+    - In print, the upright photo is 25% wide, not 45%.
+    - Four captions said more than Commons does: "delta (parallel)", "a kind of Cartesian robot", "from Universal Robots" and "mobile robot". They now keep to the Commons wording.
+    - Every credit says "resized", and `docs/images.json` records the change: resized and re-encoded, not cropped.
+    - The date range is corrected to 2019.
+    - `check_site.py` gets a photos check: each `figure.wp-thumb` must have a ledger entry with the same caption, alt text, width and height, and a credit naming the author, licence, source and "resized". No NC or ND licence is allowed. Every file in `assets/img/` must be in the ledger, and every ledger entry must be used. A broken caption was tested and caught.
+  - Bug audit (2026-12-01):
+    - A script checked every lesson page. Every "X.Y Title" cross-reference link names the lesson it points to, and tags balance on all 72 pages. The leftover-marker and doubled-word hits were all code, LaTeX or table labels, or correct English such as "two two-wire sensors".
+    - The code review findings above are fixed.
+    - Two captions said "trade fair". They now keep to the Commons words ("Automatica 2010", "Automatica tradeshow").
+    - The SCARA caption's German translation is recorded in `docs/images.json`.
+  - `scripts/photos.py` (new):
+    - `check` reads proposals, applies the hard rules from the Commons API and writes a contact sheet. The rules are JPEG at least 760 px wide, PD/CC0/CC BY/CC BY-SA, no AI-generated, personality-rights or trademark category, caption words found in the Commons title, description or a reviewed translation (lightly stemmed), and a section heading that exists.
+    - `install` writes the resized JPEG, the `figure.wp-thumb` and the ledger entry, and skips a file already installed in that lesson.
+    - Tested on the eight pilot photos (all pass) and on the ChatGPT "AMR" image (rejected as AI-generated and not a JPEG). An install was tested on a backup and then restored.
+- Step 87 tickets (2026-12-01; for the agy swarm): `docs/handoff/step-87/` holds `rules.md`, tickets A-F (Ch1; Ch2+5; Ch6; Ch7+8; Ch9-11; Ch3+4) and `swarm.md`. The tickets are research only: each proposes Commons photos as JSON (`photos-X.json`) and edits no pages. Claude then runs `photos.py check`, looks at the contact sheet, and installs the approved photos.
+- Step 87: photos for the rest of the course (2026-12-01, branch `iterate-81`; Gemini research, Opus review). Gerald approved the shortlist.
+  - Swarm: six `agy` research tickets (A-F, `gemini-4-hydrogen-high`) ran in parallel and wrote only `docs/handoff/step-87/photos-A..F.json`. The swarm sheet said plan mode, but the tickets must write their JSON, so they ran in accept-edits; `git status` and file times showed no other file touched. 120 proposals.
+  - `photos.py check`: 106 of 120 passed the hard rules. The 14 failures were caption words not on Commons (12), an unparsed licence (Perseverance, NASA) and one duplicate gear photo.
+  - Opus looked at all 106 and picked 66, at most one per section and no photo in two lessons. Rejected by eye: a labelled collage (Brokk/PackBot), a Fritzing wiring drawing (L298N), a forest proposed for polarising filters, oscilloscopes in a power-supply/multimeter section, a camera logic board with no sensor visible, a backlighting rig where the backlight is not visible, an indicator panel captioned as a safety PLC, an absolute encoder for odometry, and repeats (E-stop x3, ABB pendant x3, Baxter gripper, PR2 scene, D435).
+  - Gerald approved via the shortlist artifact. `photos.py install` put 66 figures in 33 lessons: 74 photos and 74 `docs/images.json` entries in all. Chapter 3 has none (Git and licences); lessons with no physical subject (for example 6-4, 10-3, 11-4) have none.
+  - Credit bug found in the screenshots and fixed: two Commons author fields hold credit instructions, not a name. The 4.9 ABB arm printed a paragraph; it now reads "© Peter Potrowl", as the author asks. The 10.1 Kobuki now reads "Xavier Caré" (the line also gives Wikimedia Commons and CC BY-SA, as he asks). Both ledger entries have `credit_request`. `photos.py check` now rejects an author field over 60 characters, with a newline, or with "please"/"credit" unless the proposal sets `credit`, and `install` uses `credit` when given (tested: the ABB file is rejected, the Jaquet-Droz file passes).
+  - Alt text: Gemini wrote it from Commons text without seeing the photos, and 20 of 66 were wrong (orange multimeter called yellow, tracked robots called wheeled, a car-mirror polarizer comparison called "a handheld filter over glass", invented "granite stages" and "Earth's horizon"). Opus rewrote those 20 from the contact grids, leaving out any detail it could not see; each ledger entry notes it.
+  - Rescued (2026-12-02, Gerald's "do it"): three that failed only on caption words now pass and are installed, with Opus-written alt text. CMOS sensors big and small (7.1 §01, caption in title words); Hirschmann Octopus 24M switch (8.6 §03, Opus translation of the Russian description in the proposal); cable drag chain with a pencil (9.3 §07; the chain is empty, so the caption no longer mentions cable ties). Dropped: Perseverance (credit is JPL-Caltech/MSSS, not only NASA, so public domain is not certain) and the Data Matrix card (a large Intel logo). Site total: 77 photos.
+  - Checks: the four CI checks, `test_hygiene.py`, Playwright (all layout and quiz checks), and a spill check of the 34 lessons with photos at 320, 1100, 1440 and 2560 px (no overflow, no photo off-screen, no broken image). Screenshots of 1.2 at 1440, 6.5 at 1100 and 4.9 at 390 px.
+- Lesson layout prototype (2026-12-01; Opus, not in the repo): a Wikipedia Vector-2022-style lesson page built on 1.3, published as a private artifact for Gerald. It has a sticky header with the section name and reading bar, contents in a left column, an Appearance menu (text size, width, colour), an "About this lesson" infobox with clickable lesson pills, Lesson/Self-check/Edit on GitHub/History tabs, reference previews, a folded reference list, and folding sections with a bottom bar on phones. The source is in `docs/handoff/prototype-layout/` (`shell.html`, `proto.css`, `proto.js`, `build.py`; see its README); port it into `robotics.css`/`robotics.js` only after Gerald approves the design.
+- Step 88: folded references and reference previews on the live site (2026-12-02, branch `iterate-81`; Opus). Gerald asked for collapsible references in the prototype ("easier on the eyes") and then said "do it" to the open items; the full prototype layout still waits for his approval.
+  - `learning.js` `foldReferences`: each lesson's reference list sits in a `details.ref-fold` behind "Show all N references". It opens for any link into it (capture-phase click), for a page opened or moved to `#ref-N`, and for printing. Without JS the list stays open. Open, it uses smaller type in columns (`column-width: 26em`).
+  - `learning.js` `addReferencePreviews`: pointing at or tabbing to a [N] shows that reference in a small box with "Go to the reference list"; Escape, scrolling or a click elsewhere closes it. On touch screens a tap shows it as a bottom sheet above the lesson bar instead of jumping. Bug found in testing: phones send emulated mouseleave/blur around a tap, which closed the box; those handlers now run only for a fine pointer.
+  - Checks: the four CI checks, hygiene, Playwright (including both `#ref-3` tests), and a new behaviour test of 1.3: folded at load, hover preview, click opens the list with ref 10 on screen, opened at `#ref-5`, and a phone tap that shows the box without moving the page. Margin photos at 1440 and 1920 px: none starts past its own section.
+  - `robotics-method.html` Photos row: Gemini proposed the photos after 1.3, Claude reviewed them and wrote or fixed the alt text, Gerald approved the list.
