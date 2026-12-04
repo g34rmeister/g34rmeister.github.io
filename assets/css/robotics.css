@@ -2946,16 +2946,16 @@ body.lesson-layout .thesis-theme-toggle { display: none; } /* Aa has the colour;
 /* ---------- Page grid ---------- */
 @media screen {
 	body.lesson-layout #main { display: grid; grid-template-columns: minmax(0, var(--wp-content)); justify-content: center; column-gap: var(--lay-gap); }
-	body.lesson-layout .robotics-article-container { max-width: none; min-width: 0; margin: 0; }
+	body.lesson-layout :is(.robotics-article-container, .robotics-container) { max-width: none; min-width: 0; margin: 0; }
 }
 @media screen and (min-width: 1100px) {
 	body.lesson-layout #main { grid-template-columns: var(--lay-toc-w) minmax(0, var(--wp-content)); padding: 0 24px; }
 	html[data-lesson-toc="hidden"] body.lesson-layout #main { grid-template-columns: minmax(0, var(--wp-content)); }
 	html[data-lesson-width="wide"] body.lesson-layout { --wp-content: min(1120px, calc(100vw - var(--lay-toc-w) - var(--lay-gap) - 48px)); }
 	html[data-lesson-width="wide"][data-lesson-toc="hidden"] body.lesson-layout { --wp-content: min(1120px, calc(100vw - 48px)); }
-	body.lesson-layout .robotics-article-container { grid-column: 2; grid-row: 1; padding-left: 0; padding-right: 0; } /* placed, not auto-flowed: right from the first paint */
+	body.lesson-layout :is(.robotics-article-container, .robotics-container) { grid-column: 2; grid-row: 1; padding-left: 0; padding-right: 0; } /* placed, not auto-flowed: right from the first paint */
 	body.lesson-layout .wp-toc-side { grid-column: 1; grid-row: 1; }
-	html[data-lesson-toc="hidden"] body.lesson-layout .robotics-article-container { grid-column: 1; }
+	html[data-lesson-toc="hidden"] body.lesson-layout :is(.robotics-article-container, .robotics-container) { grid-column: 1; }
 }
 @media screen and (min-width: 1400px) {
 	html:not([data-lesson-width="wide"]) body.lesson-layout #main { grid-template-columns: var(--lay-toc-w) minmax(0, var(--wp-content)) var(--lay-rail-w); }
@@ -3083,6 +3083,54 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 	.lay-infobox { float: none !important; width: auto !important; margin: 0 0 1em !important; break-inside: avoid; }
 }
 
+/* ---------- Hub, glossary and quiz pages in the lesson layout (2026-12-03) ---------- */
+@media screen and (min-width: 1100px) {
+	/* the contents column lists the letters, so the letter bar would say it twice */
+	html:not([data-lesson-toc="hidden"]) body.lesson-layout .glossary-letters { display: none; }
+}
+body.lesson-layout .wp-toc-side a[aria-current="page"] { font-weight: 700; color: var(--wp-text); }
+
+body.lesson-layout .thesis-masthead { padding-top: 0; }
+body.lesson-layout .robotics-container { padding-top: clamp(24px, 4vh, 64px); } /* as on lessons, so the title lines up with the column heads */
+body.lesson-layout .thesis-masthead-inner { max-width: none; padding: 0; } /* the column already sets the width and the phone margins */
+
+/* ---------- Hub colours: tinted panels in the style of Wikipedia's Main Page (Gerald, 2026-12-03: "a bit flat") ---------- */
+:root {
+	--mp-green-bg: #f5fffa; --mp-green-bd: #a3bfb1; --mp-green-hd: #cef2e0;
+	--mp-blue-bg: #f5faff; --mp-blue-bd: #a3b0bf; --mp-blue-hd: #cedff2;
+	--mp-purple-bg: #faf7fe; --mp-purple-bd: #b8a6d4; --mp-purple-hd: #e6dbf6;
+}
+[data-theme="dark"] {
+	--mp-green-bg: #13201a; --mp-green-bd: #3f6151; --mp-green-hd: #1d3a2d;
+	--mp-blue-bg: #131b25; --mp-blue-bd: #405470; --mp-blue-hd: #1d2d43;
+	--mp-purple-bg: #1a1526; --mp-purple-bd: #56457d; --mp-purple-hd: #2b2043;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--mp-green-bg: #13201a; --mp-green-bd: #3f6151; --mp-green-hd: #1d3a2d;
+		--mp-blue-bg: #131b25; --mp-blue-bd: #405470; --mp-blue-hd: #1d2d43;
+		--mp-purple-bg: #1a1526; --mp-purple-bd: #56457d; --mp-purple-hd: #2b2043;
+	}
+}
+/* Start cards: one colour each, the kicker becomes the card's header strip */
+.hub-start-card { --mp-bg: var(--mp-green-bg); --mp-bd: var(--mp-green-bd); --mp-hd: var(--mp-green-hd); padding-top: 0; background: var(--mp-bg); border-color: var(--mp-bd); }
+.hub-start-card:nth-child(2) { --mp-bg: var(--mp-blue-bg); --mp-bd: var(--mp-blue-bd); --mp-hd: var(--mp-blue-hd); }
+.hub-start-card:nth-child(3) { --mp-bg: var(--mp-purple-bg); --mp-bd: var(--mp-purple-bd); --mp-hd: var(--mp-purple-hd); }
+.hub-start-kicker { margin: 0 -14px 6px; padding: 6px 14px; background: var(--mp-hd); border-bottom: 1px solid var(--mp-bd); color: var(--wp-text); }
+.hub-start-card:hover { border-color: var(--wp-link); box-shadow: 0 1px 0 var(--wp-link); }
+@media screen and (max-width: 736px) { .hub-start-kicker { margin: 0 -12px 4px; padding: 5px 12px; } }
+/* Chapters: each one a purple panel with a tinted header bar */
+.hltv-chapter-block { border: 1px solid var(--mp-purple-bd); background: var(--mp-purple-bg); }
+.hltv-chapter-header { padding: 7px 12px 6px; background: var(--mp-purple-hd); border-bottom: 1px solid var(--mp-purple-bd); }
+.hltv-chapter-header[aria-expanded="false"] { border-bottom: 0; }
+.hltv-feed-list { padding: 4px 12px 8px; }
+/* About the project (blue) and Citing (green) */
+.robotics-system-arch { padding: 0 14px 12px; background: var(--mp-blue-bg); border: 1px solid var(--mp-blue-bd); }
+.robotics-system-arch .system-arch-header { margin: 0; padding: 0; border: 0; }
+.robotics-system-arch .system-arch-title { margin: 0 -14px 10px; padding: 7px 14px 6px; background: var(--mp-blue-hd); border-bottom: 1px solid var(--mp-blue-bd); font-size: 19px; }
+.robotics-system-arch .system-arch-desc { margin-bottom: 0; }
+.lay-infobox.is-hub { background: var(--mp-purple-bg); border-color: var(--mp-purple-bd); }
+.lay-infobox.is-hub > summary { background: var(--mp-purple-hd); }
 /* Ch5 widgets (step 94) */
 .rise-widget .widget-buttons .btn-copy-bibtex {
 	min-height: 30px;
