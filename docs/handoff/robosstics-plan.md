@@ -22,7 +22,7 @@ The site becomes **an open-source platform for robotics newcomers**, and a littl
   - Lab code must be run before it is published.
 - **Contribution is a first-class path:** each chapter should point to at least one real open-source project, and say how a newcomer can start contributing to it.
 
-## Status (2026-12-02)
+## Status (2026-12-03)
 
 Every item ranked on 2026-10-27 has shipped or been dropped; the details are in `CHANGELOG.agents.md` and `docs/changelog-archive.md` (grep them). Old item numbers below.
 
@@ -37,12 +37,15 @@ Every item ranked on 2026-10-27 has shipped or been dropped; the details are in 
 - **8. PR explainer bot:** the AI version with an API key was dropped (Gerald: he wants the site "maintenance free"). The free `pr-explainer.yml` (no secrets, no AI) runs on every PR.
 - **9. Rename follow-ups:** the hub and method page describe an open platform; the internal `RISE_*` identifiers stay (users never see them).
 
-Since then: jargon and sourcing passes, glossary popups, Commons photos (steps 86-88) and the Wikipedia-style lesson layout (step 89).
+Since then: jargon and sourcing passes, glossary popups, Commons photos (steps 86-88), the Wikipedia-style lesson layout (step 89, PR #44), layout tweaks and a sticky header on every course page (step 90, PR #45) and chapter pages in the lesson layout (step 91, PR #46).
 
-## Decisions waiting on Gerald
-1. Merge PR #44 (steps 85-89: photos, folded references, the lesson layout) after a look at the preview.
+## Work Gerald chose (2026-12-03)
+1. Broken source links (issue #42): fixed in step 92.
+2. Hub, glossary and quiz pages in the lesson layout: prototype with screenshots first, then his approval.
+3. Polish pass on **Ch5 Ethics**: Commons photos for 5.1, 5.3 and 5.5, Try it widgets where they fit (only 5.4 has one), more depth (minimum length only; never shorter). Safety wording stays Opus-only (rules in `docs/handoff/step-70.md`).
+4. New lessons approved to scaffold: **2.9 Palletizing** (stacking patterns, layer tables, how a pallet program is laid out; pattern-builder widget) and **4.11 Robot learning with LeRobot** (learning from demonstrations with Hugging Face's open-source library and low-cost open arms). Every claim checked before it is pushed; each goes to Gerald before merge.
 
-New work starts from Gerald's next request; ask before adding a lesson (`scripts/new_lesson.py`).
+New work beyond this starts from Gerald's next request; ask before adding a lesson (`scripts/new_lesson.py`).
 
 ## How the Ch7-9 loop really worked (read before more Gemini drafting)
 - **Gemini via `agy -p` headless:** about a third of runs fail on permission denials (any shell, or file reads outside `--add-dir`); rerun them one at a time. Quota is about 25 runs a day.
