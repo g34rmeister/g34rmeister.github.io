@@ -207,19 +207,19 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1365.
 ## Chapter 5: Ethics (`robotics-ethics.html`, 5 lessons, 97 min)
 
 ### 5.1 Ethics in Engineering
-`robotics-5-1.html` · 19 min · 22 refs (unreachable 1, verified 21) · 1 figures · 1 Try it
+`robotics-5-1.html` · 19 min · 22 refs (unreachable 1, verified 21) · 3 figures · 1 Try it
 - Objectives: Apply the Fundamental Canons of the NSPE and IEEE Codes of Ethics to robotics, emphasizing paramount public safety and conflict of interest disclosure. / Examine ISO 10218:2025 and ISO/TS 15066 collaborative modes (monitored stop, hand guiding, speed-and-separation, power-and-force limiting). / Review OSHA industrial robot accident statistics, identifying why non-routine tasks (maintenance, teaching, jam clearing) carry the highest fatality risks. / Explain legal liability, strict product liability, and the European Union Machinery Regulation 2023/1230 governing autonomous and AI-driven machines.
 - Key terms: Fundamental Canons, conflict of interest, ISO 10218:2025, ISO/TS 15066, collaborative application, OSHA, EU Machinery Regulation, strict product liability, lockout/tagout, biomechanical threshold
 - Sections: Why ethics is part of engineering · Putting safety first: the NSPE Code of Ethics · Global robotics rules: the IEEE Code of Ethics · Conflicts of interest and working within your skills · The main robot safety standard: ISO 10218 · Four ways people and robots can share space · How hard may a robot touch you? Body-region limits · When robot accidents really happen: OSHA and NIOSH data · European rules for smart robots: EU Machinery Regulation · Legal responsibility and the duty to speak up · Case study: choosing safety over a deadline
 
 ### 5.2 Ethics in Robotics (Hardware, Software)
-`robotics-5-2.html` · 16 min · 32 refs (fixed 2, verified 30) · 2 figures · 1 Try it
+`robotics-5-2.html` · 16 min · 32 refs (fixed 2, verified 30) · 4 figures · 1 Try it
 - Objectives: Explain hardware safety systems, including ISO 13850 emergency stop categories, three-position enabling devices, and dual-channel redundant safety circuits. / Explain software safety systems, including hardware watchdog timers, geofencing safety zones, and ISO 13849 Performance Levels (PL d/e). / Examine privacy risks and algorithmic bias in robotics perception systems, from sensor data harvesting to demographic disparities in vision models. / Compare governance frameworks for autonomous systems, including the UN CCW lethal autonomous weapons debate, IEEE 7000, and EU AI Act risk tiers.
 - Key terms: emergency stop, watchdog timer, enabling device, functional safety, geofencing, algorithmic bias, meaningful human control, IEEE 7000, EU AI Act
 - Sections: Keeping people safe comes first · Hardware safeguards and emergency stops · Staying safe while you teach: the enabling device · Safety controllers that check themselves · Software safety layers: watchdogs and virtual fences · Protecting privacy around robot sensors · Fair vision: why robot cameras miss some people · Autonomous weapons and meaningful human control · Rules for ethical design: IEEE 7000 and the EU AI Act
 
 ### 5.3 Robots and Society
-`robotics-5-3.html` · 14 min · 16 refs (fixed 1, unreachable 1, verified 14) · 1 figures · 1 Try it
+`robotics-5-3.html` · 14 min · 16 refs (fixed 1, unreachable 1, verified 14) · 4 figures · 1 Try it
 - Objectives: Explain labor economics research on industrial robotics, including Acemoglu and Restrepo's local labor market findings and task framework. / Compare global robot density metrics from the International Federation of Robotics (IFR) and OECD workforce transformation data. / Apply data minimization and privacy engineering principles to autonomous mobile robots equipped with ambient perception sensors. / Explain moral crumple zones, human-in-the-loop governance, and legal accountability frameworks for autonomous robotic systems.
 - Key terms: robot density, displacement effect, reinstatement effect, data minimization, edge computing, moral crumple zone, human-in-the-loop, IFR World Robotics
 - Sections: Beyond the factory: how robots affect society · What the data says about robots and jobs · How automation removes, grows, and creates tasks · Where robots are used most: global robot density · How jobs change and how to help workers adapt · Privacy risks: robots see and map private spaces · Designing for privacy: keep less data, process on the robot · Who is responsible when an autonomous robot fails? · Five questions to ask before you build
