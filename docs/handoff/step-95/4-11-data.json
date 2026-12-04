@@ -1,0 +1,92 @@
+{
+  "objectives": [
+    "Compare imitation learning with the hand-coded waypoints and MoveIt 2 motion planning you learned earlier.",
+    "See how LeRobot combines leader-follower teleoperation, the LeRobotDataset format, and PyTorch policies.",
+    "Distinguish four main policies in LeRobot: Action Chunking with Transformers (ACT), Diffusion Policy, pi0, and SmolVLA.",
+    "Follow the calibrate-record-train-deploy loop and recognize its limits on data size, scene changes, and robot safety."
+  ],
+  "keyTerms": [
+    "imitation learning",
+    "teleoperation",
+    "policy",
+    "LeRobot",
+    "leader-follower teleoperation",
+    "LeRobotDataset",
+    "ACT",
+    "Diffusion Policy",
+    "vision-language-action model"
+  ],
+  "keyPoints": [
+    "Imitation learning trains a robot policy to mimic human demonstrations rather than relying only on hand-coded waypoints or geometric motion planning.",
+    "LeRobot is an Apache 2.0 open-source PyTorch library that unifies robot control, dataset recording, policy training, and evaluation across low-cost arms and humanoids.",
+    "LeRobotDataset v3.0 pairs Apache Parquet tables for states, actions, and timestamps with synchronized MP4 videos for camera streams on the Hugging Face Hub.",
+    "LeRobot supports lightweight task policies like ACT and Diffusion Policy alongside larger vision-language-action models such as pi0 and SmolVLA.",
+    "Because learned policies can compound errors when the scene changes and typically start around 50 demonstrations, safety limits and emergency stops must remain outside the neural network."
+  ],
+  "glossary": {
+    "imitation learning": "A robot learning approach in which an agent learns to execute a task by mimicking demonstrations recorded from one or more teachers.",
+    "policy": "The neural network in robot learning that takes observations such as camera images and joint states and outputs control actions for the robot.",
+    "LeRobot": "An open-source PyTorch library from Hugging Face (Apache 2.0) providing models, standardized datasets, hardware plugins, and tools for real-world robot learning.",
+    "leader-follower teleoperation": "A demonstration setup where a human operator physically backdrives a leader arm while a matching follower arm mirrors its joint motions to record training trajectories.",
+    "LeRobotDataset": "The standardized robot-learning dataset format in LeRobot (v3.0) that stores state, action, and timestamp signals in Apache Parquet alongside synchronized MP4 camera videos.",
+    "ACT": "Action Chunking with Transformers, a lightweight (~80M-parameter) imitation-learning policy that predicts sequences of future actions from multi-view ResNet-18 camera features.",
+    "Diffusion Policy": "A visuomotor policy that models robot actions as a conditional denoising diffusion process, allowing it to handle multimodal action distributions smoothly."
+  },
+  "quiz": [
+    {
+      "q": "Why do sequential robot actions violate the standard independent and identically distributed (i.i.d.) assumption in imitation learning?",
+      "options": [
+        "Camera frames are encoded as MP4 video instead of raw arrays",
+        "Future observations depend directly on the policy's own previous actions",
+        "Robot arms always require at least 500 demonstrations before converging",
+        "Follower arms lack gear reduction and cannot repeat taught positions"
+      ],
+      "answer": 1,
+      "why": "In sequential prediction, each action changes where the robot moves and what its cameras see next, so errors can compound over time."
+    },
+    {
+      "q": "How does LeRobotDataset v3.0 store vision and state-action data for a recorded task?",
+      "options": [
+        "Both camera frames and joint angles are saved inside plain text logs",
+        "All sensor streams are compiled into a single binary ROS 2 bag",
+        "States and actions live in Apache Parquet while camera feeds use MP4",
+        "Images are kept on local disk while timestamps stay on the leader arm"
+      ],
+      "answer": 2,
+      "why": "LeRobotDataset v3.0 stores low-dimensional states, actions, and timestamps in Apache Parquet and encodes camera frames into synchronized MP4 videos."
+    },
+    {
+      "q": "Which policy does the LeRobot documentation recommend trying first for fine-grained manipulation tasks?",
+      "options": [
+        "Action Chunking with Transformers (ACT)",
+        "SmolVLA fine-tuned from scratch on CPUs",
+        "pi0 trained with 3 billion VLM parameters",
+        "A deterministic MoveIt 2 Pilz LIN planner"
+      ],
+      "answer": 0,
+      "why": "The LeRobot documentation recommends ACT as the first model to try because it has ~80M parameters, trains in a few hours on one GPU, and suits fine-grained manipulation."
+    },
+    {
+      "q": "When deploying a policy with lerobot-rollout on a real arm, what must stay consistent with your recorded dataset?",
+      "options": [
+        "Only the Conda environment name and the Apache license file",
+        "The exact GPU model used during training and the Hugging Face tag",
+        "The leader arm power supply voltage and the Parquet file count",
+        "The --robot.id, --robot.cameras, and task description"
+      ],
+      "answer": 3,
+      "why": "Passing the same --robot.id ensures calibration is found, while matching --robot.cameras and the task description keeps inputs aligned with training."
+    },
+    {
+      "q": "About how many episodes do LeRobot's imitation learning and SmolVLA docs recommend recording as a starting point?",
+      "options": [
+        "5 episodes total from one fixed position",
+        "About 50 episodes across task variations",
+        "25 episodes with frequent camera moves",
+        "At least 5,000 episodes before testing"
+      ],
+      "answer": 1,
+      "why": "The il_robots, ACT, and SmolVLA docs all recommend around 50 episodes as a starting point, noting that 25 episodes led to bad performance in a SmolVLA test."
+    }
+  ]
+}
