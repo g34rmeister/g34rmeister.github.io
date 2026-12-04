@@ -390,3 +390,7 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - The 11 chapter pages got the same first-paint body script and head Aa lines as lessons.
   - Phone: the folded summary puts Show beside the title and the position line under them (lessons too).
   - Checks: the four CI checks, hygiene, Playwright with axe, and the sweep at 320/1100/1440/2560px over all 83 lessons and chapter pages.
+- Step 92: broken source links (issue #42) and the plan for the next round (2026-12-03, branch `iterate-84`; Opus). Checks in `docs/handoff/step-92/`.
+  - 2.5 ref 16: Schmalz moved its product pages under `/en/products/`; the old link returned 404. The new page still lists "SET PXT 50 9409-1 1LT", Dmk 50 mm, G1 M6-M, "for Universal Robots", so the claim stands; link and access date updated.
+  - 1.2 ref 3: gutenberg.org answers 503 to every automated client (curl, headless Chromium, Jina; GitHub's runners too), so the link check reported it. The Gutenberg link stays for readers, and an Internet Archive copy (4 November 2026, checked) sits beside it, as in other refs.
+  - `docs/handoff/robosstics-plan.md`: status through step 91, and the work Gerald chose on 2026-12-03 (hub/glossary/quiz layout prototype, Ch5 polish, new lessons 2.9 Palletizing and 4.11 Robot learning with LeRobot).
