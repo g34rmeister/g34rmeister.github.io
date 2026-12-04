@@ -10035,6 +10035,462 @@ function initTroubleshootSteps(root) {
 		render();
 	}
 
+// ---- Ch5 widgets (step 94): collab-modes (5.1), dual-channel (5.2), task-framework (5.3), ai-code-review (5.5) ----
+
+	var COLLAB_METHODS = [
+		{
+			key: 'stop',
+			label: 'Safety-rated monitored stop',
+			def: 'Safety-rated monitored stop (renamed “monitored standstill” in ISO 10218:2025): while a person is in the shared space, the robot stops and is held still, and its safety system checks that it stays still. When the person leaves, it continues.'
+		},
+		{
+			key: 'hand',
+			label: 'Hand guiding',
+			def: 'Hand guiding: the operator moves the robot directly by hand, using a hand-guiding control on the robot.'
+		},
+		{
+			key: 'ssm',
+			label: 'Speed and separation monitoring',
+			def: 'Speed and separation monitoring (SSM): the robot and the person move in the shared space at the same time. Sensors such as area scanners track the distance between them, and the robot slows down or stops to keep a protective separation distance, a safe gap.'
+		},
+		{
+			key: 'pfl',
+			label: 'Power and force limiting',
+			def: 'Power and force limiting (PFL): contact between robot and person is allowed, but the robot’s speed, force and power are limited so that a contact stays below set biomechanical limits on how hard the robot may press on each part of the body.'
+		}
+	];
+
+	var COLLAB_SCENARIOS = [
+		{
+			text: 'A worker steps into a shared loading zone to place a tray. While the worker is inside, the robot stops and is held still while its safety system checks that it stays still; when the worker leaves, the robot continues.',
+			answer: 'stop'
+		},
+		{
+			text: 'An operator moves a heavy part into position by gripping a hand-guiding control on the robot and guiding the arm directly by hand.',
+			answer: 'hand'
+		},
+		{
+			text: 'A robot and a worker move in the same shared space at once. An area scanner tracks the distance between them, so the robot slows down as the worker walks closer and stops before the safe gap closes.',
+			answer: 'ssm'
+		},
+		{
+			text: 'Contact between a robot and a worker is allowed at an assembly station, because the robot’s speed, force and power are limited to stay below set biomechanical limits.',
+			answer: 'pfl'
+		},
+		{
+			text: 'A worker walks near a robot operating in automatic mode while both move in the shared space. Sensors track the distance between them so the robot slows or stops to keep a protective separation distance.',
+			answer: 'ssm'
+		}
+	];
+
+	function collabMethodByKey(key) {
+		return COLLAB_METHODS.filter(function (m) { return m.key === key; })[0];
+	}
+
+	function initCollabModes(root) {
+		var picks = COLLAB_SCENARIOS.map(function () { return null; });
+		var scoreLine = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var cardRefs = [];
+
+		function updateScore() {
+			var answered = 0, right = 0;
+			COLLAB_SCENARIOS.forEach(function (sc, i) {
+				if (picks[i] !== null) {
+					answered++;
+					if (picks[i] === sc.answer) right++;
+				}
+			});
+			if (answered === 0) {
+				scoreLine.textContent = 'Pick one of the four collaborative methods on each scenario card above.';
+			} else if (answered < COLLAB_SCENARIOS.length) {
+				scoreLine.textContent = 'Answered ' + answered + ' of ' + COLLAB_SCENARIOS.length + ' · ' + right + ' right so far.';
+			} else {
+				scoreLine.textContent = 'Score: ' + right + ' of ' + COLLAB_SCENARIOS.length + ' right.';
+			}
+		}
+
+		var cardsWrap = h('div', { 'class': 'ch5-cards' }, COLLAB_SCENARIOS.map(function (sc, idx) {
+			var titleId = 'ch5-cm-card-' + idx;
+			var fb = h('p', { 'class': 'ch5-card-fb', 'aria-live': 'polite' });
+			fb.hidden = true;
+			var card = h('div', { 'class': 'ch5-card', role: 'group', 'aria-labelledby': titleId });
+			var btns = COLLAB_METHODS.map(function (m) {
+				var b = h('button', {
+					type: 'button',
+					'class': 'btn-copy-bibtex ch5-choice-btn',
+					'aria-pressed': 'false',
+					'aria-label': m.label + ' (Scenario ' + (idx + 1) + ')',
+					text: m.label
+				});
+				b.addEventListener('click', function () {
+					picks[idx] = m.key;
+					btns.forEach(function (other, bi) {
+						other.setAttribute('aria-pressed', String(COLLAB_METHODS[bi].key === m.key));
+					});
+					var rightMethod = collabMethodByKey(sc.answer);
+					var ok = m.key === sc.answer;
+					card.classList.toggle('is-right', ok);
+					card.classList.toggle('is-wrong', !ok);
+					fb.textContent = (ok ? 'Right. ' : 'Not quite — that is ' + rightMethod.label + '. ') + rightMethod.def;
+					fb.hidden = false;
+					updateScore();
+				});
+				return b;
+			});
+			card.appendChild(h('p', { id: titleId, 'class': 'ch5-card-kicker', text: 'Scenario ' + (idx + 1) + ' of ' + COLLAB_SCENARIOS.length }));
+			card.appendChild(h('p', { 'class': 'ch5-card-text', text: sc.text }));
+			card.appendChild(h('div', { 'class': 'widget-buttons' }, btns));
+			card.appendChild(fb);
+			cardRefs.push({ card: card, btns: btns, fb: fb });
+			return card;
+		}));
+
+		var resetBtn = button('Reset', function () {
+			picks = COLLAB_SCENARIOS.map(function () { return null; });
+			cardRefs.forEach(function (ref) {
+				ref.card.classList.remove('is-right', 'is-wrong');
+				ref.btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+				ref.fb.hidden = true;
+				ref.fb.textContent = '';
+			});
+			updateScore();
+		});
+
+		root.replaceChildren(frame('match scenarios to collaborative methods', [
+			h('p', { 'class': 'widget-note', text: 'For each scenario card, pick which of the four collaborative methods from Section 06 keeps the person safe.' }),
+			cardsWrap,
+			h('div', { 'class': 'widget-buttons' }, [resetBtn]),
+			scoreLine
+		]));
+		updateScore();
+	}
+
+	function initDualChannel(root) {
+		var st = { estop: false, brokenA: false, lastAction: 'init' };
+		var svg = plotFrame(360, 165, 'Emergency stop with two channels A and B wired into a safety controller');
+		svg.classList.add('ch5-dc-svg');
+
+		var estopBtn = button('Press the emergency stop', function () {
+			st.estop = true;
+			st.lastAction = 'estop';
+			render();
+		});
+		var breakBtn = button('Break the wire on channel A', function () {
+			st.brokenA = true;
+			st.lastAction = 'break';
+			render();
+		});
+		var resetBtn = button('Reset', function () {
+			st.lastAction = (st.estop || st.brokenA) ? (st.brokenA ? 'reset-wire' : 'reset-estop') : 'reset-clean';
+			st.estop = false;
+			st.brokenA = false;
+			render();
+		});
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+
+		function svgTxt(x, y, str, cls, anchor) {
+			var t = s('text', { x: x, y: y, 'class': cls || 'd-muted', 'text-anchor': anchor || 'middle' });
+			t.textContent = str;
+			svg.appendChild(t);
+			return t;
+		}
+
+		function drawWire(y, open, broken) {
+			if (broken) {
+				svg.appendChild(s('line', { x1: 102, y1: y, x2: 164, y2: y, 'class': 'ch5-wire-open', 'stroke-dasharray': '4 3' }));
+				svg.appendChild(s('line', { x1: 186, y1: y, x2: 248, y2: y, 'class': 'ch5-wire-open', 'stroke-dasharray': '4 3' }));
+				svg.appendChild(s('line', { x1: 164, y1: y - 6, x2: 164, y2: y + 6, 'class': 'ch5-wire-open' }));
+				svg.appendChild(s('line', { x1: 186, y1: y - 6, x2: 186, y2: y + 6, 'class': 'ch5-wire-open' }));
+			} else if (open) {
+				svg.appendChild(s('line', { x1: 102, y1: y, x2: 116, y2: y, 'class': 'ch5-wire-open' }));
+				svg.appendChild(s('line', { x1: 116, y1: y, x2: 136, y2: y - 12, 'class': 'ch5-wire-open' }));
+				svg.appendChild(s('line', { x1: 140, y1: y, x2: 248, y2: y, 'class': 'ch5-wire-open', 'stroke-dasharray': '4 3' }));
+			} else {
+				svg.appendChild(s('line', { x1: 102, y1: y, x2: 248, y2: y, 'class': 'ch5-wire-ok' }));
+			}
+		}
+
+		function render() {
+			var chAOpen = st.estop || st.brokenA;
+			var chBOpen = st.estop;
+			var bothOpen = chAOpen && chBOpen;
+			var disagree = chAOpen !== chBOpen;
+
+			estopBtn.setAttribute('aria-pressed', String(st.estop));
+			breakBtn.setAttribute('aria-pressed', String(st.brokenA));
+
+			svg.replaceChildren();
+			svg.appendChild(s('rect', { x: 8, y: 20, width: 94, height: 96, rx: 4, 'class': st.estop ? 'd-box-gold' : 'd-box' }));
+			svgTxt(55, 50, 'E-stop', 'd-title');
+			svgTxt(55, 72, 'direct-opening', 'd-muted');
+			svgTxt(55, 90, st.estop ? 'latched open' : 'released', 'd-muted');
+
+			svgTxt(175, 36, 'Channel A: ' + (chAOpen ? 'open' : 'closed'), 'd-muted');
+			drawWire(48, chAOpen, st.brokenA);
+
+			svgTxt(175, 84, 'Channel B: ' + (chBOpen ? 'open' : 'closed'), 'd-muted');
+			drawWire(96, chBOpen, false);
+
+			svg.appendChild(s('rect', { x: 248, y: 20, width: 104, height: 96, rx: 4, 'class': (bothOpen || disagree) ? 'd-box-gold' : 'd-box' }));
+			svgTxt(300, 48, 'Safety', 'd-title');
+			svgTxt(300, 66, 'controller', 'd-title');
+			svgTxt(300, 92, bothOpen ? 'STOP' : (disagree ? 'FAULT: safe state' : 'Run'), 'd-muted');
+
+			var cap = 'Both channels closed and agree.';
+			if (bothOpen) cap = st.brokenA ? 'Both channels open (wire A broken, E-stop open): stop.' : 'Both channels open: stop.';
+			else if (disagree) cap = 'Channels disagree (A open, B closed): fault.';
+			svgTxt(180, 146, cap, 'd-muted');
+
+			if (st.lastAction === 'reset-wire') {
+				readout.textContent = 'Wire repaired and deliberate reset performed. While the two channels disagreed, the safety controller treated it as a fault and held the machine in a safe state; now both channels A and B are closed and agree again.';
+			} else if (st.lastAction === 'reset-estop') {
+				readout.textContent = 'Deliberate reset performed: the latched E-stop button is released and both channels A and B are closed again, so the machine may restart.';
+			} else if (st.lastAction === 'reset-clean') {
+				readout.textContent = 'Channel A: closed. Channel B: closed. Both channels already agree; nothing to reset.';
+			} else if (bothOpen && st.brokenA) {
+				readout.textContent = 'Channel A: open (broken wire and E-stop pressed). Channel B: open (E-stop pressed). Both channels are open, so the controller stops the machine—even with channel A broken, channel B still stops it. Repairing the wire and a deliberate reset are required before restart.';
+			} else if (bothOpen) {
+				readout.textContent = 'Channel A: open. Channel B: open. Both channels are open, so the safety controller stops the machine. Because the E-stop has mechanical latching, the button stays pressed in and the machine must not restart until someone deliberately resets it.';
+			} else if (disagree) {
+				readout.textContent = 'Channel A: open (broken wire). Channel B: closed. Because the two channels disagree, the safety controller treats it as a fault and holds the machine in a safe state. Two independent channels monitor each other so a single fault cannot lead to loss of the safety function—channel B can still stop the machine if the E-stop is pressed.';
+			} else {
+				readout.textContent = 'Channel A: closed. Channel B: closed. Both redundant safety channels agree, so the controller allows normal operation.';
+			}
+		}
+
+		root.replaceChildren(frame('dual-channel emergency stop', [
+			h('p', { 'class': 'widget-note', text: 'Test how two redundant safety channels behave when you press the emergency stop, break channel A, or reset the circuit.' }),
+			h('div', { 'class': 'widget-buttons' }, [estopBtn, breakBtn, resetBtn]),
+			svg,
+			readout
+		]));
+		render();
+	}
+
+	var TASK_EFFECTS = [
+		{
+			key: 'displacement',
+			label: 'Displacement effect',
+			def: 'Displacement effect: machines take over tasks that people used to do, removing the task from workers, shrinking workers’ share of value added, and potentially lowering demand for workers even while raising output.'
+		},
+		{
+			key: 'productivity',
+			label: 'Productivity effect',
+			def: 'Productivity effect: automation cuts costs and raises productivity, which can increase demand for workers in the remaining tasks that are not automated.'
+		},
+		{
+			key: 'reinstatement',
+			label: 'Reinstatement effect',
+			def: 'Reinstatement effect: new technology creates new, complex tasks and jobs in which humans have a comparative advantage, raising workers’ share of output and increasing labor demand.'
+		}
+	];
+
+	var TASK_CARDS = [
+		{ text: 'Spot-welding car frames on the assembly line', answer: 'displacement' },
+		{ text: 'Machining routine parts by hand', answer: 'displacement' },
+		{ text: 'Scheduling deliveries as factory output grows', answer: 'productivity' },
+		{ text: 'Fixing unexpected production errors', answer: 'productivity' },
+		{ text: 'Programming robots offline in simulation', answer: 'reinstatement' },
+		{ text: 'Integrating robot cells and checking safety standards', answer: 'reinstatement' }
+	];
+
+	function taskEffectByKey(key) {
+		return TASK_EFFECTS.filter(function (e) { return e.key === key; })[0];
+	}
+
+	function initTaskFramework(root) {
+		var picks = TASK_CARDS.map(function () { return null; });
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var cardRefs = [];
+
+		var cardsWrap = h('div', { 'class': 'ch5-cards' }, TASK_CARDS.map(function (tc, idx) {
+			var titleId = 'ch5-tf-card-' + idx;
+			var fb = h('p', { 'class': 'ch5-card-fb' });
+			fb.hidden = true;
+			var card = h('div', { 'class': 'ch5-card', role: 'group', 'aria-labelledby': titleId });
+			var btns = TASK_EFFECTS.map(function (ef) {
+				var b = h('button', {
+					type: 'button',
+					'class': 'btn-copy-bibtex ch5-choice-btn',
+					'aria-pressed': 'false',
+					'aria-label': ef.label + ' (Task ' + (idx + 1) + ')',
+					text: ef.label
+				});
+				b.addEventListener('click', function () {
+					picks[idx] = ef.key;
+					btns.forEach(function (other, bi) {
+						other.setAttribute('aria-pressed', String(TASK_EFFECTS[bi].key === ef.key));
+					});
+				});
+				return b;
+			});
+			card.appendChild(h('p', { id: titleId, 'class': 'ch5-card-kicker', text: 'Task ' + (idx + 1) + ' of ' + TASK_CARDS.length }));
+			card.appendChild(h('p', { 'class': 'ch5-card-text', text: tc.text }));
+			card.appendChild(h('div', { 'class': 'widget-buttons' }, btns));
+			card.appendChild(fb);
+			cardRefs.push({ card: card, btns: btns, fb: fb });
+			return card;
+		}));
+
+		var checkBtn = button('Check', function () {
+			var right = 0, missing = 0;
+			TASK_CARDS.forEach(function (tc, i) {
+				var ref = cardRefs[i];
+				var rightEf = taskEffectByKey(tc.answer);
+				if (picks[i] === null) {
+					missing++;
+					ref.card.classList.remove('is-right');
+					ref.card.classList.add('is-wrong');
+					ref.fb.textContent = 'Not sorted yet — pick one of the three effects, then press Check again.';
+					ref.fb.hidden = false;
+					return;
+				}
+				var ok = picks[i] === tc.answer;
+				if (ok) right++;
+				ref.card.classList.toggle('is-right', ok);
+				ref.card.classList.toggle('is-wrong', !ok);
+				ref.fb.textContent = (ok ? 'Right. ' : 'Not quite — that is the ' + rightEf.label.toLowerCase() + '. ') + rightEf.def;
+				ref.fb.hidden = false;
+			});
+			readout.textContent = 'Score: ' + right + ' of ' + TASK_CARDS.length + ' tasks sorted into the right effect' +
+				(missing ? ' (' + missing + ' not sorted yet).' : '.');
+		});
+
+		var resetBtn = button('Reset', function () {
+			picks = TASK_CARDS.map(function () { return null; });
+			cardRefs.forEach(function (ref) {
+				ref.card.classList.remove('is-right', 'is-wrong');
+				ref.btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+				ref.fb.hidden = true;
+				ref.fb.textContent = '';
+			});
+			readout.textContent = 'Sort each task into one of the three effects, then press Check.';
+		});
+
+		root.replaceChildren(frame('sort factory-upgrade tasks', [
+			h('p', { 'class': 'widget-note', text: 'Sort each factory-upgrade task into the displacement effect, productivity effect, or reinstatement effect, then press Check.' }),
+			cardsWrap,
+			h('div', { 'class': 'widget-buttons' }, [checkBtn, resetBtn]),
+			readout
+		]));
+		readout.textContent = 'Sort each task into one of the three effects, then press Check.';
+	}
+
+	var AI_CODE_LINES = [
+		{ code: 'def pick_part():', err: false, note: 'Valid URScript function header; no error on this line.' },
+		{ code: '  # AI draft: pick a part from the fixture and lift it', err: false, note: 'Comment describing the draft. Good practice is also to record provenance (which parts were AI-written and who reviewed them).' },
+		{ code: '  home = [0, -90, 90, -90, -90, 0]          # joint angles', err: true,
+		  msg: 'Units error: joint positions passed to movej are in radians, so the controller would read -90 as -90 radians (more than 14 full turns). Fix: use d2r() on each degree value, for example d2r(-90).' },
+		{ code: '  pick = p[200, 300, 150, 0, 3.14, 0]       # pick pose', err: true,
+		  msg: 'Units error: X, Y, and Z pose values in URScript are in meters, not millimeters, so the draft asks for a point 200 m away. Fix: use p[0.200, 0.300, 0.150, 0, 3.14, 0].' },
+		{ code: '  movej(home, a=1.4, v=1.05)', err: false, note: 'Valid URScript command: movej exists in URScript; the degree-vs-radians error is in home on line 3.' },
+		{ code: '', blank: true },
+		{ code: '  # approach 50 mm above the part, along the tool axis', err: false, note: 'Comment stating the intent; the frame error is in pose_add on the next line.' },
+		{ code: '  approach = pose_add(pick, p[0, 0, -0.05, 0, 0, 0])', err: true,
+		  msg: 'Frames error: pose_add adds an offset in the base frame. With the tool pointing down, the base-frame offset puts the “approach” 50 mm below the pick pose, inside the part. Fix: use pose_trans(pick, p[0, 0, -0.05, 0, 0, 0]) so the offset follows the tool frame.' },
+		{ code: '  movel(approach, a=1.2, v=2.0)', err: true,
+		  msg: 'Units / speed error: speed in movel is in m/s, so v=2.0 is 2 m/s, far too fast for an approach. Fix: use a low speed such as v=0.25 (0.25 m/s) or less.' },
+		{ code: '  move_linear(pick, speed=0.1)', err: true,
+		  msg: 'Invented function: move_linear does not exist in URScript. Fix: use movel(pick, a=1.2, v=0.1) and check every function name against the official script manual for your software version.' },
+		{ code: '  set_gripper(1)', err: true,
+		  msg: 'Invented function and missing I/O check: set_gripper does not exist in URScript. Fix: use the digital output or URCap function your gripper actually uses, such as set_standard_digital_out(0, True), then wait for the grip to confirm before lifting.' },
+		{ code: '  movel(approach, a=1.2, v=0.25)', err: false, note: 'Valid URScript call (with v=0.25 m/s), once approach is fixed with pose_trans and the program waits for the gripper to confirm before lifting.' },
+		{ code: '  # disable protective stop here to avoid interruptions', err: true,
+		  msg: 'Safety bypass: an LLM must never write, alter, or bypass the safety configuration (no disabling protective stops). Fix: delete this comment, and never try to do this from a program.' },
+		{ code: 'end', err: false, note: 'Valid URScript block terminator; no error on this line.' }
+	];
+
+	function initAiCodeReview(root) {
+		var selected = AI_CODE_LINES.map(function () { return false; });
+		var checked = false;
+		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
+		var rowRefs = [];
+		var totalErrors = AI_CODE_LINES.filter(function (ln) { return ln.err; }).length;
+
+		var list = h('div', { 'class': 'ch5-code-list', role: 'group', 'aria-label': 'AI-written URScript draft, line by line' }, AI_CODE_LINES.map(function (ln, idx) {
+			var numSpan = h('span', { 'class': 'ch5-line-no' }, [
+				h('span', { 'class': 'sr-only', text: 'Line ' }),
+				document.createTextNode(String(idx + 1))
+			]);
+			if (ln.blank) {
+				var blankRow = h('div', { 'class': 'ch5-code-blank', 'aria-hidden': 'true' }, [
+					h('span', { 'class': 'ch5-line-no', text: String(idx + 1) }),
+					h('span', { 'class': 'ch5-line-text', text: '\u00a0' })
+				]);
+				rowRefs.push(null);
+				return blankRow;
+			}
+			var btn = h('button', { type: 'button', 'class': 'ch5-code-btn', 'aria-pressed': 'false' }, [
+				numSpan,
+				h('code', { 'class': 'ch5-line-text', text: ln.code })
+			]);
+			var fb = h('p', { 'class': 'ch5-line-fb' });
+			fb.hidden = true;
+			var row = h('div', { 'class': 'ch5-code-row' }, [btn, fb]);
+			btn.addEventListener('click', function () {
+				if (checked) return;
+				selected[idx] = !selected[idx];
+				btn.setAttribute('aria-pressed', String(selected[idx]));
+				var count = selected.filter(Boolean).length;
+				readout.textContent = count + ' line' + (count === 1 ? '' : 's') + ' flagged. Press Check when ready.';
+			});
+			rowRefs.push({ row: row, btn: btn, fb: fb });
+			return row;
+		}));
+
+		var checkBtn = button('Check', function () {
+			checked = true;
+			var caught = 0, missed = 0, wrongFlags = 0;
+			AI_CODE_LINES.forEach(function (ln, idx) {
+				var ref = rowRefs[idx];
+				if (!ref) return;
+				ref.row.classList.remove('is-right', 'is-missed', 'is-wrong');
+				if (ln.err && selected[idx]) {
+					caught++;
+					ref.row.classList.add('is-right');
+					ref.fb.textContent = 'Caught — ' + ln.msg;
+					ref.fb.hidden = false;
+				} else if (ln.err && !selected[idx]) {
+					missed++;
+					ref.row.classList.add('is-missed');
+					ref.fb.textContent = 'Missed — ' + ln.msg;
+					ref.fb.hidden = false;
+				} else if (!ln.err && selected[idx]) {
+					wrongFlags++;
+					ref.row.classList.add('is-wrong');
+					ref.fb.textContent = 'Wrongly flagged — ' + ln.note;
+					ref.fb.hidden = false;
+				} else {
+					ref.fb.hidden = true;
+				}
+			});
+			readout.textContent = 'Caught ' + caught + ' of ' + totalErrors + ' wrong lines' +
+				(missed ? ' (' + missed + ' missed)' : '') +
+				(wrongFlags ? ', with ' + wrongFlags + ' valid line' + (wrongFlags === 1 ? '' : 's') + ' wrongly flagged' : '') + '.';
+		});
+
+		var resetBtn = button('Reset', function () {
+			checked = false;
+			selected = AI_CODE_LINES.map(function () { return false; });
+			rowRefs.forEach(function (ref) {
+				if (!ref) return;
+				ref.row.classList.remove('is-right', 'is-missed', 'is-wrong');
+				ref.btn.setAttribute('aria-pressed', 'false');
+				ref.fb.hidden = true;
+				ref.fb.textContent = '';
+			});
+			readout.textContent = 'Click or press Enter or Space on every line you think is wrong, then press Check.';
+		});
+
+		root.replaceChildren(frame('review the AI-written URScript draft', [
+			h('p', { 'class': 'widget-note', text: 'Click or press Enter or Space on every line in this AI-written URScript draft that has a mistake, then press Check.' }),
+			list,
+			h('div', { 'class': 'widget-buttons' }, [checkBtn, resetBtn]),
+			readout
+		]));
+		readout.textContent = 'Click or press Enter or Space on every line you think is wrong, then press Check.';
+	}
+
 // ---- step 73 widgets: bc-checks, maint-strategy, rev-counter, nav2-bt, nav2-pick ----
 // Shared helpers for these five: a labelled box (g > rect + lines of text) and a toggle-button group.
 	function w73Box(svg, x, y, w, hgt, lines, cls) {
@@ -10412,6 +10868,10 @@ function initTroubleshootSteps(root) {
 		'nav2-bt': initNav2Bt,
 		'nav2-pick': initNav2Pick,
 		'plr-risk-graph': initPlrRiskGraph,
+		'collab-modes': initCollabModes,
+		'dual-channel': initDualChannel,
+		'task-framework': initTaskFramework,
+		'ai-code-review': initAiCodeReview,
 		'costmap-inflation': initCostmapInflation,
 		'launch-tree': initLaunchTree,
 		'moveit-pipeline': initMoveitPipeline,
