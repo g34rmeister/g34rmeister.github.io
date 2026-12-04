@@ -375,9 +375,7 @@
 			body.appendChild(panel);
 			body.appendChild(slot);
 		}
-		// This runs before DOMContentLoaded (deferred script) and robotics.js builds the contents list on it, so wait for the list.
-		if (document.querySelector('.wp-toc-side') || document.readyState === 'complete') lessonLayout(id, lesson, chapter, body, btn);
-		else document.addEventListener('DOMContentLoaded', function () { lessonLayout(id, lesson, chapter, body, btn); });
+		whenContentsReady(function () { lessonLayout(id, lesson, chapter, body, btn); });
 
 		// The inline self-check needs this chapter's quiz file; the lesson reads fine without it if the file fails to load.
 		loadQuiz(chapter.id, function () {
@@ -585,10 +583,15 @@
 		var meta = ['Lesson ' + (at + 1) + ' of ' + lessons.length];
 		if (lesson.minutes) meta.push(lesson.minutes + ' min');
 		if (refs) meta.push(refs + ' source' + (refs === 1 ? '' : 's'));
-		var summary = el('summary', {}, [el('span', { 'class': 'lay-sum-title', text: 'About this lesson' }), el('span', { 'class': 'lay-sum-meta', text: meta.join(' \u00b7 ') })]);
+		return makeInfobox('About this lesson', meta, dl);
+	}
+
+	// The infobox shell, shared by lessons and chapter pages. Always open in the right rail (1400px+, standard width).
+	// Anywhere else it sits above the text, so it starts folded to its summary line (Gerald, 2026-12-02: it filled a
+	// laptop's first screen); opening or closing it there is remembered.
+	function makeInfobox(title, meta, dl) {
+		var summary = el('summary', {}, [el('span', { 'class': 'lay-sum-title', text: title }), el('span', { 'class': 'lay-sum-meta', text: meta.join(' \u00b7 ') })]);
 		var box = el('details', { 'class': 'lay-infobox', id: 'lesson-infobox' }, [summary, dl]);
-		// Always open in the right rail (1400px+, standard width). Anywhere else it sits above the lesson, so it starts
-		// folded to its summary line (Gerald, 2026-12-02: it filled a laptop's first screen); opening it there is remembered.
 		var rail = window.matchMedia('(min-width: 1400px)');
 		function inRail() { return rail.matches && document.documentElement.getAttribute('data-lesson-width') !== 'wide'; }
 		box.fit = function () {
@@ -605,7 +608,62 @@
 		return box;
 	}
 
-	function lessonTabs(chapter) {
+	// A row of pills, one link per item, with the hovered or focused one named underneath.
+	function pillRow(label, items) {
+		var dots = el('ol', { 'class': 'lay-dots', 'aria-label': label });
+		var name = el('span', { 'class': 'lay-dots-label', 'aria-hidden': 'true' });
+		items.forEach(function (it) {
+			var a = el('a', { href: it.href, 'class': (it.here ? 'here' : '') + (it.done ? ' done' : ''), 'data-name': it.name },
+				[el('span', { 'class': 'sr-only', text: it.sr })]);
+			if (it.here) a.setAttribute('aria-current', 'page');
+			function show() { name.textContent = it.name; }
+			function clear() { name.textContent = ''; }
+			a.addEventListener('mouseenter', show);
+			a.addEventListener('focus', show);
+			a.addEventListener('mouseleave', clear);
+			a.addEventListener('blur', clear);
+			dots.appendChild(el('li', {}, [a]));
+		});
+		return [dots, name];
+	}
+
+	function chapterInfobox(ch) {
+		var dl = el('dl');
+		function row(label, content, wide) {
+			dl.appendChild(el('div', { 'class': 'lay-row' + (wide ? ' lay-wide' : '') }, [el('dt', { text: label }),
+				el('dd', {}, Array.isArray(content) ? content : [typeof content === 'string' ? document.createTextNode(content) : content])]));
+		}
+		var chapters = course.chapters, at = chapters.indexOf(ch);
+		function chDone(c) { var cp = chapterProgress(c); return cp.total > 0 && cp.done === cp.total; }
+		row('Position', [document.createTextNode('Chapter ' + (at + 1) + ' of ' + chapters.length)].concat(pillRow('Chapters', chapters.map(function (c) {
+			var here = c === ch, done = chDone(c);
+			return { href: here ? '#top' : c.url, here: here, done: done, name: c.id + '. ' + c.title + (here ? ' (you are here)' : done ? ' (completed)' : ''),
+				sr: 'Chapter ' + c.id + ': ' + c.title + (here ? ', this chapter' : '') + (done ? ', completed' : '') };
+		}))));
+		row('Lessons', [document.createTextNode(ch.lessons.length + ' lessons')].concat(pillRow('Lessons in chapter ' + ch.id, ch.lessons.map(function (l) {
+			var done = isComplete(l.id);
+			return { href: lessonUrl(l.id), done: done, name: lessonLabel(l) + (done ? ' (completed)' : ''), sr: lessonLabel(l) + (done ? ', completed' : '') };
+		}))));
+		var mins = ch.lessons.reduce(function (sum, l) { return sum + (l.minutes || 0); }, 0);
+		if (mins) row('Reading time', 'About ' + mins + ' minutes, plus the Try it activities and the quiz');
+		if (ch.prerequisites) row('Before you start', ch.prerequisites, true);
+		if (ch.handsOn) row('Hands-on', ch.handsOn.charAt(0).toUpperCase() + ch.handsOn.slice(1), true); // written to follow "Hands-on: "
+		var cp = chapterProgress(ch);
+		var prog = [document.createTextNode(cp.done + ' of ' + cp.total + ' lessons complete' + quizScoreText(ch.id))];
+		var next = ch.lessons.filter(function (l) { return !isComplete(l.id); })[0];
+		if (next) prog.push(el('br'), el('a', { href: lessonUrl(next.id), text: (cp.done ? 'Continue: ' : 'Start: ') + lessonLabel(next) + ' \u203a' }));
+		row('Your progress', prog, true);
+		var pager = [];
+		if (at > 0) pager.push(el('a', { href: chapters[at - 1].url, 'class': 'lay-prev', text: '\u2039 Chapter ' + chapters[at - 1].id + ': ' + chapters[at - 1].title }));
+		if (at < chapters.length - 1) pager.push(el('a', { href: chapters[at + 1].url, 'class': 'lay-next', text: 'Chapter ' + chapters[at + 1].id + ': ' + chapters[at + 1].title + ' \u203a' }));
+		if (pager.length) row('Around it', el('div', { 'class': 'lay-pager' }, pager), true);
+		var meta = ['Chapter ' + (at + 1) + ' of ' + chapters.length, ch.lessons.length + ' lessons'];
+		if (mins) meta.push(mins + ' min');
+		meta.push(cp.done + ' of ' + cp.total + ' done');
+		return makeInfobox('About this chapter', meta, dl);
+	}
+
+	function pageTabs(chapter, first, quiz) {
 		var file = (location.pathname.split('/').pop() || '').replace(/\.html?$/, '') + '.html';
 		var external = { target: '_blank', rel: 'noopener noreferrer' };
 		function ext(attrs) { Object.keys(external).forEach(function (k) { attrs[k] = external[k]; }); return attrs; }
@@ -615,14 +673,29 @@
 			html: layIcon('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') + '<span class="lay-tab-lbl">History</span>' }));
 		return el('nav', { 'class': 'lay-tabs', 'aria-label': 'Page tabs' }, [
 			el('ul', {}, [
-				el('li', {}, [el('a', { href: '#top', 'aria-current': 'page', text: 'Lesson' })]),
-				el('li', {}, [el('a', { href: 'robotics-quiz.html?chapter=' + chapter.id, title: 'The chapter ' + chapter.id + ' self-check quiz', text: 'Self-check' })])
+				el('li', {}, [el('a', { href: '#top', 'aria-current': 'page', text: first })]),
+				el('li', {}, [el('a', { href: 'robotics-quiz.html?chapter=' + chapter.id, title: 'The chapter ' + chapter.id + ' self-check quiz', text: quiz })])
 			]),
 			el('ul', { 'class': 'lay-tabs-right' }, [el('li', {}, [edit]), el('li', {}, [hist])])
 		]);
 	}
 
 	function lessonLayout(id, lesson, chapter, body, completeBtn) {
+		pageLayout(body, pageTabs(chapter, 'Lesson', 'Self-check'), function () { return lessonInfobox(id, lesson, chapter, body, completeBtn); });
+	}
+
+	// Chapter pages get the same layout (prototype for Gerald, 2026-12-02); the infobox takes over the "Plan" callout.
+	function chapterLayout(ch, body) {
+		pageLayout(body, pageTabs(ch, 'Chapter', 'Quiz'), function () { return chapterInfobox(ch); });
+	}
+
+	function whenContentsReady(fn) {
+		// This runs before DOMContentLoaded (deferred script) and robotics.js builds the contents list on it.
+		if (document.querySelector('.wp-toc-side') || document.readyState === 'complete') fn();
+		else document.addEventListener('DOMContentLoaded', fn);
+	}
+
+	function pageLayout(body, tabs, buildInfobox) {
 		var nav = document.querySelector('.thesis-navbar');
 		var inner = nav && nav.querySelector('.thesis-navbar-inner');
 		var actions = inner && inner.querySelector('.thesis-nav-actions');
@@ -637,9 +710,9 @@
 		if (!document.getElementById('top')) masthead.id = 'top';
 
 		// Masthead: tabs and the Wikipedia-style "From ..." line; the CSS moves the breadcrumb above the title.
-		h1.parentNode.insertBefore(lessonTabs(chapter), h1.nextSibling);
+		h1.parentNode.insertBefore(tabs, h1.nextSibling);
 		masthead.appendChild(el('p', { 'class': 'lay-tagline', text: 'From robOSStics, the open course in industrial robotics, by Gerald Lê' }));
-		var infobox = lessonInfobox(id, lesson, chapter, body, completeBtn);
+		var infobox = buildInfobox();
 		body.insertBefore(infobox, body.firstChild);
 
 		// Header: a Contents button (when the column is not showing), the condensed title, and Aa.
@@ -1553,13 +1626,15 @@
 			if (mins) items.push(el('li', { text: 'Time: about ' + mins + ' minutes of reading, plus the Try it activities and the quiz.' }));
 			if (ch.prerequisites) items.push(el('li', { text: 'Before you start: ' + ch.prerequisites }));
 			if (ch.handsOn) items.push(el('li', { text: 'Hands-on: ' + ch.handsOn }));
-			if (items.length) {
+			if (items.length && !document.body.classList.contains('lesson-layout')) { // with the layout, the infobox has these
 				cbody.insertBefore(el('div', { 'class': 'article-callout', role: 'note' }, [
 					el('div', { 'class': 'article-callout-header', html: '<i class="fas fa-route" aria-hidden="true"></i> Plan for this chapter' }),
 					el('ul', {}, items)
 				]), cbody.firstChild);
 			}
 		}
+		if (ch && cbody) whenContentsReady(function () { chapterLayout(ch, cbody); });
+		else document.body.classList.remove('lesson-layout');
 		var meta = document.querySelector('.robotics-article-meta-bar');
 		if (!ch || !meta) return;
 		var cp = chapterProgress(ch);
@@ -1913,7 +1988,7 @@
 		addEditLink(page);
 		initNavSearch();
 		if (page.type === 'lesson') { initLesson(page.id, ready); return; }
-		document.body.classList.remove('lesson-layout'); // a renamed or unknown lesson file gets the plain page
+		if (page.type !== 'chapter') document.body.classList.remove('lesson-layout'); // only lessons and chapter pages get the layout
 		if (page.type === 'quiz') { initQuiz(ready); return; }
 		if (page.type === 'hub') initHub();
 		else if (page.type === 'chapter') initChapter(page.id);
