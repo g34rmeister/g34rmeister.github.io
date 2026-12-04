@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=aff81bda" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=ba32a798" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=4021fba4" />
         <script type="application/ld+json">
         {
             "@context": "https://schema.org",
@@ -49,10 +49,18 @@
                 } else {
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
+                // Lesson Appearance (Aa menu, learning.js): set before the page draws, so large text or a wide column does not jump in
+                try {
+                    var a = JSON.parse(localStorage.getItem('robosstics-appearance')) || {};
+                    if (a.text === 'small' || a.text === 'large') document.documentElement.setAttribute('data-lesson-text', a.text);
+                    if (a.width === 'wide') document.documentElement.setAttribute('data-lesson-width', 'wide');
+                    if (a.toc === 'hidden') document.documentElement.setAttribute('data-lesson-toc', 'hidden');
+                } catch (e) { /* private window */ }
             })();
         </script>
     </head>
     <body class="is-preload">
+        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the page layout; on from the first paint so the text does not jump */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
@@ -162,58 +170,59 @@
             <div class="thesis-drawer-backdrop" id="thesis-drawer-backdrop"></div>
 
             <!-- Course Masthead Banner -->
-            <section class="thesis-masthead" aria-label="About the course">
-                <div class="thesis-masthead-inner">
-                    <div class="thesis-meta-chips">
-                        <span class="thesis-chip"><i class="fas fa-university"></i> Louisiana State University</span>
-                        <span class="thesis-chip"><i class="fas fa-graduation-cap"></i> CSC 3991 Honors Research &bull; Spring 2026</span>
-                        <span class="thesis-chip"><i class="fas fa-user-graduate"></i> Gerald L&ecirc;</span>
-                    </div>
-                    <h1 class="thesis-main-title">robOSStics</h1>
-                    <p class="thesis-lead-abstract">
-                        robOSStics is an open platform for getting into robotics, built on open-source software. It takes you from what a robot is, through programming real industrial robots and ROS, to vision, networks and keeping a robot cell running. Along the way it shows you how to join the open-source projects that robotics runs on. The name is robotics + OSS (open-source software).
-                    </p>
-                    <div class="thesis-masthead-actions">
-                        <a href="robotics-intro.html" class="btn-read-case"><i class="fas fa-play"></i> Start Chapter 1</a>
-                    </div>
-                    <nav class="hub-start" aria-labelledby="hub-start-title">
-                        <h2 class="hub-start-title" id="hub-start-title">Where do you want to start?</h2>
-                        <div class="hub-start-cards">
-                            <a href="robotics-intro.html" class="hub-start-card">
-                                <span class="hub-start-kicker">Brand new</span>
-                                <span class="hub-start-name">I'm new to robots</span>
-                                <span class="hub-start-desc">What robots are, how they're built and where they work.</span>
-                                <span class="hub-start-go">Chapter 1 &middot; Intro to Robotics</span>
-                            </a>
-                            <a href="robotics-programming.html" class="hub-start-card">
-                                <span class="hub-start-kicker">Some coding</span>
-                                <span class="hub-start-name">I can code and want to move a robot</span>
-                                <span class="hub-start-desc">Teach pendants, vendor languages, then ROS.</span>
-                                <span class="hub-start-go">Chapter 2 &middot; Robot Programming</span>
-                            </a>
-                            <a href="robotics-oss.html#oss-track" class="hub-start-card">
-                                <span class="hub-start-kicker">Ready to help</span>
-                                <span class="hub-start-name">I want to contribute to open source</span>
-                                <span class="hub-start-desc">A shorter path: first pull request, ROS 2, Nav2, then a project that ends with a real contribution.</span>
-                                <span class="hub-start-go">The open-source track</span>
-                            </a>
-                        </div>
-                    </nav>
-                    <nav class="hub-quicklinks" aria-label="More about the course">
-                        <a href="#fleet-grid">All Chapters</a>
-                        <a href="robotics-glossary.html">Glossary</a>
-                        <a href="robotics-oss.html#oss-track">Open-Source Track</a>
-                        <a href="robotics-oss-map.html">Open-Source Map</a>
-                        <a href="robotics-teaching.html">Using This in a Class</a>
-                        <a href="robotics-method.html">How This Course Was Made</a>
-                        <a href="#thesis-cite">Cite (BibTeX)</a>
-                    </nav>
-                </div>
-            </section>
+
 
             <!-- Main -->
                 <main id="main">
                     <div class="robotics-container">
+                    <section class="thesis-masthead" aria-label="About the course">
+                        <div class="thesis-masthead-inner">
+                            <div class="thesis-meta-chips">
+                                <span class="thesis-chip"><i class="fas fa-university"></i> Louisiana State University</span>
+                                <span class="thesis-chip"><i class="fas fa-graduation-cap"></i> CSC 3991 Honors Research &bull; Spring 2026</span>
+                                <span class="thesis-chip"><i class="fas fa-user-graduate"></i> Gerald L&ecirc;</span>
+                            </div>
+                            <h1 class="thesis-main-title">robOSStics</h1>
+                            <p class="thesis-lead-abstract">
+                                robOSStics is an open platform for getting into robotics, built on open-source software. It takes you from what a robot is, through programming real industrial robots and ROS, to vision, networks and keeping a robot cell running. Along the way it shows you how to join the open-source projects that robotics runs on. The name is robotics + OSS (open-source software).
+                            </p>
+                            <div class="thesis-masthead-actions">
+                                <a href="robotics-intro.html" class="btn-read-case"><i class="fas fa-play"></i> Start Chapter 1</a>
+                            </div>
+                            <nav class="hub-start" aria-labelledby="hub-start-title">
+                                <h2 class="hub-start-title" id="hub-start-title">Where do you want to start?</h2>
+                                <div class="hub-start-cards">
+                                    <a href="robotics-intro.html" class="hub-start-card">
+                                        <span class="hub-start-kicker">Brand new</span>
+                                        <span class="hub-start-name">I'm new to robots</span>
+                                        <span class="hub-start-desc">What robots are, how they're built and where they work.</span>
+                                        <span class="hub-start-go">Chapter 1 &middot; Intro to Robotics</span>
+                                    </a>
+                                    <a href="robotics-programming.html" class="hub-start-card">
+                                        <span class="hub-start-kicker">Some coding</span>
+                                        <span class="hub-start-name">I can code and want to move a robot</span>
+                                        <span class="hub-start-desc">Teach pendants, vendor languages, then ROS.</span>
+                                        <span class="hub-start-go">Chapter 2 &middot; Robot Programming</span>
+                                    </a>
+                                    <a href="robotics-oss.html#oss-track" class="hub-start-card">
+                                        <span class="hub-start-kicker">Ready to help</span>
+                                        <span class="hub-start-name">I want to contribute to open source</span>
+                                        <span class="hub-start-desc">A shorter path: first pull request, ROS 2, Nav2, then a project that ends with a real contribution.</span>
+                                        <span class="hub-start-go">The open-source track</span>
+                                    </a>
+                                </div>
+                            </nav>
+                            <nav class="hub-quicklinks" aria-label="More about the course">
+                                <a href="#fleet-grid">All Chapters</a>
+                                <a href="robotics-glossary.html">Glossary</a>
+                                <a href="robotics-oss.html#oss-track">Open-Source Track</a>
+                                <a href="robotics-oss-map.html">Open-Source Map</a>
+                                <a href="robotics-teaching.html">Using This in a Class</a>
+                                <a href="robotics-method.html">How This Course Was Made</a>
+                                <a href="#thesis-cite">Cite (BibTeX)</a>
+                            </nav>
+                        </div>
+                    </section>
 
                         <!-- Chapter list -->
                         <section class="hltv-feed-section" id="fleet-grid">
@@ -987,7 +996,7 @@
             <script src="assets/js/robotics.js?v=4ca70308" defer></script>
             <script src="assets/js/course-data.js?v=e752399e" defer></script>
             <script src="assets/js/glossary-data.js?v=71b0240b" defer></script>
-            <script src="assets/js/learning.js?v=3dca1818" defer></script>
+            <script src="assets/js/learning.js?v=f1e8001b" defer></script>
 
     </body>
 </html>
