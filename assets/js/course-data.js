@@ -71,7 +71,7 @@ window.RISE_COURSE = {
 			id: 4,
 			title: 'Robot Operating System (ROS)',
 			url: 'robotics-ros.html',
-			prerequisites: "Chapter 2, and a computer where you can install Ubuntu, WSL 2 or a virtual machine.",
+			prerequisites: "Chapter 2, and a computer where you can install Ubuntu, WSL 2 or a virtual machine. The 4.10 lab also builds on 3.2, 3.4 and 3.5 from Chapter 3.",
 			handsOn: "install ROS 2, drive Turtlesim, call services, record a bag and read the node graph, then run a package's tests and write a bug report.",
 			summary: "What ROS is, how ROS 2 differs from ROS 1, installing it, a first Turtlesim example, and the most useful tools.",
 			lessons: [
@@ -143,7 +143,7 @@ window.RISE_COURSE = {
 			id: 8,
 			title: "Industrial Networks",
 			url: "robotics-networks.html",
-			prerequisites: "Chapter 1, especially 1.7 The Industrial Robot Cell; 2.5 End-of-Arm Tooling and I/O; 5.4 Making a Robot Cell Safe. Python for the labs in 8.3 and 8.6.",
+			prerequisites: "Chapter 1, especially 1.7 The Industrial Robot Cell; 2.5 End-of-Arm Tooling and I/O; 5.4 Making a Robot Cell Safe. Python for the labs in 8.3 and 8.6. Lesson 8.5 also builds on Chapter 4 (4.2, 4.6 and 4.8).",
 			handsOn: "write and read Modbus TCP registers on a stand-in robot server with Python and pymodbus, and capture and decode that traffic in Wireshark; no hardware needed.",
 			summary: "Sinking and sourcing I/O and the move from wiring to fieldbuses and Ethernet, industrial Ethernet protocols (EtherNet/IP, PROFINET, EtherCAT, Modbus TCP), a robot-to-PLC Modbus lab, safety protocols and the black channel principle, IO-Link, OPC UA, MQTT and ros2_control, and network security, TSN and Wireshark diagnostics.",
 			lessons: [
