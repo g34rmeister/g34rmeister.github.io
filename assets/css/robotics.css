@@ -235,7 +235,7 @@ button:focus-visible,
 	display: flex;
 	align-items: center;
 	gap: 20px;
-	max-width: 1200px;
+	max-width: 1680px; /* the lesson grid's width, so the logo stays put between pages */
 	min-height: 56px;
 	margin: 0 auto;
 	padding: 6px 20px;
@@ -2894,8 +2894,8 @@ html[data-lesson-text="large"] body.lesson-layout { --lay-text-scale: 1.13; }
 body.lesson-layout .robotics-article-body { font-size: calc(clamp(16px, 0.25vw + 12.5px, 18.5px) * var(--lay-text-scale)); }
 html:has(body.lesson-layout) { scroll-padding-top: calc(var(--lay-nav-h) + 16px); }
 /* main.css sets overflow-x: hidden on html and body up to 980px, which turns them into scroll boxes and stops the
-   sticky header; clip cuts off sideways overflow the same way without that. */
-html:has(body.lesson-layout), body.lesson-layout { overflow-x: clip; }
+   sticky header on every course page; clip cuts off sideways overflow the same way without that. */
+@media screen and (max-width: 980px) { html, body { overflow-x: clip; } }
 body.lesson-layout .robotics-article-body h2.article-section-title,
 body.lesson-layout li[id^="ref-"] { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
 .lay-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -2907,7 +2907,7 @@ body.lesson-layout .lay-hdr-btn { display: inline-flex; align-items: center; jus
 body.lesson-layout .lay-hdr-btn:hover, body.lesson-layout .lay-hdr-btn[aria-expanded="true"] { background: var(--wp-bg-muted); }
 body.lesson-layout .lay-hdr-btn:focus-visible { outline: 2px solid var(--wp-link); outline-offset: 1px; }
 .lay-aa-btn span { font-family: var(--wp-serif); font-size: 19px; line-height: 1; }
-body.lesson-layout .thesis-navbar-inner { max-width: 1680px; }
+body.lesson-layout .thesis-theme-toggle { display: none; } /* Aa has the colour; the drawer keeps its theme button */
 .lay-hdr-title { display: none; flex: 1; min-width: 0; line-height: 1.2; }
 .lay-hdr-title b { display: block; overflow: hidden; font-family: var(--wp-serif); font-size: 17px; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
 .lay-hdr-title span { display: block; overflow: hidden; color: var(--wp-text-muted); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
@@ -2926,7 +2926,7 @@ body.lesson-layout .thesis-navbar-inner { max-width: 1680px; }
 	html[data-lesson-toc="hidden"] body.lesson-layout .lay-toc-btn { display: inline-flex; }
 }
 @media screen and (max-width: 719px) {
-	body.lesson-layout .lay-toc-btn, body.lesson-layout .thesis-theme-toggle { display: none; } /* the bottom bar has Contents; Aa and the menu have the colour */
+	body.lesson-layout .lay-toc-btn { display: none; } /* the bottom bar has Contents */
 	body.lesson-layout .thesis-navbar.is-condensed .thesis-brand { display: none; }
 	.lay-hdr-title b { font-size: 16px; }
 }
@@ -2953,7 +2953,9 @@ body.lesson-layout .thesis-navbar-inner { max-width: 1680px; }
 	html[data-lesson-toc="hidden"] body.lesson-layout #main { grid-template-columns: minmax(0, var(--wp-content)); }
 	html[data-lesson-width="wide"] body.lesson-layout { --wp-content: min(1120px, calc(100vw - var(--lay-toc-w) - var(--lay-gap) - 48px)); }
 	html[data-lesson-width="wide"][data-lesson-toc="hidden"] body.lesson-layout { --wp-content: min(1120px, calc(100vw - 48px)); }
-	body.lesson-layout .robotics-article-container { padding-left: 0; padding-right: 0; }
+	body.lesson-layout .robotics-article-container { grid-column: 2; grid-row: 1; padding-left: 0; padding-right: 0; } /* placed, not auto-flowed: right from the first paint */
+	body.lesson-layout .wp-toc-side { grid-column: 1; grid-row: 1; }
+	html[data-lesson-toc="hidden"] body.lesson-layout .robotics-article-container { grid-column: 1; }
 }
 @media screen and (min-width: 1400px) {
 	html:not([data-lesson-width="wide"]) body.lesson-layout #main { grid-template-columns: var(--lay-toc-w) minmax(0, var(--wp-content)) var(--lay-rail-w); }
@@ -3012,15 +3014,22 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 .lay-infobox { margin: 0 0 1.6em; border: 1px solid var(--wp-border-light); background: var(--wp-bg-subtle); font-size: 13.5px; line-height: 1.45; }
 .lay-infobox > summary { padding: 8px 10px; background: var(--wp-bg-muted); font-weight: 700; text-align: center; list-style: none; cursor: default; }
 .lay-infobox > summary::-webkit-details-marker { display: none; }
+.lay-sum-meta { display: none; }
+/* Off the rail the box folds to one line that still says where you are (learning.js adds .is-foldable) */
+.lay-infobox.is-foldable > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; text-align: left; cursor: pointer; }
+.lay-infobox.is-foldable .lay-sum-meta { display: inline; color: var(--wp-text-muted); font-size: 12.5px; font-weight: 400; }
+.lay-infobox.is-foldable > summary::after { content: "Show"; margin-left: auto; color: var(--wp-link); font-weight: 400; }
+.lay-infobox.is-foldable[open] > summary::after { content: "Hide"; }
+.lay-infobox.is-foldable > summary:focus-visible { outline: 2px solid var(--wp-link); outline-offset: -2px; }
 .lay-infobox dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 16px; margin: 0; padding: 6px 10px 10px; }
 .lay-row { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--wp-border-light); }
 .lay-row dt { font-weight: 700; }
 .lay-row dd { min-width: 0; margin: 0; }
 .lay-wide { grid-column: 1 / -1; }
-.lay-dots { display: flex; flex-wrap: wrap; margin: 0 0 0 -3px; padding: 0; list-style: none; }
-.lay-dots li { margin: 0; padding: 0; }
-.lay-dots a { display: block; padding: 7px 3px; border-radius: 3px; }
-.lay-dots a::before { content: ""; display: block; width: 20px; height: 7px; border-radius: 4px; background: var(--wp-border-light); transition: transform 0.12s, background-color 0.12s; }
+.lay-dots { display: flex; margin: 0 0 0 -2px; padding: 0; list-style: none; } /* one row; pills narrow in long chapters */
+.lay-dots li { flex: 0 1 26px; min-width: 0; margin: 0; padding: 0; }
+.lay-dots a { display: block; padding: 7px 2px; border-radius: 3px; }
+.lay-dots a::before { content: ""; display: block; width: 100%; height: 7px; border-radius: 4px; background: var(--wp-border-light); transition: transform 0.12s, background-color 0.12s; }
 .lay-dots a.done::before { background: var(--wp-link-hover); opacity: 0.55; }
 .lay-dots a.here::before { background: var(--wp-link); opacity: 1; }
 .lay-dots a:hover::before, .lay-dots a:focus-visible::before { background: var(--wp-link); opacity: 1; transform: scaleY(1.45); }
@@ -3054,9 +3063,6 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 
 /* ---------- Phones: sections fold like Wikipedia's mobile site ---------- */
 @media screen and (max-width: 719px) {
-	body.lesson-layout .lay-infobox > summary { display: flex; justify-content: space-between; text-align: left; cursor: pointer; }
-	body.lesson-layout .lay-infobox > summary::after { content: "Show"; color: var(--wp-link); font-weight: 400; }
-	body.lesson-layout .lay-infobox[open] > summary::after { content: "Hide"; }
 	body.lesson-layout .lay-infobox dl { grid-template-columns: 1fr; }
 	body.lesson-layout .robotics-article-body > h2.article-section-title.is-folded { margin-top: 0.8em; margin-bottom: 0; }
 	/* The toggle is the heading text itself (learning.js foldSections), with the chevron at the end of the row */
