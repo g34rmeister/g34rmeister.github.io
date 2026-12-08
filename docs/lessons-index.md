@@ -99,7 +99,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Sections: Why a taught point is not enough · Choosing 2D, 2.5D, or 3D vision · Where to mount the camera: fixed or on the wrist · Calibrating the lens: pixels to millimeters · Finding where the camera sits: hand-eye calibration · The 2D factory shortcut: calibrate to a user frame · Turning a camera result into a robot move · Step-by-step math: shifting and rotating a pick point · How accurate can it be? Pixels, calibration and light
 
 ### 2.9 Palletizing
-`robotics-2-9.html` · 19 min · 41 refs (fixed 16, verified 25) · 0 figures · 1 Try it
+`robotics-2-9.html` · 19 min · 41 refs (fixed 16, verified 25) · 2 figures · 1 Try it
 - Objectives: Explain what palletizing and depalletizing are and identify standard EPAL Euro-pallet and North American 48x40 (GMA) dimensions. / Compare columnar aligned, interlocked, and hybrid stacking patterns on stability, pallet deflection, and vertical compression strength. / Select appropriate palletizing robot kinematics (4-axis versus 6-axis) and end-of-arm tooling for cases, bags, and full layers. / Outline a palletizing program structure (pallet frame, Row/Column/Layer pattern, approach/retreat paths) and cell safeguarding with muting.
 - Key terms: palletizing, depalletizing, EPAL Euro-pallet, columnar aligned, interlocked pattern, layer gripper, muting, singularity, safety distance
 - Sections: What palletizing and depalletizing are · Pallets and their standard sizes · Stacking patterns and the stability-versus-strength trade-off · Robots built for palletizing · Grippers for cases, bags, and full layers · Laying out a palletizing program · Keeping people safe at the pallet exchange · Open-source tools for palletizing · Check your understanding
