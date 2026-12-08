@@ -531,10 +531,14 @@
 			row('Sources', src);
 		}
 
-		var photos = Array.prototype.filter.call(body.querySelectorAll('figure.wp-thumb'), function (f) {
+		var figs = Array.prototype.filter.call(body.querySelectorAll('figure.wp-thumb'), function (f) {
 			return !!f.querySelector('a[href*="commons.wikimedia.org"]');
-		}).length;
-		if (photos) row('Photos', photos + ' real photo' + (photos === 1 ? '' : 's') + ' from Wikimedia Commons, free to reuse');
+		});
+		var shots = figs.filter(function (f) { return /^\s*Screenshot:/.test((f.querySelector('.wp-credit') || {}).textContent || ''); }).length;
+		var photos = figs.length - shots, pics = [];
+		if (photos) pics.push(photos + ' real photo' + (photos === 1 ? '' : 's'));
+		if (shots) pics.push(shots + ' screenshot' + (shots === 1 ? '' : 's'));
+		if (pics.length) row(shots ? 'Images' : 'Photos', pics.join(' and ') + ' from Wikimedia Commons, free to reuse');
 
 		var tryIt = [];
 		Array.prototype.forEach.call(body.querySelectorAll('[data-widget]'), function (w) {

@@ -163,7 +163,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Sections: Hands-on robotics with Turtlesim · Launching and driving your first simulated robot · Inspecting topics and sending movement commands · Using services to spawn a second turtle · Remapping names to drive the second turtle · Setting up your ROS 2 workspace · Creating a Python package · Writing a Python node that drives the turtle · Writing a Python node that reads the turtle’s position · Building your package and running your nodes · Transferring skills to physical robots
 
 ### 4.5 ROS Tools
-`robotics-4-5.html` · 13 min · 25 refs (fixed 1, verified 24) · 2 figures · 1 Try it
+`robotics-4-5.html` · 13 min · 25 refs (fixed 1, verified 24) · 3 figures · 1 Try it
 - Objectives: Compare 3D data visualizers (RViz2) with physics simulators (Gazebo), explaining coordinate transforms through tf2. / Inspect and diagnose running ROS 2 computational graph topologies using rqt_graph and associated GUI debugging plugins. / Record, inspect, and replay high-bandwidth sensor telemetry datasets using ros2 bag with sqlite3 and MCAP storage plugins. / Explain how the ros_gz bridge interfaces simulated rigid-body physics, sensor noise models, and Gazebo transport with ROS 2 topics.
 - Key terms: RViz, rqt_graph, Gazebo, ros2 bag, tf2, ros_gz, MCAP, Fixed Frame, robot_state_publisher
 - Sections: Tools for seeing inside a robot · RViz2: seeing what your robot sees in 3D · Lining up sensor data with tf2 · rqt_graph: seeing how nodes connect · More rqt tools: plots, logs, and services · ros2 bag: recording and replaying robot data · How ros2 bag stores your recordings · Gazebo: testing robots in a virtual world · Connecting Gazebo to ROS 2 · Ready-made packages you can build on
@@ -298,7 +298,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Key terms: forward kinematics, inverse kinematics, workspace (work envelope), law of cosines, atan2, elbow-up / elbow-down, Jacobian, singularity, spherical wrist, numerical inverse kinematics
 - Sections: From the idea to the full math · Forward kinematics: finding the tool from the angles · The workspace is a ring · Solving for the joint angles (closed-form inverse kinematics) · Worked example: two answers for one target · Why atan2, and not atan or acos · Edge cases: rounding at the boundary · Robust IK in Python · How joint speeds move the tool (the Jacobian and singularities) · From two links to a six-axis robot
 
-## Chapter 7: Machine Vision (`robotics-vision.html`, 6 lessons, 82 min)
+## Chapter 7: Machine Vision (`robotics-vision.html`, 6 lessons, 83 min)
 
 ### 7.1 Industrial Cameras and Optics
 `robotics-7-1.html` · 15 min · 9 refs (verified 9) · 4 figures · 1 Try it
@@ -313,7 +313,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Sections: Why lighting comes first · Backlighting: turning parts into sharp silhouettes · Front lighting: ring, glancing, and darkfield · Diffuse dome lights for curved, shiny parts · Coaxial lighting: shining light straight down the lens · Filters, colored light, and blocking glare · Flashing the light (strobing) to freeze motion · Check your understanding
 
 ### 7.3 Image Processing Basics
-`robotics-7-3.html` · 11 min · 14 refs (verified 14) · 1 figures · 1 Try it
+`robotics-7-3.html` · 12 min · 14 refs (verified 14) · 2 figures · 1 Try it
 - Objectives: Convert raw camera frames across color spaces (BGR, Grayscale, HSV) and isolate chromatic targets using color segmentation masks. / Inspect intensity distributions with grayscale histograms and apply global, Otsu, and adaptive thresholding to segment foreground objects. / Extract object contours, calculate centroid coordinates from spatial image moments, and filter connected components by area. / Detect and characterize circular objects using SimpleBlobDetector, trace boundaries with Canny edge detection, and locate parts with template matching.
 - Key terms: HSV color space, histogram equalization, adaptive thresholding, Otsu binarization, image moments, Canny edge detector, template matching
 - Sections: Color spaces: grayscale and color masks · Brightness histograms, contrast, and equalization · Separating parts from the background with thresholding · Grouping pixels into parts and finding their centers · Finding spots and round parts with blob analysis · Finding crisp outlines with the Canny edge detector · Finding logos and complex patterns with template matching · Check your understanding
