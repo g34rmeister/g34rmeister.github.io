@@ -236,7 +236,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Key terms: large language model, hallucination, vision-language-action model, foundation model, predictive maintenance, safety configuration, provenance, pose_trans, URSim
 - Sections: Why this lesson exists · Helping robots see: bin picking, pose estimation and inspection · Spotting wear early: predictive maintenance · AI coding assistants for robots and PLCs · Models that turn images and words into robot motion · How often AI-written code gets things wrong · Three dangerous mistakes AI makes in robot code · The safety layer stays predictable, with no AI in it · What the law says about AI in machinery (as of October 2026) · Who is responsible, and how to read this course
 
-## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 205 min)
+## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 206 min)
 
 ### 6.1 Arduino for Robotics
 `robotics-6-1.html` · 21 min · 22 refs (fixed 1, verified 21) · 4 figures · 1 Try it
@@ -257,7 +257,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1370.
 - Sections: How encoders track a robot's motion · Two kinds of encoders: incremental and absolute · Telling direction and resolution with quadrature · Try it yourself: quadrature encoder simulator · How encoders sense movement · Turning encoder counts into distance and speed · Reading fast encoders with microcontroller interrupts · Why industrial robot arms need absolute encoders · Three common encoder problems and how to avoid them
 
 ### 6.4 PID Control
-`robotics-6-4.html` · 17 min · 18 refs (fixed 1, unreachable 2, verified 15) · 2 figures · 1 Try it
+`robotics-6-4.html` · 18 min · 18 refs (fixed 1, unreachable 2, verified 15) · 2 figures · 1 Try it
 - Objectives: Write continuous and discrete-time Proportional-Integral-Derivative (PID) control equations for robotic systems. / Apply classical tuning methods, including Ziegler-Nichols closed-loop oscillation and Cohen-Coon reaction curve methods. / Add industrial anti-windup clamping, derivative filtering, and derivative-on-measurement to prevent actuator saturation and derivative kick. / Explain cascaded multi-loop servo systems (current, velocity, position) and dynamic feed-forward compensation used in industrial robot arms.
 - Key terms: PID control, proportional term, integral term, derivative term, integral windup, derivative kick, Ziegler–Nichols, cascaded control, feed-forward
 - Sections: Why robots need feedback to move accurately · Where PID came from: steering a ship · How the P, I, and D terms work · The PID loop diagram and equations · Writing a PID loop in robot code · Tuning your PID gains · Interactive PID simulation · Fixing three real-world PID problems · Nested loops and feed-forward in servo drives
