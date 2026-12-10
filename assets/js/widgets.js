@@ -653,7 +653,7 @@
 		}
 		[ed, eb].forEach(function (c) { c.input.addEventListener('input', draw); });
 		root.replaceChildren(frame('UMBmark square', [
-			h('p', { 'class': 'widget-note', text: 'A robot with a 0.3 m wheelbase drives a 4 m square by its own odometry, once each way. Add one error at a time: unequal wheel diameters bend both runs to the same side (over-turning one way and under-turning the other); a wheelbase error over- or under-turns both runs, landing their endpoints on opposite sides.' }),
+			h('p', { 'class': 'widget-note', text: 'A robot with a 0.3 m wheelbase drives a 4 m square by its own odometry, once each way. Add one error at a time: unequal wheel diameters make the robot curve, adding to its turns one way and subtracting from them the other way; a wheelbase error changes the total rotation in both runs.' }),
 			ed.row, eb.row, svg, legend, readout
 		]));
 		draw();
@@ -744,7 +744,7 @@
 			return button(e[1], function () { fire(e[0], e[1]); });
 		}).concat([button('Manual reset', function () { state = 'FOLLOW_LINE'; log.replaceChildren(); show('Reset by hand; the simulation starts again in FOLLOW_LINE.'); })]));
 		root.replaceChildren(frame('state machine', [
-			h('p', { 'class': 'widget-note', text: 'Send events to the robot and watch the highlighted state. Events with no row in the transition table are ignored, which is what a well-designed table guarantees.' }),
+			h('p', { 'class': 'widget-note', text: 'Send events to the robot and watch the highlighted state. An event with no row for the current state changes nothing, which is how a missing row can leave the robot stuck in a state.' }),
 			fig, buttons, readout, log
 		]));
 		fit();
@@ -1071,8 +1071,8 @@
 			}
 
 			var msg = kind === 'J'
-				? 'MoveJ: joint angles interpolate linearly, so the tool tip traces a curved path (' + curveDist.toFixed(3) + ' m; straight line is ' + straightDist.toFixed(3) + ' m).'
-				: 'MoveL: tool position interpolates in a straight line (' + straightDist.toFixed(3) + ' m). Inverse kinematics finds the matching joint positions at each step.';
+				? 'MoveJ: the joints move freely, so the tool tip traces a curved path (' + curveDist.toFixed(3) + ' m; straight line is ' + straightDist.toFixed(3) + ' m).'
+				: 'MoveL: tool position interpolates in a straight line (' + straightDist.toFixed(3) + ' m).';
 
 			if (reduceMotion || !path.length) {
 				if (kind === 'J') {
@@ -3511,9 +3511,9 @@
 			portLabel(114, 'end', 'Port 2', port2Blocked ? '[BLOCKED]' : '(UNBLOCKED)');
 
 			if (hasFault) {
-				readout.textContent = 'Cable break on Seg ' + brokenSeg + ' detected: beacon frames cease arriving at opposite supervisor port. Supervisor unblocks Port 2, restoring network path to all nodes within worst-case 2890 µs (copper ring, default beacon settings).';
+				readout.textContent = 'Cable break on Seg ' + brokenSeg + ' detected: beacon frames stop arriving at the opposite supervisor port. The supervisor unblocks its blocked port, restoring the network path to all nodes within a worst-case 2890 µs (copper ring, default beacon settings).';
 			} else {
-				readout.textContent = 'Normal operation: Ring supervisor transmits beacon frames through both ports. Port 2 is blocked to prevent loops; ring behaves like a line. Network health confirmed.';
+				readout.textContent = 'Normal operation: the ring supervisor sends beacon frames out of both ports. One of its ring ports is blocked to prevent loops, so the ring behaves like a line. Network health confirmed.';
 			}
 		}
 
@@ -3676,7 +3676,7 @@
 			tRule.textContent = c.name === 'CNC machine tool' ? 'Clause 3.6 requires multipurpose manipulator; CNC is single-job' :
 				(c.name === 'Chatbot' ? 'Physical situatedness required; not software only' :
 				(c.name === 'Dishwasher' ? 'Fails clause 3.1 locomotion, manipulation or positioning' :
-				(c.name === 'Piloted drone' ? 'Lacks autonomy: robotic device under clause 3.1 notes' : 'Meets ISO 8373 clause 3.1 criteria')));
+				(c.name === 'Piloted drone' ? 'Lacks autonomy: a robotic device, not a robot' : 'Meets ISO 8373 clause 3.1 criteria')));
 			svg.appendChild(vBox);
 			svg.appendChild(tVerdict);
 			svg.appendChild(tRule);
@@ -4038,7 +4038,7 @@
 				sub = 'Arm loses radial motion; cannot move outward or inward';
 			} else if (th2Deg === 180) {
 				stat = 'SINGULARITY (fully folded, r = 0.1 m): det\u00a0J\u00a0=\u00a00';
-				sub = 'Arm loses radial motion on inner workspace boundary';
+				sub = 'Arm loses a direction of motion on the inner workspace boundary (det J = 0)';
 			} else {
 				stat = 'Radial v = 0.1 m/s: θ̇1 ≈ ' + Math.round(th1DotDeg) + '°/s, θ̇2 ≈ ' + Math.round(th2DotDeg) + '°/s';
 				sub = 'Joint speeds grow like 1/θ2 as arm approaches singularity';
@@ -4482,7 +4482,7 @@
 		[sw, fl, wd].forEach(function (c) { c.input.addEventListener('input', draw); });
 		root.replaceChildren(frame('field of view', [
 			sw.row, fl.row, wd.row, svg, readout,
-			h('p', { 'class': 'widget-note', text: 'Paraxial approximation: confirm with the lens datasheet.' })
+			h('p', { 'class': 'widget-note', text: 'Approximation: focal length is measured from the lens’s rear principal plane, which is rarely at its mechanical back.' })
 		]));
 		draw();
 	}
@@ -4535,7 +4535,7 @@
 				txt('d-muted', 212, 204, 'VLAN 20 + VLAN 30, tagged');
 			}
 			var label = trunk
-				? 'Trunk view. The robot controller is on an access port in VLAN 20 and the HMI on an access port in VLAN 30. An uplink port to another switch is a trunk that carries both VLAN 20 and VLAN 30, tagged.'
+				? 'Trunk view. The robot controller is on an access port in VLAN 20 and the HMI on an access port in VLAN 30. A trunk port to another switch carries both VLAN 20 and VLAN 30.'
 				: 'Access ports view. The robot controller is on an access port that carries only VLAN 20 and the HMI on an access port that carries only VLAN 30. The two VLANs are separate broadcast domains on the same switch.';
 			svg.setAttribute('aria-label', label);
 			readout.textContent = trunk
@@ -5098,7 +5098,7 @@ var ARDUINO_PARTS = [
 		specs: [
 			['Architecture', '8-bit AVR RISC (Microchip / Atmel) @ 16 MHz'],
 			['Memory', '32 KB Flash (0.5 KB bootloader), 2 KB SRAM, 1 KB EEPROM'],
-			['Operating Voltage', '5.0 V nominal (safe operating range: 1.8 V – 5.5 V)'],
+			['Operating Voltage', '5.0 V nominal'],
 			['Pin Current Limits', '20 mA recommended per I/O pin (40 mA absolute maximum)'],
 			['Total Current Limit', '200 mA absolute maximum across all I/O pins combined'],
 			['Robotics Role', 'Executes real-time sensor polling, motor PWM generation, and kinematic loops']
@@ -5111,11 +5111,11 @@ var ARDUINO_PARTS = [
 		specPill: 'USB-to-Serial · DFU Bootloader',
 		pos: [-1.35, 0.75, 0.58],
 		box: [[-1.35, 0.75, 0.18], [0.9, 0.9, 0.22]],
-		desc: 'Translates USB communication from your computer into asynchronous serial UART (TX/RX on pins 0 & 1). It also toggles the DTR reset line to automatically restart the ATmega328P when flashing new code.',
+		desc: 'Translates USB communication from your computer into serial UART (TX/RX on pins 0 and 1), so you can upload sketches and use the Serial Monitor.',
 		specs: [
 			['Chip Type', 'Microchip ATmega16U2 (32-pin QFN package)'],
 			['USB Standard', 'USB 2.0 Full Speed (12 Mbps) CDC Serial Profile'],
-			['Host Baud Rates', 'Supports standard serial rates from 300 up to 2,000,000 baud'],
+			['Host Baud Rates', 'Set in your sketch; this lesson’s exercise uses 115,200 baud'],
 			['Firmware Mode', 'Reprogrammable via DFU (can emulate MIDI, joystick, or HID keyboard)'],
 			['Robotics Role', 'Streams debugging telemetry to Serial Monitor and receives ROS serial packets']
 		]
@@ -5131,7 +5131,7 @@ var ARDUINO_PARTS = [
 		specs: [
 			['Input Voltage', '7 V to 12 V DC recommended (dropout limit: 6.5 V, absolute max: 20 V)'],
 			['Output Voltage', '5.0 V regulated ±1% (up to ~800 mA thermally limited)'],
-			['Thermal Warning', 'P_loss = (V_in − 5V) × I. High V_in (12V) causes heavy heat dissipation'],
+			['Regulator', 'Steps the 7–12 V input down to 5 V through the onboard linear regulator'],
 			['Safety Rule', 'Never drive motors, servos, or heavy solenoids from this 5V rail'],
 			['Robotics Role', 'Powers onboard logic; motors must use dedicated battery supplies with common GND']
 		]
@@ -5143,12 +5143,11 @@ var ARDUINO_PARTS = [
 		specPill: '2.1 mm Center-Positive · 7–12 V DC',
 		pos: [-2.60, -1.65, 1.15],
 		box: [[-2.60, -1.65, 0.60], [1.5, 1.0, 1.1]],
-		desc: 'Standard 2.1 mm barrel socket for powering autonomous mobile robots from untethered battery packs (e.g. 7.4V 2S LiPo, 9V NiMH, or 12V SLA). Protected against reverse polarity by an onboard series diode.',
+		desc: 'Standard 2.1 mm center-positive barrel socket for powering the board from a 7–12 V battery or adapter.',
 		specs: [
-			['Connector Spec', '2.1 mm center pin ID, 5.5 mm barrel OD, center-positive (+)'],
+			['Connector Spec', '2.1 mm, center-positive (+)'],
 			['Recommended Supply', '7 V to 12 V DC battery pack or regulated wall adapter'],
-			['Polarity Protection', 'Onboard M7 silicon diode prevents reverse-voltage destruction'],
-			['Auto-Switching', 'Onboard comparator (LM358) cuts USB power when VIN > 6.6 V'],
+			['Polarity', 'Center-positive 2.1 mm DC barrel jack'],
 			['Robotics Role', 'Main battery connection point for mobile robot controllers during untethered runs']
 		]
 	},
@@ -5159,12 +5158,11 @@ var ARDUINO_PARTS = [
 		specPill: 'Rugged Through-Hole · 5V VBUS · 500 mA Fuse',
 		pos: [-2.65, 1.30, 1.18],
 		box: [[-2.65, 1.30, 0.62], [1.45, 1.25, 1.15]],
-		desc: 'Through-hole metal-shielded USB Type-B female connector used for sketch uploading, serial debugging, and desktop power. Large solder tabs make it mechanically far more durable than fragile micro-USB sockets.',
+		desc: 'USB Type-B female connector used for sketch uploading, serial debugging and desktop power.',
 		specs: [
 			['Connector Form', 'Full-size USB Type-B Female with ground shield retention tabs'],
-			['VBUS Power', 'Supplies 5.0 V from host computer up to 500 mA'],
-			['Polyfuse Protection', '500 mA resettable PTC polyfuse protects host PC USB ports from shorts'],
-			['Signal Lines', 'D+ and D− data differential pair with 22 Ω series damping resistors'],
+			['VBUS Power', 'Supplies 5 V from the host computer'],
+			['Data Lines', 'Carries USB data between the computer and the ATmega16U2'],
 			['Robotics Role', 'Primary programming interface and wired serial tether during lab prototyping']
 		]
 	},
@@ -5175,14 +5173,14 @@ var ARDUINO_PARTS = [
 		specPill: '14 GPIOs · 5V Logic · 6 Hardware PWM',
 		pos: [0.40, 2.30, 0.88],
 		box: [[0.40, 2.30, 0.45], [4.7, 0.45, 0.70]],
-		desc: 'Two female header blocks exposing 14 digital input/output pins. Pins marked with a tilde (~) support 8-bit hardware pulse-width modulation (PWM) for motor speed and servo position control.',
+		desc: 'Two female header blocks exposing 14 digital input/output pins. Pins marked with a tilde (~) support 8-bit hardware pulse-width modulation (PWM), for example for motor speed control (lesson 6.2).',
 		specs: [
 			['Digital Pins', 'Pins 0 to 13 (5.0 V HIGH, 0.0 V LOW; inputs exceed 3.0 V for HIGH)'],
 			['Hardware PWM (~)', 'Pins 3, 5, 6, 9, 10, 11 (approx 490 Hz / 980 Hz for motor speed control)'],
 			['Hardware UART', 'Pin 0 (RX) and Pin 1 (TX) shared with USB serial bridge'],
-			['External Interrupts', 'Pin 2 (INT0) and Pin 3 (INT1) for microsecond optical encoder pulses'],
+			['External Interrupts', 'Pins 2 and 3 (external interrupts) for encoder pulses'],
 			['SPI Bus', 'Pin 10 (SS), Pin 11 (MOSI), Pin 12 (MISO), Pin 13 (SCK / onboard LED)'],
-			['Current Limit', '20 mA per pin recommended; absolute maximum 40 mA before silicon damage']
+			['Current Limit', '20 mA is Arduino’s test condition, not a safe continuous target; absolute maximum 40 mA']
 		]
 	},
 	{
@@ -5192,12 +5190,12 @@ var ARDUINO_PARTS = [
 		specPill: '6 Channels · 10-bit ADC · 0–5V (4.88 mV/LSB)',
 		pos: [1.85, -2.30, 0.88],
 		box: [[1.85, -2.30, 0.45], [1.6, 0.45, 0.70]],
-		desc: '6 dedicated analog input pins connected to the ATmega328P internal 10-bit Successive Approximation Analog-to-Digital Converter (ADC). Can also be configured as standard digital GPIOs (pins 14–19).',
+		desc: '6 analog input pins connected to the ATmega328P’s 10-bit analog-to-digital converter (ADC).',
 		specs: [
 			['ADC Resolution', '10-bit (returns integer 0 to 1023 in analogRead())'],
-			['Voltage Range', '0.0 V to 5.0 V standard (reference can be customized via AREF pin)'],
+			['Voltage Range', '0 V to 5 V'],
 			['Step Size (LSB)', '5.0 V / 1024 = 4.88 mV per analog count'],
-			['Conversion Speed', 'Approx 100 microseconds per conversion (~10 kHz sample rate)'],
+			['Resolution', '10-bit: readings from 0 to 1023'],
 			['I2C Communication', 'Pin A4 is SDA (data) and Pin A5 is SCL (clock) for IMU/sensor bus'],
 			['Robotics Role', 'Reads analog optical distance sensors, potentiometer joints, and battery monitors']
 		]
@@ -5209,12 +5207,11 @@ var ARDUINO_PARTS = [
 		specPill: 'Momentary SPST · Active-LOW to GND',
 		pos: [-2.80, 2.15, 0.72],
 		box: [[-2.80, 2.15, 0.30], [0.65, 0.65, 0.35]],
-		desc: 'Momentary tactile switch wired between the ATmega328P /RESET pin (pin 1) and Ground. Pressing it pulls the reset line LOW, immediately halting robot code execution and restarting the Optiboot bootloader.',
+		desc: 'Momentary push button that resets the ATmega328P and restarts the bootloader, then your sketch.',
 		specs: [
-			['Switch Type', 'Normally open SPST momentary tactile push switch'],
+			['Switch Type', 'Momentary push button'],
 			['Electrical State', 'Held at 5.0 V via 10 kΩ pull-up; pressing shorts to GND (0.0 V)'],
-			['Debounce & Filter', 'Filtered with a 100 nF capacitor against spurious electrical noise'],
-			['Bootloader Action', 'Restarts execution at flash address 0x7E00 to check for new code'],
+			['Bootloader Action', 'Runs the bootloader (0.5 KB of flash) before your sketch starts'],
 			['Robotics Role', 'Emergency stop reset during testing and manual recalibration trigger']
 		]
 	}
@@ -5243,7 +5240,7 @@ var ROBOT_ARM_PARTS = [
 		shortTitle: 'Shoulder',
 		specPill: 'Revolute Pitch · Length: 0.32 m · −60°..+90°',
 		pos: [0, 0, 0.14],
-		desc: 'Joint 2 elevates the heavy main arm section in the vertical plane. It bears the highest gravitational torque of any joint on the manipulator. Link 1 has an effective kinematic length of 0.32 m.',
+		desc: 'Joint 2 raises and lowers the main arm section in the vertical plane. In this model, link 1 is 0.32 m long.',
 		specs: [
 			['Joint Axis', 'Horizontal pitch axis perpendicular to arm plane (θ2)'],
 			['Joint Range', '−60° to +90°'],
@@ -5258,12 +5255,12 @@ var ROBOT_ARM_PARTS = [
 		shortTitle: 'Elbow',
 		specPill: 'Revolute Pitch · Length: 0.28 m · −90°..+100°',
 		pos: [0.15, 0.15, 0.35],
-		desc: 'Joint 3 articulates the forearm (0.28 m link) relative to the lower arm. When θ3 = 0°, the arm is stretched out straight at its reach boundary (boundary singularity), where the kinematic Jacobian loses rank and outward velocity is zero.',
+		desc: 'Joint 3 bends the forearm (0.28 m in this model) relative to the lower arm. When θ3 = 0°, the arm is stretched out straight at the edge of its reach, a singularity (lesson 6.10).',
 		specs: [
 			['Joint Axis', 'Forearm pitch axis parallel to J2 (θ3)'],
 			['Joint Range', '−90° to +100°'],
 			['Kinematic Length', 'L2 = 0.28 m (forearm)'],
-			['Singularity', 'Elbow singularity occurs at θ3 = 0° (maximum radial reach 0.74 m)']
+			['Singularity', 'Singularity at θ3 = 0° (arm fully stretched; see lesson 6.10)']
 		]
 	},
 	{
@@ -5273,7 +5270,7 @@ var ROBOT_ARM_PARTS = [
 		shortTitle: 'Wrist',
 		specPill: '2-DOF Spherical Wrist · Pitch ±100° · Roll ±180°',
 		pos: [0.35, 0.20, 0.30],
-		desc: 'Joints 4 and 5 form a compact two-axis wrist. J4 pitches the tool flange up and down to match the approach vector, while J5 spins the tool flange continuously to orient the gripper for grasp acquisition.',
+		desc: 'Joints 4 and 5 form this model’s wrist: J4 tilts the tool flange up and down, and J5 turns it about its own axis.',
 		specs: [
 			['Joint 4 (Pitch)', '−100° to +100° (determines tool approach angle φ)'],
 			['Joint 5 (Roll)', '−180° to +180° (spins tool frame around tool Z axis)'],
@@ -5290,8 +5287,8 @@ var ROBOT_ARM_PARTS = [
 		pos: [0.42, 0.22, 0.18],
 		desc: 'The end-effector mounted to the robot tool flange. The Tool Center Point (TCP) is defined at the midpoint between the gripper fingers where workpieces are grasped.',
 		specs: [
-			['Gripper Stroke', '40 mm parallel opening for palletized cylinders/cubes'],
-			['Tool Coordinate Frame', '{tool}: Z points outward along approach, X along finger motion'],
+			['Gripper Stroke', '40 mm parallel opening'],
+			['Tool Coordinate Frame', '{tool}: the frame at the tool center point'],
 			['Jogging Frames', 'Supports jogging in both fixed {base} and tool-relative {tool} frames'],
 			['Trajectory Control', 'MoveL interpolates TCP on a straight line; MoveJ curves in Cartesian space']
 		]
@@ -5308,7 +5305,7 @@ var ROBOT_ARM_PARTS = [
 			['Workpiece Size', '42 × 42 × 42 mm precision cube'],
 			['Pick Pedestal', 'Located at X = +0.42 m, Y = +0.26 m, Z = 0.05 m'],
 			['Place Pedestal', 'Located at X = +0.30 m, Y = −0.40 m, Z = 0.07 m'],
-			['Safety Margin', 'Clearance height of +0.24 m Z avoids collisions during transfer']
+			['Safety Margin', 'Transfer height of +0.24 m in Z clears both pedestals']
 		]
 	}
 ];
@@ -5321,12 +5318,12 @@ var AMR_PARTS = [
 		shortTitle: 'Chassis',
 		specPill: 'Differential Platform · 0.68 × 0.46 m Footprint',
 		pos: [0, 0, 0.25],
-		desc: 'Heavy-duty industrial mobile base housing the traction battery, motor drivers, onboard PC, and safety PLC. Low center of gravity provides stability during fast acceleration and emergency stops.',
+		desc: 'The chassis of this model mobile robot. Its base_link frame moves with it.',
 		specs: [
 			['Dimensions', '0.68 m length, 0.46 m width, 0.18 m body height'],
 			['Payload Rating', 'Up to 100 kg distributed deck load'],
 			['Speed Limits', 'Linear velocity v ≤ 0.55 m/s, angular velocity ω ≤ 1.4 rad/s'],
-			['Obstacle Clearance', 'Safety field footprint ROBOT_R = 0.38 m radius buffer']
+			['Obstacle Clearance', '0.38 m radius buffer around the robot in this model']
 		]
 	},
 	{
@@ -5336,12 +5333,12 @@ var AMR_PARTS = [
 		shortTitle: 'Drive Wheels',
 		specPill: '2 Driven Wheels · 2 Passive Casters · Slip Modeling',
 		pos: [0, 0.26, 0.16],
-		desc: 'Two independent drive wheels on a common lateral axis, supported by front and rear passive swivel casters. Odometry computes position by integrating wheel encoder ticks; tire slip causes dead-reckoning drift over time.',
+		desc: 'Two drive wheels and passive casters in this model. Odometry counts wheel turns to track position; wheel slip makes the estimate drift over time.',
 		specs: [
-			['Wheel Radius', 'R = 0.085 m with high-traction polyurethane tires'],
-			['Track Gauge', 'L = 0.48 m distance between left and right wheel contacts'],
+			['Wheel Radius', 'R = 0.085 m'],
+			['Track Gauge', 'L = 0.48 m between the left and right wheels'],
 			['Kinematic Model', 'v = (v_r + v_l)/2, ω = (v_r − v_l)/L'],
-			['Drift Source', 'Wheel slip slider introduces 0–25% encoder odometry divergence']
+			['Drift Source', 'The wheel slip slider (0–25%) pulls the odometry estimate away from the real robot']
 		]
 	},
 	{
@@ -5351,11 +5348,11 @@ var AMR_PARTS = [
 		shortTitle: 'LiDAR Puck',
 		specPill: '360° Planar Laser · 48 Active Rays · Time-of-Flight',
 		pos: [0, 0, 0.44],
-		desc: 'Puck-style planar laser scanner mounted on the top deck at Z = +0.315 m. Measures distance to warehouse walls and obstacles using speed-of-light pulse return timing.',
+		desc: 'Planar laser scanner (lidar) on the top deck, 0.315 m above base_link in this model. It measures the distance to walls and obstacles around the robot.',
 		specs: [
 			['Scan Rate', 'Continuous 360° horizontal fan (48 beams simulated)'],
-			['Range Limit', 'Up to 6.0 m detection horizon in warehouse envelope'],
-			['LiDAR Frame', '{lidar_link} rigid transform from base_link: (0, 0, +0.315 m)'],
+			['Range Limit', 'Up to 6.0 m in this simulation'],
+			['LiDAR Frame', '{lidar_link} fixed transform from base_link: (0, 0, +0.315 m) in this model'],
 			['Active Ray Highlighting', 'Beams hitting obstacles illuminate cyan strike lines']
 		]
 	},
@@ -5366,11 +5363,11 @@ var AMR_PARTS = [
 		shortTitle: '{base_link}',
 		specPill: 'Rigid Body Frame · Midpoint of Drive Wheel Axis',
 		pos: [0, 0, 0.05],
-		desc: 'The coordinate frame rigidly attached to the mobile robot body, standard across ROS and ROS 2 (REP 105). X points forward along travel, Y points left, and Z points upward.',
+		desc: 'The coordinate frame rigidly attached to the mobile robot body (REP 105). Following REP 103, X points forward and Z points up, so Y points left.',
 		specs: [
-			['Origin Position', 'Center of rotation on ground surface midway between drive wheels'],
+			['Origin Position', 'Center of rotation of the chassis'],
 			['REP 105 Standard', 'Parent frame is odom; child frames include lidar_link and camera_link'],
-			['Velocity Commands', 'cmd_vel Twist message specifies linear X (v) and angular Z (ω) in base_link']
+			['Velocity Commands', 'cmd_vel Twist message (lesson 4.4): linear X (v) and angular Z (ω), given in base_link']
 		]
 	},
 	{
@@ -5380,7 +5377,7 @@ var AMR_PARTS = [
 		shortTitle: '{odom}',
 		specPill: 'Smooth Continuous Dead-Reckoning · Unbounded Drift',
 		pos: [0.35, 0.25, 0.10],
-		desc: 'World-fixed coordinate frame estimated solely from wheel encoders and IMU integration. Guaranteed to be continuous (never jumps), making it ideal for real-time motor velocity control, but drifts over time.',
+		desc: 'World-fixed frame in which the robot pose is guaranteed to be continuous (never jumps), but it drifts over time.',
 		specs: [
 			['Continuity', 'Continuous, smooth transform (odom → base_link never teleports)'],
 			['Drift Characteristic', 'Error accumulates unbounded as wheels slip or travel long distances'],
@@ -5413,7 +5410,7 @@ var PINHOLE_PARTS = [
 		pos: [0, -0.09, 0.45],
 		desc: 'The physical optical housing and standard computer vision coordinate system. Unlike robotics world coordinates (Z-up), the camera reference frame defines Z along the optical axis, X pointing right, and Y pointing down.',
 		specs: [
-			['Camera Origin O', 'Perspective projection center at [0, 0, 0.35 m]'],
+			['Camera Origin O', 'Perspective projection center, placed at [0, 0, 0.35 m] in this model'],
 			['Optical Axis +Z', 'Collinear with lens center line, pointing forward into the 3D scene'],
 			['Right-Handed Axes', 'X points right (increasing u column), Y points down (increasing v row)']
 		]
@@ -5439,10 +5436,10 @@ var PINHOLE_PARTS = [
 		shortTitle: 'Sensor Plane',
 		specPill: '640 × 480 Resolution · 2D Pixel Grid (u, v)',
 		pos: [0, 0.35, 0.56],
-		desc: 'The CMOS sensor grid placed at focal distance along the optical axis. In real cameras the image is inverted; the standard virtual image plane model places the sensor in front of the lens so pixel coordinates remain right-side up.',
+		desc: 'The image sensor plane at the focal distance along the optical axis, where pixel coordinates (u, v) are measured.',
 		specs: [
 			['Resolution', '640 columns (u) by 480 rows (v)'],
-			['Top-Left Origin', 'Pixel (0, 0) is at the top-left corner of the sensor frame'],
+			['Top-Left Origin', 'u counts pixels across and v counts pixels down the image'],
 			['Field of View (FOV)', 'Horizontal FOV = 2·arctan(320/fx), Vertical FOV = 2·arctan(240/fy)'],
 			['HUD Viewfinder', 'Top-right 2D inset shows the resulting camera frame and active pixel location']
 		]
@@ -6337,7 +6334,7 @@ function initRobotArm3D(root) {
 		var dJ1 = Math.abs(r.q[0] - q[0]);
 		if (dJ1 > 12) {
 			note = 'J1 had to turn ' + Math.round(dJ1) + '° for a ' + Math.round(Math.hypot.apply(null, sub3(target, f.tcp)) * 1000) +
-				' mm move: the wrist is close to the J1 axis (a shoulder singularity).';
+				' mm move: the wrist is right above the base, where this arm is hard to jog.';
 		} else if (note.indexOf('Cannot') === 0) note = '';
 		setQ(r.q, mode);
 		return true;
@@ -6407,7 +6404,7 @@ function initRobotArm3D(root) {
 		note = '';
 		play(points.map(function (p) { return p.slice(); }), mode, function () {
 			note = (mode === 'movel' ? 'MoveL' : 'MoveJ') + ' finished. The ' + (mode === 'movel' ? 'gold' : 'purple') +
-				' trail is the path the TCP took' + (mode === 'movel' ? ': straight between points.' : ': joints move together, so the tool path curves.');
+				' trail is the path the TCP took' + (mode === 'movel' ? ': straight between points.' : ': the joints move freely, so the tool path curves.');
 		});
 	}
 
@@ -6545,11 +6542,11 @@ function initRobotArm3D(root) {
 
 		var msg;
 		if (Math.abs(f.rWrist) < 0.03) {
-			msg = '⚠️ Shoulder singularity: the wrist center is on the J1 axis, so a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
+			msg = '⚠️ Wrist over the base: in this pose a small sideways move can need a large, fast J1 turn. Try jogging Y here.';
 		} else if (Math.abs(q[2]) < 5) {
-			msg = '⚠️ Elbow (boundary) singularity: the upper arm and forearm are in line, so the wrist cannot move further out along the arm. The Jacobian loses rank here.';
+			msg = '⚠️ Arm fully stretched (a singularity, see lesson 6.10): the wrist cannot move further out along the arm.';
 		} else {
-			msg = 'Pose OK. {tool} follows {base} through the joint chain (forward kinematics); dragging the handle or jogging solves it backwards (inverse kinematics).';
+			msg = 'Pose OK. {tool} follows {base} through the joint chain (forward kinematics, lesson 1.6); dragging the handle or jogging solves it backwards (inverse kinematics).';
 		}
 		if (note) msg = note + ' ' + (msg.charAt(0) === '⚠' ? msg : '');
 		if (status.textContent !== msg.trim()) status.textContent = msg.trim();
@@ -6633,8 +6630,8 @@ function initRobotArm3D(root) {
 		preset('Home pose', [0, 20, -20, 0, 0], 'Move the arm to its home pose'),
 		preset('Pick pose', [40, 45, -35, -10, 0], 'Move the arm to a pick pose'),
 		preset('Place pose', [-45, 40, -30, -10, 90], 'Move the arm to a place pose'),
-		preset('Reach limit', [0, 65, 0, 0, 0], 'Stretch the arm out to show the elbow (boundary) singularity'),
-		preset('Overhead', [0, -25, 54, -29, 0], 'Put the wrist over the base to show the shoulder singularity')
+		preset('Reach limit', [0, 65, 0, 0, 0], 'Stretch the arm all the way out to reach a singularity'),
+		preset('Overhead', [0, -25, 54, -29, 0], 'Put the wrist over the base')
 	]);
 
 	var jogRow = h('div', { 'class': 'widget-buttons w3d-jog', role: 'group', 'aria-label': 'Jog the tool in a straight line' }, [
@@ -6700,8 +6697,8 @@ function initAmrFrames3D(root) {
 	var slip = slider('Wheel slip / odometry drift', 'amr3d-slip', 0, 25, 1, 12, '%');
 	var cbLidar = checkRow3D('amr3d-cblidar', 'Show LiDAR beams and hits', true);
 	var cbRviz = checkRow3D('amr3d-cbrviz', 'Also draw the scan at the estimated pose, as RViz would (gold)', false);
-	var cbCostmap = checkRow3D('amr3d-cbcost', 'Show Nav2 obstacle inflation buffer (ROBOT_R = 0.38 m)', false);
-	var cbAmcl = checkRow3D('amr3d-cbamcl', 'Keep AMCL running (corrects map → odom about once a second while driving)', false);
+	var cbCostmap = checkRow3D('amr3d-cbcost', 'Show the obstacle inflation buffer (0.38 m radius in this model)', false);
+	var cbAmcl = checkRow3D('amr3d-cbamcl', 'Keep AMCL running (it corrects the map → odom transform while driving)', false);
 	var cbFollow = checkRow3D('amr3d-cbfollow', 'Camera follows the robot', false);
 
 	var narrow = (root.clientWidth || 600) < 500, W = narrow ? 360 : 560, H = narrow ? 340 : 380;
@@ -7395,9 +7392,9 @@ function initArduinoUno3D(root) {
 			if (status.textContent !== partMsg) status.textContent = partMsg;
 		} else {
 			var simNote = simMode === 'blink' ? 'Simulating Blink on Pin 13 (built-in amber LED L pulses with D13 HIGH/LOW).'
-				: (simMode === 'serial' ? 'Simulating USB Serial UART traffic: ATmega16U2 pulses TX/RX LEDs on pins 0 & 1.'
+				: (simMode === 'serial' ? 'Simulating USB serial traffic: the ATmega16U2 passes serial data to digital pins 0 (RX) and 1 (TX).'
 				: (simMode === 'pwm' ? 'Simulating analogWrite() PWM output on Pin ~9 (490 Hz duty modulation).'
-				: 'Explore the Arduino Uno R3 in 3D: click any numbered chip (1–8), switch Simulate modes, or drag to orbit.'));
+				: 'Explore the Arduino Uno R3 in 3D: click any numbered chip, switch Simulate modes, or drag to orbit.'));
 			if (status.textContent !== simNote) status.textContent = simNote;
 		}
 	}
@@ -7463,32 +7460,32 @@ var CONFIGS_PARTS = {
 			desc: 'Horizontal-plane rotary shoulder joint J1. Bears vertical rigidity while enabling rapid lateral sweeps across a flat assembly table.',
 			specs: [['Motion Type', 'Rotary around vertical Z axis'], ['Stiffness', 'High vertical rigidity for press-fit insertion'], ['Example', 'Epson T6-B (600 mm reach, 22 kg)']] },
 		{ id: 'elbow', badge: '2', title: 'J2 Elbow & Forearm Link', shortTitle: 'J2 Elbow', specPill: 'Revolute Z · Planar Reach', pos: [0.12, 0.05, 0.42],
-			desc: 'Second horizontal rotary joint J2. Together with J1 it positions the quill anywhere inside a cylindrical/kidney-shaped horizontal footprint.',
+			desc: 'Second rotary joint J2. Like J1 it turns about a vertical axis, so together they swing the arm in a horizontal plane.',
 			specs: [['Kinematics', '2-link planar R-R arm (L1 = 0.30 m, L2 = 0.26 m)'], ['Compliance', 'Compliant sideways, stiff vertically']] },
 		{ id: 'quill', badge: '3', title: 'Z-Quill Stroke & Theta-4 Roll', shortTitle: 'Z/θ4 Quill', specPill: 'Prismatic Z + Revolute Tool', pos: [0.15, 0.18, 0.28],
-			desc: 'Ball-screw spline quill providing vertical linear plunge (Z) and tool wrist rotation (θ4) for fast pick-and-place and screw driving.',
+			desc: 'Vertical axis that moves the tool up and down (Z) and turns it (θ4).',
 			specs: [['Axes', 'Axis 3 (Linear Z plunge) + Axis 4 (Tool roll)'], ['Cycle Time', '0.46 s standard 300 mm cycle (Epson T6-B)']] }
 	],
 	delta: [
 		{ id: 'base', badge: '1', title: 'Overhead Delta Base & 3 Actuators', shortTitle: 'Base Motors', specPill: 'Fixed Frame · Heavy Motors Stationary', pos: [0, 0, 0.68],
-			desc: 'All three heavy servo motors remain bolted to the stationary overhead triangle—meaning moving links carry almost zero motor weight.',
-			specs: [['Topology', 'Closed-loop 3-arm parallel mechanism'], ['Dynamic Gain', 'Very low moving inertia enables 0.30 s pick cycles']] },
+			desc: 'In this model, the three motors sit on the fixed frame at the top, and the arms below carry the tool plate.',
+			specs: [['Topology', 'Closed-loop 3-arm parallel mechanism'], ['Cycle Time', 'As low as 0.30 s on ABB’s standard 25/305/25 mm pick path (lightest IRB 360 version)']] },
 		{ id: 'parallelogram', badge: '2', title: 'Parallel Rod Linkages (6 Push-Rods)', shortTitle: 'Parallel Rods', specPill: 'Parallelogram Constraint · Keeps Plate Level', pos: [0.22, 0.0, 0.42],
-			desc: 'Three pairs of lightweight carbon-fiber parallel rods form parallelograms that mechanically lock the lower tool plate parallel to the floor.',
-			specs: [['Constraint', 'Always keeps tool plate horizontal (zero pitch/roll)'], ['Example', 'ABB IRB 360 FlexPicker (1–8 kg payload)']] },
+			desc: 'Several arms connect the frame to one small tool plate, so the links form a closed loop instead of a single chain of joints.',
+			specs: [['Constraint', 'The tool plate is held by several arms at once'], ['Example', 'ABB IRB 360 FlexPicker (1–8 kg payload)']] },
 		{ id: 'plate', badge: '3', title: 'Moving Tool Plate & Vacuum Head', shortTitle: 'Tool Plate', specPill: '3-DOF Translation · High-Speed Pick', pos: [0, 0, 0.16],
-			desc: 'Lightweight end-effector plate driven in X, Y, Z simultaneously by all three kinematic chains.',
-			specs: [['Workspace', 'Inverted dome / cylinder below overhead frame'], ['Applications', 'High-speed conveyor sorting & food packaging']] }
+			desc: 'Small tool plate moved by all the arms together (3 or 4 axes depending on the version).',
+			specs: [['Workspace', 'Working diameter of 1130 or 1600 mm (ABB IRB 360 versions)'], ['Applications', 'High-speed conveyor sorting & food packaging']] }
 	],
 	cartesian: [
 		{ id: 'xrail', badge: '1', title: 'Overhead X-Axis Bridge Rails', shortTitle: 'X-Axis Rail', specPill: 'Prismatic X · Linear Guide', pos: [0, -0.32, 0.66],
-			desc: 'Twin parallel linear rails supporting the traveling Y-axis bridge across the work cell length.',
-			specs: [['Joint Type', 'Prismatic linear actuator (belt or ball screw)'], ['Rigidity', 'Uniform stiffness across entire rectangular box']] },
+			desc: 'Cartesian (gantry) robot: three linear joints whose axes form an x, y, z coordinate system. In this model, two parallel rails carry the Y bridge.',
+			specs: [['Joint Type', 'Linear joint: slides along a straight rail'], ['Axes', 'The three axes form an x, y, z coordinate system']] },
 		{ id: 'ybridge', badge: '2', title: 'Traveling Y-Axis Crossbeam', shortTitle: 'Y-Axis Bridge', specPill: 'Prismatic Y · Orthogonal', pos: [0.10, 0, 0.68],
-			desc: 'Orthogonal crossbeam carrying the vertical Z carriage across the width of the gantry.',
-			specs: [['Kinematics', 'Decoupled X, Y, Z axes (no singularities)'], ['Scalability', 'Spans meters for CNC tending & palletizing']] },
+			desc: 'Crossbeam carrying the vertical Z carriage across the width of the gantry.',
+			specs: [['Kinematics', 'Decoupled X, Y, Z axes (no singularities)'], ['Motion', 'Moves its tool along straight x, y and z axes']] },
 		{ id: 'zram', badge: '3', title: 'Vertical Z-Axis Ram', shortTitle: 'Z-Axis Ram', specPill: 'Prismatic Z · Linear Plunge', pos: [0.12, 0.12, 0.40],
-			desc: 'Vertical linear stage lowering the gripper cleanly onto the work table with zero angular coupling.',
+			desc: 'Vertical linear stage that lowers the gripper straight down onto the work table.',
 			specs: [['Workspace', 'Rectangular cuboid (X × Y × Z)'], ['Repeatability', 'Consistent precision at every corner']] }
 	]
 };
@@ -7747,8 +7744,8 @@ var SAFETY_CELL_PARTS = [
 		desc: 'Minimum distance from the light curtain detection plane to the hazard zone, so the robot has stopped before a hand or body can reach it.',
 		specs: [['Worked Example 1', 'T = 0.1157 s, d = 25 mm → C = 88 mm → S = 319.4 mm'], ['Worked Example 2', 'T = 0.300 s, d = 14 mm → C = 0 mm → S = 500.0 mm']] },
 	{ id: 'fence', badge: '3', title: 'Perimeter Fence & Interlocked Guard', shortTitle: 'Safety Fence', specPill: 'ISO 13857 · Fixed Perimeter', pos: [-0.90, -0.35, 0.70],
-		desc: 'Rigid perimeter fencing enclosing the sides and back of the robot cell so personnel can enter only through the safeguarded front light curtain.',
-		specs: [['Side Guards', 'Prevent bypassing the light curtain from the flanks'], ['Status Stack', 'Green = Run mode; Red = Protective stop active']] }
+		desc: 'Rigid perimeter fencing around the sides and back of the robot cell, so people can enter only through the safeguarded openings.',
+		specs: [['Side Guards', 'Prevent bypassing the light curtain from the flanks'], ['Status Stack', 'In this model: green = running, red = protective stop']] }
 ];
 
 function initSafetyCell3D(root) {
@@ -7896,9 +7893,9 @@ var FRAMES_PARTS = [
 		specs: [['Axes', 'X red (forward), Y green (left), Z blue (up)'], ['Role', 'Root parent of the robot kinematic transform chain']] },
 	{ id: 'wobj', badge: '2', title: 'Work Object Frame {wobj} on Fixture', shortTitle: '{wobj}', specPill: 'Fixture-Attached Frame', pos: [0.45, 0.0, 0.18],
 		desc: 'User frame attached to the fixture table. If the fixture moves or rotates, re-teaching {wobj} automatically updates every programmed part target without rewriting the robot program.',
-		specs: [['Invariance', 'Target P stays fixed relative to the workpiece in {wobj}'], ['RAPID', 'Stored in wobjdata; default wobj0 equals {base}']] },
+		specs: [['Invariance', 'Target P stays fixed relative to the workpiece in {wobj}'], ['RAPID', 'Stored as wobjdata (lesson 2.6); default wobj0 coincides with {base}']] },
 	{ id: 'tool', badge: '3', title: 'Tool Frame {tool} & Euler RPY Orientation', shortTitle: '{tool}', specPill: 'TCP Orientation (Roll, Pitch, Yaw)', pos: [0.55, 0.10, 0.30],
-		desc: 'Coordinate frame at the Tool Center Point (TCP). Rotated using ZYX Euler angles (Yaw, Pitch, Roll); note that at Pitch = ±90°, Roll and Yaw align (gimbal lock), which is one reason ABB controllers store orientations as quaternions.',
+		desc: 'Coordinate frame at the Tool Center Point (TCP). Its orientation is set here with Yaw, Pitch and Roll angles. At Pitch = ±90° they hit gimbal lock and lose one direction of rotation, which quaternions avoid (lesson 2.3).',
 		specs: [['Gimbal Lock', 'Occurs at Pitch = ±90°, losing one rotational DOF in Euler representation'], ['Quaternions', 'q1..q4 avoid gimbal lock completely']] }
 ];
 
@@ -7996,7 +7993,7 @@ function initFrames3D(root) {
 		renderScene3D(svg, sc);
 		readout.textContent = 'Target P in {wobj}: (+0.08, +0.05, +0.04) m | Target P in {world}: (' + pWorld[0].toFixed(2) + ', ' + signed(pWorld[1], 2) + ', ' + pWorld[2].toFixed(2) + ') m';
 		var glock = Math.abs(Math.abs(Rp) - 90) < 3;
-		var st = glock ? '⚠️ Gimbal lock at Pitch = ' + Rp + '°: Roll and Yaw rotate around the same vertical axis! Quaternions (q1..q4) avoid this.' :
+		var st = glock ? '⚠️ Gimbal lock at Pitch = ' + Rp + '°: the three angles lose one direction of rotation here. Quaternions (q1..q4) avoid this (lesson 2.3).' :
 			'Notice how moving or rotating the fixture shifts {world} coordinates while P stays locked on the blue part inside {wobj}.';
 		if (status.textContent !== st) status.textContent = st;
 	}
@@ -8740,9 +8737,9 @@ function initLaunchTree(root) {
 		svgSub.setAttribute('viewBox', narrow ? '0 0 262 388' : '0 0 560 192');
 		svgSub.setAttribute('aria-label',
 			subMode === 'defaults'
-				? 'example_substitutions_launch.py with default arguments: turtlesim_ns is turtlesim1 and background_r is 0, starting node /turtlesim1/sim.'
+				? 'example_substitutions_launch.py with default arguments: turtlesim_ns is turtlesim1, starting node /turtlesim1/sim.'
 				: (subMode === 'bg255'
-					? 'example_substitutions_launch.py with background_r:=255: turtlesim_ns remains turtlesim1, starting node /turtlesim1/sim with background_r 255.'
+					? 'example_substitutions_launch.py with background_r:=255: turtlesim_ns remains turtlesim1, starting node /turtlesim1/sim.'
 					: 'example_substitutions_launch.py included from a top-level launch file: passes turtlesim_ns=turtlesim2, use_provided_red=True, and new_background_r=200, starting node /turtlesim2/sim.')
 		);
 	}
@@ -9510,7 +9507,7 @@ function initLightingAngles(root) {
 
 function initTroubleshootSteps(root) {
 	var W = 560, H = 320;
-	var svg = plotFrame(W, H, 'Seven-step robot cell troubleshooting workflow from hazardous energy control to documenting the repair');
+	var svg = plotFrame(W, H, 'Robot cell troubleshooting workflow from hazardous energy control to documenting the repair');
 	// Phones: the steps form a two-column grid and the cards stack, with their text re-wrapped (same words)
 	var narrow = isNarrowWidget(root), cardY = 0;
 	var NARROW_POS = [[8, 10], [156, 10], [8, 68], [156, 68], [8, 126], [156, 126], [82, 184]];
@@ -10727,9 +10724,9 @@ function initTroubleshootSteps(root) {
 		{ node: 'clear', status: 'not stated', title: 'Recovery 1: clear both costmaps',
 		  text: 'RoundRobin attempts progressively more assertive actions: first clearing both local and global costmaps,' },
 		{ node: 'spin', status: 'not stated', title: 'Recovery 2: spin',
-		  text: 'then spinning 90 degrees (1.57 rad) to clear sensor blind spots,' },
+		  text: 'then spinning 90 degrees (1.57 rad),' },
 		{ node: 'wait', status: 'not stated', title: 'Recovery 3: wait',
-		  text: 'waiting 5.0 seconds for dynamic obstacles to walk away,' },
+		  text: 'waiting 5.0 seconds,' },
 		{ node: 'back', status: 'not stated', title: 'Recovery 4: back up',
 		  text: 'and backing up 0.30 meters out of tight corners.' }
 	];
