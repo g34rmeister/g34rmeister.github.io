@@ -408,7 +408,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1375.
 
 ### 9.6 Lab: Check a Robot's State from Python
 `robotics-9-6.html` · 16 min · 4 refs (verified 4) · 2 figures · 1 Try it
-- Objectives: Establish a TCP socket connection to the Universal Robots Dashboard Server on port 29999 using Python. / Query robot mode, safety status, and program state using ASCII commands terminated with newlines. / Run the recovery sequence for protective stops by handling safety popups and unlocking the stop. / Contrast protective stop recovery with emergency stop recovery regarding manual intervention and program restart behavior.
+- Objectives: Establish a TCP socket connection to the Universal Robots Dashboard Server on port 29999 using Python. / Query robot mode, safety status, and program state using plain-text commands terminated with newlines. / Run the recovery sequence for protective stops by handling safety popups and unlocking the stop. / Contrast protective stop recovery with emergency stop recovery regarding manual intervention and program restart behavior.
 - Key terms: Dashboard Server, robotmode, safetystatus, programState, protective stop, unlock protective stop
 - Sections: Talking to the robot with the Dashboard Server · Asking the robot what it is doing · Protective stops and emergency stops · Clearing a protective stop and the five-second rule · Lab: Checking robot state with Python · Lab: Clearing the stop and restarting the program · Check your understanding
 

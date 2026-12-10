@@ -5127,7 +5127,7 @@ var ARDUINO_PARTS = [
 		specPill: 'Linear LDO · 5.0V Output · up to 800 mA',
 		pos: [-1.25, -1.55, 0.58],
 		box: [[-1.25, -1.55, 0.22], [0.8, 0.75, 0.26]],
-		desc: 'Linear low-dropout (LDO) regulator that steps down raw external DC power (from barrel jack or VIN pin) to a stable 5.0 V rail for the microcontroller and onboard logic chips.',
+		desc: 'Linear regulator that steps down raw external DC power (from barrel jack or VIN pin) to a stable 5.0 V rail for the microcontroller and onboard logic chips.',
 		specs: [
 			['Input Voltage', '7 V to 12 V DC recommended (dropout limit: 6.5 V, absolute max: 20 V)'],
 			['Output Voltage', '5.0 V regulated ±1% (up to ~800 mA thermally limited)'],
