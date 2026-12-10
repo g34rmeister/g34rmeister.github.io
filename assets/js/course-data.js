@@ -14,7 +14,7 @@ window.RISE_COURSE = {
 	title: 'robOSStics',
 	author: 'Gerald Lê',
 	institution: 'Louisiana State University',
-	version: '2026-12a',
+	version: '2026-12b',
 	chapters: [
 		{
 			id: 1,
