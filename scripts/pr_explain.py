@@ -6,7 +6,10 @@ Markdown comment: which lessons or pages the PR touches, what kind of change eac
 file is, and what a reviewer should check. No AI, no network: the mapping comes
 from assets/js/course-data.js and fixed rules below.
 
-Usage: python3 scripts/pr_explain.py changed_files.txt > comment.md
+Usage: python3 scripts/pr_explain.py changed_files.txt [patches.jsonl] > comment.md
+patches.jsonl (optional) has one {"filename", "patch"} object per line from the same API call. Files
+whose diff only changes `?v=` asset hashes (site_sync.py bumps them on every page) are then listed
+as one line instead of one line each.
 The workflow .github/workflows/pr-explainer.yml runs it on the base branch only;
 file names from the PR are treated as data, never executed.
 """
@@ -85,8 +88,30 @@ CHECKS = {
 ORDER = ['lesson', 'new-lesson', 'page', 'data', 'widget', 'sources', 'asset', 'generated', 'tooling', 'docs', 'other']
 
 
+HASH_RE = re.compile(r'\?v=[0-9a-f]+')
+
+
+def hash_only(patch):
+    """True when every changed line of a unified diff differs from its partner only in ?v= hashes."""
+    if not patch:
+        return False
+    minus = sorted(HASH_RE.sub('?v=', l[1:]) for l in patch.splitlines() if l.startswith('-'))
+    plus = sorted(HASH_RE.sub('?v=', l[1:]) for l in patch.splitlines() if l.startswith('+'))
+    return bool(minus) and minus == plus
+
+
 def main():
     files = [l.strip() for l in Path(sys.argv[1]).read_text(encoding='utf-8').splitlines() if l.strip()]
+    bumped = []
+    if len(sys.argv) > 2 and Path(sys.argv[2]).exists():
+        for line in Path(sys.argv[2]).read_text(encoding='utf-8').splitlines():
+            try:
+                item = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(item, dict) and hash_only(item.get('patch')):
+                bumped.append(item.get('filename'))
+        files = [f for f in files if f not in bumped]
     titles = lesson_titles()
     groups = {}
     for f in files:
@@ -99,6 +124,9 @@ def main():
     for kind in ORDER:
         for f, what in groups.get(kind, []):
             out.append(f'- {code(f)}: {what}')
+    if bumped:
+        out.append(f'- {len(bumped)} other page{"s" if len(bumped) != 1 else ""}: only the `?v=` asset hashes changed, '
+                   'which `scripts/site_sync.py` regenerates. Nothing to review there.')
     checks = [c for kind in ORDER for c in CHECKS.get(kind, []) if kind in groups]
     if checks:
         out += ['', '### What a reviewer checks', '']

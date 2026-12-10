@@ -9,6 +9,7 @@ Runs in CI (.github/workflows/site-sync.yml). Checks:
   assets      every local src/href (images, css, js) points to a file that exists
   photos      every figure.wp-thumb photo is in docs/images.json and credited (author, licence, source, "resized")
   externals   links in References open in a new tab with rel="noopener noreferrer"
+  icons       every Font Awesome icon a page or script uses is in the subset CSS (scripts/fa_subset.py)
   course      course-data.js + assets/js/quiz/ch<N>.js: quiz answers in range, quiz lessons exist, quizCounts, every key term
               has a glossary definition, every lesson page is listed and vice versa
 Exit code 1 lists every failure.
@@ -201,6 +202,13 @@ def check_answers(page, text):
             fail(f'{page.name}: check-answer without an answer or a "(Section NN)" marker: {m.group(1)[:60]!r}')
 
 
+def check_icons():
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import fa_subset
+    for problem in fa_subset.check():
+        fail(f'icons: {problem} (run python3 scripts/fa_subset.py)')
+
+
 def main():
     all_pages = pages()
     lesson_pages = [p for p in all_pages if re.fullmatch(r'robotics-\d+-\d+\.html', p.name)]
@@ -211,12 +219,13 @@ def main():
     check_course(lesson_pages)
     check_stray_backrefs(all_pages)
     check_photos(all_pages)
+    check_icons()
     if failures:
         print(f'{len(failures)} problems:')
         for f in failures:
             print(f'  {f}')
         return 1
-    print(f'OK: {len(all_pages)} pages, {len(lesson_pages)} lessons: citations, anchors, assets, photos and course data check out.')
+    print(f'OK: {len(all_pages)} pages, {len(lesson_pages)} lessons: citations, anchors, assets, photos, icons and course data check out.')
     return 0
 
 

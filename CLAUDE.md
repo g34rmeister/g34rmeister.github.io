@@ -29,6 +29,7 @@ The site is becoming an open-source platform for robotics newcomers (renamed rob
 - `docs/sources.json`: every cited source with link status and per-lesson claim checks. `python3 scripts/sources.py report 4-4` lists one lesson's unverified or wrong refs. After checking claims, record them (`sources.py import FILE LESSON`) so nobody re-checks. CI (`sources.py check`) fails if any cited ref has no recorded check, so every new citation must be checked before it is pushed.
 - `python3 scripts/ref_claims.py 4-4 [N ...]`: each ref with the exact text that cites it.
 - `python3 scripts/fetch_text.py URL --grep word`: a source as plain text (handles PDFs, github.com via raw, bot walls via Chromium).
+- `python3 scripts/fa_subset.py`: pages load a Font Awesome subset (87 of 1458 icons; full files in `scripts/vendor/fontawesome-5.15.4/`). After using an icon the site has not used before, run it, then `site_sync.py`; `check_site.py` fails until you do.
 - `python3 scripts/photos.py check PROPOSAL.json --out DIR` / `install DIR/checked.json --ids 1,2`: lesson photos from Wikimedia Commons (licence and AI checks, contact sheet, then figure + `docs/images.json` entry). Real, freely licensed photos only (Gerald, 2026-12-01); screenshots of open-source software are allowed too, and may carry the software's own licence (GPL, Apache, BSD, MIT, MPL; never NC/ND or GFDL-only; Gerald, 2026-12-07); `check_site.py` checks every photo against the ledger.
 
 ## Checks
