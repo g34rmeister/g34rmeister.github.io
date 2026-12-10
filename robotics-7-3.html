@@ -235,6 +235,9 @@
                             <p>
                                 Next, color segmentation isolates targets based on specific color ranges. The function <code>cv.inRange</code> checks whether image array elements fall between lower and upper boundary arrays.<sup><a href="#ref-1">[1]</a></sup> It returns a binary mask: white where the pixel is in range, and black elsewhere. In the code below, a hue range of 100 to 140 on OpenCV&rsquo;s 0 to 179 scale picks out blue parts.
                             </p>
+                            <p>
+                                To run the examples in this chapter yourself, install OpenCV&rsquo;s Python package with <code>pip install opencv-python</code>, ideally inside a virtual environment like the one in lesson <a href="robotics-4-10.html">4.10</a>.<sup><a href="#ref-2">[2]</a></sup> We ran this lesson&rsquo;s example and the one in <a href="robotics-7-5.html">7.5</a> with OpenCV 5.1.0 on a test image.
+                            </p>
                             <pre class="article-code"><code>import cv2 as cv
 import numpy as np
 
@@ -253,16 +256,16 @@ color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
                                 Once you convert an image to grayscale, every pixel is just one brightness number. Before looking for parts, you want to check whether the parts stand out clearly from the background. Counting how many pixels sit at each brightness level shows whether the image has good contrast.
                             </p>
                             <p>
-                                To check that intensity distribution, engineers build a histogram from the single-channel grayscale array. An image histogram collects counts of image features organized into predefined bins.<sup><a href="#ref-2">[2]</a></sup> For example, an 8-bit single-channel image can use 256 bins to count how many pixels have each brightness level.
+                                To check that intensity distribution, engineers build a histogram from the single-channel grayscale array. An image histogram collects counts of image features organized into predefined bins.<sup><a href="#ref-3">[3]</a></sup> For example, an 8-bit single-channel image can use 256 bins to count how many pixels have each brightness level.
                             </p>
                             <p>
-                                The quality of feature extraction depends directly on image contrast. In <a href="robotics-7-1.html">7.1</a>, contrast was defined as how well black can be told apart from white.<sup><a href="#ref-3">[3]</a></sup> When the brightest and darkest values are close together, part edges blend into the background.
+                                The quality of feature extraction depends directly on image contrast. In <a href="robotics-7-1.html">7.1</a>, contrast was defined as how well black can be told apart from white.<sup><a href="#ref-4">[4]</a></sup> When the brightest and darkest values are close together, part edges blend into the background.
                             </p>
                             <p>
-                                When an image&rsquo;s brightness values are bunched into a narrow range, histogram equalization spreads them out. OpenCV provides the <code>equalizeHist</code> function to normalize brightness and enhance contrast on 8-bit single-channel grayscale images.<sup><a href="#ref-4">[4]</a></sup>
+                                When an image&rsquo;s brightness values are bunched into a narrow range, histogram equalization spreads them out. OpenCV provides the <code>equalizeHist</code> function to normalize brightness and enhance contrast on 8-bit single-channel grayscale images.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
                             <p>
-                                Still, lighting sets the quality of the raw histogram before any software equalization. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks harder.<sup><a href="#ref-5">[5]</a></sup> Software cannot fully undo shadows and hot spots, which is why 7.2 treats lighting as the first fix.
+                                Still, lighting sets the quality of the raw histogram before any software equalization. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks harder.<sup><a href="#ref-6">[6]</a></sup> Software cannot fully undo shadows and hot spots, which is why 7.2 treats lighting as the first fix.
                             </p>
 
                             <h2 class="article-section-title">03. Separating parts from the background with thresholding</h2>
@@ -271,7 +274,7 @@ color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
                                 Picture dark parts moving along a bright conveyor belt. To locate a part, you want a clean black-and-white mask that separates the part from the belt. Thresholding builds that mask by testing every pixel&rsquo;s brightness against a cutoff value.
                             </p>
                             <p>
-                                This step, called binarization, converts an 8-bit grayscale image into a 1-bit binary image. It separates foreground workpieces from the background fixture or conveyor. In simple thresholding, you call <code>cv.threshold</code> with the <code>cv.THRESH_BINARY</code> flag.<sup><a href="#ref-6">[6]</a></sup> Pixels smaller than or equal to the threshold are set to 0. All other pixels are set to a maximum value.<sup><a href="#ref-6">[6]</a></sup>
+                                This step, called binarization, converts an 8-bit grayscale image into a 1-bit binary image. It separates foreground workpieces from the background fixture or conveyor. In simple thresholding, you call <code>cv.threshold</code> with the <code>cv.THRESH_BINARY</code> flag.<sup><a href="#ref-7">[7]</a></sup> Pixels smaller than or equal to the threshold are set to 0. All other pixels are set to a maximum value.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
 
                             <div data-widget="threshold">
@@ -281,10 +284,10 @@ color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
                                 Simple thresholding works in controlled lighting. However, factory workstations may have lighting gradients from ambient fixtures or moving equipment. For example, a shadow might cover half the image.
                             </p>
                             <p>
-                                When lighting is uneven, vision engineers use local thresholding instead. Adaptive thresholding calculates distinct local threshold values for small regions across an image to handle non-uniform illumination.<sup><a href="#ref-6">[6]</a></sup>
+                                When lighting is uneven, vision engineers use local thresholding instead. Adaptive thresholding calculates distinct local threshold values for small regions across an image to handle non-uniform illumination.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <p>
-                                Other times, lighting is uniform, but the exact threshold is unknown or shifts between production batches. Then automatic threshold selection is needed. Otsu binarization finds an optimal global threshold automatically from a bimodal image histogram using the <code>cv.THRESH_OTSU</code> flag.<sup><a href="#ref-6">[6]</a></sup> A bimodal histogram has two peaks, such as one for dark parts and one for a bright background. Otsu picks the threshold that best separates them.
+                                Other times, lighting is uniform, but the exact threshold is unknown or shifts between production batches. Then automatic threshold selection is needed. Otsu binarization finds an optimal global threshold automatically from a bimodal image histogram using the <code>cv.THRESH_OTSU</code> flag.<sup><a href="#ref-7">[7]</a></sup> A bimodal histogram has two peaks, such as one for dark parts and one for a bright background. Otsu picks the threshold that best separates them.
                             </p>
                             <p>
                                 The code below compares all three methods on a grayscale image. It shows a fixed cutoff of 127, automatic Otsu thresholding, and adaptive local-mean thresholding.
@@ -305,24 +308,24 @@ thresh_adapt = cv.adaptiveThreshold(
                                 A binary mask shows which pixels belong to parts, but not how many separate parts are in view. If several workpieces sit on a conveyor, the mask holds several separate islands of white pixels. To pick one part, you need to group each island, filter out dust, and find the part&rsquo;s center.
                             </p>
                             <p>
-                                After binarization, the image consists only of white and black pixels. The next step groups touching white pixels into separate regions, one per part. OpenCV&rsquo;s <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components.<sup><a href="#ref-7">[7]</a></sup> It also computes bounding box geometry and pixel area for each label.<sup><a href="#ref-7">[7]</a></sup>
+                                After binarization, the image consists only of white and black pixels. The next step groups touching white pixels into separate regions, one per part. OpenCV&rsquo;s <code>cv::connectedComponentsWithStats</code> function segments a binary image into labeled connected foreground components.<sup><a href="#ref-8">[8]</a></sup> It also computes bounding box geometry and pixel area for each label.<sup><a href="#ref-8">[8]</a></sup>
                             </p>
                             <p>
                                 The returned statistics matrix gives pixel measurements, such as area, for every contiguous island of pixels. Using that area measurement, vision software can filter out dust flecks or small reflection specks below a minimum pixel threshold.
                             </p>
                             <p>
-                                Along with connected components, contour extraction traces object boundaries. In OpenCV contour detection, the object of interest must be white foreground against a black background.<sup><a href="#ref-8">[8]</a></sup> If an inspection image has dark parts on a white background, you invert it first.
+                                Along with connected components, contour extraction traces object boundaries. In OpenCV contour detection, the object of interest must be white foreground against a black background.<sup><a href="#ref-9">[9]</a></sup> If an inspection image has dark parts on a white background, you invert it first.
                             </p>
                             <p>
-                                Contours can hold many points along straight edges, which costs memory and time. OpenCV can compress straight segments by removing redundant points along contour boundaries to save memory.<sup><a href="#ref-8">[8]</a></sup>
+                                Contours can hold many points along straight edges, which costs memory and time. OpenCV can compress straight segments by removing redundant points along contour boundaries to save memory.<sup><a href="#ref-9">[9]</a></sup>
                             </p>
                             <p>
-                                Finally, image moments of a contour give its center of mass. You calculate the centroid coordinates from image moments using <code>Cx = M10 / M00</code> and <code>Cy = M01 / M00</code>.<sup><a href="#ref-9">[9]</a></sup> That centroid <code>(Cx, Cy)</code> is the part position used for the pick calculations in <a href="robotics-2-8.html">2.8</a>.
+                                Finally, image moments of a contour give its center of mass. You calculate the centroid coordinates from image moments using <code>Cx = M10 / M00</code> and <code>Cy = M01 / M00</code>.<sup><a href="#ref-10">[10]</a></sup> That centroid <code>(Cx, Cy)</code> is the part position used for the pick calculations in <a href="robotics-2-8.html">2.8</a>.
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: OpenCV area statistic and contour compression details</summary>
-                                <p>In OpenCV connected components, the <code>CC_STAT_AREA</code> statistic output represents the total area in pixels of the labeled component.<sup><a href="#ref-7">[7]</a></sup></p>
-                                <p>To save memory, the contour approximation method <code>cv.CHAIN_APPROX_SIMPLE</code> compresses straight segments by removing redundant boundary points.<sup><a href="#ref-8">[8]</a></sup> In OpenCV&rsquo;s own example, a rectangle&rsquo;s contour drops from 734 points to 4 corner points.<sup><a href="#ref-8">[8]</a></sup></p>
+                                <p>In OpenCV connected components, the <code>CC_STAT_AREA</code> statistic output represents the total area in pixels of the labeled component.<sup><a href="#ref-8">[8]</a></sup></p>
+                                <p>To save memory, the contour approximation method <code>cv.CHAIN_APPROX_SIMPLE</code> compresses straight segments by removing redundant boundary points.<sup><a href="#ref-9">[9]</a></sup> In OpenCV&rsquo;s own example, a rectangle&rsquo;s contour drops from 734 points to 4 corner points.<sup><a href="#ref-9">[9]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title">05. Finding spots and round parts with blob analysis</h2>
@@ -330,13 +333,13 @@ thresh_adapt = cv.adaptiveThreshold(
                                 In many factory jobs, parts look like clear spots—or &ldquo;blobs&rdquo;—of connected pixels. These spots differ in brightness or color from the surface around them. For example, you may want to find round washers, bearings, or bolt heads while ignoring scrap metal cuttings. Instead of tuning one cutoff by hand, you can use a tool that sweeps across cutoffs and filters shapes.
                             </p>
                             <p>
-                                OpenCV provides the high-level class <code>SimpleBlobDetector</code> to identify and classify blobs by their geometric properties. Rather than relying on one binarization step, <code>SimpleBlobDetector</code> sweeps across multiple thresholds to handle varying contrast. It extracts candidate blobs by binarizing the source image from <code>minThreshold</code> to <code>maxThreshold</code> with increment <code>thresholdStep</code>.<sup><a href="#ref-10">[10]</a></sup>
+                                OpenCV provides the high-level class <code>SimpleBlobDetector</code> to identify and classify blobs by their geometric properties. Rather than relying on one binarization step, <code>SimpleBlobDetector</code> sweeps across multiple thresholds to handle varying contrast. It extracts candidate blobs by binarizing the source image from <code>minThreshold</code> to <code>maxThreshold</code> with increment <code>thresholdStep</code>.<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <p>
-                                After generating multiple binary images, candidate centers from neighboring slices must be merged into single detections. <code>SimpleBlobDetector</code> groups component centers from multiple binarized images that fall within <code>minDistBetweenBlobs</code> to set final blob coordinates.<sup><a href="#ref-10">[10]</a></sup> This step turns overlapping detections from different thresholds into one point per part.
+                                After generating multiple binary images, candidate centers from neighboring slices must be merged into single detections. <code>SimpleBlobDetector</code> groups component centers from multiple binarized images that fall within <code>minDistBetweenBlobs</code> to set final blob coordinates.<sup><a href="#ref-11">[11]</a></sup> This step turns overlapping detections from different thresholds into one point per part.
                             </p>
                             <p>
-                                To separate circular parts like washers, bearings, or bolt heads from scrap metal cuttings, the detector provides shape filters. OpenCV <code>SimpleBlobDetector</code> computes circularity as four times pi times area divided by the square of the perimeter.<sup><a href="#ref-11">[11]</a></sup> A circularity value of 1.0 indicates a perfect circle.<sup><a href="#ref-11">[11]</a></sup> For example, setting minimum and maximum circularity bounds lets vision systems separate round parts from irregular debris on a conveyor.
+                                To separate circular parts like washers, bearings, or bolt heads from scrap metal cuttings, the detector provides shape filters. OpenCV <code>SimpleBlobDetector</code> computes circularity as four times pi times area divided by the square of the perimeter.<sup><a href="#ref-12">[12]</a></sup> A circularity value of 1.0 indicates a perfect circle.<sup><a href="#ref-12">[12]</a></sup> For example, setting minimum and maximum circularity bounds lets vision systems separate round parts from irregular debris on a conveyor.
                             </p>
                             <p>
                                 The code below configures those threshold sweep and circularity filter parameters, then detects blobs in a grayscale image.
@@ -361,20 +364,20 @@ keypoints = detector.detect(gray)</code></pre>
                                 When you must gauge or align a part with high dimensional precision, boundary edge detection works better than regional thresholding. Edges mark sharp jumps in surface reflectance, material boundaries, or surface geometry. A common edge detection pipeline in industrial vision is the four-stage Canny edge detector.
                             </p>
                             <p>
-                                First, every camera image contains some noise, and noise can create false edges. The initial step of the Canny edge detector removes image noise using a 5x5 Gaussian smoothing filter.<sup><a href="#ref-12">[12]</a></sup>
+                                First, every camera image contains some noise, and noise can create false edges. The initial step of the Canny edge detector removes image noise using a 5x5 Gaussian smoothing filter.<sup><a href="#ref-13">[13]</a></sup>
                             </p>
                             <p>
-                                Second, after smoothing, the algorithm calculates intensity gradients in the horizontal and vertical directions using a Sobel kernel.<sup><a href="#ref-12">[12]</a></sup>
+                                Second, after smoothing, the algorithm calculates intensity gradients in the horizontal and vertical directions using a Sobel kernel.<sup><a href="#ref-13">[13]</a></sup>
                             </p>
                             <p>
-                                Third, raw gradient maps produce thick boundaries spanning several pixels. For precise measurements, the edge must be thinned to a single pixel. Non-maximum suppression removes pixels that are not local intensity maxima along the gradient direction, leaving thin single-pixel edges.<sup><a href="#ref-12">[12]</a></sup>
+                                Third, raw gradient maps produce thick boundaries spanning several pixels. For precise measurements, the edge must be thinned to a single pixel. Non-maximum suppression removes pixels that are not local intensity maxima along the gradient direction, leaving thin single-pixel edges.<sup><a href="#ref-13">[13]</a></sup>
                             </p>
                             <p>
-                                Fourth, the final stage resolves ambiguous edges using two separate thresholds. This step uses hysteresis thresholding with <code>minVal</code> and <code>maxVal</code> to tell true edges apart from noise.<sup><a href="#ref-12">[12]</a></sup> A pixel below the lower threshold is rejected. Pixels between the two thresholds are kept only if connected to a pixel above the upper threshold.<sup><a href="#ref-13">[13]</a></sup>
+                                Fourth, the final stage resolves ambiguous edges using two separate thresholds. This step uses hysteresis thresholding with <code>minVal</code> and <code>maxVal</code> to tell true edges apart from noise.<sup><a href="#ref-13">[13]</a></sup> A pixel below the lower threshold is rejected. Pixels between the two thresholds are kept only if connected to a pixel above the upper threshold.<sup><a href="#ref-14">[14]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: configuring the gradient kernel in cv.Canny</summary>
-                                <p>In <code>cv.Canny</code>, the <code>aperture_size</code> parameter configures the Sobel kernel size for computing image gradients and defaults to 3.<sup><a href="#ref-12">[12]</a></sup></p>
+                                <p>In <code>cv.Canny</code>, the <code>aperture_size</code> parameter configures the Sobel kernel size for computing image gradients and defaults to 3.<sup><a href="#ref-13">[13]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title">07. Finding logos and complex patterns with template matching</h2>
@@ -382,10 +385,10 @@ keypoints = detector.detect(gray)</code></pre>
                                 Some parts have complex surface geometry, logos, or printed artwork that simple thresholds or edge filters cannot isolate. Instead of writing geometric rules, you can give the software a small reference photo of what to find. Template matching slides that smaller reference patch (the template) across a larger search image to find the strongest visual match.
                             </p>
                             <p>
-                                Comparing an image of size WxH with a template of size wxh produces an output match matrix of size (W-w+1, H-h+1).<sup><a href="#ref-14">[14]</a></sup> Each entry in that matrix is a score for how well the template matches the image window at that position.
+                                Comparing an image of size WxH with a template of size wxh produces an output match matrix of size (W-w+1, H-h+1).<sup><a href="#ref-15">[15]</a></sup> Each entry in that matrix is a score for how well the template matches the image window at that position.
                             </p>
                             <p>
-                                After <code>cv.matchTemplate</code> computes the correlation matrix, the software finds the best matching location. The function <code>cv.minMaxLoc</code> finds the smallest and largest scores in the result and where they sit. Which one marks the best match depends on the comparison method. With <code>TM_SQDIFF</code>, the minimum score is the best match.<sup><a href="#ref-14">[14]</a></sup>
+                                After <code>cv.matchTemplate</code> computes the correlation matrix, the software finds the best matching location. The function <code>cv.minMaxLoc</code> finds the smallest and largest scores in the result and where they sit. Which one marks the best match depends on the comparison method. With <code>TM_SQDIFF</code>, the minimum score is the best match.<sup><a href="#ref-15">[15]</a></sup>
                             </p>
                             <p>
                                 The detected pixel coordinates then feed robot motion commands. As shown in <a href="robotics-2-8.html">2.8 Vision-Guided Picking</a>, hand-eye calibration turns pixel coordinates into physical millimeters in the robot user frame. The template match position gives the current part pose <code>T_found</code>. The robot controller uses it to shift its taught grasp points and pick the incoming part without stopping the production line.
@@ -459,22 +462,23 @@ keypoints = detector.detect(gray)</code></pre>
                             <!-- /oss-note -->
 
                             <h2 class="article-section-title">09. References</h2>
-                            <p class="references-note">Source check (October 2026): 14 of 14 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                            <p class="references-note">Source check (December 2026): 15 of 15 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">OpenCV, &ldquo;OpenCV: Changing Colorspaces.&rdquo; <a href="https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html</a>.</li>
-                                <li id="ref-2">OpenCV, &ldquo;OpenCV: Histogram Calculation.&rdquo; <a href="https://docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html</a>.</li>
-                                <li id="ref-3">Edmund Optics, &ldquo;Contrast.&rdquo; <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/contrast/" target="_blank" rel="noopener noreferrer">edmundoptics.com/knowledge-center/application-notes/imaging/contrast</a>.</li>
-                                <li id="ref-4">OpenCV, &ldquo;OpenCV: Histogram Equalization.&rdquo; <a href="https://docs.opencv.org/4.x/d4/d1b/tutorial_histogram_equalization.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/d1b/tutorial_histogram_equalization.html</a>.</li>
-                                <li id="ref-5">Edmund Optics, &ldquo;Common Illumination Types.&rdquo; <a href="https://www.edmundoptics.com/knowledge-center/application-notes/illumination/choose-the-correct-illumination/" target="_blank" rel="noopener noreferrer">edmundoptics.com/knowledge-center/application-notes/illumination/choose-the-correct-illumination</a>.</li>
-                                <li id="ref-6">OpenCV, &ldquo;OpenCV: Image Thresholding.&rdquo; <a href="https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html</a>.</li>
-                                <li id="ref-7">OpenCV, &ldquo;OpenCV: Structural Analysis and Shape Descriptors.&rdquo; <a href="https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html</a>.</li>
-                                <li id="ref-8">OpenCV, &ldquo;OpenCV: Contours : Getting Started.&rdquo; <a href="https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html</a>.</li>
-                                <li id="ref-9">OpenCV, &ldquo;OpenCV: Contour Features.&rdquo; <a href="https://docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html</a>.</li>
-                                <li id="ref-10">OpenCV, &ldquo;OpenCV: cv::SimpleBlobDetector Class Reference.&rdquo; <a href="https://docs.opencv.org/4.x/d0/d7a/classcv_1_1SimpleBlobDetector.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d0/d7a/classcv_1_1SimpleBlobDetector.html</a>.</li>
-                                <li id="ref-11">OpenCV, &ldquo;OpenCV: cv::SimpleBlobDetector::Params Struct Reference.&rdquo; <a href="https://docs.opencv.org/4.x/d8/da7/structcv_1_1SimpleBlobDetector_1_1Params.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d8/da7/structcv_1_1SimpleBlobDetector_1_1Params.html</a>.</li>
-                                <li id="ref-12">OpenCV, &ldquo;OpenCV: Canny Edge Detection.&rdquo; <a href="https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/da/d22/tutorial_py_canny.html</a>.</li>
-                                <li id="ref-13">OpenCV, &ldquo;OpenCV: Canny Edge Detector.&rdquo; <a href="https://docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html</a>.</li>
-                                <li id="ref-14">OpenCV, &ldquo;OpenCV: Template Matching.&rdquo; <a href="https://docs.opencv.org/4.x/d4/dc6/tutorial_py_template_matching.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/dc6/tutorial_py_template_matching.html</a>.</li>
+                                <li id="ref-2">OpenCV team, &ldquo;opencv-python: Wrapper package for OpenCV python bindings,&rdquo; PyPI project page, accessed December 10, 2026. <a href="https://pypi.org/project/opencv-python/" target="_blank" rel="noopener noreferrer">pypi.org/project/opencv-python</a>.</li>
+                                <li id="ref-3">OpenCV, &ldquo;OpenCV: Histogram Calculation.&rdquo; <a href="https://docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html</a>.</li>
+                                <li id="ref-4">Edmund Optics, &ldquo;Contrast.&rdquo; <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/contrast/" target="_blank" rel="noopener noreferrer">edmundoptics.com/knowledge-center/application-notes/imaging/contrast</a>.</li>
+                                <li id="ref-5">OpenCV, &ldquo;OpenCV: Histogram Equalization.&rdquo; <a href="https://docs.opencv.org/4.x/d4/d1b/tutorial_histogram_equalization.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/d1b/tutorial_histogram_equalization.html</a>.</li>
+                                <li id="ref-6">Edmund Optics, &ldquo;Common Illumination Types.&rdquo; <a href="https://www.edmundoptics.com/knowledge-center/application-notes/illumination/choose-the-correct-illumination/" target="_blank" rel="noopener noreferrer">edmundoptics.com/knowledge-center/application-notes/illumination/choose-the-correct-illumination</a>.</li>
+                                <li id="ref-7">OpenCV, &ldquo;OpenCV: Image Thresholding.&rdquo; <a href="https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html</a>.</li>
+                                <li id="ref-8">OpenCV, &ldquo;OpenCV: Structural Analysis and Shape Descriptors.&rdquo; <a href="https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html</a>.</li>
+                                <li id="ref-9">OpenCV, &ldquo;OpenCV: Contours : Getting Started.&rdquo; <a href="https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html</a>.</li>
+                                <li id="ref-10">OpenCV, &ldquo;OpenCV: Contour Features.&rdquo; <a href="https://docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html</a>.</li>
+                                <li id="ref-11">OpenCV, &ldquo;OpenCV: cv::SimpleBlobDetector Class Reference.&rdquo; <a href="https://docs.opencv.org/4.x/d0/d7a/classcv_1_1SimpleBlobDetector.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d0/d7a/classcv_1_1SimpleBlobDetector.html</a>.</li>
+                                <li id="ref-12">OpenCV, &ldquo;OpenCV: cv::SimpleBlobDetector::Params Struct Reference.&rdquo; <a href="https://docs.opencv.org/4.x/d8/da7/structcv_1_1SimpleBlobDetector_1_1Params.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d8/da7/structcv_1_1SimpleBlobDetector_1_1Params.html</a>.</li>
+                                <li id="ref-13">OpenCV, &ldquo;OpenCV: Canny Edge Detection.&rdquo; <a href="https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/da/d22/tutorial_py_canny.html</a>.</li>
+                                <li id="ref-14">OpenCV, &ldquo;OpenCV: Canny Edge Detector.&rdquo; <a href="https://docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html</a>.</li>
+                                <li id="ref-15">OpenCV, &ldquo;OpenCV: Template Matching.&rdquo; <a href="https://docs.opencv.org/4.x/d4/dc6/tutorial_py_template_matching.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/d4/dc6/tutorial_py_template_matching.html</a>.</li>
                             </ol>
 
                             <!-- Footer Navigation -->
