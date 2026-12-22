@@ -570,8 +570,9 @@ function Stage(o) {
 	var view = h('div', { 'class': 'w3d-view' }, [canvas, svg, tags]);
 
 	/* Size: the drawing area is measured in CSS pixels, so text and line widths are real. */
-	function size() {
-		var w = Math.round(view.clientWidth);
+	function size(paper) { // paper: a fixed width that fits A4 and Letter, because names and lines are placed in pixels
+		view.style.width = paper ? paper + 'px' : ''; // first, so a widget in a closed section measures itself afresh when it opens
+		var w = paper || Math.round(view.clientWidth);
 		if (!w) return false;
 		st.W = w; st.H = Math.round(clamp(w * 0.62, 280, 440)); st.small = w < 480;
 		view.style.height = st.H + 'px';
@@ -640,7 +641,7 @@ function Stage(o) {
 				var ys = col.map(function (c) { return (y = Math.max(y + rowH, clamp(c.p.v - 12, top, bottom))); });
 				for (var i = ys.length - 1, lim = bottom; i >= 0; i--, lim -= rowH) ys[i] = Math.max(top, Math.min(ys[i], lim));
 				col.forEach(function (c, i) {
-					var b = tagBtns[c.id], w = b.w || (b.w = b.offsetWidth), x = side < 0 ? 8 : st.W - 8 - w, cy = ys[i] + 12, edge = side < 0 ? x + w : x;
+					var b = tagBtns[c.id], w = b.w || (b.w = b.offsetWidth || Math.round(b.textContent.length * 6.8 + 18)), x = side < 0 ? 8 : st.W - 8 - w, cy = ys[i] + 12, edge = side < 0 ? x + w : x;
 					var on = st.selected === c.id || st.hovered === c.id;
 					b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(ys[i]) + 'px'; // not a transform: Chrome then sends a tap to what is behind
 					shown[c.id] = true;
@@ -838,15 +839,17 @@ function Stage(o) {
 	st.root = h('div', { 'class': 'w3d' }, [h('div', { 'class': 'w3d-stage' }, [bar, view]), card, o.hint ? h('p', { 'class': 'widget-note w3d-hint', text: o.hint }) : null]);
 
 	/* Draw when there is something to see: the size is known, the widget is near the screen, or the theme changed. */
-	if (window.ResizeObserver) new ResizeObserver(function () { var w = st.W; if (Math.round(view.clientWidth) !== w && size()) { st.parts.forEach(function (p) { label(tagBtns[p.id], p); }); st.redraw(); } }).observe(view);
+	function resized(paper) { if (!size(paper)) return false; st.parts.forEach(function (p) { label(tagBtns[p.id], p); }); return true; }
+	if (window.ResizeObserver) new ResizeObserver(function () { if (Math.round(view.clientWidth) !== st.W && resized()) st.redraw(); }).observe(view);
 	if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 		visible = es[es.length - 1].isIntersecting;
 		if (visible) st.redraw();
 	}, { rootMargin: '200px' }).observe(view);
 	new MutationObserver(st.redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', st.redraw);
-	window.addEventListener('beforeprint', function () { var was = visible; visible = true; st.paint(true); visible = was; }); // light colours on paper
-	window.addEventListener('afterprint', st.redraw);
+	// On paper: light colours whatever the theme, at a size that fits, and drawn even if nobody scrolled this far.
+	window.addEventListener('beforeprint', function () { var was = visible; visible = true; resized(600); st.paint(true); visible = was; });
+	window.addEventListener('afterprint', function () { resized(); st.redraw(); });
 }
 
 /* ---------- Controls shared by the widgets ---------- */

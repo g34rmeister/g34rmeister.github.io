@@ -1009,7 +1009,7 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	[data-widget-load],
 	.widget-note { display: none !important; }
 
-	.robotics-article-container { max-width: none; padding: 0; margin: 0; }
+	.robotics-article-container { max-width: none; padding: 0 1px; margin: 0; } /* 1px: or the paper's edge cuts the boxes' right border */
 	.robotics-article-body { max-width: 100%; }
 	a { color: #000; text-decoration: underline; }
 
@@ -1572,7 +1572,7 @@ html.diagram-open { overflow: hidden; }
 	.w3d { display: contents; }
 	.w3d-stage { position: sticky; top: calc(var(--lay-nav-h, 57px) + 4px); z-index: 4; }
 }
-@media print { .w3d-bar, .w3d-zoom, .w3d-tabs, .w3d-checks, .w3d-hint { display: none !important; } }
+@media print { .w3d-bar, .w3d-zoom, .w3d-tabs, .w3d-checks, .w3d-hint { display: none !important; } .w3d-stage { width: fit-content; margin: 8px auto; } }
 @media (forced-colors: active) { .w3d-tag[aria-pressed="true"], .w3d-tool[aria-pressed="true"] { border: 2px solid Highlight; } }
 @media screen and (max-width: 736px) {
 	.widget-control { grid-template-columns: 1fr minmax(56px, max-content); }
@@ -1930,7 +1930,22 @@ details.deeper > summary {
 details.deeper > summary:focus-visible { outline: 2px solid var(--wp-link); outline-offset: 2px; }
 details.deeper[open] > summary { margin-bottom: 6px; }
 details.deeper > :last-child { margin-bottom: 4px; }
-@media print { details.deeper > summary { display: none; } }
+@media print {
+	/* Paper cannot unfold: the box prints open, under its title (learning.js sets [open]; ::details-content covers pages without scripts) */
+	details.deeper > summary { list-style: none; color: #000; }
+	details.deeper > summary::-webkit-details-marker { display: none; }
+	details.deeper::details-content { content-visibility: visible; display: block; }
+	/* Nor can it scroll: long code names in tables wrap instead of running off the page */
+	.table-wrapper, .article-table { overflow: visible; }
+	.article-table { font-size: 9pt; }
+	.article-table :is(td, th) { padding: 4px 6px; }
+	.article-table code { padding: 0 2px; font-size: 7.5pt; white-space: normal; overflow-wrap: anywhere; }
+	/* The course home prints every chapter's lessons, not only the open one's */
+	.hltv-chapter-block { break-inside: avoid; }
+	.hltv-chapter-block.is-collapsed .hltv-feed-list { display: block; }
+	.lay-infobox.is-foldable > summary::after, .hltv-chapter-block .hltv-chapter-header::after, .hltv-chapter-block.is-collapsed .hltv-chapter-header::after { content: none; }
+	.ref-backlinks, .hltv-toggle-all-btn { display: none; }
+}
 
 /* Spacing, 2026-12-01. Gerald found pages dense and asked for generous spacing that uses the whole screen.
    Line spacing is looser, and the gaps between sections grow with the window height (vh). Screen only; print keeps its own. */

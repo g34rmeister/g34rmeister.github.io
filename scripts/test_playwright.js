@@ -315,6 +315,22 @@ const viewports = [
       const top = await t.evaluate(() => Math.round(document.getElementById('check-yourself').getBoundingClientRect().top)); expect(top >= 0 && top < 300, 'a link to #check-yourself scrolls there', top);
       await t.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' }); await t.fill('#map-filter', 'c++');
       const c = await t.textContent('.map-filter-status'); expect(/^[1-9] of/.test(c), 'searching for C++ is not a search for every c', c);
+      // Paper: 302 "For the curious" boxes, 10.3's table, closed chapters and the 3D names once went missing when printed.
+      const paper = async (page, check) => {
+        await t.setViewportSize({ width: 1280, height: 900 }); await t.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+        await t.goto(base + page, { waitUntil: 'networkidle' }); await t.waitForTimeout(300);
+        await t.setViewportSize({ width: 680, height: 900 }); await t.emulateMedia({ media: 'print' });
+        await t.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); await t.waitForTimeout(200);
+        const r = await t.evaluate(check); await t.evaluate(() => window.dispatchEvent(new Event('afterprint'))); return r;
+      };
+      const six = await paper('robotics-1-6.html', () => { const v = document.querySelector('[data-widget="frames-3d"] .w3d-view').getBoundingClientRect(), box = e => e.getBoundingClientRect();
+        return { shut: [...document.querySelectorAll('details.deeper')].filter(d => !d.open || !box(d.querySelector('summary')).height || !box(d.lastElementChild).height).length, boxes: document.querySelectorAll('details.deeper').length,
+          cut: [...document.querySelectorAll('[data-widget="frames-3d"] .w3d-tag')].filter(e => box(e).left < v.left || box(e).right > v.right || !box(e).width).length, wide: Math.round(v.right) }; });
+      expect(six.boxes > 0 && !six.shut && !six.cut && six.wide <= 680, 'on paper: "For the curious" boxes are open and the 3D names are whole', six);
+      await t.setViewportSize({ width: 1280, height: 900 }); await t.goto(base + 'robotics-5-4.html', { waitUntil: 'load' }); await t.waitForTimeout(2500);
+      const blank = await t.evaluate(() => [...document.querySelectorAll('#main img')].filter(i => !i.complete || !i.naturalWidth).length); expect(!blank, 'on paper: photos nobody scrolled to are loaded', blank);
+      const wide = await paper('robotics-10-3.html', () => [...document.querySelectorAll('.article-table *')].filter(e => e.getBoundingClientRect().right > 680.6).length); expect(!wide, 'on paper: tables stay on the page', wide);
+      const chapters = await paper('robotics.html', () => [...document.querySelectorAll('.hltv-feed-list')].filter(e => e.getBoundingClientRect().height > 40).length); expect(chapters === 11, 'on paper: the course home lists every chapter', chapters);
       await cx.close();
       const shut = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       await shut.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }));
