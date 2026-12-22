@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -82,13 +82,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -132,6 +133,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -195,7 +197,7 @@
             <main id="main">
                 <div class="robotics-article-container">
 
-                    <header class="robotics-article-masthead">
+                    <header class="robotics-article-masthead" id="top">
                         <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -205,6 +207,16 @@
                             </nav>
 
                         <h1 class="robotics-article-headline">8.3 Lab: Connecting a Robot to a PLC</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=8" title="The chapter 8 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-3.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-8-3.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                         <div class="robotics-article-meta-bar">
                             <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -217,8 +229,36 @@
                     </header>
 
                     <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 3 of 6 · 13 min · 9 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Describe how a Universal Robots controller connects to a PLC over EtherNet/IP, PROFINET and Modbus TCP.</li>
+                                    <li>Find UR Modbus TCP general-purpose registers (128 to 255) and pack up to 16 handshake bits into one register with URScript.</li>
+                                    <li>Write and read holding registers from Python with the pymodbus ModbusTcpClient against a stand-in server.</li>
+                                    <li>Read a Modbus exception response: the function code plus 0x80 and exception code 02 (ILLEGAL DATA ADDRESS).</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                        <h2 class="article-section-title">01. Connecting robots to cell PLCs</h2>
+                        <!-- contents -->
+                        <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                            <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                            <ol>
+                                <li><a href="#section-1">01. Connecting robots to cell PLCs</a></li>
+                                <li><a href="#section-2">02. How the robot acts as a Modbus TCP server</a></li>
+                                <li><a href="#section-3">03. Register mapping: packing signals into one register</a></li>
+                                <li><a href="#section-4">04. Talking to Modbus from Python with pymodbus</a></li>
+                                <li><a href="#section-5">05. Lab: Talk to a Modbus server from Python</a></li>
+                                <li><a href="#section-6">06. Handling Modbus errors and trying a robot simulator</a></li>
+                                <li><a href="#section-7">07. Check your understanding</a></li>
+                                <li><a href="#check-yourself">Check yourself</a></li>
+                                <li><a href="#section-8">08. References</a></li>
+                            </ol>
+                        </nav>
+                        <!-- /contents -->
+                        <h2 class="article-section-title" id="section-1">01. Connecting robots to cell PLCs</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg"><img src="assets/img/8-3/automate-industriel-wago-pour-un-syst-me.jpg" width="760" height="505" alt="An industrial control cabinet interior showing a modular DIN-rail PLC wired to rows of multicolored terminal blocks." loading="lazy" decoding="async"></a><figcaption>A WAGO industrial programmable logic controller for a monitoring system.<span class="wp-credit">Photo: Pierre75000, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Automate_industriel_WAGO_pour_un_syst%C3%A8me_de_monitoring_en_industrie_pharmaceutique.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                         <p>
                             Picture a robot arm working inside a factory cell run by a programmable logic controller (PLC). The PLC and the robot need to trade on/off handshake signals as well as numbers like recipe numbers, part counts, and error codes. Running a separate wire for each signal quickly stops being practical once numbers enter the picture. This lab shows you how to move those signals onto a network instead.
@@ -237,7 +277,7 @@
                             <p>The Universal Robots PROFINET interface provides 10 pluggable modules, with seven modules to read data and three modules to set data.<sup><a href="#ref-2">[2]</a></sup></p>
                         </details>
 
-                        <h2 class="article-section-title">02. How the robot acts as a Modbus TCP server</h2>
+                        <h2 class="article-section-title" id="section-2">02. How the robot acts as a Modbus TCP server</h2>
                         <p>
                             Suppose a cell PLC, an operator touch panel, and an engineering workstation all need to check on the robot at once. Through an Ethernet switch, all three can talk to the robot at the same time using Modbus Transmission Control Protocol (TCP). In this setup, the robot listens as a server, and those devices connect as clients to read or update data.
                         </p>
@@ -259,7 +299,7 @@
                             <p>The Universal Robots Modbus server uses 0-based addressing (counting from 0).<sup><a href="#ref-5">[5]</a></sup> It ignores the Unit Identifier (Slave ID) value in incoming requests.<sup><a href="#ref-5">[5]</a></sup> When a request fails, the server responds with exception codes <code>0x01</code> for illegal function code, <code>0x02</code> for illegal data access, and <code>0x03</code> for illegal data value.<sup><a href="#ref-5">[5]</a></sup></p>
                         </details>
 
-                        <h2 class="article-section-title">03. Register mapping: packing signals into one register</h2>
+                        <h2 class="article-section-title" id="section-3">03. Register mapping: packing signals into one register</h2>
                         <p>
                             In a robot cell, you often need to trade both numbers and simple yes/no flags. Instead of spending a separate Modbus address on every single on/off signal, you can pack up to 16 of them into one 16-bit register (each bit holds one on/off signal). That lets the PLC read or write the cell&rsquo;s whole handshake state in one message.
                         </p>
@@ -308,7 +348,7 @@
                                 <figcaption>This lesson&rsquo;s example layout for register 128. With &ldquo;Robot Ready&rdquo; and &ldquo;Part Clamped&rdquo; on, the register holds 1 + 4 = 5; up to 16 on/off signals fit in one 16-bit register.<sup><a href="#ref-6">[6]</a></sup></figcaption>
                             </figure>
 
-                        <h2 class="article-section-title">04. Talking to Modbus from Python with pymodbus</h2>
+                        <h2 class="article-section-title" id="section-4">04. Talking to Modbus from Python with pymodbus</h2>
                         <p>
                             You do not need a PLC on your desk just to test a robot&rsquo;s Modbus connection. Python is handy for testing a cell right from a laptop. This lab uses <code>pymodbus</code>, a Python library that implements Modbus clients and servers. You create a client, connect to the target address, and call Python methods instead of building packets by hand.
                         </p>
@@ -331,7 +371,7 @@
                             <p>The <code>pymodbus</code> client is not thread safe, so multi-threaded applications must ensure all calls are serialized.<sup><a href="#ref-7">[7]</a></sup> If background threads log robot data while an operator interface sends setpoints, you must serialize access to the client instance with thread locks or command queues.</p>
                         </details>
 
-                        <h2 class="article-section-title">05. Lab: Talk to a Modbus server from Python</h2>
+                        <h2 class="article-section-title" id="section-5">05. Lab: Talk to a Modbus server from Python</h2>
                         <p>
                             In this lab, you will connect a Python client to a local Modbus TCP server. On a factory line, an actual Universal Robots controller runs a Modbus TCP server on port 502 and exposes general-purpose registers 128 to 255. Because this course assumes no physical hardware, you will run <code>fake_ur_server.py</code> as a stand-in server on port 5020 with holding registers 0 to 255. Then you will connect to it with <code>client.py</code>.
                         </p>
@@ -396,7 +436,7 @@ client.close()</code></pre>
                             Here is what happened during that run. First, the client wrote value <code>1</code> to register 128 with function code <code>0x06</code>. Next, it wrote values <code>250</code> and <code>7</code> to registers 129 and 130 with function code <code>0x10</code>. Finally, it verified the writes by reading all three registers back with function code <code>0x03</code>.
                         </p>
 
-                        <h2 class="article-section-title">06. Handling Modbus errors and trying a robot simulator</h2>
+                        <h2 class="article-section-title" id="section-6">06. Handling Modbus errors and trying a robot simulator</h2>
                         <p>
                             What happens if your Python script asks for a register address that does not exist? Programs on industrial networks must recognize and handle rejected requests instead of trusting missing data. Modbus tells your client when a request fails by sending back an exception response.
                         </p>
@@ -433,7 +473,7 @@ Exception code: 2</code></pre>
                             To go further, you can test fieldbus communication against a virtual robot controller instead of a simple Python stand-in. Universal Robots provides its offline simulator as Docker images, and the simulator includes Modbus client functionality.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">07. Check your understanding</h2>
+                        <h2 class="article-section-title" id="section-7">07. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">What type of EtherNet/IP messaging is supported on Universal Robots controllers, and which register range is reserved for the PLC fieldbus interface?<details class="check-answer"><summary>Show answer</summary><p>Universal Robots controllers support only EtherNet/IP Class 1 implicit I/O messaging, not Class 3 explicit messaging. The robot reserves the lower range of its general-purpose boolean, integer and float registers for the PLC fieldbus interface. <span class="check-answer-src">(Section 01)</span></p></details></li>
                             <li class="article-spec-item">Which Modbus function codes are used to read holding registers and to write multiple registers, and how does a Modbus server indicate an exception in its response?<details class="check-answer"><summary>Show answer</summary><p>Function code 0x03 reads holding registers and 0x10 writes multiple registers. When a Modbus server cannot carry out a request, its exception response uses the request function code plus 0x80. <span class="check-answer-src">(Sections 02 and 06)</span></p></details></li>
@@ -457,7 +497,7 @@ Exception code: 2</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                        <h2 class="article-section-title">08. References</h2>
+                        <h2 class="article-section-title" id="section-8">08. References</h2>
                         <p class="references-note">Source check (October 2026): 9 of 9 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-8-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">Universal Robots, &ldquo;Ethernet IP guide.&rdquo; <a href="https://www.universal-robots.com/articles/ur/interface-communication/ethernet-ip-guide/" target="_blank" rel="noopener noreferrer">universal-robots.com/articles/ur/interface-communication/ethernet-ip-guide/</a>.</li>
@@ -504,10 +544,10 @@ Exception code: 2</code></pre>
         </div>
 
         <!-- Scripts -->
-        <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-        <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+        <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+        <script src="assets/js/course-data.js?v=bd077624" defer></script>
         <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-        <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+        <script src="assets/js/learning.js?v=c1ee4112" defer></script>
         <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

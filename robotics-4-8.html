@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -86,13 +86,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -136,6 +137,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -199,7 +201,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -209,6 +211,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">4.8 Moving an Arm with MoveIt 2</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=4" title="The chapter 4 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-8.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-4-8.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -221,8 +233,39 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 8 of 11 · 25 min · 35 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Explain what the URDF and the SRDF each tell MoveIt, using the UR description's xacro macro and the ur_manipulator planning group as examples.</li>
+                                    <li>Describe how ros2_control mock hardware, the joint_trajectory_controller and the joint_state_broadcaster connect move_group to a robot, and name the legacy use_fake_hardware argument.</li>
+                                    <li>Compare OMPL with the Pilz PTP, LIN and CIRC planners and map them to MoveJ, MoveL and MoveC.</li>
+                                    <li>Launch a UR5e on mock hardware with ur_moveit_config on ROS 2 Lyrical and plan and execute a pre-grasp and straight-line approach of tool0 in RViz.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. From teach-pendant moves to motion planning</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. From teach-pendant moves to motion planning</a></li>
+                                    <li><a href="#section-2">02. Building the arm model: URDF and xacro</a></li>
+                                    <li><a href="#section-3">03. Teaching MoveIt how the arm is grouped: the SRDF</a></li>
+                                    <li><a href="#section-4">04. Testing motions safely with ros2_control and mock hardware</a></li>
+                                    <li><a href="#section-5">05. How move_group connects everything</a></li>
+                                    <li><a href="#section-6">06. Avoiding obstacles and solving joint angles</a></li>
+                                    <li><a href="#section-7">07. Choosing how the arm moves: OMPL or Pilz</a></li>
+                                    <li><a href="#section-8">08. Turning a path into timed robot motion</a></li>
+                                    <li><a href="#section-9">09. Setting up a new robot and planning from code</a></li>
+                                    <li><a href="#section-10">10. Launching a UR5e on mock hardware</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-11">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. From teach-pendant moves to motion planning</h2>
                             <p>
                                 Imagine teaching a factory arm to pick up a part. On a quiet bench, you can guide the arm point by point and check by eye that it clears every fixture. Once the part lands in a new spot every cycle, or the cell gets crowded, hand-coding every path breaks down. You need software that finds a safe path on its own.
                             </p>
@@ -244,7 +287,7 @@
                                 <p>MoveIt itself is released into Lyrical as version 2.15.2 from its <code>main</code> branch. As of October 2026, there is no separate <code>lyrical</code> branch in the MoveIt repository.<sup><a href="#ref-5">[5]</a></sup><sup><a href="#ref-7">[7]</a></sup> The MoveIt tutorials site still calls Jazzy &ldquo;the latest stable version,&rdquo; so its docs lag behind the released code.<sup><a href="#ref-8">[8]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">02. Building the arm model: URDF and xacro</h2>
+                            <h2 class="article-section-title" id="section-2">02. Building the arm model: URDF and xacro</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Robot_Lengan_Industri_UR5e.jpg"><img src="assets/img/4-8/robot-lengan-industri-ur5e.jpg" width="760" height="570" alt="A six-axis collaborative robot arm mounted on a black wheeled cart indoors." loading="lazy" decoding="async"></a><figcaption>A UR5e industrial robot arm.<span class="wp-credit">Photo: Dzikra muhammad Imtiyaz, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Robot_Lengan_Industri_UR5e.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 Before software can plan a safe move for the UR5e arm, it needs a digital model of the robot. It has to know how long each segment is, where each joint bends, and how far each joint may turn. Without that model, MoveIt could drive the arm into a wall or try to twist a joint past its mechanical stop.
@@ -282,7 +325,7 @@
                                 <p>In the macro, the first five joints are revolute, and the type of <code>wrist_3_joint</code> is set by a parameter. Each joint&rsquo;s <code>&lt;limit&gt;</code> is filled in from the YAML files, and a <code>tf_prefix</code> is added in front of every name. For the UR5e, the file sets <code>has_acceleration_limits: false</code> because, in its own words, &ldquo;acceleration limits are not publicly available.&rdquo; The values come from the UR5e user manual.<sup><a href="#ref-13">[13]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">03. Teaching MoveIt how the arm is grouped: the SRDF</h2>
+                            <h2 class="article-section-title" id="section-3">03. Teaching MoveIt how the arm is grouped: the SRDF</h2>
                             <p>
                                 A URDF tells ROS the shape of each link and how each joint moves, but it does not say which joints work together as an arm. Imagine a robot with an arm, a gripper, and a wheeled base. MoveIt needs to know which chain of joints to plan for, which saved poses are safe, and which neighboring parts always touch so it does not flag them as collisions.
                             </p>
@@ -311,7 +354,7 @@
                                 <p>MoveIt&rsquo;s central node reads the URDF from the <code>robot_description</code> parameter and the SRDF from <code>robot_description_semantic</code>.<sup><a href="#ref-1">[1]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">04. Testing motions safely with ros2_control and mock hardware</h2>
+                            <h2 class="article-section-title" id="section-4">04. Testing motions safely with ros2_control and mock hardware</h2>
                             <p>
                                 MoveIt plans where the arm should go, but it never talks to motors directly. Instead, it hands each trajectory to a controller, much like a navigation app hands driving directions to a driver. Before you run code on a real steel arm, you can plug in a software stand-in called <em>mock hardware</em> and test your whole pipeline safely on a laptop.
                             </p>
@@ -343,7 +386,7 @@
                                 <p>The JTC accepts goals on the action <code>&lt;controller_name&gt;/follow_joint_trajectory</code> of type <code>control_msgs::action::FollowJointTrajectory</code>.<sup><a href="#ref-24">[24]</a></sup> On the UR <code>lyrical</code> branch, it is configured as <code>joint_trajectory_controller/JointTrajectoryController</code>.<sup><a href="#ref-25">[25]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">05. How move_group connects everything</h2>
+                            <h2 class="article-section-title" id="section-5">05. How move_group connects everything</h2>
                             <p>
                                 You now have an arm model, collision rules, and a joint controller. Something still needs to pull those pieces together so you can drag a goal in RViz and watch the arm move. In MoveIt 2, one central node handles that job.
                             </p>
@@ -363,7 +406,7 @@
                                 This is why the hands-on uses two terminals. The first starts the robot side (driver, <code>ros2_control</code>, controllers, and <code>robot_state_publisher</code>). The second starts <code>move_group</code> and RViz.
                             </p>
 
-                            <h2 class="article-section-title">06. Avoiding obstacles and solving joint angles</h2>
+                            <h2 class="article-section-title" id="section-6">06. Avoiding obstacles and solving joint angles</h2>
                             <p>
                                 Planning a move solves two problems at once. First, the arm must not hit a table, a fixture, or itself along the way. Second, you usually specify where the tool should go in 3D space, so MoveIt must find the six joint angles that place it there.
                             </p>
@@ -382,7 +425,7 @@
                                 <p>FCL handles <code>.stl</code> and <code>.dae</code> meshes as well as primitive shapes and Octomaps.<sup><a href="#ref-15">[15]</a></sup> Forward kinematics and Jacobians are computed by MoveIt&rsquo;s <code>RobotState</code>.<sup><a href="#ref-15">[15]</a></sup> UR&rsquo;s config for the <code>ur_manipulator</code> group uses <code>kdl_kinematics_plugin/KDLKinematicsPlugin</code> with a search resolution of 0.005 and a timeout of 0.005 s.<sup><a href="#ref-29">[29]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">07. Choosing how the arm moves: OMPL or Pilz</h2>
+                            <h2 class="article-section-title" id="section-7">07. Choosing how the arm moves: OMPL or Pilz</h2>
                             <p>
                                 Knowing where the arm should end up is not enough. You also choose <em>how</em> it travels there. Sometimes you just want the arm to weave around obstacles any way it can, while other times the tool must move in a straight line onto a part. MoveIt supports both styles through pluggable planners.
                             </p>
@@ -415,7 +458,7 @@
                                 <p>Pilz can also chain moves into a <code>MotionSequenceRequest</code> with a <code>blend_radius</code>. That lets the tool round a corner instead of stopping, much like a zone or blend on an industrial controller. If any command in a sequence fails to plan, none are executed.<sup><a href="#ref-30">[30]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">08. Turning a path into timed robot motion</h2>
+                            <h2 class="article-section-title" id="section-8">08. Turning a path into timed robot motion</h2>
                             <p>
                                 A planner gives you a list of joint positions, like pins along a trail. Before motors can follow that trail, the robot also needs timing so it moves smoothly without breaking speed or acceleration limits. MoveIt runs extra helper steps around the planner to turn raw waypoints into a timed trajectory.
                             </p>
@@ -483,7 +526,7 @@
                                 <p>It also sets <code>allowed_start_tolerance: 0.01</code> and turns <code>execution_duration_monitoring</code> off.<sup><a href="#ref-29">[29]</a></sup> The UR docs explain that a real UR arm can run slower than planned because of speed scaling, and that monitoring &ldquo;will in most cases unnecessarily (and unexpectedly) abort goals.&rdquo;<sup><a href="#ref-16">[16]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">09. Setting up a new robot and planning from code</h2>
+                            <h2 class="article-section-title" id="section-9">09. Setting up a new robot and planning from code</h2>
                             <p>
                                 Dragging markers in RViz works well for testing, and Universal Robots already ships config files for a bare UR5e. Once you bolt a gripper onto the flange, add a table, or want a script to run picks on its own, you need two more tools. One wizard generates config files for your custom cell, and a code interface lets your own programs request plans.
                             </p>
@@ -513,7 +556,7 @@ if plan_result:
                                 <p>In C++, you can set a pose goal with calls like <code>setPoseTarget(target_pose)</code>.<sup><a href="#ref-28">[28]</a></sup> In MoveItPy, a goal can be a named configuration, a robot state, or a pose for a link. Planning parameters can also pick a pipeline and planner per request, such as <code>planning_pipeline: pilz_industrial_motion_planner</code> with <code>planner_id: &quot;PTP&quot;</code>.<sup><a href="#ref-32">[32]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">10. Launching a UR5e on mock hardware</h2>
+                            <h2 class="article-section-title" id="section-10">10. Launching a UR5e on mock hardware</h2>
                             <p>
                                 Now you can put every piece together and move a virtual UR5e arm in RViz. With mock hardware turned on, one terminal runs the robot driver and controllers while a second terminal starts MoveIt and the 3D viewer. You get to drag the arm to new goals and test both planners without needing a real robot.
                             </p>
@@ -567,7 +610,7 @@ ros2 control list_controllers</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">11. References</h2>
+                            <h2 class="article-section-title" id="section-11">11. References</h2>
                             <p class="references-note">Source check (November 2026): 35 of 35 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-8.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">MoveIt maintainers (PickNik Robotics), &ldquo;MoveGroup: the MoveIt Node (move_group),&rdquo; <em>MoveIt 2 Documentation</em> (main); file <code>doc/concepts/move_group.rst</code> (source read on GitHub: moveit/moveit2_tutorials, <code>main</code> branch), October 2026. Available: <a href="https://moveit.picknik.ai/main/doc/concepts/move_group.html" target="_blank" rel="noopener noreferrer">moveit.picknik.ai/main/doc/concepts/move_group.html</a>.</li>
@@ -640,10 +683,10 @@ ros2 control list_controllers</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

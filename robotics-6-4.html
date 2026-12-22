@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -87,13 +87,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -137,6 +138,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -200,7 +202,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -210,6 +212,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">6.4 PID Control</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=6" title="The chapter 6 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-4.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-6-4.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -222,8 +234,38 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 4 of 10 · 18 min · 18 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Write continuous and discrete-time Proportional-Integral-Derivative (PID) control equations for robotic systems.</li>
+                                    <li>Apply the Ziegler-Nichols closed-loop method using Ku and Pu, and describe how the Cohen-Coon open-loop step-response method works.</li>
+                                    <li>Add integrator clamping, derivative filtering and derivative-on-measurement to prevent integral windup and derivative kick.</li>
+                                    <li>Explain cascaded multi-loop servo systems (current, velocity, position) and dynamic feed-forward compensation used in industrial robot arms.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. Why robots need feedback to move accurately</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. Why robots need feedback to move accurately</a></li>
+                                    <li><a href="#section-2">02. Where PID came from: steering a ship</a></li>
+                                    <li><a href="#section-3">03. How the P, I, and D terms work</a></li>
+                                    <li><a href="#section-4">04. The PID loop diagram and equations</a></li>
+                                    <li><a href="#section-5">05. Writing a PID loop in robot code</a></li>
+                                    <li><a href="#section-6">06. Tuning your PID gains</a></li>
+                                    <li><a href="#section-7">07. Interactive PID simulation</a></li>
+                                    <li><a href="#section-8">08. Fixing three real-world PID problems</a></li>
+                                    <li><a href="#section-9">09. Nested loops and feed-forward in servo drives</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-10">10. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. Why robots need feedback to move accurately</h2>
                             <p>
                                 Imagine telling a wheeled robot to drive forward at a fixed motor power. As soon as it rolls off smooth concrete onto carpet, it slows down. If it hits a downhill slope, it speeds up too fast. To hold a steady speed or angle in the real world, a robot has to measure what is actually happening and keep adjusting its motors.
                             </p>
@@ -240,7 +282,7 @@
                                 The most widely used algorithm for this job is the <strong>Proportional-Integral-Derivative (PID)</strong> controller. &Aring;str&ouml;m and Murray state that more than 95% of all industrial control problems are solved by PID control, many of them with the derivative term left out as Proportional-Integral (PI) control.<sup><a href="#ref-2">[2]</a></sup> (Here &Aring;str&ouml;m and Murray are the authors of the feedback control textbook cited in source [2].)
                             </p>
 
-                            <h2 class="article-section-title">02. Where PID came from: steering a ship</h2>
+                            <h2 class="article-section-title" id="section-2">02. Where PID came from: steering a ship</h2>
                             <p>
                                 Before PID showed up in robots, engineers invented it to steer giant ships. Think of a helmsman trying to hold a steady course on open water. A skilled helmsman does not only push the rudder harder when the ship is off course. They also watch how fast the ship is swinging and adjust for steady drift, and PID copies that exact habit.
                             </p>
@@ -265,7 +307,7 @@
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">03. How the P, I, and D terms work</h2>
+                            <h2 class="article-section-title" id="section-3">03. How the P, I, and D terms work</h2>
                             <p>
                                 A PID controller starts with one simple number: how far the robot is from its target right now. From that single error value, it calculates three separate nudges—one for the present gap, one for past drift, and one for how fast the gap is closing. Adding those three nudges together gives the motor command.
                             </p>
@@ -290,7 +332,7 @@
                                 The &ldquo;past, present and future&rdquo; reading is a helpful picture. However, modern control texts often describe the terms differently. P drives the position error to zero, D drives the velocity error to zero, and I drives the accumulated error to zero.<sup><a href="#ref-5">[5]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">04. The PID loop diagram and equations</h2>
+                            <h2 class="article-section-title" id="section-4">04. The PID loop diagram and equations</h2>
                             <p>
                                 Putting the three terms together gives you one closed loop that repeats continuously. An encoder measures the motor's position, subtracts it from the setpoint to find the error, and feeds that error into the P, I, and D blocks. Their outputs sum into a single PWM signal that drives the motor.
                             </p>
@@ -325,7 +367,7 @@
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">05. Writing a PID loop in robot code</h2>
+                            <h2 class="article-section-title" id="section-5">05. Writing a PID loop in robot code</h2>
                             <p>
                                 Robot software cannot run smooth calculus continuously; it runs step by step in a loop. Every few milliseconds, your microcontroller reads the sensor, calculates the PID output, and updates the motor. You do not need calculus on a chip to do that—just addition for the integral and subtraction for the derivative.
                             </p>
@@ -366,7 +408,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 The capstone <a href="robotics-11-3.html">11.3 Speed-Controlled Wheel</a> runs a PID loop at a fixed sample time on a real gearmotor with an encoder.
                             </p>
 
-                            <h2 class="article-section-title">06. Tuning your PID gains</h2>
+                            <h2 class="article-section-title" id="section-6">06. Tuning your PID gains</h2>
                             <p>
                                 Choosing the gains \(K_p\), \(K_i\), and \(K_d\) determines whether an actuator tracks smoothly or violently oscillates. If the numbers are too small, the robot responds sluggishly; if they are too big, it shakes or overshoots. Rather than guessing at random, you can use step-by-step tuning recipes that start with \(K_p\) alone and add the other gains carefully.
                             </p>
@@ -434,7 +476,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 Servo-drive makers often give their own practical tuning recipes. ODrive's recipe is: set the integrator to zero, then raise the velocity gain about 30% at a time until the motor vibrates. Back it off to 50% of that value, then tune the position gain until overshoot just disappears.<sup><a href="#ref-13">[13]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">07. Interactive PID simulation</h2>
+                            <h2 class="article-section-title" id="section-7">07. Interactive PID simulation</h2>
                             <p>
                                 The best way to build intuition for PID is to watch the curve react as you move one slider at a time. Try raising Kp first to speed up the response, then watch how Ki removes steady-state droop and Kd damps overshoot.
                             </p>
@@ -446,7 +488,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 <p class="widget-note">The PID simulator needs JavaScript. With it on, you can move Kp, Ki and Kd sliders and watch the step response change.</p>
                             </div>
 
-                            <h2 class="article-section-title">08. Fixing three real-world PID problems</h2>
+                            <h2 class="article-section-title" id="section-8">08. Fixing three real-world PID problems</h2>
                             <p>
                                 Textbook PID equations assume ideal parts—infinite motor power, smooth target changes, and noise-free sensors. Real robot hardware has hard limits that can make a naive PID loop lurch, jolt, or jitter. Three standard tweaks keep those problems out of your robot.
                             </p>
@@ -473,7 +515,7 @@ float updatePID(float setpoint, float measured, float dt) {
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">09. Nested loops and feed-forward in servo drives</h2>
+                            <h2 class="article-section-title" id="section-9">09. Nested loops and feed-forward in servo drives</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:ServoDrive.jpg"><img src="assets/img/6-4/servodrive.jpg" width="760" height="497" alt="A black servo amplifier box with printed labels and a grey cable ending in a green connector." loading="lazy" decoding="async"></a><figcaption>An Advanced Motion Controls brushless servo amplifier with armature cable.<span class="wp-credit">Photo: Steelerdon, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:ServoDrive.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 So far, we looked at a single PID loop running one motor. On real robot joints and machine axes, engineers rarely run a single PID loop from joint position straight to motor voltage. Instead, they stack faster inner loops inside slower outer loops, and often predict gravity and motion forces ahead of time.
@@ -521,7 +563,7 @@ float updatePID(float setpoint, float measured, float dt) {
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">10. References</h2>
+                            <h2 class="article-section-title" id="section-10">10. References</h2>
                             <p class="references-note">Source check (November 2026): 16 of 18 references match their source text; 2 could not be opened (paywall, book or blocked site). How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">WPILib, &ldquo;Common Control Loop Tuning Issues,&rdquo; <em>FIRST Robotics Competition Documentation</em>, accessed 21 Oct. 2026. <a href="https://github.com/wpilibsuite/wpilib-docs/blob/main/source/docs/software/advanced-controls/introduction/common-control-issues.rst" target="_blank" rel="noopener noreferrer">github.com/wpilibsuite/wpilib-docs/.../common-control-issues.rst</a>.</li>
@@ -577,10 +619,10 @@ float updatePID(float setpoint, float measured, float dt) {
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

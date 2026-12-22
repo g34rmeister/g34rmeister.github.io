@@ -1,7 +1,9 @@
 /*
 	robOSStics: learning features
+	What shows before the first section (tabs, the folded "About" line, a lesson's
+	objectives, the whole glossary) is in the pages already: scripts/site_sync.py writes
+	it, so nothing moves when this script arrives.
 	Reads window.RISE_COURSE (assets/js/course-data.js) and adds:
-	  - "In this lesson" objectives at the top of each lesson
 	  - "Mark as complete" progress, shown again on the hub and chapter pages
 	  - chapter quizzes on robotics-quiz.html?chapter=N, and the same questions
 	    as "Check yourself" boxes at the end of each lesson (the questions live in
@@ -10,7 +12,7 @@
 	  - a lesson search box on the hub
 	  - reading time, key terms linked to the glossary, a "Continue" button on
 	    the hub, and a plan box on each chapter page
-	  - the glossary page (robotics-glossary.html, from assets/js/glossary-data.js)
+	  - the filter on the glossary page
 	  - window.RISEBot, the hook a phase 2 AI tutor plugs into
 
 	Progress lives in this browser only (localStorage). Every feature degrades
@@ -50,12 +52,15 @@
 
 	function lessonUrl(id) { return 'robotics-' + id + '.html'; }
 
-	// Pages about the course rather than in it; they get the lesson layout too (referenceLayout).
+	// Pages about the course rather than in it, and the title of their "About" box. They get the lesson layout too (initReference).
 	var REFERENCE_PAGES = {
-		'robotics-oss-map.html': { tab: 'Map', second: { href: 'robotics-oss.html', text: 'Chapter 3' }, box: 'About this map' },
-		'robotics-method.html': { tab: 'Method', second: { href: 'robotics-teaching.html', text: 'Using this in a class' }, box: 'The course in numbers' },
-		'robotics-teaching.html': { tab: 'For teachers', second: { href: 'robotics-method.html', text: 'How it was made' }, box: 'The course in numbers' }
+		'robotics-oss-map.html': 'About this map',
+		'robotics-method.html': 'The course in numbers',
+		'robotics-teaching.html': 'The course in numbers'
 	};
+
+	// The page's inline script turns the layout on before the first paint; this takes it off again when a part is missing.
+	function noLayout() { document.body.classList.remove('lesson-layout', 'lay-prefold'); }
 
 	function currentPage() {
 		// GitHub Pages also serves every page without .html (/robotics-1-3), so put it back before comparing.
@@ -285,7 +290,7 @@
 		var lesson = getLesson(id);
 		var chapter = chapterOfLesson(id);
 		var body = document.querySelector('.robotics-article-body');
-		if (!lesson || !body) { document.body.classList.remove('lesson-layout'); done(); return; }
+		if (!lesson || !body) { noLayout(); done(); return; }
 
 		document.body.setAttribute('data-lesson-id', id);
 		addReadingTime(body, lesson.minutes);
@@ -293,24 +298,6 @@
 		foldReferences(body);
 		addReferencePreviews(body);
 		initDiagrams(body);
-
-		if (lesson.objectives && lesson.objectives.length) {
-			var box = el('div', { 'class': 'article-callout learning-objectives', role: 'note' }, [
-				el('div', { 'class': 'article-callout-header', html: '<i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will' }),
-				el('ul', {}, lesson.objectives.map(function (o) { return el('li', { text: o }); }))
-			]);
-			// Key terms are listed in the "About this lesson" box (lessonLayout); without it they stay here.
-			var terms = (lesson.keyTerms || []).filter(function (t) { return glossary[t]; });
-			if (terms.length && body.querySelectorAll('h2.article-section-title').length < 2) { // same test as robotics.js's contents
-				var tp = el('p', { 'class': 'lesson-key-terms' }, [el('strong', { text: 'Key terms: ' })]);
-				terms.forEach(function (t, i) {
-					if (i) tp.appendChild(document.createTextNode(', '));
-					tp.appendChild(el('a', { href: 'robotics-glossary.html#' + termSlug(t), title: glossary[t], text: t }));
-				});
-				box.appendChild(tp);
-			}
-			body.insertBefore(box, body.firstChild);
-		}
 
 		// "Key points" summary after the self-check list, else just before the References heading (from course-data.js keyPoints).
 		if (lesson.keyPoints && lesson.keyPoints.length) {
@@ -391,6 +378,7 @@
 		loadQuiz(chapter.id, function () {
 			var check = selfCheck(id);
 			if (check) placeSelfCheck(body, check, panel);
+			else Array.prototype.forEach.call(document.querySelectorAll('a[href="#check-yourself"]'), function (a) { a.parentNode.remove(); }); // the quiz file did not load
 			// Math first: auto-render only sees delimiters inside one text node, and the glossary splits text nodes.
 			renderMath(body, function () { glossaryPopups(body, lesson); afterLayout(function () { foldSections(body); }); done(); });
 		});
@@ -404,7 +392,6 @@
 	var APPEARANCE_KEY = 'robosstics-appearance';
 	var layoutPhone = window.matchMedia('(max-width: 719px)');
 	var layoutColumn = window.matchMedia('(min-width: 1100px)');
-	var REPO_HISTORY = 'https://github.com/g34rmeister/g34rmeister.github.io/commits/main/';
 	var openLessonToc = null; // set by lessonLayout; the bottom bar's Contents link uses it
 	var layoutDone = false, layoutQueue = [];
 	function afterLayout(fn) { if (layoutDone) fn(); else layoutQueue.push(fn); }
@@ -677,31 +664,13 @@
 		return makeInfobox('About this chapter', meta, dl);
 	}
 
-	function quizTab(ch, text) {
-		return { href: 'robotics-quiz.html?chapter=' + ch.id, title: 'The chapter ' + ch.id + ' self-check quiz', text: text };
-	}
-
-	function pageTabs(first, second) {
-		var file = (location.pathname.split('/').pop() || '').replace(/\.html?$/, '') + '.html';
-		var external = { target: '_blank', rel: 'noopener noreferrer' };
-		function ext(attrs) { Object.keys(external).forEach(function (k) { attrs[k] = external[k]; }); return attrs; }
-		var edit = el('a', ext({ href: REPO_EDIT + file, title: 'Opens this page in GitHub’s editor (free account needed). Lesson 3.4 walks through it.',
-			html: layIcon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>') + '<span class="lay-tab-lbl">Edit on GitHub</span>' }));
-		var hist = el('a', ext({ href: REPO_HISTORY + file, title: 'Every change to this page, on GitHub',
-			html: layIcon('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') + '<span class="lay-tab-lbl">History</span>' }));
-		return el('nav', { 'class': 'lay-tabs', 'aria-label': 'Page tabs' }, [
-			el('ul', {}, [el('li', {}, [el('a', { href: '#top', 'aria-current': 'page', text: first })])].concat(second ? [el('li', {}, [el('a', second)])] : [])),
-			el('ul', { 'class': 'lay-tabs-right' }, [el('li', {}, [edit]), el('li', {}, [hist])])
-		]);
-	}
-
 	function lessonLayout(id, lesson, chapter, body, completeBtn) {
-		pageLayout(body, pageTabs('Lesson', quizTab(chapter, 'Self-check')), function () { return lessonInfobox(id, lesson, chapter, body, completeBtn); });
+		pageLayout(body, function () { return lessonInfobox(id, lesson, chapter, body, completeBtn); });
 	}
 
 	// Chapter pages get the same layout (prototype for Gerald, 2026-12-02); the infobox takes over the "Plan" callout.
 	function chapterLayout(ch, body) {
-		pageLayout(body, pageTabs('Chapter', quizTab(ch, 'Quiz')), function () { return chapterInfobox(ch); });
+		pageLayout(body, function () { return chapterInfobox(ch); });
 	}
 
 	// Infobox rows, shared by the hub, glossary and quiz boxes.
@@ -732,7 +701,7 @@
 		var masthead = document.querySelector('.thesis-masthead');
 		var container = document.querySelector('#main .robotics-container');
 		var feed = document.getElementById('fleet-grid');
-		if (!masthead || !container || !feed || masthead.parentNode !== container) { document.body.classList.remove('lesson-layout'); return; }
+		if (!masthead || !container || !feed || masthead.parentNode !== container) { noLayout(); return; }
 		var items = [];
 		course.chapters.forEach(function (c) {
 			var b = document.getElementById('chapter-' + c.id + '-header');
@@ -743,7 +712,7 @@
 			if (t) items.push({ href: '#' + x[0], target: t, label: x[1] });
 		});
 		var s = sideNav(items, 'Chapters, follows your reading position');
-		pageLayout(container, pageTabs('Course', { href: 'robotics-glossary.html', text: 'Glossary' }), function () {
+		pageLayout(container, function () {
 			var dl = infoRows(), lessons = allLessons(), p = loadProgress();
 			var mins = lessons.reduce(function (sum, l) { return sum + (l.minutes || 0); }, 0);
 			var done = lessons.filter(function (l) { return p.completed[l.id]; }).length;
@@ -759,7 +728,7 @@
 			if (mins) meta.push('about ' + Math.round(mins / 60) + ' h');
 			meta.push(done + ' of ' + lessons.length + ' done');
 			return makeInfobox('About robOSStics', meta, dl);
-		}, { masthead: masthead, side: s.side, sections: s.sections, infoboxBefore: masthead, noTagline: true, sideTitle: 'Chapters', startLabel: 'Start here' });
+		}, { masthead: masthead, side: s.side, sections: s.sections, infoboxBefore: masthead, sideTitle: 'Chapters', startLabel: 'Start here' });
 		// In the right rail the box floats beside the title, so it comes first; anywhere else it goes under the title block.
 		var box = document.getElementById('lesson-infobox');
 		if (!box) return;
@@ -777,14 +746,14 @@
 	function glossaryLayout() {
 		var body = document.querySelector('.robotics-article-body');
 		var links = document.querySelectorAll('.glossary-letters a');
-		if (!body || !links.length) { document.body.classList.remove('lesson-layout'); return; }
+		if (!body || !links.length) { noLayout(); return; }
 		var items = Array.prototype.map.call(links, function (a) {
 			var id = decodeURIComponent(a.getAttribute('href').slice(1));
 			return { href: a.getAttribute('href'), target: document.getElementById(id), label: a.textContent.trim() };
 		}).filter(function (it) { return it.target; });
 		var s = sideNav(items, 'Glossary letters, follows your reading position');
 		var count = document.querySelectorAll('#rise-glossary dt').length;
-		pageLayout(body, pageTabs('Glossary', { href: 'robotics-quiz.html', text: 'Quizzes' }), function () {
+		pageLayout(body, function () {
 			var dl = infoRows();
 			dl.row('Terms', count + ' terms, A to Z');
 			dl.row('In lessons', 'Key terms in a lesson open these definitions in a popup; each term here links back to the lessons that use it.', true);
@@ -796,12 +765,17 @@
 
 	function quizLayout(current) {
 		var body = document.querySelector('.robotics-article-body');
-		if (!body) { document.body.classList.remove('lesson-layout'); return; }
+		if (!body) { noLayout(); return; }
 		var p = loadProgress();
 		var s = sideNav(course.chapters.map(function (c) {
 			return { href: 'robotics-quiz.html?chapter=' + c.id, label: c.id + '. ' + c.title, current: current === c };
 		}), 'Chapter quizzes');
-		pageLayout(body, pageTabs(current ? 'Quiz' : 'Quizzes', current ? { href: current.url, text: 'Chapter ' + current.id } : null), function () {
+		var tab = document.querySelector('.lay-tabs ul a');
+		if (current && tab) { // the page's own tabs are for the list of quizzes; this is one quiz, next to its chapter
+			tab.textContent = 'Quiz';
+			tab.closest('ul').appendChild(el('li', {}, [el('a', { href: current.url, text: 'Chapter ' + current.id })]));
+		}
+		pageLayout(body, function () {
 			var dl = infoRows();
 			var taken = course.chapters.filter(function (c) { return p.quizzes[c.id]; });
 			dl.row('Quizzes', course.chapters.length + ' chapters, one quiz each');
@@ -818,9 +792,9 @@
 
 	/* The Open-Source Map, How This Course Was Made and Using This in a Class. Numbered sections like a lesson, so they
 	   use its contents list, phone folding and reference previews; the infobox only counts what the page or course has. */
-	function initReference(conf, file) {
+	function initReference(title, file) {
 		var body = document.querySelector('.robotics-article-body');
-		if (!body) { document.body.classList.remove('lesson-layout'); return; }
+		if (!body) { noLayout(); return; }
 		document.body.classList.add('is-reference');
 		var isMap = file === 'robotics-oss-map.html';
 		var refs = body.querySelectorAll('li[id^="ref-"]').length;
@@ -828,7 +802,7 @@
 		addReadingProgress(body);
 		var projects = isMap ? mapProjects(body) : [];
 		whenContentsReady(function () {
-			pageLayout(body, pageTabs(conf.tab, conf.second), function () {
+			pageLayout(body, function () {
 				var dl = infoRows(), meta;
 				if (isMap) {
 					dl.row('Projects', String(projects.length));
@@ -852,7 +826,7 @@
 				}
 				dl.row('Licence', LICENCE, true);
 				dl.row('Around it', pager(['robotics.html', 'Course home'], isMap ? ['robotics-oss.html', 'Chapter 3'] : ['robotics-glossary.html', 'Glossary']), true);
-				return makeInfobox(conf.box, meta, dl);
+				return makeInfobox(title, meta, dl);
 			});
 			foldSections(body);
 			if (isMap) mapFilter(body, projects);
@@ -876,11 +850,8 @@
 	}
 
 	function mapFilter(body, projects) {
-		if (!projects.length) return;
-		var input = el('input', { type: 'search', id: 'map-filter', 'class': 'glossary-filter', placeholder: 'e.g. Python, Apache, 6.4, simulator', autocomplete: 'off' });
-		var status = el('p', { 'class': 'map-filter-status', role: 'status' });
-		var box = el('div', { 'class': 'map-filter' }, [el('label', { 'for': 'map-filter', text: 'Filter the projects' }), input, status]);
-		body.insertBefore(box, projects[0].h);
+		if (!projects.length || !document.getElementById('map-filter')) return;
+		var input = document.getElementById('map-filter'), status = body.querySelector('.map-filter-status');
 		var links = {};
 		Array.prototype.forEach.call(document.querySelectorAll('#lesson-toc ol a, nav.wp-toc ol a'), function (a) {
 			var id = (a.getAttribute('href') || '').slice(1);
@@ -933,7 +904,7 @@
 		return { side: side, sections: sections };
 	}
 
-	function pageLayout(body, tabs, buildInfobox, opts) {
+	function pageLayout(body, buildInfobox, opts) {
 		opts = opts || {};
 		var nav = document.querySelector('.thesis-navbar');
 		var inner = nav && nav.querySelector('.thesis-navbar-inner');
@@ -942,29 +913,24 @@
 		var masthead = opts.masthead || document.querySelector('.robotics-article-masthead');
 		var h1 = masthead && masthead.querySelector('h1');
 		var side = opts.side || document.querySelector('.wp-toc-side');
-		// The page's inline script set .lesson-layout before the first paint; without these parts there is no layout.
-		if (!actions || !main || !h1 || !side) { document.body.classList.remove('lesson-layout'); return; }
+		if (!actions || !main || !h1 || !side) { noLayout(); return; }
 		applyAppearance();
 		document.body.classList.add('lesson-layout');
-		if (!document.getElementById('top')) masthead.id = 'top';
 
-		// Masthead: tabs and the Wikipedia-style "From ..." line; the CSS moves the breadcrumb above the title.
-		h1.parentNode.insertBefore(tabs, h1.nextSibling);
-		if (!opts.noTagline) masthead.appendChild(el('p', { 'class': 'lay-tagline', text: 'From robOSStics, the open course in industrial robotics, by Gerald Lê' }));
-		var infobox = buildInfobox();
-		body.insertBefore(infobox, opts.infoboxBefore || body.firstChild);
+		// The tabs, the "From ..." line and a folded "About" line are in the page (site_sync.py). The full box takes that line's place.
+		var infobox = buildInfobox(), line = document.getElementById('lesson-infobox');
+		if (line) {
+			if (line.open) infobox.open = true; // someone was quicker than the scripts
+			line.parentNode.replaceChild(infobox, line);
+		} else body.insertBefore(infobox, opts.infoboxBefore || body.firstChild);
 
-		// Header: a Contents button (when the column is not showing), the condensed title, and Aa.
-		var tocBtn = el('button', { type: 'button', 'class': 'lay-hdr-btn lay-toc-btn', 'aria-label': 'Contents', 'aria-expanded': 'false', 'aria-controls': 'lesson-toc',
-			html: layIcon('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>') });
-		inner.insertBefore(tocBtn, inner.firstChild);
+		// Header: the Contents button (when the column is not showing) and Aa are in the page; the condensed title is new.
+		var tocBtn = inner.querySelector('.lay-toc-btn');
 		var hdrSection = el('span', { text: 'Start here' });
 		var hdrTitle = el('div', { 'class': 'lay-hdr-title', 'aria-hidden': 'true' }, [el('b', { text: h1.textContent.replace(/\s+/g, ' ').trim() }), hdrSection]);
 		var brand = inner.querySelector('.thesis-brand');
 		inner.insertBefore(hdrTitle, brand ? brand.nextSibling : actions);
-		var aa = el('button', { type: 'button', 'class': 'lay-hdr-btn lay-aa-btn', 'aria-label': 'Appearance: text size, width and colours', 'aria-expanded': 'false', 'aria-controls': 'lesson-appearance',
-			html: '<span aria-hidden="true">Aa</span>' });
-		actions.insertBefore(aa, actions.querySelector('.thesis-theme-toggle'));
+		var aa = actions.querySelector('.lay-aa-btn');
 		var bar = document.querySelector('.lesson-read-progress');
 		if (bar) nav.appendChild(bar);
 
@@ -1079,7 +1045,7 @@
 	// folded section opens it. The classes do nothing above 719px or in print, so resizing never hides text.
 	function foldSections(body) {
 		var heads = Array.prototype.filter.call(body.children, function (n) { return n.matches('h2.article-section-title'); });
-		if (heads.length < 2 || !document.body.classList.contains('lesson-layout')) return;
+		if (heads.length < 2 || !document.body.classList.contains('lesson-layout')) { document.body.classList.remove('lay-prefold'); return; }
 		function members(h) {
 			var list = [];
 			for (var n = h.nextElementSibling; n && !n.matches('h2.article-section-title, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot'); n = n.nextElementSibling) list.push(n);
@@ -1113,6 +1079,7 @@
 		}
 		heads.forEach(function (h, i) { setOpen(h, i === 0); });
 		fit();
+		document.body.classList.remove('lay-prefold'); // the CSS kept them folded until now
 		layoutPhone.addEventListener('change', fit);
 		function openFor(target) {
 			if (!target || !body.contains(target)) return;
@@ -1120,8 +1087,9 @@
 			if (h && heads.indexOf(h) !== -1 && h.classList.contains('is-folded')) setOpen(h, true);
 		}
 		function openForHash() {
-			var id = hashId();
-			if (id) openFor(document.getElementById(id));
+			var id = hashId(), target = id ? document.getElementById(id) : null;
+			openFor(target);
+			return target;
 		}
 		document.addEventListener('click', function (e) {
 			var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -1131,7 +1099,9 @@
 			try { openFor(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (err) { /* malformed link */ }
 		}, true);
 		window.addEventListener('hashchange', openForHash);
-		openForHash();
+		// The browser went to the linked place while every section was still open; the folding has moved it since.
+		var arrived = openForHash();
+		if (arrived && layoutPhone.matches && !placeSelfCheck.userScrolled) arrived.scrollIntoView({ block: 'start', behavior: 'instant' });
 	}
 
 	/* ---------- Lessons: LaTeX in the text (\( ... \) and \[ ... \]) is drawn by the vendored KaTeX ---------- */
@@ -1475,7 +1445,7 @@
 			var shift = refs.getBoundingClientRect().top - before;
 			if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
 		}
-		if (window.roboticsTocAdd) window.roboticsTocAdd(check, 'Check yourself', refs);
+		if (window.roboticsTocRefresh) window.roboticsTocRefresh(); // its line in the contents list has a place to go now
 	}
 
 	['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
@@ -1560,15 +1530,8 @@
 
 	// Hub box ("Find a lesson"): lessons only, same matching as the navbar search.
 	function initSearch() {
-		var section = document.querySelector('#fleet-grid .hltv-feed-section-header');
-		if (!section) return;
-		var input = el('input', { type: 'search', id: 'lesson-search', 'class': 'lesson-search-input', placeholder: 'Search lessons and key terms, e.g. PID, MoveIt, safety', autocomplete: 'off' });
-		var results = el('ol', { 'class': 'lesson-search-results', 'aria-live': 'polite' });
-		var wrap = el('div', { 'class': 'lesson-search' }, [
-			el('label', { 'for': 'lesson-search', 'class': 'lesson-search-label', html: '<i class="fas fa-search" aria-hidden="true"></i> Find a lesson' }),
-			input, results
-		]);
-		section.appendChild(wrap);
+		var input = document.getElementById('lesson-search'), results = document.querySelector('.lesson-search-results');
+		if (!input || !results) return;
 		input.addEventListener('input', function () {
 			results.innerHTML = '';
 			if (!input.value.trim()) return;
@@ -1706,7 +1669,7 @@
 		var p = loadProgress();
 		var links = document.querySelectorAll('main a[href^="robotics-"]');
 		Array.prototype.forEach.call(links, function (a) {
-			if (a.closest('.article-footer-nav')) return;
+			if (a.closest('.article-footer-nav, .hub-tracks')) return;
 			var m = (a.getAttribute('href') || '').match(/^robotics-(\d+-\d+)\.html$/);
 			if (!m || !p.completed[m[1]] || a.querySelector('.lesson-done-mark')) return;
 			a.classList.add('is-complete');
@@ -1731,8 +1694,9 @@
 		// (or a pointer to the capstones once every lesson is done).
 		var start = document.querySelector('.thesis-masthead-actions a[href="robotics-intro.html"]');
 		var started = Object.keys(loadProgress().completed).length > 0;
+		document.body.classList.toggle('hub-started', started); // the page's inline script did this already, unless storage changed since
 		if (start && started) {
-			var next = nextLesson();
+			var next = nextLesson(), meta = start.parentNode.querySelector('.hub-resume-meta');
 			start.classList.add('course-resume');
 			if (next) {
 				start.setAttribute('href', lessonUrl(next.id));
@@ -1742,10 +1706,7 @@
 				var nch = chapterOfLesson(next.id);
 				if (nch) {
 					var pos = nch.lessons.map(function (l) { return l.id; }).indexOf(next.id) + 1;
-					start.parentNode.appendChild(el('p', {
-						'class': 'hub-resume-meta',
-						text: 'Chapter ' + nch.id + (next.minutes ? ' \u00b7 ' + next.minutes + ' min' : '') + ' \u00b7 lesson ' + pos + ' of ' + nch.lessons.length
-					}));
+					if (meta) meta.textContent = 'Chapter ' + nch.id + (next.minutes ? ' \u00b7 ' + next.minutes + ' min' : '') + ' \u00b7 lesson ' + pos + ' of ' + nch.lessons.length;
 				}
 			} else {
 				start.setAttribute('href', 'robotics-capstone.html');
@@ -1753,18 +1714,9 @@
 				start.appendChild(document.createTextNode('All lessons complete: try a capstone project'));
 			}
 		}
-		// The "where to start" cards are for first-time visitors; a returning reader gets the Continue button + compact tracks bar.
+		// The "where to start" cards are for first-time visitors; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
 		var startCards = document.querySelector('.hub-start');
-		if (startCards && started) {
-			startCards.hidden = true;
-			var tracks = el('nav', { 'class': 'hub-tracks', 'aria-label': 'Learning tracks' }, [
-				el('span', { 'class': 'hub-tracks-label', text: 'Tracks:' }),
-				el('a', { href: 'robotics-1-1.html', text: 'New to robotics' }),
-				el('a', { href: 'robotics-4-1.html', text: 'Software & ROS' }),
-				el('a', { href: 'robotics-oss.html#oss-track', text: 'Open-Source Track' })
-			]);
-			startCards.parentNode.insertBefore(tracks, startCards.nextSibling);
-		}
+		if (startCards && started) startCards.hidden = true;
 
 		// Only the chapter in progress starts open (Chapter 1 for a new visitor), unless the link points into another one.
 		var upNext = nextLesson();
@@ -1894,7 +1846,7 @@
 			}
 		}
 		if (ch && cbody) whenContentsReady(function () { chapterLayout(ch, cbody); });
-		else document.body.classList.remove('lesson-layout');
+		else noLayout();
 		var meta = document.querySelector('.robotics-article-meta-bar');
 		if (!ch || !meta) return;
 		var cp = chapterProgress(ch);
@@ -1921,6 +1873,7 @@
 			if (ok) renderQuiz(root, ch);
 			else {
 				var picker = document.getElementById('quiz-chapter-picker');
+				document.body.classList.remove('quiz-open');
 				if (picker) picker.hidden = false;
 				root.replaceChildren(el('p', { 'class': 'quiz-load-error', role: 'alert', text: 'The quiz questions for Chapter ' + ch.id + ' could not be loaded. Check your connection, reload the page, or pick a chapter below.' }));
 			}
@@ -1928,17 +1881,15 @@
 		});
 	}
 
-	// The list of quizzes: how long each one is and how you did. The last card on the page would link to this same
-	// list, so here it goes to the glossary.
+	// The list of quizzes: how you did. The last card on the page would link to this same list, so here it goes to the glossary.
 	function quizIndex(picker) {
-		var p = loadProgress().quizzes, counts = course.quizCounts || {};
+		var p = loadProgress().quizzes;
 		Array.prototype.forEach.call(picker.querySelectorAll('.quiz-chapter-list a'), function (a) {
-			var id = new URLSearchParams(a.search).get('chapter'), q = p[id], li = a.parentNode;
-			if (li.querySelector('.quiz-row-count')) return;
-			if (counts[id]) li.appendChild(el('span', { 'class': 'quiz-row-count', text: counts[id] + ' questions' }));
-			li.appendChild(el('span', { 'class': 'quiz-row-score' + (q ? ' is-taken' : ''), text: q ? 'Best ' + q.best + '/' + q.total : 'Not taken' }));
+			var q = p[new URLSearchParams(a.search).get('chapter')], score = a.parentNode.querySelector('.quiz-row-score');
+			if (!q || !score) return;
+			score.textContent = 'Best ' + q.best + '/' + q.total;
+			score.classList.add('is-taken');
 		});
-		picker.classList.add('has-rows');
 		var card = document.querySelector('.article-footer-nav a[href="robotics-quiz.html"]');
 		if (!card) return;
 		card.setAttribute('href', 'robotics-glossary.html');
@@ -1957,6 +1908,7 @@
 
 		if (!ch || !questions) {
 			root.innerHTML = '';
+			document.body.classList.remove('quiz-open');
 			if (picker) { picker.hidden = false; quizIndex(picker); }
 			return;
 		}
@@ -2118,27 +2070,14 @@
 
 	/* ---------- Glossary page ---------- */
 
+	// The terms, their lessons and the letters are in the page (site_sync.py); this makes the filter work.
 	function initGlossary() {
-		var root = document.getElementById('rise-glossary');
-		if (!root) return;
-		var terms = Object.keys(glossary).sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
-		var where = {};
-		allLessons().forEach(function (l) {
-			(l.keyTerms || []).forEach(function (t) { (where[t] = where[t] || []).push(l); });
-		});
-		var filter = el('input', { type: 'search', 'class': 'glossary-filter', placeholder: 'Filter terms', 'aria-label': 'Filter glossary terms' });
-		var found = el('p', { 'class': 'map-filter-status', role: 'status' });
-		var dl = el('dl', { 'class': 'glossary-list' });
-		var rows = terms.map(function (t) {
-			var dt = el('dt', { id: termSlug(t), text: t });
-			var dd = el('dd', {}, [document.createTextNode(glossary[t] + ' ')]);
-			(where[t] || []).forEach(function (l, i) {
-				dd.appendChild(document.createTextNode(i ? ', ' : 'See '));
-				dd.appendChild(el('a', { href: lessonUrl(l.id), text: 'lesson ' + l.id.replace('-', '.') }));
-			});
-			if ((where[t] || []).length) dd.appendChild(document.createTextNode('.'));
-			dl.appendChild(dt); dl.appendChild(dd);
-			return { term: t.toLowerCase() + ' ' + glossary[t].toLowerCase(), dt: dt, dd: dd };
+		var root = document.getElementById('rise-glossary'), filter = root && root.querySelector('.glossary-filter');
+		if (!filter) return;
+		var found = root.querySelector('.map-filter-status');
+		var rows = Array.prototype.map.call(root.querySelectorAll('dt'), function (dt) {
+			var t = dt.textContent;
+			return { term: (t + ' ' + (glossary[t] || '')).toLowerCase(), dt: dt, dd: dt.nextElementSibling };
 		});
 		filter.addEventListener('input', function () {
 			var q = filter.value.trim().toLowerCase(), n = 0;
@@ -2154,21 +2093,6 @@
 			var a = e.target.closest && e.target.closest('a[href^="#"]'), t = a && document.getElementById(a.getAttribute('href').slice(1));
 			if (t && t.hidden) { filter.value = ''; filter.dispatchEvent(new Event('input')); }
 		}, true);
-		// Letter index: one link per starting letter, to the first term with that letter. Terms that start with a symbol or digit go under "#".
-		var letters = el('nav', { 'class': 'glossary-letters', 'aria-label': 'Glossary letters' });
-		var seen = {};
-		terms.forEach(function (t) {
-			var c = t.charAt(0).toUpperCase();
-			var key = /[A-Z]/.test(c) ? c : '#';
-			if (seen[key]) return;
-			seen[key] = true;
-			letters.appendChild(el('a', { href: '#' + termSlug(t), text: key, 'aria-label': key === '#' ? 'Terms that start with a symbol' : 'Terms starting with ' + key }));
-		});
-		root.replaceChildren(el('p', { text: terms.length + ' terms used in the course. Each one links to the lessons that use it.' }), filter, found, letters, dl);
-		if (location.hash) {
-			var target = document.getElementById(location.hash.slice(1));
-			if (target) target.scrollIntoView();
-		}
 	}
 
 	/* ---------- Phase 2 hook: window.RISEBot ---------- */
@@ -2283,7 +2207,7 @@
 		addEditLink(page);
 		initNavSearch();
 		if (page.type === 'lesson') { initLesson(page.id, ready); return; }
-		if (['chapter', 'hub', 'glossary', 'quiz', 'reference'].indexOf(page.type) === -1) document.body.classList.remove('lesson-layout'); // the course pages get the layout
+		if (['chapter', 'hub', 'glossary', 'quiz', 'reference'].indexOf(page.type) === -1) noLayout(); // the course pages get the layout
 		if (page.type === 'quiz') {
 			whenContentsReady(function () { quizLayout(getChapter(new URLSearchParams(location.search).get('chapter'))); });
 			initQuiz(ready);

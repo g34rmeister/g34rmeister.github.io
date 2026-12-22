@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -88,13 +88,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -138,6 +139,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -201,7 +203,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -211,6 +213,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">4.9 ROS-Industrial and Vendor Drivers</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=4" title="The chapter 4 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-9.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-4-9.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -223,8 +235,39 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 9 of 11 · 25 min · 51 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Describe what ROS-Industrial is and why the support level of a driver matters</li>
+                                    <li>Explain the common driver pattern: a vendor-language program on the controller, a ros2_control hardware interface, and a FollowJointTrajectory action</li>
+                                    <li>Compare UR, ABB, FANUC, KUKA and Yaskawa ROS 2 drivers by controller program, network link, distros, and maintainer, including UR's Lyrical trajectory controller update.</li>
+                                    <li>Explain why the robot controller's safety system stays in charge and decide when to use ROS 2, the vendor language, or both</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. Why ROS needs a driver for every robot brand</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. Why ROS needs a driver for every robot brand</a></li>
+                                    <li><a href="#section-2">02. ROS-Industrial: a community, not a single program</a></li>
+                                    <li><a href="#section-3">03. How every driver works: three layers</a></li>
+                                    <li><a href="#section-4">04. Universal Robots: the official driver</a></li>
+                                    <li><a href="#section-5">05. ABB: a community driver built on EGM</a></li>
+                                    <li><a href="#section-6">06. FANUC and KUKA: drivers from the robot makers</a></li>
+                                    <li><a href="#section-7">07. Yaskawa MotoROS2 and a side-by-side comparison</a></li>
+                                    <li><a href="#section-8">08. Real time and safety: the controller stays in charge</a></li>
+                                    <li><a href="#section-9">09. ROS or the vendor language?</a></li>
+                                    <li><a href="#section-10">10. Hands-on: one move, two languages</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-11">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. Why ROS needs a driver for every robot brand</h2>
                             <p>
                                 Suppose you plan a smooth arm move on your Linux personal computer (PC) using MoveIt 2. When you try to send that plan to a real factory arm, like a Universal Robots (UR) or KUKA robot, the arm cannot read it directly. Every robot brand runs its own software inside its control cabinet, and none of them understand the Robot Operating System (ROS) out of the box.
                             </p>
@@ -238,7 +281,7 @@
                                 The answer is a <strong>vendor driver</strong>. It is a pair of programs, one on the robot controller and one on the ROS 2 PC. Together, they pass motion commands and robot state back and forth. Drivers differ in three main ways: who maintains them, which ROS 2 distributions they support, and what they can do. First, you will meet the community behind industrial ROS and the pattern all drivers share. Then you will compare five robot brands and learn when a factory should use ROS at all.
                             </p>
 
-                            <h2 class="article-section-title">02. ROS-Industrial: a community, not a single program</h2>
+                            <h2 class="article-section-title" id="section-2">02. ROS-Industrial: a community, not a single program</h2>
                             <p>
                                 Before you download a driver for a factory robot, you will often hear the name ROS-Industrial. It is not a single piece of software you install once. Instead, it is an open-source community where robot makers, researchers, and factories build shared tools for manufacturing.
                             </p>
@@ -265,7 +308,7 @@
                                 <p>In ROS 1, the core communication packages, <code>industrial_core</code>, are labeled "community supported". Neither a robot maker nor the consortia support them directly, and volunteers maintain them on a best-effort basis.<sup><a href="#ref-9">[9]</a></sup> The older ROS 1 driver repositories <code>abb_driver</code> and <code>kuka_experimental</code> carry the same "community" badge. The <code>kuka_experimental</code> repository warns that its application programming interfaces (APIs) "are to be considered unstable and are not guaranteed to be complete and / or functional".<sup><a href="#ref-10">[10]</a></sup><sup><a href="#ref-11">[11]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">03. How every driver works: three layers</h2>
+                            <h2 class="article-section-title" id="section-3">03. How every driver works: three layers</h2>
                             <p>
                                 Each robot brand has its own language and network setup, so their drivers look different at first glance. Underneath, though, every driver in this lesson follows the same three-layer pattern. Because the top layer stays the same, swapping a UR arm for a KUKA arm only changes the bottom two layers.
                             </p>
@@ -335,7 +378,7 @@
                                 <p>The action goal holds a <code>trajectory</code> (a list of joint names and points, each with positions and a <code>time_from_start</code>), along with <code>path_tolerance</code>, <code>goal_tolerance</code>, and <code>goal_time_tolerance</code>. Feedback reports desired, actual, and error values. In the result's <code>error_code</code>, <code>0</code> means <code>SUCCESSFUL</code>, and negative values flag failures: <code>INVALID_GOAL</code> (-1), <code>INVALID_JOINTS</code> (-2), <code>OLD_HEADER_TIMESTAMP</code> (-3), <code>PATH_TOLERANCE_VIOLATED</code> (-4), and <code>GOAL_TOLERANCE_VIOLATED</code> (-5).<sup><a href="#ref-17">[17]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">04. Universal Robots: the official driver</h2>
+                            <h2 class="article-section-title" id="section-4">04. Universal Robots: the official driver</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:A7306719.jpg"><img src="assets/img/4-9/a7306719.jpg" width="760" height="428" alt="A six-axis collaborative robot arm mounted on a base in an indoor workspace." loading="lazy" decoding="async"></a><figcaption>A UR e-Series collaborative robot.<span class="wp-credit">Photo: Mourtyia, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>, via <a href="https://commons.wikimedia.org/wiki/File:A7306719.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 If you are starting out with industrial arms in ROS 2, Universal Robots arms like the UR5e are a common starting point. Universal Robots writes and maintains its own official ROS 2 driver. You can start it with a single launch command and connect it to the robot's touchscreen over your network.
@@ -382,7 +425,7 @@
                                 <p>For speed scaling, the driver multiplies the RTDE values <code>speed_scaling</code> (the slider) and <code>target_speed_fraction</code> (the controller's own slowdown).<sup><a href="#ref-26">[26]</a></sup> On Humble, Jazzy, and Kilted branches, the driver defines <code>scaled_joint_trajectory_controller</code> (type <code>ur_controllers/ScaledJointTrajectoryController</code>).<sup><a href="#ref-29">[29]</a></sup> On Lyrical and main branches, that entry is removed. The stock <code>joint_trajectory_controller</code> instead takes a <code>speed_scaling</code> parameter pointing at <code>speed_scaling/speed_scaling_factor</code>, and the launch file starts it by default.<sup><a href="#ref-30">[30]</a></sup><sup><a href="#ref-25">[25]</a></sup> UR turns off MoveIt's Trajectory Execution Monitoring because the monitor "will in most cases unnecessarily (and unexpectedly) abort goals".<sup><a href="#ref-16">[16]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">05. ABB: a community driver built on EGM</h2>
+                            <h2 class="article-section-title" id="section-5">05. ABB: a community driver built on EGM</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Robot_ABB_3.jpg"><img src="assets/img/4-9/robot-abb-3.jpg" width="760" height="570" alt="Two orange industrial robot arms beside a conveyor in a laboratory." loading="lazy" decoding="async"></a><figcaption>An ABB industrial robot in Villeneuve-d&#x27;Ascq, France.<span class="wp-credit">Photo: © Peter Potrowl, <a href="https://creativecommons.org/licenses/by/2.5">CC BY 2.5</a>, via <a href="https://commons.wikimedia.org/wiki/File:Robot_ABB_3.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 Unlike Universal Robots, ABB did not have an official ROS 2 driver found for this lesson. Instead, most ROS 2 projects use a community driver maintained by PickNik Robotics called <code>abb_ros2</code>. Because it is not packaged for standard ROS 2 releases, you have to build it from source code and pair it with a paid feature on the ABB controller.
@@ -418,7 +461,7 @@ ENDWHILE</code></pre>
                                 <p>The library uses EGM's UDP variant in joint and pose modes.<sup><a href="#ref-13">[13]</a></sup> In RobotStudio, you add the EGM option, set up a <code>UDPUC</code> transmission protocol, and load the RAPID module into task <code>T_ROB1</code>.<sup><a href="#ref-35">[35]</a></sup> By default, EGM uses UDP port 6511 and RWS uses port 80. Simulating with RobotStudio requires two computers: one running Windows and one running Linux.<sup><a href="#ref-32">[32]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">06. FANUC and KUKA: drivers from the robot makers</h2>
+                            <h2 class="article-section-title" id="section-6">06. FANUC and KUKA: drivers from the robot makers</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:BMW_Leipzig_MEDIA_050719_Download_Karosseriebau_max.jpg"><img src="assets/img/4-9/bmw-leipzig-media-050719-download-kaross.jpg" width="760" height="507" alt="Multiple industrial robot arms spot welding car body frames along an indoor assembly line." loading="lazy" decoding="async"></a><figcaption>Spot welding of car bodies with KUKA industrial robots in Leipzig, Germany.<span class="wp-credit">Photo: BMW Werk Leipzig, <a href="https://creativecommons.org/licenses/by-sa/2.0/de/deed.en">CC BY-SA 2.0 de</a>, via <a href="https://commons.wikimedia.org/wiki/File:BMW_Leipzig_MEDIA_050719_Download_Karosseriebau_max.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 For a long time, teams running FANUC or KUKA arms had to rely on community drivers. Today, both robot makers publish official ROS 2 drivers of their own. If you are setting up a FANUC or KUKA cell, knowing which interface and Linux kernel your controller needs will save hours of setup.
@@ -449,7 +492,7 @@ ENDWHILE</code></pre>
                                 <p>KUKA's <code>kuka-ros/kuka_drivers</code> has a Jazzy branch (<code>master</code>) and a Humble branch. It is released in the Humble and Jazzy distributions, but not in Kilted or Lyrical.<sup><a href="#ref-40">[40]</a></sup><sup><a href="#ref-46">[46]</a></sup><sup><a href="#ref-6">[6]</a></sup> The <code>kroshu/kuka_drivers</code> repository combines this official code with community code for older KUKA systems.<sup><a href="#ref-41">[41]</a></sup> At startup, you step the lifecycle node through <code>ros2 lifecycle set robot_manager configure</code>, then <code>activate</code>.<sup><a href="#ref-15">[15]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">07. Yaskawa MotoROS2 and a side-by-side comparison</h2>
+                            <h2 class="article-section-title" id="section-7">07. Yaskawa MotoROS2 and a side-by-side comparison</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:UR_Lab_SDA10.jpg"><img src="assets/img/4-9/ur-lab-sda10.jpg" width="760" height="474" alt="A dual-arm industrial robot mounted on a pedestal inside a robotics laboratory." loading="lazy" decoding="async"></a><figcaption>A Motoman SDA10 at Smith Springs Lab.<span class="wp-credit">Photo: URINC, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:UR_Lab_SDA10.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 The four drivers above all run ROS 2 on a separate PC and send targets across a network cable. Yaskawa's <strong>MotoROS2</strong> flips that design around by running ROS 2 directly on the robot controller itself. Comparing all five brands side by side shows what software runs on each controller and which ROS 2 version you need.
@@ -520,7 +563,7 @@ ENDWHILE</code></pre>
                                 <p>Before sending a goal, a client must check <code>robot_status</code>, make sure the trajectory starts at the robot's current state, and call <code>start_traj_mode</code>. A single trajectory may hold at most 200 points, and state publishing is capped at about 100 Hz. MotoROS2 does not support Cartesian motion, asynchronous multi-group motion, or replacing a trajectory while it runs.<sup><a href="#ref-7">[7]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">08. Real time and safety: the controller stays in charge</h2>
+                            <h2 class="article-section-title" id="section-8">08. Real time and safety: the controller stays in charge</h2>
                             <p>
                                 When your PC streams motion targets to a factory arm every few milliseconds, two questions come up right away. What happens if the PC falls behind, and what keeps people safe if ROS 2 sends a bad command? The short answer is that the robot controller enforces strict timing and keeps full control of safety.
                             </p>
@@ -550,7 +593,7 @@ ENDWHILE</code></pre>
                                 Your ROS application must cope with the safety system, not fight it. Turning off MoveIt's execution monitor on UR robots (section 04) is one example. As a general rule, your risk assessment should assume that ROS commands can be wrong, and rely on the controller's safety functions and the cell safeguards from <a href="robotics-5-4.html">lesson 5.4</a> to keep people safe.
                             </p>
 
-                            <h2 class="article-section-title">09. ROS or the vendor language?</h2>
+                            <h2 class="article-section-title" id="section-9">09. ROS or the vendor language?</h2>
                             <p>
                                 After seeing drivers, real-time kernels, and safety boundaries, you might ask why factories still use vendor languages like RAPID or URScript. On a repetitive assembly line, vendor code is simpler, faster to validate, and supported directly by the maker. Most factories do not choose one tool for everything. Instead, they run vendor code for reliable work and call ROS only for smart, sensor-driven tasks.
                             </p>
@@ -575,7 +618,7 @@ ENDWHILE</code></pre>
                                 <li class="article-spec-item"><span class="spec-label">Use both:</span> let the vendor program own safety, I/O, and the process sequence, and call into ROS only for the "smart" segment.</li>
                             </ul>
 
-                            <h2 class="article-section-title">10. Hands-on: one move, two languages</h2>
+                            <h2 class="article-section-title" id="section-10">10. Hands-on: one move, two languages</h2>
                             <p>
                                 Seeing the same robot motion written both ways makes the difference between vendor code and ROS 2 easy to spot. Below, you will send a UR arm through two poses: first in URScript, and then as a ROS 2 action goal. Notice that URScript asks for speed and acceleration, while ROS 2 asks for the arrival time at each pose.
                             </p>
@@ -626,7 +669,7 @@ end</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">11. References</h2>
+                            <h2 class="article-section-title" id="section-11">11. References</h2>
                             <p class="references-note">Source check (November 2026): 51 of 51 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-9.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">ROS-Industrial, &ldquo;Description,&rdquo; rosindustrial.org, accessed October 21, 2026. <a href="https://rosindustrial.org/about/description" target="_blank" rel="noopener noreferrer">rosindustrial.org/about/description</a>.</li>
@@ -715,10 +758,10 @@ end</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
 
     </body>
 </html>
