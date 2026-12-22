@@ -160,14 +160,20 @@ def lesson_jsonld(text, lesson, where):
     return text.replace('</head>', '    ' + block + '\n    </head>', 1)
 
 
+def pdf_url(ch):
+    """Built by scripts/build_pdfs.js in .github/workflows/chapter-pdfs.yml, which keeps the files on the release "pdf"."""
+    return f'https://github.com/g34rmeister/g34rmeister.github.io/releases/download/pdf/robosstics-chapter-{ch["id"]}.pdf'
+
+
 def teaching_page(text, where):
     text = reference_page(text, where)
     rows = []
     for ch in CHAPTERS:
         mins = sum(MINUTES[l['id']] for l in ch['lessons'])
         note = 'Optional' if ch['title'].startswith('Extra') else ''
+        pdf = f'<a href="{pdf_url(ch)}" aria-label="Chapter {ch["id"]} as a PDF">PDF</a>'
         rows.append(f'{" " * 36}<tr><td>{ch["id"]}</td><td><a href="{ch["url"]}">{ch["title"]}</a></td>'
-                    f'<td>{len(ch["lessons"])}</td><td>{mins}</td><td>{QUIZ_COUNTS.get(str(ch["id"]), 0)}</td><td>{note}</td></tr>')
+                    f'<td>{len(ch["lessons"])}</td><td>{mins}</td><td>{QUIZ_COUNTS.get(str(ch["id"]), 0)}</td><td>{note}</td><td>{pdf}</td></tr>')
     text = re.sub(r'(<table class="article-table"[^>]*>\s*<thead>.*?</thead>\s*<tbody>)(.*?)(\s*</tbody>)',
                   lambda m: m.group(1) + '\n' + '\n'.join(rows) + m.group(3), text, count=1, flags=re.S)
     # Keep the two totals in the intro sentence current, if that wording is still there.
@@ -624,6 +630,9 @@ def chapter_page(text, ch, where):
     items = ''.join(f'\n{" " * 32}<li><a href="{l["url"]}">{l["label"]}</a>: {l["blurb"]}</li>' for l in ch['lessons'])
     text = replace_once(text, r'Articles in this chapter</h2>\s*<ol class="article-spec-list">(.*?)</ol>',
                         items + '\n' + ' ' * 28, where)
+    text = put_block(text, 'chapter-pdf', [
+        f'<p>To read offline or print: <a href="{pdf_url(ch)}">Chapter {ch["id"]} as a PDF</a>, with every lesson, the quiz and its answers.</p>',
+    ], r'Articles in this chapter</h2>\s*<ol class="article-spec-list">.*?</ol>', 28, where)
     n, mins = len(ch['lessons']), sum(l['minutes'] for l in ch['lessons'])
     quiz = (f'robotics-quiz.html?chapter={ch["id"]}', 'Quiz', f'The chapter {ch["id"]} self-check quiz')
     text = first_screen(text, where, 'Chapter', quiz, 'About this chapter',
