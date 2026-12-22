@@ -2127,7 +2127,7 @@
 			(l.keyTerms || []).forEach(function (t) { (where[t] = where[t] || []).push(l); });
 		});
 		var filter = el('input', { type: 'search', 'class': 'glossary-filter', placeholder: 'Filter terms', 'aria-label': 'Filter glossary terms' });
-		var found = el('p', { 'class': 'widget-note', role: 'status' });
+		var found = el('p', { 'class': 'map-filter-status', role: 'status' });
 		var dl = el('dl', { 'class': 'glossary-list' });
 		var rows = terms.map(function (t) {
 			var dt = el('dt', { id: termSlug(t), text: t });
@@ -2249,11 +2249,20 @@
 		meta.appendChild(el('span', { 'class': 'article-meta-item edit-link' }, [a]));
 	}
 
-	/* ---------- Print: "Show answer" blocks print open ---------- */
+	/* ---------- Print: "Show answer" and "For the curious" blocks print open ---------- */
+
+	// Photos load when you scroll to them, but a print does not wait for that and leaves them blank. So once the page has
+	// settled, a computer fetches the few that are left. Phones and data saver keep waiting, and ask for them on printing.
+	function fetchPhotos() { Array.prototype.forEach.call(document.querySelectorAll('#main img[loading="lazy"]'), function (img) { img.loading = 'eager'; }); }
+	window.addEventListener('load', function () {
+		if (!window.matchMedia('(min-width: 1000px)').matches || (navigator.connection && navigator.connection.saveData)) return;
+		setTimeout(fetchPhotos, 1500);
+	});
 
 	var openedForPrint = [];
 	window.addEventListener('beforeprint', function () {
-		Array.prototype.forEach.call(document.querySelectorAll('details.check-answer:not([open])'), function (d) {
+		fetchPhotos();
+		Array.prototype.forEach.call(document.querySelectorAll('details.check-answer:not([open]), details.deeper:not([open])'), function (d) {
 			d.setAttribute('open', '');
 			openedForPrint.push(d);
 		});
