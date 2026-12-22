@@ -570,8 +570,9 @@ function Stage(o) {
 	var view = h('div', { 'class': 'w3d-view' }, [canvas, svg, tags]);
 
 	/* Size: the drawing area is measured in CSS pixels, so text and line widths are real. */
-	function size() {
-		var w = Math.round(view.clientWidth);
+	function size(paper) { // paper: a fixed width that fits A4 and Letter, because names and lines are placed in pixels
+		view.style.width = paper ? paper + 'px' : ''; // first, so a widget in a closed section measures itself afresh when it opens
+		var w = paper || Math.round(view.clientWidth);
 		if (!w) return false;
 		st.W = w; st.H = Math.round(clamp(w * 0.62, 280, 440)); st.small = w < 480;
 		view.style.height = st.H + 'px';
@@ -586,11 +587,11 @@ function Stage(o) {
 		queued = true;
 		requestAnimationFrame(function () { queued = false; st.paint(); });
 	};
-	st.paint = function () {
+	st.paint = function (paper) {
 		if (!visible) return; // drawn when it comes near the screen
 		if (!st.W && !size()) return;
 		fit();
-		sc.begin(cam, st.W, st.H, isDark(view) ? DARK : LIGHT);
+		sc.begin(cam, st.W, st.H, !paper && isDark(view) ? DARK : LIGHT);
 		sc.mid = v.mid || v.target; sc.reach = v.reach || v.radius * 1.35;
 		if (v.cell) sc.floor = { z: v.floor || 0, cell: v.cell, size: v.size || v.radius * 2.6 };
 		o.draw(sc, st);
@@ -609,13 +610,19 @@ function Stage(o) {
 
 	var tagBtns = {}, sides = {};
 	function nameOf(p) { return st.small ? p.short || p.name.replace(/ \(.*\)$/, '') : p.name; } // phones have less room
+	function label(b, p) { // the spoken name always contains the words shown (WCAG 2.5.3)
+		var t = nameOf(p);
+		b.textContent = t; b.w = 0;
+		b.setAttribute('aria-label', p.name.toLowerCase().indexOf(t.toLowerCase()) === -1 ? t + ': ' + p.name : p.name);
+	}
 	function setParts(parts) {
 		st.parts = parts; tagBtns = {}; sides = {};
 		tags.replaceChildren.apply(tags, parts.map(function (p) {
-			var b = h('button', { type: 'button', 'class': 'w3d-tag', 'aria-pressed': 'false', 'aria-label': p.name, text: nameOf(p) });
+			var b = h('button', { type: 'button', 'class': 'w3d-tag', 'aria-pressed': 'false' });
+			label(b, p);
 			b.addEventListener('click', function () { st.select(p.id); });
-			b.addEventListener('mouseenter', function () { st.hover(p.id); });
-			b.addEventListener('mouseleave', function () { st.hover(null); });
+			b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') st.hover(p.id); }); // a tap would leave it lit
+			b.addEventListener('pointerleave', function () { st.hover(null); });
 			tagBtns[p.id] = b;
 			return b;
 		}));
@@ -634,7 +641,7 @@ function Stage(o) {
 				var ys = col.map(function (c) { return (y = Math.max(y + rowH, clamp(c.p.v - 12, top, bottom))); });
 				for (var i = ys.length - 1, lim = bottom; i >= 0; i--, lim -= rowH) ys[i] = Math.max(top, Math.min(ys[i], lim));
 				col.forEach(function (c, i) {
-					var b = tagBtns[c.id], w = b.w || (b.w = b.offsetWidth), x = side < 0 ? 8 : st.W - 8 - w, cy = ys[i] + 12, edge = side < 0 ? x + w : x;
+					var b = tagBtns[c.id], w = b.w || (b.w = b.offsetWidth || Math.round(b.textContent.length * 6.8 + 18)), x = side < 0 ? 8 : st.W - 8 - w, cy = ys[i] + 12, edge = side < 0 ? x + w : x;
 					var on = st.selected === c.id || st.hovered === c.id;
 					b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(ys[i]) + 'px'; // not a transform: Chrome then sends a tap to what is behind
 					shown[c.id] = true;
@@ -721,9 +728,9 @@ function Stage(o) {
 	function at(e) { var r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 	function span() { var k = Object.keys(pointers), a = pointers[k[0]], b = pointers[k[1]]; return Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)); }
 	// Touch: a sideways drag turns the view and a vertical swipe scrolls the page, unless it starts on something you can grab.
-	svg.addEventListener('touchstart', function (e) { if (e.touches.length > 1 || (o.grab && o.grab(at(e.touches[0]), true))) e.preventDefault(); }, { passive: false });
+	svg.addEventListener('touchstart', function (e) { if (!sc.b) return; if (e.touches.length > 1 || (o.grab && o.grab(at(e.touches[0]), true))) e.preventDefault(); }, { passive: false });
 	svg.addEventListener('pointerdown', function (e) {
-		if (e.button) return;
+		if (e.button || !sc.b) return; // sc.b: nothing has been drawn yet
 		stopMoves();
 		pointers[e.pointerId] = at(e);
 		try { svg.setPointerCapture(e.pointerId); } catch (_) { /* not capturable */ }
@@ -739,15 +746,19 @@ function Stage(o) {
 		if (pointers[e.pointerId]) pointers[e.pointerId] = p;
 		if (pinch) { if (Object.keys(pointers).length === 2) { cam.zoom = clamp(pinch.z * pinch.d / span(), v.minZoom || 0.4, 2); st.redraw(); } return; }
 		if (!drag) {
-			if (e.pointerType !== 'mouse') return;
+			if (e.pointerType !== 'mouse' || !sc.b) return;
 			var hit = o.grab && o.grab(p, true) ? null : sc.pick(p.x, p.y), id = hit && hit.part;
 			svg.style.cursor = o.grab && o.grab(p, true) ? 'move' : id ? 'pointer' : 'grab';
 			st.hover(id || null);
 			return;
 		}
 		if (Math.hypot(p.x - drag.x, p.y - drag.y) > 4) drag.moved = true;
-		if (drag.held) { drag.held.move(p); return; }
+		if (drag.held) { if (drag.moved) drag.held.move(p); return; }
 		if (!drag.moved) return;
+		if (e.pointerType !== 'mouse' && !drag.turning) { // a finger moving mostly up or down is scrolling the page
+			if (Math.abs(p.x - drag.x) < Math.abs(p.y - drag.y)) return;
+			drag.turning = true; drag.lx = p.x; drag.ly = p.y;
+		}
 		var dt = Math.max(1, e.timeStamp - drag.t);
 		drag.vx = (p.x - drag.lx) / dt; drag.vy = (p.y - drag.ly) / dt; drag.t = e.timeStamp;
 		orbit(p.x - drag.lx, p.y - drag.ly);
@@ -761,7 +772,11 @@ function Stage(o) {
 		var d = drag, p = at(e);
 		drag = null; svg.style.cursor = 'grab';
 		if (!d) return;
-		if (d.held) { if (d.held.up) d.held.up(); return; }
+		if (d.held) {
+			if (d.held.up) d.held.up();
+			if (!d.moved && e.type === 'pointerup') { var on = sc.pick(p.x, p.y); st.select(on && on.part || d.held.part); } // clicked, not dragged; the click may pass between the fingers
+			return;
+		}
 		if (e.type !== 'pointerup') return;
 		if (!d.moved) {
 			var hit = sc.pick(p.x, p.y), id = hit && hit.part;
@@ -824,14 +839,17 @@ function Stage(o) {
 	st.root = h('div', { 'class': 'w3d' }, [h('div', { 'class': 'w3d-stage' }, [bar, view]), card, o.hint ? h('p', { 'class': 'widget-note w3d-hint', text: o.hint }) : null]);
 
 	/* Draw when there is something to see: the size is known, the widget is near the screen, or the theme changed. */
-	if (window.ResizeObserver) new ResizeObserver(function () { var w = st.W; if (Math.round(view.clientWidth) !== w && size()) { st.parts.forEach(function (p) { tagBtns[p.id].w = 0; tagBtns[p.id].textContent = nameOf(p); }); st.redraw(); } }).observe(view);
+	function resized(paper) { if (!size(paper)) return false; st.parts.forEach(function (p) { label(tagBtns[p.id], p); }); return true; }
+	if (window.ResizeObserver) new ResizeObserver(function () { if (Math.round(view.clientWidth) !== st.W && resized()) st.redraw(); }).observe(view);
 	if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 		visible = es[es.length - 1].isIntersecting;
 		if (visible) st.redraw();
 	}, { rootMargin: '200px' }).observe(view);
 	new MutationObserver(st.redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', st.redraw);
-	window.addEventListener('beforeprint', function () { var was = visible; visible = true; st.paint(); visible = was; });
+	// On paper: light colours whatever the theme, at a size that fits, and drawn even if nobody scrolled this far.
+	window.addEventListener('beforeprint', function () { var was = visible; visible = true; resized(600); st.paint(true); visible = was; });
+	window.addEventListener('afterprint', function () { resized(); st.redraw(); });
 }
 
 /* ---------- Controls shared by the widgets ---------- */
@@ -900,7 +918,7 @@ function holdButton(text, fn, label, release) {
 /* Runs fn(k) with k from 0 to 1 over ms milliseconds, then done. Returns a function that stops it. */
 function animate(ms, fn, done) {
 	var id = 0, t0 = null, off = false;
-	if (CALM) { fn(1); if (done) done(); return function () {}; }
+	if (CALM) { fn(1); if (done) done(); return null; } // finished: there is nothing to stop
 	id = requestAnimationFrame(function step(ts) {
 		if (off) return;
 		if (t0 === null) t0 = ts;
@@ -949,6 +967,7 @@ function robotArm(root) {
 			halt(); note = ''; dragging = true;
 			var z = t.depth / st.cam.focal, b = st.scene.b;
 			return {
+				part: 'tool',
 				move: function (to) { moveTo(add(f.tcp, add(mul(b.right, (to.x - p.x) * z), mul(b.up, -(to.y - p.y) * z))), 'hand'); },
 				up: function () { dragging = false; st.redraw(); }
 			};
@@ -1150,7 +1169,7 @@ function robotArm(root) {
 function robotTypes(root) {
 	var PICK = [0.18, 0.12], PLACE = [-0.18, 0.12], CUBE = 0.036, GRIP = CUBE + 0.03; // tool height that touches the part on its pad
 	var S1 = 0.28, S2 = 0.24, PIVOT = [0, -0.22], ARM_Z = 0.36; // SCARA
-	var D_TOP = 0.68, D_BASE = 0.2, D_PLATE = 0.07, D_UP = 0.22, D_ROD = 0.44, D_R = 0.22; // delta
+	var D_TOP = 0.68, D_BASE = 0.2, D_PLATE = 0.07, D_UP = 0.22, D_ROD = 0.46, D_R = 0.22; // delta
 	var GX = 0.36, GY = 0.30, GZ = 0.66; // gantry
 	var PARTS = {
 		scara: [
@@ -1743,7 +1762,7 @@ function mobileRobot(root) {
 	function draw(sc) {
 		var C = sc.C, e = guess(), off = drift(), T = [truth.x, truth.y, 0], A = yawAxes(truth.yaw);
 		slip.out.textContent = val(slip) + '%';
-		st.cam.target = cFollow.input.checked ? [truth.x, truth.y, 0.15] : [0, 0, 0.15];
+		st.cam.target = cFollow.input.checked ? [truth.x, truth.y, 0.15] : [0, 0, 0.15]; sc.b = basis(st.cam); // clicks use this view
 		function at(x, y, z) { return add(T, add(mul(A.x, x), add(mul(A.y, y), [0, 0, z]))); }
 
 		// The room
