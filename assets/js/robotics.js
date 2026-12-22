@@ -17,18 +17,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 2. Standalone Theme Engine
+    // Reading or saving throws when the browser blocks storage; the page must still work then.
+    function savedTheme() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
     function initThesisTheme() {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
 
         function getPreferredTheme() {
-            const saved = localStorage.getItem('theme');
+            const saved = savedTheme();
             if (saved === 'light' || saved === 'dark') return saved;
             return mediaQuery.matches ? 'light' : 'dark';
         }
 
         function applyTheme(theme, save = false) {
             root.setAttribute('data-theme', theme);
-            if (save) localStorage.setItem('theme', theme);
+            if (save) { try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked */ } }
 
             const desktopToggle = document.getElementById('thesis-theme-btn');
             if (desktopToggle) {
@@ -65,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         mediaQuery.addEventListener('change', (e) => {
-            if (!localStorage.getItem('theme')) {
+            if (!savedTheme()) {
                 applyTheme(e.matches ? 'light' : 'dark', false);
             }
         });
