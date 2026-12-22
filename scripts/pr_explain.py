@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKER = '<!-- robosstics-pr-explainer -->'
 
 # Files that scripts/site_sync.py or other scripts regenerate; hand edits get overwritten.
-GENERATED = {'sitemap.xml', 'docs/lessons-index.md'}
+GENERATED = {'assets/search-index.json', 'sitemap.xml', 'docs/lessons-index.md'}
 
 
 def lesson_titles():
