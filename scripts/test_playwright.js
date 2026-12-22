@@ -244,6 +244,59 @@ const viewports = [
       }
       await rp.close();
     }
+    // 3D widgets (step 102): each one draws, its part names stay apart and inside the picture, a name opens its card,
+    // and the arrow keys turn the view. Then the features that once broke without a test: 10.1's click on the floor,
+    // 5.4's two worked examples, and the drawing without WebGL 2.
+    {
+      const W3 = [['1-3', 'robot-arm-3d'], ['1-3', 'robot-configs-3d'], ['1-6', 'frames-3d'], ['5-4', 'safety-cell-3d'], ['6-1', 'arduino-uno-3d'], ['7-6', 'pinhole-projection'], ['10-1', 'amr-frames-3d']];
+      const open3 = async (ctx, lesson, name) => {
+        const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+        await p.goto(base + `robotics-${lesson}.html`, { waitUntil: 'networkidle' });
+        await p.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
+        const w = p.locator(`[data-widget="${name}"]`); await w.scrollIntoViewIfNeeded(); await w.locator('.w3d-view').scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+        return [p, w];
+      };
+      const ink = w => w.evaluate(e => { const c = e.querySelector('canvas'), t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const x = t.getContext('2d'); x.drawImage(c, 0, 0);
+        const d = x.getImageData(0, 0, t.width, t.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 250) n++; return n / (t.width * t.height); });
+      for (const [vw, phone] of [[1280, false], [360, true]]) {
+        const ctx = await browser.newContext({ viewport: { width: vw, height: 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
+        for (const [lesson, name] of W3) {
+          const [p, w] = await open3(ctx, lesson, name);
+          const r = await w.evaluate(e => {
+            const v = e.querySelector('.w3d-view').getBoundingClientRect(), b = [...e.querySelectorAll('.w3d-tag')].filter(x => x.style.visibility !== 'hidden').map(x => x.getBoundingClientRect());
+            const hit = b.some((a, i) => b.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1));
+            return { names: b.length, hit, inside: b.every(a => a.left >= v.left && a.right <= v.right && a.top >= v.top && a.bottom <= v.bottom), small: [...e.querySelectorAll('.w3d-label')].some(t => t.getBoundingClientRect().height < 10) };
+          });
+          r.ink = +(await ink(w)).toFixed(3);
+          const shot = () => w.evaluate(e => [...e.querySelectorAll('.w3d-pin')].map(c => c.getAttribute('cx')).join());
+          const before = await shot();
+          await w.locator('.w3d-canvas').focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150);
+          r.turns = before !== await shot();
+          await w.locator('.w3d-tag').first()[phone ? 'tap' : 'click'](); await p.waitForTimeout(150); // a real tap: it once went to the drawing behind
+          r.card = await w.locator('.w3d-card').isVisible();
+          if (r.names < 3 || r.hit || !r.inside || r.small || r.ink < 0.01 || !r.turns || !r.card || p.errs.length) { console.error(`FAIL: ${name} at ${vw}px ${JSON.stringify(Object.assign(r, { errs: p.errs }))}`); totalErrors++; }
+          else console.log(`PASS: ${name} at ${vw}px draws, turns, opens a part card; ${r.names} names, none overlapping`);
+          await p.close();
+        }
+        await ctx.close();
+      }
+      const calm = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const [am, aw] = await open3(calm, '10-1', 'amr-frames-3d');
+      const v = await aw.locator('.w3d-canvas').boundingBox();
+      await am.mouse.click(v.x + v.width * 0.62, v.y + v.height * 0.52); await am.waitForTimeout(1500);
+      const went = await aw.locator('.w3d-nums dd').nth(1).textContent();
+      if (am.errs.length || /^\+0\.00, \+0\.00/.test(went)) { console.error(`FAIL: 10.1 click on the floor: robot at ${went} ${am.errs}`); totalErrors++; }
+      else console.log('PASS: 10.1 a click on the floor sends the robot there');
+      const [cp, cw] = await open3(calm, '5-4', 'safety-cell-3d'), S = [];
+      for (const n of ['Worked example 1', 'Worked example 2']) { await cw.getByRole('button', { name: n }).click(); await cp.waitForTimeout(200); S.push(await cw.locator('.w3d-nums dd').last().textContent()); }
+      if (S.join() !== '319.4 mm,500 mm') { console.error(`FAIL: 5.4 worked examples give ${S}`); totalErrors++; } else console.log('PASS: 5.4 the worked examples give S = 319.4 mm and 500 mm');
+      await calm.close();
+      const old = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await old.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : g.call(this, t, ...a); }; });
+      const [op, ow] = await open3(old, '1-6', 'frames-3d'), flat = await ink(ow);
+      if (flat < 0.01 || op.errs.length) { console.error(`FAIL: 3D without WebGL 2 (ink ${flat}) ${op.errs}`); totalErrors++; } else console.log('PASS: the 3D widgets draw without WebGL 2');
+      await old.close();
+    }
     await pg.goto(base + 'robotics-4-4.html#ref-3', { waitUntil: 'networkidle' });
     const hl = await pg.evaluate(() => getComputedStyle(document.getElementById('ref-3')).outlineStyle);
     if (hl === 'none') { console.error('FAIL: targeted reference is not highlighted'); totalErrors++; } else console.log('PASS: targeted reference is highlighted');
@@ -287,7 +340,7 @@ const viewports = [
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {
     console.log('Skipped: set AXE_PATH to an axe.min.js file to run the axe accessibility check.');
   } else {
-    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-oss-map.html', 'robotics-teaching.html'];
+    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-1-3.html', 'robotics-10-1.html'];
     const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });
