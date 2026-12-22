@@ -475,3 +475,9 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - 6.1's board walkthrough and 7.6's fallback text name the new controls. No other lesson text changed.
   - Gotcha: on touch screens Chrome sent taps on names placed with a CSS `transform` to the drawing behind them. They use `left`/`top`; the browser test taps them for real.
   - Checks: new `check_site.py` rule (3D lessons load `widgets-3d.js`, others do not); `test_playwright.js` now covers each 3D widget at 1280 and 360 px (draws, turns, names apart, card opens), 10.1's floor click, 5.4's two worked examples and the fallback, and axe on 1.3 and 10.1. `test_widgets` 116/116, `test_widget_text` clean at 320 and 1280 px.
+- Live bug fixes (2026-12-22, branch `robotics-bugfixes`, straight off `main`; Opus). Gerald: "merge bug fixes". These are the fixes from step 103 (#59) for bugs that readers can hit now, without the unmerged work under it (#54, #55, #57, #58). Robotics pages only; the main site is on hold.
+  - GitHub Pages also serves pages without `.html`, and `learning.js` compared the file name with it: `/robotics-quiz?chapter=2` showed no quiz and `/robotics-1-3` had no layout, progress or self-check.
+  - With browser storage blocked, `robotics.js` threw while reading the theme, and lessons lost their layout.
+  - Search: "C++" matched every word starting with c, and "ros2" missed "ROS 2". The glossary filter says how many terms match, and a letter whose term is filtered out clears the filter. A link to `#check-yourself` scrolls there.
+  - 10.1's 3D robot: clicking the floor (and hovering) threw `e is not defined`, so sending it to a goal never worked. 1.3's SCARA card gave link lengths that are not the model's. Both are one-line fixes to the old widgets, which #58 replaces.
+  - Each has a test in `test_playwright.js` except the SCARA text.
