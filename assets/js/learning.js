@@ -51,7 +51,8 @@
 	function lessonUrl(id) { return 'robotics-' + id + '.html'; }
 
 	function currentPage() {
-		var file = location.pathname.split('/').pop() || 'index.html';
+		// GitHub Pages also serves every page without .html (/robotics-1-3), so put it back before comparing.
+		var file = (location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '') + '.html';
 		var m = file.match(/^robotics-(\d+-\d+)\.html$/);
 		if (m && getLesson(m[1])) return { type: 'lesson', id: m[1] };
 		if (file === 'robotics-quiz.html') return { type: 'quiz' };
@@ -72,6 +73,7 @@
 				if (data && typeof data === 'object') {
 					data.completed = data.completed || {};
 					data.quizzes = data.quizzes || {};
+					Object.keys(data.quizzes).forEach(function (ch) { var q = data.quizzes[ch]; if (!q || !(q.total > 0) || !(q.best >= 0)) delete data.quizzes[ch]; }); // half-written entry
 					// Chapters 7-10 and lessons 4.6-4.9 exist only under the new numbering,
 					// so progress that mentions them was saved after the renumber.
 					var newStyle = Object.keys(data.completed).some(function (id) {
@@ -1357,7 +1359,9 @@
 		var target = null;
 		try { target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { target = null; }
 		var atOrAfterRefs = target && (target === refs || (refs.compareDocumentPosition(target) & 4));
-		if (atOrAfterRefs && !placeSelfCheck.userScrolled) {
+		var toCheck = location.hash === '#' + check.id; // the section did not exist yet when the browser looked for it
+		if ((atOrAfterRefs || toCheck) && !placeSelfCheck.userScrolled) {
+			if (toCheck) target = check;
 			target.scrollIntoView({ behavior: 'instant', block: 'start' });
 		} else if (before < window.innerHeight) {
 			var shift = refs.getBoundingClientRect().top - before;
@@ -1407,7 +1411,8 @@
 
 	// Lower case, punctuation to spaces (keeping "." so "4.4" works), so a word matches only at the start of a word:
 	// "pid" finds "PID control" but not "rapid".
-	function searchNorm(t) { return ' ' + String(t).toLowerCase().replace(/[^a-z0-9.]+/g, ' ') + ' '; }
+	// + and # stay, so "C++" is not every word with a c. "ROS 2" and "ros2" find each other.
+	function searchNorm(t) { return (' ' + String(t).toLowerCase().replace(/[^a-z0-9.+#]+/g, ' ') + ' ').replace(/ ros ?2(?= )/g, ' ros 2 ros2'); }
 
 	function buildSearchIndex() {
 		if (searchIndex) return searchIndex;
@@ -1993,6 +1998,7 @@
 			(l.keyTerms || []).forEach(function (t) { (where[t] = where[t] || []).push(l); });
 		});
 		var filter = el('input', { type: 'search', 'class': 'glossary-filter', placeholder: 'Filter terms', 'aria-label': 'Filter glossary terms' });
+		var found = el('p', { 'class': 'widget-note', role: 'status' });
 		var dl = el('dl', { 'class': 'glossary-list' });
 		var rows = terms.map(function (t) {
 			var dt = el('dt', { id: termSlug(t), text: t });
@@ -2006,12 +2012,19 @@
 			return { term: t.toLowerCase() + ' ' + glossary[t].toLowerCase(), dt: dt, dd: dd };
 		});
 		filter.addEventListener('input', function () {
-			var q = filter.value.trim().toLowerCase();
+			var q = filter.value.trim().toLowerCase(), n = 0;
 			rows.forEach(function (r) {
 				var show = !q || r.term.indexOf(q) !== -1;
 				r.dt.hidden = !show; r.dd.hidden = !show;
+				if (show) n++;
 			});
+			found.textContent = !q ? '' : n ? n + (n === 1 ? ' term matches.' : ' terms match.') : 'No term matches. Try a shorter word.';
 		});
+		// A link to a term the filter hides (a letter, another page's link) shows every term again.
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest && e.target.closest('a[href^="#"]'), t = a && document.getElementById(a.getAttribute('href').slice(1));
+			if (t && t.hidden) { filter.value = ''; filter.dispatchEvent(new Event('input')); }
+		}, true);
 		// Letter index: one link per starting letter, to the first term with that letter. Terms that start with a symbol or digit go under "#".
 		var letters = el('nav', { 'class': 'glossary-letters', 'aria-label': 'Glossary letters' });
 		var seen = {};
@@ -2022,7 +2035,7 @@
 			seen[key] = true;
 			letters.appendChild(el('a', { href: '#' + termSlug(t), text: key, 'aria-label': key === '#' ? 'Terms that start with a symbol' : 'Terms starting with ' + key }));
 		});
-		root.replaceChildren(el('p', { text: terms.length + ' terms used in the course. Each one links to the lessons that use it.' }), filter, letters, dl);
+		root.replaceChildren(el('p', { text: terms.length + ' terms used in the course. Each one links to the lessons that use it.' }), filter, found, letters, dl);
 		if (location.hash) {
 			var target = document.getElementById(location.hash.slice(1));
 			if (target) target.scrollIntoView();
