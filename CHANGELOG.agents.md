@@ -466,3 +466,9 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Portfolio: real screenshots of the course and of this site replace a drawing with "Lorem ipsum" labels and a blurred gradient (`images/robosstics-hub.webp`, `website-home.webp`). The Roblox, Kuvare and telemetry-stream thumbnails are still gradients; they need Gerald's own images.
   - Measured and left alone: `widgets.js` is 536 KB, but on a phone with the CPU slowed 4x it takes 17-114 ms, and layout shift is 0, so splitting it is not worth the risk.
   - Checks: the four CI checks, hygiene, citations, course data, Playwright with axe (axe now also covers the quiz list, the map and the teaching page). New browser tests: the reference pages' layout, the footer column, the map filter, the quiz list and the phone bar.
+- Live bug fixes (2026-12-22, branch `robotics-bugfixes`, straight off `main`; Opus). Gerald: "merge bug fixes". These are the fixes from step 103 (#59) for bugs that readers can hit now, without the unmerged work under it (#54, #55, #57, #58). Robotics pages only; the main site is on hold.
+  - GitHub Pages also serves pages without `.html`, and `learning.js` compared the file name with it: `/robotics-quiz?chapter=2` showed no quiz and `/robotics-1-3` had no layout, progress or self-check.
+  - With browser storage blocked, `robotics.js` threw while reading the theme, and lessons lost their layout.
+  - Search: "C++" matched every word starting with c, and "ros2" missed "ROS 2". The glossary filter says how many terms match, and a letter whose term is filtered out clears the filter. A link to `#check-yourself` scrolls there.
+  - 10.1's 3D robot: clicking the floor (and hovering) threw `e is not defined`, so sending it to a goal never worked. 1.3's SCARA card gave link lengths that are not the model's. Both are one-line fixes to the old widgets, which #58 replaces.
+  - Each has a test in `test_playwright.js` except the SCARA text.
