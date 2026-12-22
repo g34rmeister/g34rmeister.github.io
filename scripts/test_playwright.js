@@ -450,6 +450,73 @@ const viewports = [
     await cx.close();
   }
 
+  // Daily review: a missed question is due the next day and comes first; a right answer doubles the wait. Then the link that
+  // carries progress to another device: it asks first, only adds, and a damaged one changes nothing.
+  console.log('\n=== Daily review, and moving progress ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), t = await cx.newPage(), errs = [];
+    t.on('pageerror', e => errs.push(e.message));
+    const T0 = Date.UTC(2027, 0, 5, 18), DAY = 86400000;
+    const open = async (day, url = 'robotics.html') => { await t.clock.setFixedTime(T0 + day * DAY); await t.goto(base + url, { waitUntil: 'networkidle' }); await t.waitForTimeout(400); };
+    const notes = () => t.evaluate(() => Object.values(JSON.parse(localStorage.getItem('robosstics-review-v1')).q).map(n => n[1] + ':' + (n[2] - JSON.parse(localStorage.getItem('test-day0')))).sort().join(' '));
+    await t.goto(base + 'robotics.html'); await t.evaluate(d => localStorage.setItem('test-day0', d), Math.floor((T0 - new Date(T0).getTimezoneOffset() * 60000) / DAY));
+    await open(0);
+    ok(!await t.locator('.hub-review').isVisible(), 'a new visitor does not see the daily review');
+    await t.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ completed: { '1-1': 'x', '4-1': 'x' }, quizzes: {}, migrated: 3 })));
+    await open(0, 'robotics-quiz.html?chapter=1');
+    const missed = await t.locator('.quiz-question legend').first().textContent();
+    const answer = async (n, right) => {
+      const i = await t.evaluate(([n, right]) => {
+        const f = document.querySelectorAll('.quiz-question')[n], text = f.querySelector('legend').textContent.replace(/^\d+\. /, '');
+        const q = Object.values(window.RISE_COURSE.quizzes).flat().find(x => x.question === text);
+        return [...f.querySelectorAll('input')].findIndex(c => (Number(c.value) === q.answer) === right);
+      }, [n, right]);
+      await t.locator('.quiz-question').nth(n).locator('label').nth(i).click();
+    };
+    await answer(0, false); await answer(1, true);
+    ok(await notes() === '1:1 2:2', 'a wrong answer is due tomorrow, a right one the day after', await notes());
+    await open(1);
+    const due = await t.locator('.hub-review-text').textContent();
+    await t.click('.hub-review-start'); await t.waitForSelector('.hub-review legend');
+    const first = await t.locator('.hub-review legend').textContent();
+    ok(/^One card is due/.test(due) && missed.endsWith(first), 'the next day the missed question is the first card', [due, missed, first]);
+    await t.locator('.hub-review input').first().focus(); await t.keyboard.press('ArrowDown');
+    ok(await t.locator('.hub-review .is-right, .hub-review .is-wrong').count() === 0, 'arrow keys look through the choices without answering');
+    await answer(0, true);
+    ok(/(^| )2:3( |$)/.test(await notes()), 'answered right, it waits two days', await notes());
+    let cards = 1;
+    for (; cards < 15 && !/^Done/.test(await t.locator('.hub-review-count').textContent()); cards++) {
+      if (await t.locator('.hub-review-term').count()) { await t.click('.hub-review-body .btn-read-case'); await t.click('.hub-review-buttons .btn-read-case'); }
+      else { if (cards > 1) await answer(0, true); await t.click('.hub-review-buttons button'); }
+    }
+    ok(cards === 11 && /10 of 10 right/.test(await t.locator('.hub-review-count').textContent()), 'a round has ten cards', [cards, await t.locator('.hub-review-count').textContent()]);
+
+    await t.click('.lay-aa-btn'); await t.locator('#lesson-appearance .lay-move-btn').click(); await t.waitForSelector('.lay-qr svg');
+    const link = await t.locator('.lay-dialog input').inputValue();
+    ok(/robotics\.html#p=1\.c1-1\.c4-1$/.test(link), 'the link carries the finished lessons', link);
+    // Fingerprints of codes that OpenCV read back correctly (all lengths up to 425 characters were checked on 2026-12-22).
+    const prints = await t.evaluate(texts => texts.map(x => { const m = window.RISEExtras({}).qrCode(x); let s = 5381; m.forEach(r => r.forEach(c => { s = (s * 33 ^ (c ? 1 : 0)) >>> 0; })); return m.length + ' ' + s; }),
+      ['https://g34rmeister.github.io/robotics.html#p=1.c1-1', 'https://g34rmeister.github.io/robotics.html#p=1.c1-3j.c2-e7.c3-v.c4-1kv.c5-v.c6-sf.c7-1r.c8-1r.c9-1r.c10-v.c11-f.q1-32-32.q2-45-45.q3-30-30.q4-57-57.q5-24-24.q6-50-50.q7-24-24.q8-26-26.q9-24-24.q10-29-29.q11-19-19']);
+    ok(prints.join() === '29 2882011748,53 3497180485', 'QR codes are the ones a reader could scan', prints);
+    await t.keyboard.press('Escape');
+    ok(await t.locator('.lay-dialog').count() === 0 && await t.evaluate(() => document.activeElement.classList.contains('lay-aa-btn')), 'Escape closes the dialog and the cursor is back on the Aa button');
+
+    const cx2 = await browser.newContext({ viewport: { width: 390, height: 844 } }), o = await cx2.newPage();
+    o.on('pageerror', e => errs.push(e.message));
+    const saved = () => o.evaluate(() => { const p = JSON.parse(localStorage.getItem('rise-progress-v1')); return Object.keys(p.completed).sort().join() + ' ' + JSON.stringify(Object.keys(p.quizzes).map(c => [c, p.quizzes[c].best])); });
+    await o.goto(base + 'robotics.html'); await o.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ completed: { '2-2': 'mine' }, quizzes: { 1: { last: 9, best: 30, total: 32, at: 'x' } }, migrated: 3 })));
+    const visit = async hash => { await o.goto('about:blank'); await o.goto(base + 'robotics.html' + hash, { waitUntil: 'networkidle' }); await o.waitForSelector('.lay-dialog', { timeout: 4000 }).catch(() => {}); return o.locator('.lay-dialog p').first().textContent(); };
+    const asks = await visit(link.slice(link.indexOf('#')) + '.q1-12-32'), before = await saved();
+    await o.getByRole('button', { name: 'No, thanks' }).click(); await o.waitForFunction(() => !location.hash, null, { timeout: 2000 }).catch(() => {});
+    ok(/2 finished lessons that are not/.test(asks) && before === '2-2 [["1",30]]' && await saved() === before && !/#p=/.test(o.url()), 'the other device asks first, and "No, thanks" changes nothing', [asks, before, await saved(), o.url()]);
+    await visit(link.slice(link.indexOf('#')) + '.q1-12-32'); await Promise.all([o.waitForEvent('load'), o.getByRole('button', { name: 'Add it' }).click()]);
+    ok(await saved() === '1-1,2-2,4-1 [["1",30]]', '"Add it" adds the lessons and keeps the better score', await saved());
+    ok(/already here/.test(await visit(link.slice(link.indexOf('#')))) && /not complete/.test(await visit('#p=1.c1-1.c4%%')) && await saved() === '1-1,2-2,4-1 [["1",30]]', 'a second visit or a damaged link changes nothing', await saved());
+    ok(!errs.length, 'no script errors in the review or the dialogs', errs);
+    await cx2.close(); await cx.close();
+  }
+
   // Search: what beginners type, and the page that must be among the first four results. The first group found nothing useful
   // before the section index (assets/search-index.json).
   console.log('\n=== Search ===');

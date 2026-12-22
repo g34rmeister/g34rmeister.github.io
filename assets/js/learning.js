@@ -13,6 +13,8 @@
 	  - reading time, key terms linked to the glossary, a "Continue" button on
 	    the hub, and a plan box on each chapter page
 	  - the filter on the glossary page
+	  - a daily review on the hub and moving progress to another device (both in
+	    assets/js/extras.js, loaded when someone asks for them)
 	  - window.RISEBot, the hook a phase 2 AI tutor plugs into
 
 	Progress lives in this browser only (localStorage). Every feature degrades
@@ -25,6 +27,7 @@
 	if (!course) return;
 
 	var STORAGE_KEY = 'rise-progress-v1';
+	var EXTRAS = (document.currentScript && document.currentScript.getAttribute('data-extras')) || 'assets/js/extras.js';
 	var tutorRenderer = null;
 
 	/* ---------- Course lookups ---------- */
@@ -151,6 +154,67 @@
 		else delete p.completed[id];
 		saveProgress(p);
 		emit('rise:lesson-complete', { lessonId: id, complete: done });
+	}
+
+	/* ---------- Answers, for the daily review ----------
+	   {q: {key: [lesson, wait, due day]}, t: {term: [wait, due day]}, done: [day, next day with cards, finished lessons then]}.
+	   A wrong answer is due tomorrow; each right one doubles the wait, from 2 days up to 64. A right answer before a card
+	   is due does not change its wait. */
+	var REVIEW_KEY = 'robosstics-review-v1';
+	function today() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
+	function loadReview() {
+		var r = null;
+		try { r = JSON.parse(localStorage.getItem(REVIEW_KEY)); } catch (e) { /* blocked or half-written */ }
+		return r && r.q && r.t ? r : { q: {}, t: {} };
+	}
+	function saveReview(r) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(r)); } catch (e) { /* private window */ } }
+	// Questions have no ids; a reworded one simply starts again.
+	function questionKey(q) {
+		var h = 5381;
+		for (var i = 0; i < q.question.length; i++) h = (h * 33 ^ q.question.charCodeAt(i)) >>> 0;
+		return h.toString(36);
+	}
+	function nextWait(wait, right) { return right ? (wait ? Math.min(wait * 2, 64) : 2) : 1; }
+	function noteAnswer(q, right) {
+		var r = loadReview(), k = questionKey(q), was = r.q[k], day = today();
+		if (was && right && was[2] > day) return;
+		var wait = nextWait(was && was[1], right);
+		r.q[k] = [q.lesson, wait, day + wait];
+		saveReview(r);
+	}
+	function noteTerm(term, known) {
+		var r = loadReview(), wait = nextWait(r.t[term] && r.t[term][0], known);
+		r.t[term] = [wait, today() + wait];
+		saveReview(r);
+	}
+	function markReviewDone(next) { var r = loadReview(); r.done = [today(), next, Object.keys(loadProgress().completed).length]; saveReview(r); }
+	function nextCards(next) {
+		var days = next - today();
+		return (days < 65 ? 'The next cards come back ' + (days === 1 ? 'tomorrow' : 'in ' + days + ' days') + '. ' : '') + 'Finish another lesson for new ones now.';
+	}
+
+	// extras.js, once: fn(what it offers), or fn(null) when it cannot be loaded.
+	var extras = null, extrasWaiting = [];
+	function withExtras(fn) {
+		if (extras) { fn(extras); return; }
+		if (extrasWaiting.push(fn) > 1) return;
+		loadScript(EXTRAS, function (ok) {
+			if (ok && window.RISEExtras) extras = window.RISEExtras({ el: el, course: course, glossary: glossary, getLesson: getLesson, getChapter: getChapter, lessonUrl: lessonUrl, loadQuiz: loadQuiz,
+				loadProgress: loadProgress, saveProgress: saveProgress, loadReview: loadReview, saveReview: saveReview, today: today, questionKey: questionKey, noteAnswer: noteAnswer, noteTerm: noteTerm, markReviewDone: markReviewDone, nextCards: nextCards });
+			extrasWaiting.splice(0).forEach(function (f) { f(extras); });
+		});
+	}
+	// before: runs just before the dialog opens (the Aa menu closes itself there)
+	function moveButton(before) {
+		var b = el('button', { type: 'button', 'class': 'btn-copy-bibtex lay-move-btn', text: 'Move it to another device' });
+		b.addEventListener('click', function () {
+			withExtras(function (x) {
+				if (!x) { b.textContent = 'Could not load. Try again'; return; }
+				if (before) before();
+				x.moveProgress();
+			});
+		});
+		return b;
 	}
 
 	function chapterProgress(ch) {
@@ -463,6 +527,7 @@
 			});
 			panel.appendChild(fs);
 		});
+		panel.appendChild(el('fieldset', { 'class': 'lay-fs-move' }, [el('legend', { text: 'Your progress' }), moveButton(function () { panel.leave(); })]));
 		panel.sync = function () {
 			var p = loadAppearance();
 			var now = { text: p.text || 'standard', width: p.width || 'standard', theme: themeChoice(), toc: p.toc || 'shown' };
@@ -722,6 +787,7 @@
 			if (mins) dl.row('Reading time', 'About ' + Math.round(mins / 60) + ' hours, plus the Try it activities and the quizzes');
 			var next = nextLesson(), prog = [document.createTextNode(done + ' of ' + lessons.length + ' lessons complete')];
 			if (next) prog.push(el('br'), el('a', { href: lessonUrl(next.id), text: (done ? 'Continue: ' : 'Start: ') + lessonLabel(next) + ' \u203a' }));
+			if (done || Object.keys(p.quizzes).length) prog.push(el('br'), moveButton());
 			dl.row('Your progress', prog, true);
 			dl.row('Licence', LICENCE, true);
 			dl.row('Source', el('a', { href: 'https://github.com/g34rmeister/g34rmeister.github.io', target: '_blank', rel: 'noopener noreferrer', text: 'The GitHub repository' }), true);
@@ -1010,6 +1076,7 @@
 		function setOpeners(open) { tocOpeners.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
 		function closeToc() { side.classList.remove('is-open'); setOpeners(false); }
 		function closePanel() { panel.hidden = true; aa.setAttribute('aria-expanded', 'false'); }
+		panel.leave = function () { closePanel(); aa.focus({ preventScroll: true }); };
 		function toggleToc(opener) {
 			if (opener && tocOpeners.indexOf(opener) === -1) tocOpeners.push(opener);
 			if (opener) lastTocOpener = opener;
@@ -1512,14 +1579,18 @@
 			el('h2', { 'class': 'article-callout-header', id: 'check-yourself-title', html: '<i class="fas fa-clipboard-check" aria-hidden="true"></i> Check yourself' }),
 			el('p', { text: 'Pick an answer to see if you got it. These questions also appear in the Chapter ' + chapter.id + ' quiz.' })
 		]);
+		var arrows = false; // moving through the choices with the arrow keys is not an answer yet
+		box.addEventListener('keydown', function (e) { arrows = e.key.indexOf('Arrow') === 0; });
+		box.addEventListener('pointerdown', function () { arrows = false; });
 		qs.forEach(function (q, qi) {
-			var name = 'sc' + qi;
+			var name = 'sc' + qi, noted = false;
 			var fb = el('div', { 'class': 'quiz-feedback', 'aria-live': 'polite', hidden: '' });
 			var fs = el('fieldset', { 'class': 'quiz-question' }, [el('legend', { text: (qi + 1) + '. ' + q.question })]);
 			q.choices.forEach(function (c, ci) {
 				var input = el('input', { type: 'radio', name: name, id: name + '-' + ci, value: String(ci) });
 				input.addEventListener('change', function () {
 					var right = ci === q.answer;
+					if (!noted && !arrows) { noted = true; noteAnswer(q, right); } // the first answer counts, not the second try
 					fs.classList.remove('is-right', 'is-wrong');
 					fs.classList.add(right ? 'is-right' : 'is-wrong');
 					fb.hidden = false;
@@ -1980,6 +2051,9 @@
 		var startCards = document.querySelector('.hub-start');
 		if (startCards && started) startCards.hidden = true;
 
+		initReview();
+		if (/^#p=/.test(location.hash)) withExtras(function (x) { if (x) x.receiveProgress(); });
+
 		// Only the chapter in progress starts open (Chapter 1 for a new visitor), unless the link points into another one.
 		var upNext = nextLesson();
 		var openCh = upNext ? chapterOfLesson(upNext.id) : null;
@@ -1998,6 +2072,21 @@
 			if (!block || ch === openCh || (hashEl && block.contains(hashEl))) return;
 			block.classList.add('is-collapsed');
 			header.setAttribute('aria-expanded', 'false');
+		});
+	}
+
+	// The daily review box (in the page, shown to returning readers by the CSS): what is due, and the button that starts it.
+	function initReview() {
+		var box = document.querySelector('.hub-review'), start = box && box.querySelector('.hub-review-start'), text = box && box.querySelector('.hub-review-text');
+		if (!start) return;
+		var r = loadReview(), day = today(), done = r.done || [];
+		var due = Object.keys(r.q).filter(function (k) { return r.q[k][2] <= day; }).length + Object.keys(r.t).filter(function (t) { return r.t[t][1] <= day; }).length;
+		if (due) text.textContent = due === 1 ? 'One card is due.' : due + ' cards are due. The ones you missed come first.';
+		else if (done[1] > day && done[2] === Object.keys(loadProgress().completed).length) { text.textContent = nextCards(done[1]); start.hidden = true; }
+		else if (done[0] === day) start.textContent = 'More cards';
+		start.addEventListener('click', function () {
+			start.disabled = true;
+			withExtras(function (x) { start.disabled = false; if (x) x.review(box); else text.textContent = 'The review could not be loaded. Check your connection and try again.'; });
 		});
 	}
 
@@ -2273,6 +2362,7 @@
 			var choice = Number(input.value);
 			var right = choice === q.answer;
 			picks[qi] = choice;
+			noteAnswer(q, right);
 			Array.prototype.forEach.call(fs.querySelectorAll('input'), function (inp) { inp.disabled = true; });
 			fs.classList.add(right ? 'is-right' : 'is-wrong');
 			var fb = fs.querySelector('.quiz-feedback');
