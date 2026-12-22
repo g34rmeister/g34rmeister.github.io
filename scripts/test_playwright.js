@@ -297,6 +297,7 @@ const viewports = [
       const [op, ow] = await open3(old, '1-6', 'frames-3d'), flat = await ink(ow);
       if (flat < 0.01 || op.errs.length) { console.error(`FAIL: 3D without WebGL 2 (ink ${flat}) ${op.errs}`); totalErrors++; } else console.log('PASS: the 3D widgets draw without WebGL 2');
       await old.close();
+    }
     // Live bugs found by the 2026-12-22 hunt; each of these once failed.
     {
       const expect = (ok, what, got) => { if (ok) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
