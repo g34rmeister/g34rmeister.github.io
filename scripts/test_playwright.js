@@ -517,6 +517,21 @@ const viewports = [
     ok(/nothing to copy/.test(empty) && one < 5 && five > 35 && shifted < 5 && /^Recorded\. 1 demonstration at 1 spot/.test(drawn), '4.11: more places teach more, a moved camera breaks it, and a dragged path is a demonstration', [empty, one, five, shifted, drawn]);
     ok(!errs.length, 'no script errors in the practice widgets', errs);
     await cx.close();
+    // A finger drags the gripper without scrolling the page; beside it, the same finger scrolls. (Chromium only: real touch events come from its debugger.)
+    const mx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), m = await mx.newPage();
+    await m.goto(base + 'robotics-4-11.html', { waitUntil: 'networkidle' });
+    await m.evaluate(() => { document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()); document.querySelector('.pw-pic').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await m.waitForTimeout(400);
+    const cdp = await mx.newCDPSession(m), box = await m.locator('.pw-pic').boundingBox(), spot = (x, y) => ({ x: box.x + x / 300 * box.width, y: box.y + y / 190 * box.height });
+    const finger = async (from, to) => {
+      const y0 = await m.evaluate(() => scrollY);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [spot(...from)] });
+      for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [spot(from[0] + (to[0] - from[0]) * i / 12, from[1] + (to[1] - from[1]) * i / 12)] }); await m.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await m.waitForTimeout(400);
+      return Math.abs(await m.evaluate(() => scrollY) - y0);
+    };
+    const held = await finger([34, 95], [196, 99]), kept = await m.locator('.pw-say').first().textContent(), swiped = await finger([110, 172], [110, 40]);
+    ok(held < 2 && /^Recorded/.test(kept) && swiped > 40, '4.11: a finger drags the gripper, and a swipe beside it scrolls the page', [held, kept, swiped]);
+    await mx.close();
   }
 
   // Paper: a quiz prints with letters and, only when asked, its answers; a reference's address is not printed twice.
