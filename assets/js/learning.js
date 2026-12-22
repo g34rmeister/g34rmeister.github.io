@@ -50,6 +50,13 @@
 
 	function lessonUrl(id) { return 'robotics-' + id + '.html'; }
 
+	// Pages about the course rather than in it; they get the lesson layout too (referenceLayout).
+	var REFERENCE_PAGES = {
+		'robotics-oss-map.html': { tab: 'Map', second: { href: 'robotics-oss.html', text: 'Chapter 3' }, box: 'About this map' },
+		'robotics-method.html': { tab: 'Method', second: { href: 'robotics-teaching.html', text: 'Using this in a class' }, box: 'The course in numbers' },
+		'robotics-teaching.html': { tab: 'For teachers', second: { href: 'robotics-method.html', text: 'How it was made' }, box: 'The course in numbers' }
+	};
+
 	function currentPage() {
 		// GitHub Pages also serves every page without .html (/robotics-1-3), so put it back before comparing.
 		var file = (location.pathname.split('/').pop() || 'index').replace(/\.html?$/, '') + '.html';
@@ -60,6 +67,7 @@
 		if (file === 'robotics.html') return { type: 'hub' };
 		var ch = course.chapters.filter(function (c) { return c.url === file; })[0];
 		if (ch) return { type: 'chapter', id: ch.id };
+		if (REFERENCE_PAGES[file]) return { type: 'reference', id: file };
 		return { type: 'other' };
 	}
 
@@ -806,6 +814,102 @@
 			dl.row('Around it', pager(['robotics.html', 'Course home'], ['robotics-glossary.html', 'Glossary']), true);
 			return makeInfobox(current ? 'About this quiz' : 'Your quiz scores', [taken.length + ' of ' + course.chapters.length + ' taken'], dl);
 		}, { side: s.side, sideTitle: 'Quizzes' });
+	}
+
+	/* The Open-Source Map, How This Course Was Made and Using This in a Class. Numbered sections like a lesson, so they
+	   use its contents list, phone folding and reference previews; the infobox only counts what the page or course has. */
+	function initReference(conf, file) {
+		var body = document.querySelector('.robotics-article-body');
+		if (!body) { document.body.classList.remove('lesson-layout'); return; }
+		document.body.classList.add('is-reference');
+		var isMap = file === 'robotics-oss-map.html';
+		var refs = body.querySelectorAll('li[id^="ref-"]').length;
+		if (refs) { foldReferences(body); addReferencePreviews(body); }
+		addReadingProgress(body);
+		var projects = isMap ? mapProjects(body) : [];
+		whenContentsReady(function () {
+			pageLayout(body, pageTabs(conf.tab, conf.second), function () {
+				var dl = infoRows(), meta;
+				if (isMap) {
+					dl.row('Projects', String(projects.length));
+					dl.row('Each entry', 'What the project is, its license, where the code lives, how to start contributing and how it is run.', true);
+					var top = projects.slice().sort(function (a, b) { return b.lessons - a.lessons; }).slice(0, 3);
+					dl.row('Used most', el('ul', { 'class': 'lay-tryit' }, top.map(function (p) {
+						return el('li', {}, [el('a', { href: '#' + p.h.id, text: p.name }), document.createTextNode(' \u00b7 ' + p.lessons + ' lessons')]);
+					})), true);
+					dl.row('References', String(refs));
+					meta = [projects.length + ' projects', refs + ' references'];
+				} else {
+					var lessons = allLessons(), counts = course.quizCounts || {};
+					var mins = lessons.reduce(function (sum, l) { return sum + (l.minutes || 0); }, 0);
+					var qs = Object.keys(counts).reduce(function (sum, k) { return sum + counts[k]; }, 0);
+					dl.row('Chapters', String(course.chapters.length));
+					dl.row('Lessons', String(lessons.length));
+					dl.row('Reading time', 'About ' + Math.round(mins / 60) + ' hours');
+					dl.row('Quizzes', qs + ' questions');
+					dl.row('Glossary', Object.keys(glossary).length + ' terms');
+					meta = [course.chapters.length + ' chapters', lessons.length + ' lessons', 'about ' + Math.round(mins / 60) + ' h'];
+				}
+				dl.row('Licence', LICENCE, true);
+				dl.row('Around it', pager(['robotics.html', 'Course home'], isMap ? ['robotics-oss.html', 'Chapter 3'] : ['robotics-glossary.html', 'Glossary']), true);
+				return makeInfobox(conf.box, meta, dl);
+			});
+			foldSections(body);
+			if (isMap) mapFilter(body, projects);
+		});
+	}
+
+	// One entry per project section on the map: its heading, everything up to the next heading, and the lessons that use it.
+	function mapProjects(body) {
+		return Array.prototype.map.call(body.querySelectorAll('h2.article-section-title[id]'), function (h) {
+			var parts = [];
+			for (var n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) parts.push(n);
+			var used = {};
+			parts.filter(function (n) { return /^\s*Used in these lessons/.test(n.textContent); }).forEach(function (n) {
+				Array.prototype.forEach.call(n.querySelectorAll('a[href^="robotics-"]'), function (a) {
+					if (/^robotics-\d+-\d+\.html/.test(a.getAttribute('href'))) used[a.getAttribute('href')] = 1;
+				});
+			});
+			return { h: h, parts: parts, lessons: Object.keys(used).length, name: h.textContent.replace(/^\s*\d+\.\s*/, '').trim(),
+				text: searchNorm(h.textContent + ' ' + parts.map(function (n) { return n.textContent; }).join(' ')) };
+		}).filter(function (p) { return p.parts.some(function (n) { return n.matches('table'); }); }); // robotics.js gives the other headings ids too
+	}
+
+	function mapFilter(body, projects) {
+		if (!projects.length) return;
+		var input = el('input', { type: 'search', id: 'map-filter', 'class': 'glossary-filter', placeholder: 'e.g. Python, Apache, 6.4, simulator', autocomplete: 'off' });
+		var status = el('p', { 'class': 'map-filter-status', role: 'status' });
+		var box = el('div', { 'class': 'map-filter' }, [el('label', { 'for': 'map-filter', text: 'Filter the projects' }), input, status]);
+		body.insertBefore(box, projects[0].h);
+		var links = {};
+		Array.prototype.forEach.call(document.querySelectorAll('#lesson-toc ol a, nav.wp-toc ol a'), function (a) {
+			var id = (a.getAttribute('href') || '').slice(1);
+			(links[id] = links[id] || []).push(a.parentNode);
+		});
+		function show(p, on) {
+			[p.h].concat(p.parts, links[p.h.id] || []).forEach(function (n) { n.classList.toggle('map-filtered', !on); });
+		}
+		function run() {
+			var words = searchNorm(input.value).trim().split(' ').filter(Boolean), hits = [];
+			projects.forEach(function (p) {
+				var on = words.every(function (w) { return p.text.indexOf(' ' + w) !== -1; });
+				show(p, on);
+				if (on) hits.push(p);
+			});
+			status.textContent = !words.length ? '' : hits.length ? hits.length + ' of ' + projects.length + ' projects match.' : 'No project matches. Try a shorter word.';
+			window.dispatchEvent(new Event('scroll')); // the contents list and the header follow what is left on the page
+		}
+		input.addEventListener('input', run);
+		// A link to a project the filter hides (a search result, the contents, "Used most") shows every project again.
+		function reveal(id) {
+			var p = projects.filter(function (x) { return x.h.id === id; })[0];
+			if (p && p.h.classList.contains('map-filtered')) { input.value = ''; run(); }
+		}
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest && e.target.closest('a[href^="#"]');
+			if (a) reveal(a.getAttribute('href').slice(1));
+		}, true);
+		window.addEventListener('hashchange', function () { reveal(hashId()); });
 	}
 
 	function whenContentsReady(fn) {
@@ -1758,8 +1862,11 @@
 		if (card) {
 			var target = card.querySelector('.article-nav-target');
 			var label = (target ? target.textContent : card.textContent).replace(/\s+/g, ' ').trim();
+			// On narrow phones only "Next: 6.5" or "Next: Ch. 7" shows (CSS); the title stays in the link's name for screen readers.
+			var num = label.match(/^(\d+\.\d+|Chapter \d+|Course home)([\s:].*)?$/i);
+			var nextLabel = el('span', { 'class': 'lesson-bottom-next-label', text: num && /^course/i.test(num[1]) ? num[1] : 'Next: ' + (num ? num[1].replace('Chapter', 'Ch.') : label) }, num && num[2] ? [el('span', { 'class': 'lesson-bottom-next-title', text: num[2] })] : []);
 			var next = el('a', { href: card.getAttribute('href'), 'class': 'lesson-bottom-next' }, [
-				el('span', { 'class': 'lesson-bottom-next-label', text: 'Next: ' + label }),
+				nextLabel,
 				el('span', { 'aria-hidden': 'true', text: ' \u2192' })
 			]);
 			bar.appendChild(next);
@@ -1821,6 +1928,24 @@
 		});
 	}
 
+	// The list of quizzes: how long each one is and how you did. The last card on the page would link to this same
+	// list, so here it goes to the glossary.
+	function quizIndex(picker) {
+		var p = loadProgress().quizzes, counts = course.quizCounts || {};
+		Array.prototype.forEach.call(picker.querySelectorAll('.quiz-chapter-list a'), function (a) {
+			var id = new URLSearchParams(a.search).get('chapter'), q = p[id], li = a.parentNode;
+			if (li.querySelector('.quiz-row-count')) return;
+			if (counts[id]) li.appendChild(el('span', { 'class': 'quiz-row-count', text: counts[id] + ' questions' }));
+			li.appendChild(el('span', { 'class': 'quiz-row-score' + (q ? ' is-taken' : ''), text: q ? 'Best ' + q.best + '/' + q.total : 'Not taken' }));
+		});
+		picker.classList.add('has-rows');
+		var card = document.querySelector('.article-footer-nav a[href="robotics-quiz.html"]');
+		if (!card) return;
+		card.setAttribute('href', 'robotics-glossary.html');
+		card.querySelector('.article-nav-dir').textContent = 'Glossary \u2192';
+		card.querySelector('.article-nav-target').textContent = 'Look up a term';
+	}
+
 	function renderQuiz(root, ch) {
 		var questions = ch && course.quizzes[ch.id] && course.quizzes[ch.id].slice();
 		// Ask questions in lesson order, keeping the data file's order within a lesson
@@ -1832,7 +1957,7 @@
 
 		if (!ch || !questions) {
 			root.innerHTML = '';
-			if (picker) picker.hidden = false;
+			if (picker) { picker.hidden = false; quizIndex(picker); }
 			return;
 		}
 		if (picker) picker.hidden = true;
@@ -2149,7 +2274,7 @@
 		addEditLink(page);
 		initNavSearch();
 		if (page.type === 'lesson') { initLesson(page.id, ready); return; }
-		if (['chapter', 'hub', 'glossary', 'quiz'].indexOf(page.type) === -1) document.body.classList.remove('lesson-layout'); // the course pages get the layout
+		if (['chapter', 'hub', 'glossary', 'quiz', 'reference'].indexOf(page.type) === -1) document.body.classList.remove('lesson-layout'); // the course pages get the layout
 		if (page.type === 'quiz') {
 			whenContentsReady(function () { quizLayout(getChapter(new URLSearchParams(location.search).get('chapter'))); });
 			initQuiz(ready);
@@ -2158,6 +2283,7 @@
 		if (page.type === 'hub') { initHub(); whenContentsReady(hubLayout); }
 		else if (page.type === 'chapter') initChapter(page.id);
 		else if (page.type === 'glossary') { initGlossary(); whenContentsReady(glossaryLayout); }
+		else if (page.type === 'reference') initReference(REFERENCE_PAGES[page.id], page.id);
 		ready();
 	}
 
