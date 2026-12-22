@@ -346,7 +346,7 @@ def oss_note(text, lesson, where):
 
 def quiz_page(text, where):
     """The chapter list on robotics-quiz.html: one link per chapter that has questions, in reading order."""
-    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"]}</a></li>'
+    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"].removeprefix("Extra: ")}</a></li>'
                     for ch in CHAPTERS if QUIZ_COUNTS.get(str(ch['id'])))
     text = replace_once(text, r'<ul class="quiz-chapter-list">(.*?)</ul>', items + '\n' + ' ' * 32, where)
     return sync_navbars(text, 'robotics-quiz.html', where)
