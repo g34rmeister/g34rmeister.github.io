@@ -12,7 +12,9 @@ Proposal file: a JSON list of {"lesson": "1-2", "section": "<exact h2 text>", "f
 "caption": "...", "alt": "...", "upright": false, "why": "...", "translation": "<English translation of a non-English
 Commons description, or empty>"}. A reviewer checks every translation on the contact sheet.
 
-Hard rules (a photo failing any of them is REJECTED): JPEG photo at least 760 px wide; licence is public domain, CC0,
+Hard rules (a photo failing any of them is REJECTED): JPEG photo at least 760 px wide (a proposal with
+"kind": "screenshot" may be PNG, saved as JPEG quality 90: a screenshot of open-source software, allowed since step 99, which may also carry
+the software's own licence: GPL, LGPL, Apache, BSD, MIT or MPL); licence is public domain, CC0,
 CC BY or CC BY-SA (no NC/ND/fair use/GFDL-only); no AI-generated, personality-rights or trademark category; the caption
 uses only words found in the Commons file title or description (ignoring small words), so it adds no facts.
 Rules a person checks on the contact sheet: a real photograph (no render, diagram or screenshot), not centred on a
@@ -26,6 +28,9 @@ ROOT = Path(__file__).resolve().parent.parent
 UA = 'robosstics-course-tools/1.0 (open-source course; image licence check)'
 API = 'https://commons.wikimedia.org/w/api.php'
 GOOD_LICENCE = re.compile(r'^(public domain|pd\b|cc0|cc by(-sa)? \d\.\d)', re.I)
+# Screenshots of open-source software usually carry the software's licence (Gerald, 2026-12-07). GFDL-only stays out:
+# it asks every copy to carry the full licence text.
+SOFTWARE_LICENCE = re.compile(r'^(L?GPL|GNU (Lesser )?General Public|Apache|BSD|MIT|Expat|MPL|Mozilla Public)', re.I)
 BAD_CATEGORY = re.compile(r'AI[- ]generated|Midjourney|DALL|Stable Diffusion|ChatGPT|personality rights|trademark', re.I)
 SMALL = set('a an the and or of in on at to for with by from its it is are was be as this that these those into over'.split())
 
@@ -94,9 +99,12 @@ def check(args):
         if 'missing' in pg or not ii:
             why.append('file not found on Commons')
         else:
-            if ii.get('mime') != 'image/jpeg': why.append('not a JPEG photo')
+            shot = p.get('kind') == 'screenshot'
+            if ii.get('mime') not in (('image/jpeg', 'image/png') if shot else ('image/jpeg',)):
+                why.append('not a JPEG photo' if not shot else 'not a PNG or JPEG screenshot')
             if (ii.get('width') or 0) < 760: why.append('narrower than 760 px')
-            if not GOOD_LICENCE.match(p['meta']['licence']) or re.search(r'\bNC\b|\bND\b', p['meta']['licence']):
+            lic_ok = GOOD_LICENCE.match(p['meta']['licence']) or (shot and SOFTWARE_LICENCE.match(p['meta']['licence']))
+            if not lic_ok or re.search(r'\bNC\b|\bND\b', p['meta']['licence']):
                 why.append('licence ' + repr(p['meta']['licence']))
             bad = [c for c in cats if BAD_CATEGORY.search(c)]
             if bad: why.append('category ' + '; '.join(bad))
@@ -147,6 +155,7 @@ def install(args):
             sys.exit(f'id {p["id"]} failed the hard rules: {p["verdict"]}')
         m = p['meta']
         name = slug(re.sub(r'\.\w+$', '', p['file'][5:]))
+        shot = p.get('kind') == 'screenshot'
         rel = f'assets/img/{p["lesson"]}/{name}.jpg'
         page_path = ROOT / f'robotics-{p["lesson"]}.html'
         page = page_path.read_text(encoding='utf-8')
@@ -158,12 +167,13 @@ def install(args):
         upright = bool(p.get('upright')) or im.height > im.width * 1.2
         im.thumbnail((520 if upright else 760, 4000), Image.LANCZOS)
         (ROOT / rel).parent.mkdir(parents=True, exist_ok=True)
-        im.save(ROOT / rel, 'JPEG', quality=82, optimize=True, progressive=True)
+        # Screenshots keep sharp text at quality 90 and stay under 50 KB at 760 px (PNG was 150-215 KB; step 99).
+        im.save(ROOT / rel, 'JPEG', quality=90 if shot else 82, optimize=True, progressive=True)
         who = p.get('credit') or m['artist'] or 'unknown author'
         lic = (f'<a href="{html.escape(m["licence_url"])}">{html.escape(m["licence"])}</a>' if m['licence_url'] else html.escape(m['licence']))
         fig = (f'<figure class="wp-thumb{" wp-thumb-upright" if upright else ""}"><a href="{html.escape(m["page"])}">'
                f'<img src="{rel}" width="{im.width}" height="{im.height}" alt="{html.escape(p["alt"])}" loading="lazy" decoding="async"></a>'
-               f'<figcaption>{html.escape(p["caption"])}<span class="wp-credit">Photo: {html.escape(who)}, {lic}, via '
+               f'<figcaption>{html.escape(p["caption"])}<span class="wp-credit">{"Screenshot" if shot else "Photo"}: {html.escape(who)}, {lic}, via '
                f'<a href="{html.escape(m["page"])}">Wikimedia Commons</a>, resized</span></figcaption></figure>')
         tag = f'<h2 class="article-section-title">{p["section"]}</h2>'
         if page.count(tag) != 1:
@@ -172,7 +182,8 @@ def install(args):
         ledger[rel] = {'lesson': p['lesson'], 'section': p['section'], 'caption': p['caption'], 'alt': p['alt'], 'source': m['page'],
                        'commons_file': p['file'], 'author': m['artist'], 'credited_as': who, 'licence': m['licence'],
                        'licence_url': m['licence_url'], 'commons_description': m['description'], 'date': m['date'],
-                       'changes': f'resized to {im.width}x{im.height} px and re-encoded as JPEG (quality 82); not cropped; credit line says "resized"',
+                       'changes': f'resized to {im.width}x{im.height} px and re-encoded as JPEG (quality ' + ('90' if shot else '82') + '); not cropped; credit line says "resized"',
+                       'kind': 'screenshot' if shot else 'photo',
                        'caption_check': 'caption uses only the words of the Commons file title and description'
                                         + (f' (translated: {p["translation"]})' if p.get('translation') else ''),
                        'proposed_by': p.get('proposal', ''), 'checked': time.strftime('%Y-%m-%d')}
