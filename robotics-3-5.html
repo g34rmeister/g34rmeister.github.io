@@ -59,7 +59,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT10M",
+            "timeRequired": "PT11M",
             "teaches": [
                 "Nav2",
                 "costmap",
@@ -232,7 +232,7 @@
 
                     <article class="robotics-article-body">
                             <!-- page-top -->
-                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 5 of 5 · 10 min · 15 sources</span></summary></details>
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 5 of 5 · 11 min · 15 sources</span></summary></details>
                             <div class="article-callout learning-objectives" role="note">
                                 <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
                                 <ul>
@@ -274,21 +274,21 @@
                             Alongside MoveIt, Nav2 serves as a flagship application framework for the ROS ecosystem.<sup><a href="#ref-1">[1]</a></sup> Before ROS 2, mobile robots relied on the ROS 1 Navigation Stack.<sup><a href="#ref-1">[1]</a></sup> Nav2 redesigned that earlier system to be more flexible, drawing on a decade of community experience and feedback.<sup><a href="#ref-1">[1]</a></sup> <!-- F1 F2 F3 F4 -->
                         </p>
                         <p>
-                            Nav2 is built by its developers, maintainers, users, and collaborators.<sup><a href="#ref-1">[1]</a></sup> Open Navigation LLC provides professional stewardship. It leads project maintenance, development, and support services across the Nav2 and ROS community.<sup><a href="#ref-2">[2]</a></sup> <!-- F5 F6 -->
+                            Nav2 is built by its developers, maintainers, users, and collaborators.<sup><a href="#ref-1">[1]</a></sup> A company, Open Navigation LLC, looks after the project (professional stewardship). It leads project maintenance, development, and support services across the Nav2 and ROS community.<sup><a href="#ref-2">[2]</a></sup> <!-- F5 F6 -->
                         </p>
 
                         <h2 class="article-section-title" id="section-2">02. How a mobile robot navigates</h2>
                         <p>
-                            Before you explore Nav2&rsquo;s code, it helps to see how coordinates, maps, and algorithms work together to steer a robot. Think of a mobile robot driving across a mapped space. It has to track where it is, spot obstacles, plan a path, and steer along that path. Under the hood, Nav2 relies on ROS 2 middleware for communication and lifecycle management.<sup><a href="#ref-3">[3]</a></sup> <!-- F7 -->
+                            Before you explore Nav2&rsquo;s code, it helps to see how coordinates, maps, and algorithms work together to steer a robot. Think of a mobile robot driving across a mapped space. It has to track where it is, spot obstacles, plan a path, and steer along that path. Under the hood, Nav2 relies on ROS 2 middleware. It carries the messages between the parts, and it manages how they start up and shut down (their lifecycle).<sup><a href="#ref-3">[3]</a></sup> <!-- F7 -->
                         </p>
                         <p>
                             To move on its own, a robot must track coordinate frames. Community standards call for two primary transforms. Global positioning links <code>map</code> to <code>odom</code> so the robot can estimate its coordinates on a map.<sup><a href="#ref-4">[4]</a></sup> Odometry calculates the local transform from <code>odom</code> to <code>base_link</code>, creating a smooth, continuous local frame that tracks vehicle motion.<sup><a href="#ref-4">[4]</a></sup> Nav2 manages these changing relationships with TF2, ROS 2&rsquo;s time-variant transform library.<sup><a href="#ref-4">[4]</a></sup> <!-- F8 F9 F10 F11 F12 F13 F14 F15 -->
                         </p>
                         <p>
-                            Next, the robot perceives obstacles through an environmental representation called a costmap.<sup><a href="#ref-5">[5]</a></sup> In Nav2, a costmap is a regular two-dimensional cell grid. Each cell holds a value that marks unknown, free, occupied, or inflated obstacle regions.<sup><a href="#ref-5">[5]</a></sup> Planners search this grid to compute a global plan, and controllers sample it to compute local control efforts.<sup><a href="#ref-5">[5]</a></sup> Costmap layers, written as plugins (swappable add-on modules), feed information into the costmap.<sup><a href="#ref-5">[5]</a></sup> <!-- F16 F17 F18 F19 F20 -->
+                            Next, the robot has to know where the obstacles are. It keeps a picture of its surroundings (an environmental representation) called a costmap.<sup><a href="#ref-5">[5]</a></sup> In Nav2, a costmap is a regular two-dimensional cell grid. Each cell holds a value that marks unknown, free, occupied, or inflated obstacle regions.<sup><a href="#ref-5">[5]</a></sup> Planners search this grid to compute a global plan. Controllers sample it to compute local control efforts.<sup><a href="#ref-5">[5]</a></sup> Costmap layers, written as plugins (swappable add-on modules), feed information into the costmap.<sup><a href="#ref-5">[5]</a></sup> <!-- F16 F17 F18 F19 F20 -->
                         </p>
                         <p>
-                            Planning and control algorithms drive each navigation task.<sup><a href="#ref-6">[6]</a></sup> The planner computes a path from the robot&rsquo;s current pose (position and orientation) to a goal pose. Usually that path is valid and potentially optimal.<sup><a href="#ref-6">[6]</a></sup> Controllers compute control efforts to follow the global plan or execute local maneuvers.<sup><a href="#ref-6">[6]</a></sup> When something unexpected happens, recovery behaviors make the system fault tolerant by handling unknown or failure conditions on their own.<sup><a href="#ref-6">[6]</a></sup> <!-- F21 F22 F23 F24 F25 F26 F27 F28 F29 -->
+                            Every navigation task needs two kinds of algorithms, for planning and for control.<sup><a href="#ref-6">[6]</a></sup> The planner computes a path from the robot&rsquo;s current pose (position and orientation) to a goal pose. Usually that path is valid, and it may even be the best one (optimal).<sup><a href="#ref-6">[6]</a></sup> Controllers compute control efforts. These are the commands that make the robot follow the global plan or carry out a local maneuver.<sup><a href="#ref-6">[6]</a></sup> When something unexpected happens, recovery behaviors deal with the unknown or failure condition on their own. That makes the system fault tolerant.<sup><a href="#ref-6">[6]</a></sup> <!-- F21 F22 F23 F24 F25 F26 F27 F28 F29 -->
                         </p>
                         <p>
                             Nav2 coordinates these planning, control, and recovery steps through behavior trees.<sup><a href="#ref-7">[7]</a></sup> Behavior trees arrange tasks into a hierarchy that people can read and that scales to multi-step applications.<sup><a href="#ref-7">[7]</a></sup> This formal structure makes the navigation logic easier to verify and validate.<sup><a href="#ref-7">[7]</a></sup> <!-- F30 F31 F32 F33 F34 -->
@@ -296,13 +296,13 @@
                         <details class="deeper">
                             <summary>For the curious: localization tools, odometry sensors, action servers, and BT Navigator</summary>
                             <p>
-                                For global positioning on a map, Nav2 includes <code>amcl</code>, which implements Adaptive Monte-Carlo Localization via particle filtering.<sup><a href="#ref-4">[4]</a></sup> For mapping while driving, Nav2 supplies SLAM Toolbox as the default algorithm to position the vehicle and build static maps.<sup><a href="#ref-4">[4]</a></sup> Local odometry establishes the <code>odom</code> to <code>base_link</code> transform.<sup><a href="#ref-4">[4]</a></sup> Its measurements can come from wheel encoders, inertial measurement units (IMUs), visual-inertial odometry (VIO), radar, or lidar.<sup><a href="#ref-4">[4]</a></sup>
+                                To find the robot&rsquo;s position on a map, Nav2 includes <code>amcl</code>. It implements Adaptive Monte-Carlo Localization with a particle filter.<sup><a href="#ref-4">[4]</a></sup> For mapping while driving, Nav2 supplies SLAM Toolbox. This is the default algorithm to position the vehicle and build static maps.<sup><a href="#ref-4">[4]</a></sup> Local odometry provides the <code>odom</code> to <code>base_link</code> transform.<sup><a href="#ref-4">[4]</a></sup> Its measurements can come from wheel encoders, inertial measurement units (IMUs), visual-inertial odometry (VIO), radar, or lidar.<sup><a href="#ref-4">[4]</a></sup>
                             </p>
                             <p>
                                 Nav2 groups its algorithms into action servers, including the planner, controller, behavior, smoother, and route servers. Each server hosts swappable algorithm plugins.<sup><a href="#ref-6">[6]</a></sup> Specifically, the planner computes a path that satisfies an objective function.<sup><a href="#ref-6">[6]</a></sup> Controllers were called local planners in ROS 1.<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <p>
-                                Inside the Behavior Tree Navigator (<code>BT Navigator</code>), custom node plugins assemble into complete behavior trees.<sup><a href="#ref-7">[7]</a></sup>
+                                Inside the Behavior Tree Navigator (<code>BT Navigator</code>), plugins for single nodes are put together into complete behavior trees. You can write such custom node plugins yourself.<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                         </details>
 
@@ -311,24 +311,24 @@
                             When you open a large open-source project for the first time, it helps to know where code and documentation live. Nav2 uses a modular layout divided into packages and plugin interfaces.<sup><a href="#ref-8">[8]</a></sup> That structure lets contributors add or swap one piece without rewriting the rest.
                         </p>
                         <p>
-                            Specifically, the project defines plugin interfaces for costmap layers, planners, controllers, behavior trees, and recovery behaviors.<sup><a href="#ref-8">[8]</a></sup> Developers use these interfaces to insert custom navigation algorithms.<sup><a href="#ref-8">[8]</a></sup> Examples of existing plugins include voxel layers, DWB controllers, and Smac planners.<sup><a href="#ref-8">[8]</a></sup> <!-- F35 F36 -->
+                            The project defines plugin interfaces for five kinds of parts: costmap layers, planners, controllers, behavior trees, and recovery behaviors.<sup><a href="#ref-8">[8]</a></sup> Developers use these interfaces to add navigation algorithms of their own.<sup><a href="#ref-8">[8]</a></sup> Some plugins exist already, such as voxel layers, DWB controllers, and Smac planners.<sup><a href="#ref-8">[8]</a></sup> <!-- F35 F36 -->
                         </p>
                         <p>
-                            Nav2 keeps its documentation in its own dedicated <strong>repository</strong> (the project&rsquo;s shared folder of files and change history) at <code>docs.nav2.org</code>.<sup><a href="#ref-8">[8]</a></sup> That documentation lists known plugins in <code>docs/configuration_and_development/navigation_plugins.md</code>.<sup><a href="#ref-8">[8]</a></sup> Anyone who designs or discovers an unlisted plugin is invited to submit a <strong>pull request</strong> adding it to that index.<sup><a href="#ref-8">[8]</a></sup> (A pull request is a request asking maintainers to review and merge your changes.) <!-- F37 F38 -->
+                            Nav2&rsquo;s documentation has a <strong>repository</strong> of its own at <code>docs.nav2.org</code>. (A repository is a project&rsquo;s shared folder of files and change history.)<sup><a href="#ref-8">[8]</a></sup> That documentation lists known plugins in <code>docs/configuration_and_development/navigation_plugins.md</code>.<sup><a href="#ref-8">[8]</a></sup> Have you written a plugin that is not on the list, or found one? Then you are invited to submit a <strong>pull request</strong> that adds it.<sup><a href="#ref-8">[8]</a></sup> (A pull request asks the maintainers to review and merge your changes.) <!-- F37 F38 -->
                         </p>
 
                         <h2 class="article-section-title" id="section-4">04. Licensing and sign-off</h2>
                         <p>
-                            Before you send any code or docs to Nav2, you need to follow two legal rules. First, your changes must match the project&rsquo;s software licenses, which say how others can use and share your work. Second, you must confirm that you have the right to submit what you wrote. Nav2 defines its licensing rules across two documents: the repository <code>LICENSE</code> file and the <code>CONTRIBUTING.md</code> guide.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup> <!-- F39 F41 -->
+                            Before you send any code or docs to Nav2, you need to follow two legal rules. First, your changes must match the project&rsquo;s software licenses, which say how others can use and share your work. Second, you must confirm that you have the right to submit what you wrote. Nav2&rsquo;s licensing rules are in two documents: the repository <code>LICENSE</code> file and the <code>CONTRIBUTING.md</code> guide.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup> <!-- F39 F41 -->
                         </p>
                         <p>
                             In plain words, different parts of Nav2 are shared under different licenses: LGPL-2.1-or-later, Apache-2.0, BSD-3-Clause, or Apache-2.0 and BSD-3-Clause together. The repository <code>LICENSE</code> puts it this way: &ldquo;Portions of this repository are available under one of the following licenses * LGPL-2.1-or-later * Apache-2.0 * BSD-3-Clause * Apache-2.0 AND BSD-3-Clause.&rdquo; Files that are not otherwise marked are under Apache-2.0.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
                         <p>
-                            In plain words, when you edit an existing file, your edit should use the license that file already carries. For modifications, <code>LICENSE</code> specifies: &ldquo;Contributions to existing files should be made under the license of that file.&rdquo;<sup><a href="#ref-9">[9]</a></sup> Why are there multiple licenses? Several packages originated in ROS 1, so each package carries its own license history.<sup><a href="#ref-11">[11]</a></sup> Your modifications should follow the predominant license of that package, while entirely new packages belong under Apache 2.0.<sup><a href="#ref-11">[11]</a></sup> <!-- F39 F40 F43 F44 -->
+                            In plain words, when you edit an existing file, your edit should use the license that file already carries. For modifications, <code>LICENSE</code> specifies: &ldquo;Contributions to existing files should be made under the license of that file.&rdquo;<sup><a href="#ref-9">[9]</a></sup> Why is there more than one license? Several packages come from ROS 1, so each package carries its own license history.<sup><a href="#ref-11">[11]</a></sup> If you change a package, your changes should follow the license that most of it uses (its predominant license). Entirely new packages belong under Apache 2.0.<sup><a href="#ref-11">[11]</a></sup> <!-- F39 F40 F43 F44 -->
                         </p>
                         <p>
-                            In plain words, the contributing guide puts all contributions to the repository under the Apache 2 License. Meanwhile, the repository <code>CONTRIBUTING.md</code> file states: &ldquo;Any contribution that you make to this repository will be under the Apache 2 License, as dictated by that license&rdquo;.<sup><a href="#ref-10">[10]</a></sup> <!-- F41 -->
+                            In plain words, the contributing guide puts all contributions to the repository under the Apache 2 License. The words in the repository&rsquo;s <code>CONTRIBUTING.md</code> file are: &ldquo;Any contribution that you make to this repository will be under the Apache 2 License, as dictated by that license&rdquo;.<sup><a href="#ref-10">[10]</a></sup> <!-- F41 -->
                         </p>
                         <p>
                             You must also certify where your code comes from through the Developer Certificate of Origin (DCO).<sup><a href="#ref-10">[10]</a></sup> You certify you have the right to submit code by adding a <code>Signed-off-by</code> line to each <strong>commit</strong> message.<sup><a href="#ref-10">[10]</a></sup> (A commit is a saved snapshot of your changes in the repository.) Running <code>git commit -s -m "..."</code> adds this sign-off line automatically, confirming agreement with the DCO.<sup><a href="#ref-11">[11]</a></sup> Lesson <a href="robotics-3-3.html">3.3 How Robotics Projects Work</a> explains DCO sign-off and maintainer approvals in the ROS 2 project. <!-- F42 F45 F46 -->
@@ -345,8 +345,8 @@
                             When you are ready to contribute, Nav2 structures contributions through a three-step workflow:
                         </p>
                         <ol class="article-spec-list">
-                            <li class="article-spec-item"><strong>Open an issue:</strong> Open an issue ticket for any defect or enhancement. Fixing it immediately is optional, as reporting bugs is already valuable.<sup><a href="#ref-11">[11]</a></sup></li>
-                            <li class="article-spec-item"><strong>Claim the issue:</strong> Comment on the ticket to claim it. Ideally, provide an implementation strategy and timeline so others can coordinate.<sup><a href="#ref-11">[11]</a></sup></li>
+                            <li class="article-spec-item"><strong>Open an issue:</strong> Open an issue ticket for any bug, or for any idea that would make Nav2 better (a defect or enhancement). You do not have to fix it right away. Reporting bugs is already valuable.<sup><a href="#ref-11">[11]</a></sup></li>
+                            <li class="article-spec-item"><strong>Claim the issue:</strong> Comment on the ticket to claim it. Ideally, say how you want to do it and by when (an implementation strategy and timeline), so others can coordinate.<sup><a href="#ref-11">[11]</a></sup></li>
                             <li class="article-spec-item"><strong>Submit a pull request:</strong> Submit a pull request with the pull request (PR) template completed.<sup><a href="#ref-11">[11]</a></sup> <!-- F49 --></li>
                         </ol>
                         <p>
@@ -368,15 +368,15 @@
                             In <a href="robotics-3-2.html">3.2 Your First Contribution</a> and <a href="robotics-3-4.html">3.4 Lab: Your First Pull Request</a>, you saw GitHub workflows for branching, making commits, and opening pull requests. (A <strong>branch</strong> is a separate copy of the project&rsquo;s work where you keep your own edits apart.) Those mechanics apply directly to Nav2.
                         </p>
                         <p>
-                            If your changes require a documentation update, Nav2&rsquo;s contribution rules say that update belongs in the same pull request.<sup><a href="#ref-11">[11]</a></sup> If you are not yet writing C++ navigation code, reporting bugs is explicitly recognized as a valuable contribution.<sup><a href="#ref-11">[11]</a></sup> <!-- F49 -->
+                            Do your changes require a documentation update? Nav2&rsquo;s contribution rules say that this update belongs in the same pull request.<sup><a href="#ref-11">[11]</a></sup> Maybe you are not writing C++ navigation code yet. Reporting bugs is explicitly recognized as a valuable contribution too.<sup><a href="#ref-11">[11]</a></sup> <!-- F49 -->
                         </p>
                         <p>
-                            Another accessible path is expanding the navigation plugins list. The plugin catalog is stored at <code>docs/configuration_and_development/navigation_plugins.md</code> in the documentation repository.<sup><a href="#ref-8">[8]</a></sup> Maybe you develop a new plugin or find one built by the community. The project invites a pull request adding it to the list.<sup><a href="#ref-8">[8]</a></sup> <!-- F37 F38 -->
+                            Another easy way in is the list of navigation plugins. You find it at <code>docs/configuration_and_development/navigation_plugins.md</code> in the documentation repository.<sup><a href="#ref-8">[8]</a></sup> Maybe you develop a new plugin or find one built by the community. The project invites a pull request that adds it to the list.<sup><a href="#ref-8">[8]</a></sup> <!-- F37 F38 -->
                         </p>
 
                         <h2 class="article-section-title" id="section-7">07. Build Nav2 and try a plugin</h2>
                         <p>
-                            Before you change Nav2 code, you need a copy that builds on your machine. The Nav2 docs say you first need ROS 2 and related development tools, including <code>colcon</code>, <code>rosdep</code> and <code>vcstool</code>.<sup><a href="#ref-12">[12]</a></sup> vcstool is a tool designed to make working with several repositories at once easier.<sup><a href="#ref-13">[13]</a></sup> Then you clone the Nav2 repository, install its dependencies, and build the workspace.<sup><a href="#ref-12">[12]</a></sup> (A workspace is a folder where you build several packages together.)
+                            Before you change Nav2 code, you need a copy that builds on your machine. The Nav2 docs say you first need ROS 2 and related development tools, including <code>colcon</code>, <code>rosdep</code> and <code>vcstool</code>.<sup><a href="#ref-12">[12]</a></sup> The last one, vcstool, makes it easier to work with several repositories at once.<sup><a href="#ref-13">[13]</a></sup> Then you clone the Nav2 repository, install its dependencies, and build the workspace.<sup><a href="#ref-12">[12]</a></sup> (A workspace is a folder where you build several packages together.)
                         </p>
                         <p>
                             Builds can sometimes fail on the Rolling branch, because ROS 2 core packages are still changing.<sup><a href="#ref-12">[12]</a></sup> The docs then suggest using released binaries instead, or submitting the patch to Nav2.<sup><a href="#ref-12">[12]</a></sup>
@@ -389,14 +389,14 @@
                         </p>
                         <details class="deeper">
                             <summary>For the curious: what a planner plugin must provide</summary>
-                            <p>The tutorial says the base class provides 5 pure virtual methods to implement a planner plugin.<sup><a href="#ref-15">[15]</a></sup> One of them, <code>createPlan()</code>, is called when the planner server demands a global plan for a start pose, a goal pose, and any intermediate poses.<sup><a href="#ref-15">[15]</a></sup></p>
+                            <p>The tutorial says the base class provides 5 pure virtual methods to implement a planner plugin. You fill in these functions yourself.<sup><a href="#ref-15">[15]</a></sup> One of them is <code>createPlan()</code>. It is called when the planner server demands a global plan for a start pose, a goal pose, and any poses in between.<sup><a href="#ref-15">[15]</a></sup></p>
                         </details>
 
                         <h2 class="article-section-title" id="section-8">08. Check your understanding</h2>
                         <ul class="article-spec-list">
-                            <li class="article-spec-item">What is the role of a costmap in the Nav2 environmental representation, and how do costmap layers add to it?<details class="check-answer"><summary>Show answer</summary><p>The costmap is how Nav2 represents the environment: a regular two-dimensional cell grid whose values represent unknown, free, occupied or inflated obstacle regions. Planners search it to compute a global plan, and controllers sample it to compute local control efforts. Costmap layers, written as plugins, feed information into the costmap. <span class="check-answer-src">(Section 02)</span></p></details></li>
-                            <li class="article-spec-item">How do the licensing requirements in Nav2's repository LICENSE file differ from the terms in CONTRIBUTING.md, and how do contributors certify their commits under the DCO?<details class="check-answer"><summary>Show answer</summary><p>The LICENSE file says portions of the repository are available under LGPL-2.1-or-later, Apache-2.0, BSD-3-Clause, or Apache-2.0 AND BSD-3-Clause, and that contributions to existing files should be made under the license of that file. CONTRIBUTING.md says any contribution will be under the Apache 2 License. Contributors certify their commits under the DCO by adding a Signed-off-by line to each commit message; <code>git commit -s</code> appends it automatically. <span class="check-answer-src">(Section 04)</span></p></details></li>
-                            <li class="article-spec-item">What are the three steps in the Nav2 contribution process, and what level of community approval is required before merging substantial pull requests?<details class="check-answer"><summary>Show answer</summary><p>First, open an issue ticket for a defect or enhancement. Second, claim an issue by commenting on the ticket. Third, submit a pull request with the PR template completed. Substantial changes require approval from at least one maintainer and one other community member. <span class="check-answer-src">(Section 05)</span></p></details></li>
+                            <li class="article-spec-item">What does a costmap do in Nav2, and how do costmap layers add to it?<details class="check-answer"><summary>Show answer</summary><p>The costmap is how Nav2 represents the environment. It is a regular two-dimensional cell grid. The value of each cell stands for an unknown, free, occupied or inflated obstacle region. Planners search it to compute a global plan. Controllers sample it to compute local control efforts. Costmap layers, written as plugins, feed information into the costmap. <span class="check-answer-src">(Section 02)</span></p></details></li>
+                            <li class="article-spec-item">Compare what Nav2's repository LICENSE file and CONTRIBUTING.md say about the license of a contribution. And how do contributors certify their commits under the DCO?<details class="check-answer"><summary>Show answer</summary><p>The LICENSE file says portions of the repository are available under LGPL-2.1-or-later, Apache-2.0, BSD-3-Clause, or Apache-2.0 AND BSD-3-Clause. It also says that contributions to existing files should be made under the license of that file. CONTRIBUTING.md says any contribution will be under the Apache 2 License. Contributors certify their commits under the DCO by adding a Signed-off-by line to each commit message. The command <code>git commit -s</code> adds it automatically. <span class="check-answer-src">(Section 04)</span></p></details></li>
+                            <li class="article-spec-item">What are the three steps in the Nav2 contribution process? And who has to approve a substantial pull request before it is merged?<details class="check-answer"><summary>Show answer</summary><p>First, open an issue ticket for a defect or enhancement. Second, claim an issue by commenting on the ticket. Third, submit a pull request with the PR template completed. Substantial changes require approval from at least one maintainer and one other community member. <span class="check-answer-src">(Section 05)</span></p></details></li>
                         </ul>
 
                         <div class="article-callout try-it lesson-try">
@@ -406,7 +406,7 @@
                                     <pre class="article-code"><code>$ ros2 launch nav2_bringup tb3_simulation_launch.py</code></pre>
                                     Confirm in RViz that the simulated map environment, robot footprint, and 2D costmaps load and display without error.</li>
                                 <li><strong>Send a navigation goal:</strong> Click the <strong>Nav2 Goal</strong> button in the RViz toolbar. Click and drag an arrow on a clear section of the map to define the target position and orientation. Observe the planner server calculate a global path and watch the controller server drive the robot along the trajectory.</li>
-                                <li><strong>Tune costmap inflation:</strong> In the Nav2 parameter configuration (<code>nav2_params.yaml</code>), locate <code>inflation_layer</code> in the global and local costmap sections. Test changing <code>cost_scaling_factor</code> (e.g. from 3.0 to 10.0) or adjusting <code>inflation_radius</code>: observe how a higher scaling factor produces a steeper cost dropoff that allows the robot to plan through narrower gaps.</li>
+                                <li><strong>Tune costmap inflation:</strong> In the Nav2 parameter configuration (<code>nav2_params.yaml</code>), locate <code>inflation_layer</code> in the global and local costmap sections. Change <code>cost_scaling_factor</code> (e.g. from 3.0 to 10.0) or <code>inflation_radius</code>, and watch what happens. With a higher scaling factor, the cost drops off more steeply. That allows the robot to plan through narrower gaps.</li>
                                 <li><strong>Observe TF2 coordinate frames:</strong> While the simulated robot is moving, open a second terminal and query the transform relationship from Section 02:
                                     <pre class="article-code"><code>$ ros2 run tf2_ros tf2_echo map odom</code></pre>
                                     Verify how the localization system publishes updates to <code>map &rarr; odom</code> while odometry smoothly tracks <code>odom &rarr; base_link</code>.</li>
@@ -467,7 +467,7 @@
 
         <!-- Scripts -->
         <script src="assets/js/robotics.js?v=dce2f758" defer></script>
-        <script src="assets/js/course-data.js?v=f0aea3aa" defer></script>
+        <script src="assets/js/course-data.js?v=b5026dfe" defer></script>
         <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
         <script src="assets/js/learning.js?v=0c96ff4b" data-extras="assets/js/extras.js?v=b9ab388e" defer></script>
 
