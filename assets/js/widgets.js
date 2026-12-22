@@ -7074,7 +7074,7 @@ function initAmrFrames3D(root) {
 
 	orbitControls(svg, cam, redraw, Object.assign(ctl, {
 		onTap: function (pt) {
-			var sc = newScene3D(cam, W, H, light);
+			var sc = newScene3D(cam, W, H, light), e = estimate(); // where the robot thinks it is
 			var checkPts = [
 				{ id: 'chassis', pos: [truth.x, truth.y, 0.11] },
 				{ id: 'drive', pos: [truth.x, truth.y + 0.24, 0.08] },
@@ -7099,7 +7099,7 @@ function initAmrFrames3D(root) {
 			run();
 		},
 		hover: function (pt) {
-			var sc = newScene3D(cam, W, H, light);
+			var sc = newScene3D(cam, W, H, light), e = estimate(); // where the robot thinks it is
 			var checkPts = [
 				{ id: 'chassis', pos: [truth.x, truth.y, 0.11] },
 				{ id: 'drive', pos: [truth.x, truth.y + 0.24, 0.08] },
@@ -7464,7 +7464,7 @@ var CONFIGS_PARTS = {
 			specs: [['Motion Type', 'Rotary around vertical Z axis'], ['Stiffness', 'High vertical rigidity for press-fit insertion'], ['Example', 'Epson T6-B (600 mm reach, 22 kg)']] },
 		{ id: 'elbow', badge: '2', title: 'J2 Elbow & Forearm Link', shortTitle: 'J2 Elbow', specPill: 'Revolute Z · Planar Reach', pos: [0.12, 0.05, 0.42],
 			desc: 'Second horizontal rotary joint J2. Together with J1 it positions the quill anywhere inside a cylindrical/kidney-shaped horizontal footprint.',
-			specs: [['Kinematics', '2-link planar R-R arm (L1 = 0.30 m, L2 = 0.26 m)'], ['Compliance', 'Compliant sideways, stiff vertically']] },
+			specs: [['Kinematics', '2-link planar R-R arm (L1 = 0.28 m, L2 = 0.24 m)'], ['Compliance', 'Compliant sideways, stiff vertically']] },
 		{ id: 'quill', badge: '3', title: 'Z-Quill Stroke & Theta-4 Roll', shortTitle: 'Z/θ4 Quill', specPill: 'Prismatic Z + Revolute Tool', pos: [0.15, 0.18, 0.28],
 			desc: 'Ball-screw spline quill providing vertical linear plunge (Z) and tool wrist rotation (θ4) for fast pick-and-place and screw driving.',
 			specs: [['Axes', 'Axis 3 (Linear Z plunge) + Axis 4 (Tool roll)'], ['Cycle Time', '0.46 s standard 300 mm cycle (Epson T6-B)']] }
