@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -86,13 +86,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -136,6 +137,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -199,7 +201,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -209,6 +211,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">4.6 Writing Your First ROS 2 Package</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=4" title="The chapter 4 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-6.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-4-6.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -221,8 +233,39 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 6 of 11 · 27 min · 18 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Set up a ROS 2 Lyrical workspace as an overlay on the /opt/ros/lyrical underlay and source setup vs. local_setup scripts correctly in a fresh terminal.</li>
+                                    <li>Create an ament_python package with ros2 pkg create (--build-type defaults to ament_cmake) and explain package.xml, setup.py entry points and setup.cfg.</li>
+                                    <li>Declare runtime dependencies in package.xml with the right tags and install them with rosdep before building with colcon.</li>
+                                    <li>Write a timer-driven rclpy node using the Lyrical 'with rclpy.init()' pattern that drives Turtlesim in a square, accounting for the turtlesim_msgs package and Turtlesim's one-second command timeout.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. From running examples to building your own package</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. From running examples to building your own package</a></li>
+                                    <li><a href="#section-2">02. How workspaces layer your code on ROS 2</a></li>
+                                    <li><a href="#section-3">03. Creating a Python package</a></li>
+                                    <li><a href="#section-4">04. Inside the generated package files</a></li>
+                                    <li><a href="#section-5">05. Listing the packages your code needs</a></li>
+                                    <li><a href="#section-6">06. How a Python node starts and shuts down</a></li>
+                                    <li><a href="#section-7">07. How to talk to Turtlesim</a></li>
+                                    <li><a href="#section-8">08. Driving the turtle in a square</a></li>
+                                    <li><a href="#section-9">09. Building, running, and fixing common errors</a></li>
+                                    <li><a href="#section-10">10. Stretch: steering with live pose feedback</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-11">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. From running examples to building your own package</h2>
                             <p>
                                 In earlier lessons, you ran robots that someone else built. When you write your own robot program, Robot Operating System 2 (ROS 2) expects it to live inside a <strong>package</strong>. A package is a folder with a standard layout so ROS 2 can find, build, and share your code. In this lesson, you will build a package called <code>turtle_square</code> that drives the Turtlesim turtle around a square.
                             </p>
@@ -238,7 +281,7 @@
                                 <p>The official tutorials also moved on Lyrical. They now live in a &ldquo;Working with Client Libraries&rdquo; section under <code>ROS-Framework/client-libraries/</code> instead of the old <code>Tutorials/Beginner-Client-Libraries/</code> path. The pages carry redirects from the old addresses, so if a bookmark from an older course stops working, look in the new section.<sup><a href="#ref-4">[4]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">02. How workspaces layer your code on ROS 2</h2>
+                            <h2 class="article-section-title" id="section-2">02. How workspaces layer your code on ROS 2</h2>
                             <p>
                                 Before you create a package like <code>turtle_square</code>, you need a home folder for your own code. That home folder is called a <strong>workspace</strong>, and it lets you add new packages without touching your main ROS 2 install. Think of it like laying a clear plastic sheet over a printed map: you can draw your own routes on top without ruining the map underneath.
                             </p>
@@ -280,7 +323,7 @@ source install/local_setup.bash</code></pre>
                                 <p>Underlay scripts come as <code>setup.bash</code>, <code>setup.sh</code>, or <code>setup.zsh</code>,<sup><a href="#ref-5">[5]</a></sup> and Lyrical adds a <code>setup.fish</code> script for fish shell users.<sup><a href="#ref-1">[1]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">03. Creating a Python package</h2>
+                            <h2 class="article-section-title" id="section-3">03. Creating a Python package</h2>
                             <p>
                                 Now that your workspace is ready, you need to create a package folder inside <code>src</code>. You could create each configuration file by hand, but it is easy to miss a required setting. Instead, ROS 2 provides the <code>ros2 pkg create</code> command to generate a working Python package for you in seconds. You will use it now to create <code>turtle_square</code>.
                             </p>
@@ -308,7 +351,7 @@ ros2 pkg create --build-type ament_python --license Apache-2.0 --node-name my_no
                                 <p><code>colcon</code> reads <code>package.xml</code> files in format 3, defined by ROS Enhancement Proposal (REP) 149, with format 2 also supported.<sup><a href="#ref-6">[6]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">04. Inside the generated package files</h2>
+                            <h2 class="article-section-title" id="section-4">04. Inside the generated package files</h2>
                             <p>
                                 When <code>ros2 pkg create</code> finishes, it writes several files and folders inside <code>turtle_square</code>. Seeing a handful of extra files for one short Python script can look overwhelming at first. Each file has one specific job, such as listing dependencies or telling ROS 2 how to run <code>square_driver</code>. Knowing what each piece does makes it much easier to fix missing-file errors later.
                             </p>
@@ -368,7 +411,7 @@ setup(
                                 <p>The Lyrical template also writes a <code>py.typed</code> marker file and two extra tests, <code>test/test_mypy.py</code> and <code>test/test_xmllint.py</code>, which the documentation&rsquo;s sample output does not show.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup> The <code>package_data</code> line for <code>py.typed</code> appears in the Kilted and Lyrical templates, but not in Humble or Jazzy, so older projects may lack it.<sup><a href="#ref-10">[10]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">05. Listing the packages your code needs</h2>
+                            <h2 class="article-section-title" id="section-5">05. Listing the packages your code needs</h2>
                             <p>
                                 Your <code>square_driver</code> script will import code from other ROS 2 packages such as <code>rclpy</code> and <code>geometry_msgs</code>. Python imports let the code run on your machine, but they do not tell another computer what packages to install before building yours. Listing those dependencies in <code>package.xml</code> lets ROS 2 install everything your package needs before a build starts.
                             </p>
@@ -407,7 +450,7 @@ rosdep install -i --from-path src --rosdistro lyrical -y</code></pre>
                                 <p>The official docs are not fully consistent on runtime tags. The publisher tutorial adds <code>&lt;exec_depend&gt;rclpy&lt;/exec_depend&gt;</code> and <code>&lt;exec_depend&gt;std_msgs&lt;/exec_depend&gt;</code> by hand, one per import.<sup><a href="#ref-11">[11]</a></sup> Passing <code>--dependencies</code> at creation time &ldquo;will automatically add the necessary dependency lines&rdquo; for you, yet the template writes them as <code>&lt;depend&gt;</code> tags.<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-10">[10]</a></sup> Meanwhile, the <code>rosdep</code> page says pure Python packages &ldquo;should never use&rdquo; <code>&lt;depend&gt;</code> and should use <code>&lt;exec_depend&gt;</code>, while the parameters tutorial shows <code>&lt;depend&gt;rclpy&lt;/depend&gt;</code>.<sup><a href="#ref-12">[12]</a></sup><sup><a href="#ref-14">[14]</a></sup> Both forms build.</p>
                             </details>
 
-                            <h2 class="article-section-title">06. How a Python node starts and shuts down</h2>
+                            <h2 class="article-section-title" id="section-6">06. How a Python node starts and shuts down</h2>
                             <p>
                                 Before writing <code>square_driver</code>, look at the standard skeleton every ROS 2 Python node shares. Whether a node drives a turtle, reads a camera, or logs sensor readings, it starts ROS 2, loops while waiting for events, and cleans up when you quit. On ROS 2 Lyrical, a single Python <code>with</code> block handles both startup and cleanup for you.
                             </p>
@@ -456,7 +499,7 @@ if __name__ == '__main__':
                                 <p>A node can also declare a parameter with <code>self.declare_parameter('my_parameter', 'world')</code>, where the type comes from the default value. You read it with <code>self.get_parameter('my_parameter').get_parameter_value().string_value</code>, and you can change it at run time with <code>ros2 param set</code>.<sup><a href="#ref-14">[14]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">07. How to talk to Turtlesim</h2>
+                            <h2 class="article-section-title" id="section-7">07. How to talk to Turtlesim</h2>
                             <p>
                                 Before writing a controller, check what messages Turtlesim listens to and sends back. Just like checking a motor&rsquo;s datasheet before wiring it up, reading the simulator&rsquo;s topic names keeps you from guessing. Turtlesim reads speed commands on one topic and broadcasts the turtle&rsquo;s position and heading on another.
                             </p>
@@ -484,7 +527,7 @@ if __name__ == '__main__':
                                 <p>Turtlesim&rsquo;s topics use a reliable QoS profile that keeps the last 7 messages.<sup><a href="#ref-15">[15]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">08. Driving the turtle in a square</h2>
+                            <h2 class="article-section-title" id="section-8">08. Driving the turtle in a square</h2>
                             <p>
                                 Now you are ready to write <code>square_driver</code>. The simplest way to draw a square is to drive forward for a set time, turn for a set time, and repeat four times. Engineers call this <em>open-loop</em> control because the node never checks where the turtle actually is while moving. Instead, it trusts a timer and simple speed-times-time math.
                             </p>
@@ -561,7 +604,7 @@ if __name__ == '__main__':
                             <div data-widget="square-fsm">
                                 <p class="widget-note">The square driver state machine needs JavaScript. With it on, you can step through timer ticks or run the trajectory to observe state transitions and open-loop drift.</p>
                             </div>
-                            <h2 class="article-section-title">09. Building, running, and fixing common errors</h2>
+                            <h2 class="article-section-title" id="section-9">09. Building, running, and fixing common errors</h2>
                             <p>
                                 With <code>square_driver.py</code> saved, you are ready to build your package and drive the turtle. Building installs your Python code and entry point into your workspace&rsquo;s <code>install</code> folder so <code>ros2 run</code> can find it. You will check dependencies with <code>rosdep</code>, build <code>turtle_square</code> with <code>colcon</code>, and run it alongside Turtlesim in separate terminals.
                             </p>
@@ -637,7 +680,7 @@ ros2 run turtle_square square_driver</code></pre>
                                 <p>Three extra <code>colcon</code> flags help as your workspaces grow. <code>--packages-up-to</code> builds a package plus everything it depends on. <code>--event-handlers console_direct+</code> shows build output live instead of writing it only to <code>log/</code>. Finally, <code>--executor sequential</code> builds one package at a time on low-resource machines such as a Raspberry Pi.<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-6">[6]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">10. Stretch: steering with live pose feedback</h2>
+                            <h2 class="article-section-title" id="section-10">10. Stretch: steering with live pose feedback</h2>
                             <p>
                                 Your open-loop square in section 08 drifted because it only counted seconds. A smarter approach is to watch where the turtle actually is and adjust your commands as it moves. Engineers call this <em>closed-loop</em> control because sensor feedback closes the loop between your commands and the robot&rsquo;s motion. In this stretch step, you subscribe to <code>/turtle1/pose</code> so the turtle drives the true distance and turns to the true angle.
                             </p>
@@ -685,7 +728,7 @@ ros2 run turtle_square square_driver</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">11. References</h2>
+                            <h2 class="article-section-title" id="section-11">11. References</h2>
                             <p class="references-note">Source check (December 2026): 18 of 18 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-6.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">Open Robotics, &ldquo;Lyrical Luth&rdquo; release notes, <em>ROS 2 Documentation: Lyrical</em> (source: ros2_documentation, <code>lyrical</code> branch). Available: <a href="https://docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html</a>.</li>
@@ -741,10 +784,10 @@ ros2 run turtle_square square_driver</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

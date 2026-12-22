@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -82,13 +82,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -132,6 +133,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -195,7 +197,7 @@
             <main id="main">
                 <div class="robotics-article-container">
 
-                    <header class="robotics-article-masthead">
+                    <header class="robotics-article-masthead" id="top">
                         <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -205,6 +207,16 @@
                             </nav>
 
                         <h1 class="robotics-article-headline">9.5 Calibration, Backups and Recovery</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=9" title="The chapter 9 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-9-5.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                         <div class="robotics-article-meta-bar">
                             <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -217,8 +229,36 @@
                     </header>
 
                     <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 5 of 6 · 11 min · 9 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Describe when and how revolution counters are updated on an ABB robot, and how this differs from entering calibration values.</li>
+                                    <li>Explain why correct tool load data matters and when a 4-point or 5-point TCP method is used.</li>
+                                    <li>Resolve joint replacement mismatches such as error C364A1 and apply Dual Robot Calibration or Program Correction by Key Waypoints.</li>
+                                    <li>Run automated backups with magic files and manual datafs partition copies, and note that a bootable storage device can recover a damaged controller.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                        <h2 class="article-section-title">01. How a robot keeps track of joint positions</h2>
+                        <!-- contents -->
+                        <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                            <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                            <ol>
+                                <li><a href="#section-1">01. How a robot keeps track of joint positions</a></li>
+                                <li><a href="#section-2">02. When you need resolver or fine calibration</a></li>
+                                <li><a href="#section-3">03. Setting the tool center point and load</a></li>
+                                <li><a href="#section-4">04. Replacing a joint and checking it matches</a></li>
+                                <li><a href="#section-5">05. Fixing program accuracy after a joint swap</a></li>
+                                <li><a href="#section-6">06. Backing up and restoring the controller</a></li>
+                                <li><a href="#section-7">07. Check your understanding</a></li>
+                                <li><a href="#check-yourself">Check yourself</a></li>
+                                <li><a href="#section-8">08. References</a></li>
+                            </ol>
+                        </nav>
+                        <!-- /contents -->
+                        <h2 class="article-section-title" id="section-1">01. How a robot keeps track of joint positions</h2>
                         <p>
                             Every time a robot moves, it needs to know the exact angle of each joint. If it loses that tracking after a repair or power loss, the arm will not move to the right spot. You have to reset its reference point before running jobs again.
                         </p>
@@ -249,7 +289,7 @@
                         <div data-widget="rev-counter">
                             <p class="widget-note">The revolution counter widget needs JavaScript. With it on, you can switch the controller power and the battery state and see when the revolution counters must be updated.</p>
                         </div>
-                        <h2 class="article-section-title">02. When you need resolver or fine calibration</h2>
+                        <h2 class="article-section-title" id="section-2">02. When you need resolver or fine calibration</h2>
                         <p>
                             Updating the revolution counter only resets the whole-turn count at the zero mark. It is different from changing the calibration values stored in the controller. You only change those deeper calibration values in special cases.
                         </p>
@@ -260,7 +300,7 @@
                             Robot cells can also include external axes, such as a turntable or a linear track. Fine calibration is necessary when an external axis has no calibration values. However, you should not use it on an axis that already has them.<sup><a href="#ref-1">[1]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">03. Setting the tool center point and load</h2>
+                        <h2 class="article-section-title" id="section-3">03. Setting the tool center point and load</h2>
                         <p>
                             A robot tracks its wrist unless you tell it where the tip of your welder or gripper sits. It also needs to know how heavy the tool and workpiece are so it can move smoothly and detect bumps. After a tool is changed or repaired, you must check its tool center point (TCP) and load data (see <a href="robotics-2-5.html">2.5 End-of-Arm Tooling and I/O</a>).
                         </p>
@@ -292,7 +332,7 @@
                             </ul>
                         </details>
 
-                        <h2 class="article-section-title">04. Replacing a joint and checking it matches</h2>
+                        <h2 class="article-section-title" id="section-4">04. Replacing a joint and checking it matches</h2>
                         <p>
                             If a single joint wears out on a UR robot, you do not need to replace the whole arm. A failed joint can be replaced as a whole unit. Before the arm can move again, the controller checks that the new joint matches the robot.
                         </p>
@@ -303,7 +343,7 @@
                             After fitting a matching joint, the controller needs a validation step before normal work. UR's joint validation procedure is a service-technician task (PolyScope X is UR&rsquo;s newer software alongside PolyScope 5, <a href="robotics-2-6.html">2.6 Your First Pick-and-Place</a>). Before joint validation, power on the robot until a yellow indicator shows the <code>Idle</code> state in PolyScope or <code>Locked</code> in PolyScope X.<sup><a href="#ref-5">[5]</a></sup> The rest of the procedure is in the service manual and is not covered here.
                         </p>
 
-                        <h2 class="article-section-title">05. Fixing program accuracy after a joint swap</h2>
+                        <h2 class="article-section-title" id="section-5">05. Fixing program accuracy after a joint swap</h2>
                         <p>
                             Even a matching replacement joint changes the arm's geometry slightly. Because of that small shift, old programs may miss their positions. You can fix this either by recalibrating the whole workspace or by adjusting the program itself.
                         </p>
@@ -346,7 +386,7 @@
                             <figcaption>The calibration order: revolution counters, resolver and fine calibration, tool data, and workspace recalibration or program correction.</figcaption>
                         </figure>
 
-                        <h2 class="article-section-title">06. Backing up and restoring the controller</h2>
+                        <h2 class="article-section-title" id="section-6">06. Backing up and restoring the controller</h2>
                         <p>
                             A robot&rsquo;s programs, settings, and calibration data live on a storage card inside the control box. That card can be a flashcard, a Universal Serial Bus (USB) drive, or a Secure Digital (SD) card. Making a clean backup before any repair or software update protects your work if the card fails.
                         </p>
@@ -391,7 +431,7 @@
                             During daily work, PolyScope keeps your robot settings in an installation file separate from your program. You can have several installation files for a robot. Programs created load and use the active installation automatically.<sup><a href="#ref-9">[9]</a></sup> Save your installation for use after powering down the robot.<sup><a href="#ref-9">[9]</a></sup> Save All saves the current Program and Installation immediately, without prompting you to save to a different location or different name.<sup><a href="#ref-9">[9]</a></sup>
                         </p>
 
-                        <h2 class="article-section-title">07. Check your understanding</h2>
+                        <h2 class="article-section-title" id="section-7">07. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">What is the difference between a 4-point and a 5-point method when defining a tool center point (TCP), and when does a correct tool load matter most?<details class="check-answer"><summary>Show answer</summary><p>A 5-point method is used when the robot weaves during welding; without weaving, a 4-point method is sufficient. A correct tool load in the tool data matters most when collision detection is used. <span class="check-answer-src">(Section 03)</span></p></details></li>
                             <li class="article-spec-item">What error code appears when a UR joint from a different robot model is fitted, and why must the storage card be backed up before it is replaced or reflashed?<details class="check-answer"><summary>Show answer</summary><p>Error C364A1 appears; it indicates a robot type disagreement in the joints when the brakes are released. The storage card must be backed up first because all files, including joint calibration data, can be permanently lost, and reflashing deletes all robot programs and calibration files. <span class="check-answer-src">(Sections 04 and 06)</span></p></details></li>
@@ -407,7 +447,7 @@
                                 </ol>
                             </div>
 
-                        <h2 class="article-section-title">08. References</h2>
+                        <h2 class="article-section-title" id="section-8">08. References</h2>
                         <p class="references-note">Source check (November 2026): 9 of 9 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-9-5.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">ABB, &ldquo;System Settings: Welding Robot Station M2004, IRC5.&rdquo; <a href="https://library.e.abb.com/public/0dd781963d32811dc125766d003a238c/3HEA802352-001_revA_en.pdf" target="_blank" rel="noopener noreferrer">library.e.abb.com/.../3HEA802352-001_revA_en.pdf</a>.</li>
@@ -454,10 +494,10 @@
         </div>
 
         <!-- Scripts -->
-        <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-        <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+        <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+        <script src="assets/js/course-data.js?v=bd077624" defer></script>
         <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-        <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+        <script src="assets/js/learning.js?v=c1ee4112" defer></script>
         <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

@@ -104,7 +104,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1375.
 - Key terms: palletizing, depalletizing, EPAL Euro-pallet, columnar aligned, interlocked pattern, layer gripper, muting, singularity, safety distance
 - Sections: What palletizing and depalletizing are · Pallets and their standard sizes · Stacking patterns and the stability-versus-strength trade-off · Robots built for palletizing · Grippers for cases, bags, and full layers · Laying out a palletizing program · Keeping people safe at the pallet exchange · Open-source tools for palletizing · Check your understanding
 
-## Chapter 3: How to Contribute to Open Source (`robotics-oss.html`, 5 lessons, 52 min)
+## Chapter 3: How to Contribute to Open Source (`robotics-oss.html`, 5 lessons, 53 min)
 
 ### 3.1 What Open Source Is
 `robotics-3-1.html` · 10 min · 10 refs (verified 10) · 1 figures · 0 Try it
@@ -125,7 +125,7 @@ Source checks, all lessons: fixed 178, unreachable 7, verified 1375.
 - Sections: Releases and branches: keeping robot software stable · Quality levels and automated testing on the build farm · What you need to submit a ROS 2 pull request · MoveIt 2: branches, small pull requests, and feedback · ros2_control: strict reviews and clean Git habits · Gazebo and Nav2: merge checklists and project leadership · From your repository to a robot: releases and decisions · Check your understanding
 
 ### 3.4 Lab: Your First Pull Request
-`robotics-3-4.html` · 10 min · 6 refs (verified 6) · 1 figures · 0 Try it
+`robotics-3-4.html` · 11 min · 6 refs (verified 6) · 1 figures · 0 Try it
 - Objectives: Select a small, actionable improvement such as a typo fix, wording clarification, or source correction. / Edit files and open a pull request directly in the web browser using GitHub's file editor. / Clone the repository locally, apply changes, and run the project verification checks before submitting. / Submit a pull request using the repository template and respond constructively to maintainer review.
 - Key terms: pull request, pull request template, Propose changes, generated regions
 - Sections: Picking your first contribution to robOSStics · Path A: Edit directly in your browser · Path B: Work locally with Git and run checks · Rules for sources and auto-generated files · Opening a pull request with the project template · Replying to review feedback and getting help · Check your understanding

@@ -376,6 +376,43 @@ const viewports = [
   await mathContext.close();
   if (!mathPages.length) { console.error('FAIL: no page with math found'); totalErrors++; }
 
+  // The first screen is in the pages (scripts/site_sync.py), so nothing may move when the scripts arrive. On a slow phone
+  // lessons once scored 0.5 and the glossary 0.74; Google calls 0.1 good. Slow 4G; the speed is raised because this server does not compress.
+  console.log('\n=== The page stays still while it loads ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+    const kinds = ['robotics-1-1.html', 'robotics-4-6.html', 'robotics-intro.html', 'robotics.html', 'robotics-glossary.html', 'robotics-quiz.html', 'robotics-quiz.html?chapter=2', 'robotics-oss-map.html'];
+    for (const [name, opts] of [['phone', phone], ['tablet', { viewport: { width: 820, height: 1180 } }], ['computer', { viewport: { width: 1440, height: 900 } }]]) {
+      const moved = {};
+      for (const page of kinds) {
+        const cx = await browser.newContext(opts), t = await cx.newPage(), cdp = await cx.newCDPSession(t);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 700e3, uploadThroughput: 94e3 });
+        await t.addInitScript(() => { window.moved = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.moved += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
+        await t.goto(base + page, { waitUntil: 'load' }); await t.waitForTimeout(900);
+        moved[page] = +(await t.evaluate(() => window.moved)).toFixed(3); await cx.close();
+      }
+      ok(Object.values(moved).every(v => v <= 0.05), `${name}: nothing moves on eight kinds of page (worst ${Math.max(...Object.values(moved))})`, moved);
+    }
+    // On phones sections fold, which once left a link to a section thousands of pixels away from it.
+    const cx = await browser.newContext(phone), t = await cx.newPage(), at = async (page, sel) => {
+      await t.goto('about:blank'); await t.goto(base + page, { waitUntil: 'networkidle' }); await t.waitForTimeout(400); return Math.round(await t.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel)); };
+    for (const [page, sel] of [['robotics-4-3.html#section-12', '#section-12'], ['robotics-1-6.html#ref-9', '#ref-9'], ['robotics-1-1.html#check-yourself', '#check-yourself']]) {
+      const y = await at(page, sel); ok(y > 40 && y < 140, `phone: ${page} arrives at its place`, y);
+    }
+    // Folded from the start, but never for good: without learning.js everything opens after 8 seconds.
+    await t.route(/learning\.js/, r => r.abort()); await t.goto(base + 'robotics-3-2.html', { waitUntil: 'load' });
+    const shown = () => t.evaluate(() => { const p = [...document.querySelectorAll('.robotics-article-body > p')]; return [p.filter(e => e.offsetHeight).length, p.length]; });
+    const early = await shown(); await t.waitForTimeout(8300); const late = await shown();
+    ok(early[0] < early[1] && late[0] === late[1], 'a lesson whose script never comes opens its sections', [early, late]);
+    await cx.close();
+    const plain = await browser.newContext({ javaScriptEnabled: false }), n = await plain.newPage();
+    await n.goto(base + 'robotics-glossary.html'); const terms = await n.locator('dt:visible').count(), tools = await n.locator('.glossary-filter:visible, .lay-tabs:visible, .lay-infobox:visible').count();
+    ok(terms > 500 && !tools, 'without scripts the glossary shows its terms, and no control that needs them', [terms, tools]);
+    await plain.close();
+  }
+
   // Accessibility (axe-core). Optional: runs only when AXE_PATH points at an axe.min.js (not vendored, not needed in CI).
   console.log('\n=== Accessibility (axe-core) ===');
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {

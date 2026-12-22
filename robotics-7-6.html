@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -82,13 +82,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -132,6 +133,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -195,7 +197,7 @@
             <main id="main">
                 <div class="robotics-article-container">
 
-                    <header class="robotics-article-masthead">
+                    <header class="robotics-article-masthead" id="top">
                         <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -205,6 +207,16 @@
                             </nav>
 
                         <h1 class="robotics-article-headline">7.6 Lab: A ROS 2 Camera Pipeline</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=7" title="The chapter 7 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-6.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-7-6.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                         <div class="robotics-article-meta-bar">
                             <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -217,8 +229,37 @@
                     </header>
 
                     <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 6 of 6 · 19 min · 10 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Describe the ROS 2 camera pipeline structure and message definitions (sensor_msgs/Image and sensor_msgs/CameraInfo).</li>
+                                    <li>State the ROS optical camera frame convention (+x right, +y down, +z into the image plane) and why transform trees are needed to reach robot body frames.</li>
+                                    <li>Manage network bandwidth using image_transport plugins and synchronize image and calibration streams with message_filters TimeSynchronizer.</li>
+                                    <li>Write a complete ROS 2 Python node using cv_bridge to convert images between ROS messages and OpenCV NumPy arrays for edge processing.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                        <h2 class="article-section-title">01. How cameras fit into ROS 2</h2>
+                        <!-- contents -->
+                        <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                            <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                            <ol>
+                                <li><a href="#section-1">01. How cameras fit into ROS 2</a></li>
+                                <li><a href="#section-2">02. How ROS 2 stores an image: sensor_msgs/Image</a></li>
+                                <li><a href="#section-3">03. Camera calibration data: sensor_msgs/CameraInfo</a></li>
+                                <li><a href="#section-4">04. Saving bandwidth and syncing camera messages</a></li>
+                                <li><a href="#section-5">05. Converting images for OpenCV with cv_bridge</a></li>
+                                <li><a href="#section-6">06. Lab: Build an OpenCV vision node</a></li>
+                                <li><a href="#section-7">07. Running and testing your node</a></li>
+                                <li><a href="#section-8">08. Check your understanding</a></li>
+                                <li><a href="#check-yourself">Check yourself</a></li>
+                                <li><a href="#section-9">09. References</a></li>
+                            </ol>
+                        </nav>
+                        <!-- /contents -->
+                        <h2 class="article-section-title" id="section-1">01. How cameras fit into ROS 2</h2>
                         <p>
                             In a robot cell, a camera is often the robot's main way to see what changed in front of it. Instead of cramming hardware code and vision math into one giant program, Robot Operating System 2 (ROS 2) splits a camera pipeline into small, separate nodes. That way, you can swap camera brands or tune your vision filters without rewriting the rest of the robot system.
                         </p>
@@ -240,7 +281,7 @@
                             <li class="article-spec-item"><span class="spec-label">Perception and motion control nodes:</span> Read extracted workpiece bounding boxes, part center points (centroids), or edge contours. They use those features to plan robot grasping trajectories or trigger sorting gates.</li>
                         </ul>
 
-                        <h2 class="article-section-title">02. How ROS 2 stores an image: sensor_msgs/Image</h2>
+                        <h2 class="article-section-title" id="section-2">02. How ROS 2 stores an image: sensor_msgs/Image</h2>
                         <p>
                             Before a robot can spot a part in a photo, every program in the cell has to agree on how a picture is packed into bytes. ROS 2 nodes written in Python, C++, or Rust all exchange camera frames using one standard message type. That shared format packs the picture's size, color layout, capture time, and raw pixels into one container.
                         </p>
@@ -266,7 +307,7 @@
                             </p>
                         </details>
 
-                        <h2 class="article-section-title">03. Camera calibration data: sensor_msgs/CameraInfo</h2>
+                        <h2 class="article-section-title" id="section-3">03. Camera calibration data: sensor_msgs/CameraInfo</h2>
                         <p>
                             Raw pixel grids alone cannot tell a robot where a part sits in physical space. To turn 2D pixel locations into 3D coordinates, vision nodes need the camera's exact lens and geometry measurements. A camera driver node therefore publishes a matching <code>sensor_msgs/msg/CameraInfo</code> message alongside every <code>sensor_msgs/msg/Image</code> message.
                         </p>
@@ -292,7 +333,7 @@
                             <p class="widget-note">The 3D pinhole camera projection simulator needs JavaScript. With it on, you can drag to orbit the 3D camera frustum, switch between view presets (3/4, Side, Top, and Through the lens), adjust 3D coordinates and focal length, watch the small picture of what the camera sees, and follow the projection ray from the 3D point to the camera&rsquo;s optical center.</p>
                         </div>
 
-                        <h2 class="article-section-title">04. Saving bandwidth and syncing camera messages</h2>
+                        <h2 class="article-section-title" id="section-4">04. Saving bandwidth and syncing camera messages</h2>
                         <p>
                             Sending full-size color video over a robot network takes a lot of bandwidth. At the same time, your vision code often needs an image and its calibration data from the exact same instant. ROS 2 gives you two built-in tools to handle both jobs: <code>image_transport</code> shrinks network traffic, and <code>TimeSynchronizer</code> pairs matching messages.
                         </p>
@@ -312,7 +353,7 @@
                             </p>
                         </details>
 
-                        <h2 class="article-section-title">05. Converting images for OpenCV with cv_bridge</h2>
+                        <h2 class="article-section-title" id="section-5">05. Converting images for OpenCV with cv_bridge</h2>
                         <p>
                             ROS 2 sends images as serialized byte buffers inside messages, while computer vision libraries like OpenCV work on number grids instead. In Python, OpenCV stores each picture as a multidimensional NumPy array (<code>numpy.ndarray</code>). The <code>cv_bridge</code> library translates between ROS 2 image messages and OpenCV arrays.
                         </p>
@@ -376,7 +417,7 @@
                             Suppose a camera driver publishes a monochrome image using <code>"mono8"</code> encoding, while your algorithm expects color. Calling <code>bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')</code> turns the single-channel buffer into a three-channel BGR NumPy array. Each of the blue, green, and red channels simply repeats the grayscale value. Passing <code>desired_encoding='passthrough'</code> keeps the original encoding without changing any pixel channels. Industrial nodes also wrap conversion calls in <code>try...except CvBridgeError</code> blocks. If a driver sends an encoding <code>cv_bridge</code> cannot convert, the node logs the error and skips that frame instead of crashing the robot control process.
                         </p>
 
-                        <h2 class="article-section-title">06. Lab: Build an OpenCV vision node</h2>
+                        <h2 class="article-section-title" id="section-6">06. Lab: Build an OpenCV vision node</h2>
                         <p>
                             Now you will build a working Python ROS 2 node from start to finish. Your node will subscribe to a raw camera topic and convert each incoming frame with <code>cv_bridge</code>. It will then run three classic OpenCV steps—grayscale conversion, binary thresholding, and Canny edge detection—and publish the processed images.
                         </p>
@@ -483,7 +524,7 @@ def main(args=None):
 if __name__ == '__main__':
     main()</code></pre>
 
-                        <h2 class="article-section-title">07. Running and testing your node</h2>
+                        <h2 class="article-section-title" id="section-7">07. Running and testing your node</h2>
                         <p>
                             Before putting a vision node on a real robot, you want to run it on test frames and verify every topic. You do not even need physical camera hardware for this lab. ROS 2 includes a test publisher that generates sample frames so you can check the whole pipeline end to end.
                         </p>
@@ -513,7 +554,7 @@ ros2 param set /vision_pipeline_node binary_threshold 100.0</code></pre>
                             <li><span class="spec-label">Visualize streams in RViz2:</span> Launch the visualizer with <code>rviz2</code>, add an Image display plugin, and set its topic to <code>/vision/edge_image</code>. Check that thin, continuous part outlines appear clearly and that the optical <code>frame_id</code> matches your robot TF coordinate tree.</li>
                         </ol>
 
-                        <h2 class="article-section-title">08. Check your understanding</h2>
+                        <h2 class="article-section-title" id="section-8">08. Check your understanding</h2>
                         <ul class="article-spec-list">
                             <li class="article-spec-item">In the standard ROS optical camera coordinate frame convention, what directions do the +x, +y, and +z axes point?<details class="check-answer"><summary>Show answer</summary><p>In the ROS optical camera coordinate frame, +x points right, +y points down, and +z points into the image plane. <span class="check-answer-src">(Section 02)</span></p></details></li>
                             <li class="article-spec-item">Which two functions in <code>cv_bridge</code> convert back and forth between ROS 2 <code>Image</code> messages and OpenCV NumPy arrays?<details class="check-answer"><summary>Show answer</summary><p><code>imgmsg_to_cv2</code> converts a ROS Image message into an OpenCV NumPy image, and <code>cv2_to_imgmsg</code> converts an OpenCV image array into a ROS Image message. <span class="check-answer-src">(Section 05)</span></p></details></li>
@@ -538,7 +579,7 @@ ros2 param set /vision_pipeline_node binary_threshold 100.0</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                        <h2 class="article-section-title">09. References</h2>
+                        <h2 class="article-section-title" id="section-9">09. References</h2>
                         <p class="references-note">Source check (October 2026): 10 of 10 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-6.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                         <ol class="article-spec-list">
                             <li id="ref-1">European Machine Vision Association (EMVA), &ldquo;GenICam.&rdquo; <a href="https://www.emva.org/standards-technology/genicam/" target="_blank" rel="noopener noreferrer">emva.org/standards-technology/genicam/</a>.</li>
@@ -586,10 +627,10 @@ ros2 param set /vision_pipeline_node binary_threshold 100.0</code></pre>
         </div>
 
         <!-- Scripts -->
-        <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-        <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+        <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+        <script src="assets/js/course-data.js?v=bd077624" defer></script>
         <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-        <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+        <script src="assets/js/learning.js?v=c1ee4112" defer></script>
         <script src="assets/js/widgets.js?v=ba017a22" defer></script>
         <script src="assets/js/widgets-3d.js?v=8a836ab8" defer></script>
 
