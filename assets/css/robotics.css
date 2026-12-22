@@ -1,10 +1,10 @@
 /*
 	Robotics thesis pages (robotics.html + robotics-*.html)
 	Styled after Wikipedia's reading layout, in LSU purple and gold.
-	Loaded after main.css; everything here is scoped to the robotics pages.
+	The only stylesheet of the course besides the icons: the portfolio's main.css is not loaded here (step 108).
 
 	Contents
-	  1. Tokens (light, Wikipedia-style night)
+	  1. Tokens (light, Wikipedia-style night), reset and page frame
 	  2. Base type
 	  3. Header, nav & mobile drawer
 	  4. Buttons
@@ -77,6 +77,63 @@
 	}
 }
 
+/* ---------- Reset and page frame ---------- */
+html {
+	box-sizing: border-box;
+	scroll-behavior: smooth;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	scrollbar-color: var(--wp-border) transparent;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+*, ::before, ::after { box-sizing: inherit; }
+html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, address, cite, code, del, dfn, em, img, ins,
+kbd, q, s, samp, small, strong, sub, sup, var, b, u, i, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, figure, figcaption, footer, header, menu, nav, output, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font: inherit;
+	vertical-align: baseline;
+}
+ol, ul { list-style: none; }
+table { border-collapse: collapse; border-spacing: 0; }
+mark { background: none; color: inherit; }
+i, em { font-style: italic; }
+body { font-weight: 400; overflow-wrap: break-word; }
+h1, h2, h3, h4, h5, h6 { margin: 0 0 0.5em; font-weight: 600; line-height: 1.25; }
+h2 { font-size: 1.4em; }
+a { text-underline-offset: 4px; }
+dl, table { margin-bottom: 2.5em; }
+section > :last-child, section:last-child, article > :last-child, article:last-child { margin-bottom: 0; }
+#page-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+#main { position: relative; z-index: 1; flex: 1 0 auto; }
+#footer { position: relative; z-index: 1; }
+#footer a { color: inherit; }
+.skip-link {
+	position: absolute;
+	top: -100px;
+	left: 1rem;
+	z-index: 2000;
+	padding: 0.65em 1.1em;
+	border-radius: 6px;
+	font-weight: 700;
+	font-size: 0.9em;
+	text-decoration: none;
+	transition: top 0.15s ease;
+}
+.skip-link:focus { top: 1rem; }
+body.is-preload *, body.is-preload ::before, body.is-preload ::after { animation: none !important; transition: none !important; } /* until robotics.js runs */
+@media (hover: none) { button:active { transform: scale(0.97) !important; opacity: 0.9; } }
+@media screen and (max-width: 980px) { html, body { overflow-x: clip; } #page-wrapper { padding-bottom: 1px; } } /* clip, not hidden: that would stop the sticky header */
+@media screen and (max-width: 736px) { h2 { font-size: 1.15em; } }
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto !important; }
+	*, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
 /* ==========================================================================
    2. Base type
    ========================================================================== */
@@ -87,31 +144,17 @@ body,
 }
 
 body {
-	padding-top: 0;
 	font-family: var(--wp-sans);
 	font-size: 15px;
 	line-height: 1.6;
-	letter-spacing: 0;
-	color: var(--wp-text);
-	-webkit-font-smoothing: auto;
-	text-rendering: auto;
-}
-
-h1, h2, h3, h4, h5, h6 {
-	font-family: var(--wp-sans);
-	letter-spacing: 0;
 	color: var(--wp-text);
 }
 
 a {
 	color: var(--wp-link);
 	text-decoration: none;
-	transition: none;
 }
-a:hover {
-	color: var(--wp-link);
-	text-decoration: underline;
-}
+a:hover { text-decoration: underline; }
 /* Links inside running text: not told apart from the text by colour alone (WCAG 1.4.1) */
 main :is(p, li, td, th, dd, figcaption) a:not([class]),
 .glossary-pop a,
@@ -122,7 +165,6 @@ main :is(p, li, td, th, dd, figcaption) a:not([class]),
 
 p { margin: 0.5em 0 1em; }
 ul, ol { margin-bottom: 1em; }
-section, article { margin-bottom: 0; }
 b, strong { color: inherit; font-weight: 700; }
 
 ::selection { background: var(--wp-gold); color: #202122; }
@@ -148,21 +190,7 @@ textarea:focus-visible,
 	outline-offset: 2px !important;
 }
 
-/* Content shows immediately; no scroll-in animations */
-.reveal-on-scroll {
-	opacity: 1;
-	transform: none;
-	transition: none;
-}
-
 #main:focus { outline: none; } /* focus lands here from the skip link */
-#main {
-	background: none;
-	backdrop-filter: none;
-	-webkit-backdrop-filter: none;
-	border: 0;
-	padding: 0;
-}
 
 /* ==========================================================================
    3. Header, nav & mobile drawer
@@ -664,14 +692,6 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	gap: 12px;
 	margin-top: 20px;
 }
-.fleet-section-kicker {
-	font-size: 13px;
-	font-weight: 400;
-	letter-spacing: 0;
-	text-transform: none;
-	color: var(--wp-text-muted);
-}
-.fleet-section-kicker i { display: none; }
 .hltv-toggle-all-btn { padding: 3px 9px; font-size: 13px; font-weight: 400; }
 .hltv-toggle-all-btn i { display: none; }
 .hltv-feed-header-top .fleet-section-title { flex: 1; margin: 0; border-bottom: 0; }
@@ -739,7 +759,6 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	color: var(--wp-text-muted);
 }
 .hltv-row-time::before { content: '— '; }
-.hltv-row-comments { display: none; }
 
 /* Featured entry: a boxed summary with a thumbnail, gold edge */
 .hltv-featured-card {
@@ -754,15 +773,6 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 }
 .hltv-featured-card:hover { text-decoration: none; color: var(--wp-text); }
 .hltv-featured-card:hover .hltv-featured-title { text-decoration: underline; }
-.hltv-featured-thumb {
-	flex: none;
-	width: 150px;
-	padding: 2px;
-	background: var(--wp-bg);
-	border: 1px solid var(--wp-border-light);
-	align-self: flex-start;
-}
-.hltv-featured-thumb img { display: block; width: 100%; height: auto; }
 .hltv-featured-title {
 	margin: 0 0 4px;
 	font-size: 15px;
@@ -777,54 +787,6 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 
 /* Architecture tiers: a three-column wikitable */
 .robotics-system-arch { margin: 24px 0 0; }
-.system-arch-tiers {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	margin: 12px 0 8px;
-	background: var(--wp-bg-subtle);
-	border: 1px solid var(--wp-border);
-}
-.system-arch-tier-card {
-	padding: 0 12px 12px;
-	border-right: 1px solid var(--wp-border);
-}
-.system-arch-tier-card:last-child { border-right: 0; }
-.tier-badge {
-	display: block;
-	margin: 0 -12px 10px;
-	padding: 6px 12px;
-	background: var(--wp-bg-muted);
-	border-bottom: 1px solid var(--wp-border);
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: 0;
-	text-align: center;
-	text-transform: none;
-	color: var(--wp-text);
-}
-.tier-title {
-	margin: 0 0 4px;
-	font-size: 15px;
-	font-weight: 700;
-}
-.tier-desc {
-	margin: 0 0 10px;
-	font-size: 14px;
-}
-.tier-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-}
-.tier-mini-tag {
-	padding: 0 5px;
-	background: var(--wp-bg);
-	border: 1px solid var(--wp-border-light);
-	border-radius: 2px;
-	font-family: var(--wp-mono);
-	font-size: 12.5px;
-	color: var(--wp-text);
-}
 
 /* ==========================================================================
    6. Articles
@@ -870,40 +832,8 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 }
 .article-meta-item i { display: none; }
 .article-meta-item + .article-meta-item::before { content: '·'; margin: 0 0.5em; }
-.badge-prototype {
-	margin-left: 10px;
-	padding: 0 6px;
-	background: var(--wp-gold-soft);
-	border: 1px solid var(--wp-gold);
-	border-radius: 2px;
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0;
-	text-transform: none;
-	color: var(--wp-gold-text);
-}
 
 /* Lead figure, floated right like a Wikipedia thumbnail */
-.article-hero-stage {
-	float: right;
-	clear: right;
-	width: 320px;
-	margin: 4px 0 14px 22px;
-	padding: 3px;
-	background: var(--wp-bg-subtle);
-	border: 1px solid var(--wp-border-light);
-	border-radius: 0;
-	box-shadow: none;
-}
-.article-hero-stage svg { display: block; width: 100%; height: auto; }
-.article-hero-stage::after {
-	content: 'Figure 1. System schematic';
-	display: block;
-	padding: 5px 3px 2px;
-	font-size: 12.5px;
-	line-height: 1.4;
-	color: var(--wp-text);
-}
 
 .robotics-article-body {
 	font-size: 15px;
@@ -1409,7 +1339,6 @@ ol.article-spec-list { list-style: decimal; }
 	.has-rows .quiz-chapter-list a { grid-column: 1 / -1; }
 }
 
-
 /* Interactive widgets (assets/js/widgets.js) and lesson diagrams */
 .rise-widget,
 .lesson-diagram {
@@ -1614,16 +1543,7 @@ html.diagram-open { overflow: hidden; }
 	#footer .container { padding-left: 14px; padding-right: 14px; }
 	.thesis-main-title,
 	.robotics-article-headline { font-size: 24px; }
-	.article-hero-stage {
-		float: none;
-		width: auto;
-		margin: 0 0 16px;
-	}
-	.system-arch-tiers { grid-template-columns: 1fr; }
-	.system-arch-tier-card { border-right: 0; border-bottom: 1px solid var(--wp-border); }
-	.system-arch-tier-card:last-child { border-bottom: 0; }
 	.hltv-featured-card { flex-direction: column; }
-	.hltv-featured-thumb { width: 100%; max-width: 320px; }
 	.article-footer-nav { grid-template-columns: 1fr; }
 	.article-nav-card + .article-nav-card { border-left: 0; border-top: 1px solid var(--wp-border); }
 }
@@ -2049,9 +1969,6 @@ html[data-lesson-text="small"] body.lesson-layout { --lay-text-scale: 0.9; }
 html[data-lesson-text="large"] body.lesson-layout { --lay-text-scale: 1.13; }
 body.lesson-layout .robotics-article-body { font-size: calc(clamp(16px, 0.25vw + 12.5px, 18.5px) * var(--lay-text-scale)); }
 html:has(body.lesson-layout) { scroll-padding-top: calc(var(--lay-nav-h) + 16px); }
-/* main.css sets overflow-x: hidden on html and body up to 980px, which turns them into scroll boxes and stops the
-   sticky header on every course page; clip cuts off sideways overflow the same way without that. */
-@media screen and (max-width: 980px) { html, body { overflow-x: clip; } }
 body.lesson-layout .robotics-article-body h2.article-section-title,
 body.lesson-layout li[id^="ref-"] { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
 .lay-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
