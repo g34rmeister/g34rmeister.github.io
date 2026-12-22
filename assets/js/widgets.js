@@ -7071,7 +7071,7 @@ function initAmrFrames3D(root) {
 
 	orbitControls(svg, cam, redraw, Object.assign(ctl, {
 		onTap: function (pt) {
-			var sc = newScene3D(cam, W, H, light);
+			var sc = newScene3D(cam, W, H, light), e = estimate(); // where the robot thinks it is
 			var checkPts = [
 				{ id: 'chassis', pos: [truth.x, truth.y, 0.11] },
 				{ id: 'drive', pos: [truth.x, truth.y + 0.24, 0.08] },
@@ -7096,7 +7096,7 @@ function initAmrFrames3D(root) {
 			run();
 		},
 		hover: function (pt) {
-			var sc = newScene3D(cam, W, H, light);
+			var sc = newScene3D(cam, W, H, light), e = estimate(); // where the robot thinks it is
 			var checkPts = [
 				{ id: 'chassis', pos: [truth.x, truth.y, 0.11] },
 				{ id: 'drive', pos: [truth.x, truth.y + 0.24, 0.08] },
