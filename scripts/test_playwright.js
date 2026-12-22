@@ -21,7 +21,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 function serve() {
   const server = http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-    const file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+    let file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+    if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html'; // GitHub Pages does this too
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); res.end(); return;
     }
@@ -296,6 +297,25 @@ const viewports = [
       const [op, ow] = await open3(old, '1-6', 'frames-3d'), flat = await ink(ow);
       if (flat < 0.01 || op.errs.length) { console.error(`FAIL: 3D without WebGL 2 (ink ${flat}) ${op.errs}`); totalErrors++; } else console.log('PASS: the 3D widgets draw without WebGL 2');
       await old.close();
+    // Live bugs found by the 2026-12-22 hunt; each of these once failed.
+    {
+      const expect = (ok, what, got) => { if (ok) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+      const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), t = await cx.newPage(), errs = [];
+      t.on('pageerror', e => errs.push(e.message));
+      await t.goto(base + 'robotics-quiz?chapter=2', { waitUntil: 'networkidle' });
+      const n = await t.locator('.quiz-form fieldset').count(); expect(n > 40, 'an address without .html still loads its quiz', n);
+      await t.goto(base + 'robotics-1-3', { waitUntil: 'networkidle' });
+      expect(await t.locator('#lesson-infobox').count() === 1, 'an address without .html still gets the lesson layout', 'no infobox');
+      await t.goto(base + 'robotics-1-3.html#check-yourself', { waitUntil: 'networkidle' }); await t.waitForTimeout(500);
+      const top = await t.evaluate(() => Math.round(document.getElementById('check-yourself').getBoundingClientRect().top)); expect(top >= 0 && top < 300, 'a link to #check-yourself scrolls there', top);
+      await t.goto(base + 'robotics-glossary.html', { waitUntil: 'networkidle' }); await t.fill('.glossary-filter', 'zzzz');
+      const g = await t.textContent('#rise-glossary [role="status"]'); expect(/^No term/.test(g), 'the glossary says when nothing matches', g);
+      await cx.close();
+      const shut = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await shut.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }));
+      const s = await shut.newPage(); await s.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+      expect(await s.locator('.lay-aa-btn').count() === 1 && await s.locator('#lesson-infobox').count() === 1, 'a lesson works with browser storage blocked', 'no layout');
+      await shut.close();
     }
     await pg.goto(base + 'robotics-4-4.html#ref-3', { waitUntil: 'networkidle' });
     const hl = await pg.evaluate(() => getComputedStyle(document.getElementById('ref-3')).outlineStyle);
