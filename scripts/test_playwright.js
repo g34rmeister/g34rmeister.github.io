@@ -21,7 +21,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 function serve() {
   const server = http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-    const file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+    let file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+    if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html'; // GitHub Pages does this too
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); res.end(); return;
     }
@@ -296,6 +297,30 @@ const viewports = [
       const [op, ow] = await open3(old, '1-6', 'frames-3d'), flat = await ink(ow);
       if (flat < 0.01 || op.errs.length) { console.error(`FAIL: 3D without WebGL 2 (ink ${flat}) ${op.errs}`); totalErrors++; } else console.log('PASS: the 3D widgets draw without WebGL 2');
       await old.close();
+    }
+    // Bugs found by the step 103 hunt; each of these once failed.
+    {
+      const expect = (ok, what, got) => { if (ok) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+      const cx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), t = await cx.newPage();
+      await t.goto(base + 'robotics-quiz?chapter=2', { waitUntil: 'networkidle' });
+      const n = await t.locator('.quiz-form fieldset').count(); expect(n > 40, 'an address without .html still loads its quiz', n);
+      await t.goto(base + 'robotics-1-3', { waitUntil: 'networkidle' });
+      expect(await t.locator('#lesson-infobox').count() === 1, 'an address without .html still gets the lesson layout', 'no infobox');
+      const arm = t.locator('[data-widget="robot-arm-3d"]'); await arm.locator('.w3d-view').scrollIntoViewIfNeeded(); await t.waitForTimeout(500);
+      await arm.getByRole('button', { name: 'Home', exact: true }).click(); await t.waitForTimeout(200);
+      expect(await arm.locator('.w3d-grab').count() === 1, 'reduced motion: the gripper keeps its ring after a move', 'no ring');
+      const g = await arm.locator('.w3d-grab').boundingBox(); await t.mouse.click(g.x + g.width / 2, g.y + g.height / 2); await t.waitForTimeout(150);
+      expect(await arm.locator('.w3d-card').isVisible(), 'clicking the gripper opens its card', 'no card');
+      await t.goto(base + 'robotics-1-3.html#check-yourself', { waitUntil: 'networkidle' }); await t.waitForTimeout(500);
+      const top = await t.evaluate(() => Math.round(document.getElementById('check-yourself').getBoundingClientRect().top)); expect(top >= 0 && top < 300, 'a link to #check-yourself scrolls there', top);
+      await t.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' }); await t.fill('#map-filter', 'c++');
+      const c = await t.textContent('.map-filter-status'); expect(/^[1-9] of/.test(c), 'searching for C++ is not a search for every c', c);
+      await cx.close();
+      const shut = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await shut.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }));
+      const s = await shut.newPage(); await s.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+      expect(await s.locator('.lay-aa-btn').count() === 1 && await s.locator('#lesson-infobox').count() === 1, 'a lesson works with browser storage blocked', 'no layout');
+      await shut.close();
     }
     await pg.goto(base + 'robotics-4-4.html#ref-3', { waitUntil: 'networkidle' });
     const hl = await pg.evaluate(() => getComputedStyle(document.getElementById('ref-3')).outlineStyle);
