@@ -203,6 +203,48 @@ const viewports = [
       else console.log('PASS: phone lesson folds all but the first section, and a contents link opens its section and closes the sheet');
       await lp.close();
     }
+    // Reference pages in the lesson layout, the Open-Source Map filter, the quiz list, the footer column and the short
+    // "Next" label on phones (step 101, 2026-12-21).
+    {
+      const rp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      for (const name of ['robotics-oss-map.html', 'robotics-method.html', 'robotics-teaching.html', 'robotics-quiz.html', 'robotics-1-3.html']) {
+        await rp.goto(base + name, { waitUntil: 'networkidle' });
+        const r = await rp.evaluate(() => {
+          const x = q => Math.round(document.querySelector(q).getBoundingClientRect().left);
+          return { layout: document.body.classList.contains('lesson-layout'), info: !!document.querySelector('#lesson-infobox[open]'),
+            column: document.getElementById('lesson-toc')?.parentElement.id === 'main', title: x('h1'), footer: x('#copyright') };
+        });
+        if (!r.layout || !r.info || !r.column || Math.abs(r.title - r.footer) > 1) { console.error(`FAIL: ${name} page layout ${JSON.stringify(r)}`); totalErrors++; }
+        else console.log(`PASS: ${name} has the layout and its footer lines up with the text`);
+      }
+      await rp.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' });
+      const shown = () => rp.evaluate(() => ({ heads: [...document.querySelectorAll('h2.article-section-title')].filter(h => h.offsetParent && h.nextElementSibling.matches('table')).length,
+        links: [...document.querySelectorAll('#lesson-toc ol li')].filter(l => l.offsetParent).length, status: document.querySelector('.map-filter-status').textContent }));
+      const all = await shown();
+      await rp.fill('#map-filter', 'arduino');
+      const some = await shown();
+      await rp.click('#lesson-infobox a[href="#nav2"]'); // a link to a hidden project brings every project back
+      const again = await shown();
+      if (!all.heads || some.heads < 1 || some.heads >= all.heads || some.links !== all.links - (all.heads - some.heads) || !some.status.startsWith(some.heads + ' of ') || again.heads !== all.heads) {
+        console.error(`FAIL: map filter ${JSON.stringify({ all, some, again })}`); totalErrors++;
+      } else console.log(`PASS: map filter narrows ${all.heads} projects to ${some.heads}, in the page and the contents, and links undo it`);
+      await rp.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: {}, quizzes: { 1: { best: 28, total: 32 } } })));
+      await rp.goto(base + 'robotics-quiz.html', { waitUntil: 'networkidle' });
+      const q = await rp.evaluate(() => { const li = [...document.querySelectorAll('.quiz-chapter-list > li')];
+        return { rows: li.length, counts: li.every(x => /^\d+ questions$/.test(x.querySelector('.quiz-row-count')?.textContent)), first: li[0].querySelector('.quiz-row-score').textContent, second: li[1].querySelector('.quiz-row-score').textContent }; });
+      if (q.rows !== 11 || !q.counts || q.first !== 'Best 28/32' || q.second !== 'Not taken') { console.error(`FAIL: quiz list ${JSON.stringify(q)}`); totalErrors++; }
+      else console.log('PASS: the quiz list shows each length and the best score');
+      for (const [w, name] of [[320, 'robotics-6-4.html'], [360, 'robotics-10-5.html'], [390, 'robotics-11-4.html']]) {
+        await rp.setViewportSize({ width: w, height: 760 });
+        await rp.goto(base + name, { waitUntil: 'networkidle' });
+        const b = await rp.evaluate(() => { const l = document.querySelector('.lesson-bottom-next-label'), c = document.querySelector('.article-breadcrumb-bar');
+          const toc = document.querySelector('nav.wp-toc:not(.wp-toc-side)');
+          return { text: l.textContent, cut: l.scrollWidth > l.clientWidth + 1, crumb: c.offsetHeight, toc: !!toc && toc.offsetHeight > 0 }; });
+        if (b.cut || b.crumb > 34 || b.toc) { console.error(`FAIL: ${name} at ${w}px ${JSON.stringify(b)}`); totalErrors++; }
+        else console.log(`PASS: ${name} at ${w}px shows its Next label whole, a one-line breadcrumb and no second contents list`);
+      }
+      await rp.close();
+    }
     // Live bugs found by the 2026-12-22 hunt; each of these once failed.
     {
       const expect = (ok, what, got) => { if (ok) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
@@ -270,7 +312,7 @@ const viewports = [
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {
     console.log('Skipped: set AXE_PATH to an axe.min.js file to run the axe accessibility check.');
   } else {
-    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-glossary.html'];
+    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-oss-map.html', 'robotics-teaching.html'];
     const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });

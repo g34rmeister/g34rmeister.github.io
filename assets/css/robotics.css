@@ -189,6 +189,9 @@ b, strong { color: inherit; font-weight: 700; }
 
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 [tabindex]:focus-visible {
 	outline: 2px solid var(--wp-link) !important;
 	outline-offset: 2px !important;
@@ -680,6 +683,7 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 
 .hub-quicklinks {
 	order: 5;
+	margin-top: 14px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 18px;
@@ -725,7 +729,8 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 .fleet-section-kicker i { display: none; }
 .hltv-toggle-all-btn { padding: 3px 9px; font-size: 13px; font-weight: 400; }
 .hltv-toggle-all-btn i { display: none; }
-.hltv-feed-header-top + .fleet-section-title { margin-top: 0.2em; }
+.hltv-feed-header-top .fleet-section-title { flex: 1; margin: 0; border-bottom: 0; }
+.hltv-feed-header-top:has(.fleet-section-title) { border-bottom: 1px solid var(--wp-border); padding-bottom: 4px; }
 .fleet-section-desc,
 .system-arch-desc { margin: 0.5em 0 1em; color: var(--wp-text); }
 
@@ -1408,7 +1413,7 @@ ol.article-spec-list { list-style: decimal; }
 	border-color: var(--wp-gold);
 	color: var(--wp-gold-text);
 }
-.lesson-complete-status { margin: 0; font-size: 13px; color: var(--wp-text-muted); }
+.lesson-complete-panel .lesson-complete-status { margin: 0; font-size: 13px; line-height: 24px; color: var(--wp-text-muted); }
 .lesson-quiz-link { display: inline-block; min-height: 24px; line-height: 24px; font-size: 14px; }
 
 .lesson-done-mark { margin-left: 6px; font-size: 12px; color: var(--wp-gold-text); }
@@ -1453,6 +1458,16 @@ ol.article-spec-list { list-style: decimal; }
 .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 .quiz-result { font-weight: 700; }
 .quiz-chapter-list { margin: 0.4em 0 1em 1.6em; list-style: disc; }
+/* learning.js (quizIndex) adds the length and your best score, and the list becomes rows */
+.has-rows .quiz-chapter-list { margin: 1em 0 2em; padding: 0; border-top: 1px solid var(--wp-border-light); list-style: none; }
+.robotics-article-body .has-rows .quiz-chapter-list > li { display: grid; grid-template-columns: minmax(0, 1fr) 7em 6em; align-items: baseline; gap: 2px 16px; margin: 0; padding: 9px 2px; border-bottom: 1px solid var(--wp-border-light); }
+.quiz-row-count, .quiz-row-score { color: var(--wp-text-muted); font-size: 0.86em; font-variant-numeric: tabular-nums; }
+.quiz-row-score { text-align: right; }
+.quiz-row-score.is-taken { color: var(--wp-text); font-weight: 700; }
+@media screen and (max-width: 719px) {
+	.robotics-article-body .has-rows .quiz-chapter-list > li { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; }
+	.has-rows .quiz-chapter-list a { grid-column: 1 / -1; }
+}
 
 
 /* Interactive widgets (assets/js/widgets.js) and lesson diagrams */
@@ -3034,7 +3049,11 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 .lay-dots a.here::before { background: var(--wp-link); opacity: 1; }
 .lay-dots a:hover::before, .lay-dots a:focus-visible::before { background: var(--wp-link); opacity: 1; transform: scaleY(1.45); }
 .lay-dots a:focus-visible { outline: 2px solid var(--wp-link); outline-offset: 0; }
-.lay-dots-label { display: block; min-height: 1.45em; color: var(--wp-text-muted); font-size: 12.5px; }
+.lay-row dd:has(> .lay-dots) { position: relative; }
+/* The hovered or focused pill's name: a small tag under the row, so the box keeps no blank line for it */
+.lay-dots-label { position: absolute; top: calc(100% - 3px); left: 0; z-index: 2; max-width: 100%; box-sizing: border-box; padding: 2px 7px; border: 1px solid var(--wp-border);
+	background: var(--wp-bg); color: var(--wp-text); font-size: 12.5px; pointer-events: none; }
+.lay-dots-label:empty { display: none; }
 .lay-tryit { margin: 0; padding: 0; list-style: none; }
 .lay-tryit li { margin: 0 0 2px; }
 .lay-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -3090,6 +3109,57 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 }
 body.lesson-layout .wp-toc-side a[aria-current="page"] { font-weight: 700; color: var(--wp-text); }
 
+/* ---------- The footer lines up with the text column, not with the middle of the window (2026-12-21) ---------- */
+@media screen and (min-width: 1100px) {
+	body.lesson-layout #footer { display: grid; grid-template-columns: var(--lay-toc-w) minmax(0, var(--wp-content)); justify-content: center; column-gap: var(--lay-gap); padding-left: 24px; padding-right: 24px; }
+	html[data-lesson-toc="hidden"] body.lesson-layout #footer { grid-template-columns: minmax(0, var(--wp-content)); }
+	body.lesson-layout #footer .container { grid-column: 2; width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; }
+	html[data-lesson-toc="hidden"] body.lesson-layout #footer .container { grid-column: 1; }
+}
+@media screen and (min-width: 1400px) {
+	html:not([data-lesson-width="wide"]) body.lesson-layout #footer { grid-template-columns: var(--lay-toc-w) minmax(0, var(--wp-content)) var(--lay-rail-w); }
+	html:not([data-lesson-width="wide"])[data-lesson-toc="hidden"] body.lesson-layout #footer { grid-template-columns: minmax(0, var(--wp-content)) var(--lay-rail-w); }
+}
+
+/* ---------- Phones: less before the first section (2026-12-21) ---------- */
+@media screen and (max-width: 719px) {
+	/* On a lesson the sections fold and the bottom bar has Contents, so the contents box said it a third time */
+	body.lesson-layout.has-bottom-bar nav.wp-toc:not(.wp-toc-side) { display: none; }
+	/* One line: a long chapter name is cut with an ellipsis instead of wrapping to a line that starts with "/" */
+	body.lesson-layout .article-breadcrumb-bar { display: flex; gap: 4px; white-space: nowrap; }
+	body.lesson-layout .article-breadcrumb-bar > * { flex: none; line-height: 24px; }
+	body.lesson-layout .article-breadcrumb-bar > :not(:first-child):not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	body.lesson-layout .article-breadcrumb-bar > :last-child:nth-child(3) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* no chapter in between: the page's own name */
+}
+
+@media screen and (max-width: 430px) {
+	.lesson-bottom-next-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media screen and (max-width: 400px) { /* room for "Next: Ch. 11" */
+	body.lesson-layout .lesson-bottom-bar { gap: 4px; padding: 6px 8px; }
+	body.lesson-layout .lesson-bottom-link { padding: 0 6px; font-size: 14px; }
+	body.lesson-layout .lesson-bottom-next { padding: 0 8px; font-size: 14px; }
+}
+@media screen and (max-width: 359px) {
+	.lesson-bottom-next > [aria-hidden] { display: none; }
+	body.lesson-layout .lesson-bottom-link { padding: 0 3px; font-size: 13px; }
+	body.lesson-layout .lesson-bottom-next { padding: 0 6px; font-size: 13px; }
+}
+
+/* ---------- Reference pages: map, method, teaching (learning.js initReference) ---------- */
+@media screen and (max-width: 719px) { body.is-reference nav.wp-toc:not(.wp-toc-side) { display: none; } } /* the folded headings are the list */
+@media screen and (min-width: 720px) and (max-width: 1099px) {
+	body.is-reference nav.wp-toc:not(.wp-toc-side):has(li:nth-child(16)) { max-width: none; }
+	body.is-reference nav.wp-toc:not(.wp-toc-side):has(li:nth-child(16)) ol { columns: 2; column-gap: 32px; }
+}
+/* ---------- Open-Source Map filter (learning.js mapFilter) ---------- */
+.map-filter { margin: 1.2em 0 0; }
+.map-filter label { display: block; margin-bottom: 4px; font-weight: 700; }
+.map-filter-status { margin: 6px 0 0; color: var(--wp-text-muted); font-size: 0.86em; }
+.map-filter-status:empty { display: none; }
+.map-filtered { display: none !important; }
+@media print { .map-filter { display: none; } }
+
 body.lesson-layout .thesis-masthead { padding-top: 0; }
 body.lesson-layout .robotics-container { padding-top: clamp(24px, 4vh, 64px); } /* as on lessons, so the title lines up with the column heads */
 body.lesson-layout .thesis-masthead-inner { max-width: none; padding: 0; } /* the column already sets the width and the phone margins */
@@ -3131,6 +3201,7 @@ body.lesson-layout .thesis-masthead-inner { max-width: none; padding: 0; } /* th
 .robotics-system-arch .system-arch-desc { margin-bottom: 0; }
 .lay-infobox.is-hub { background: var(--mp-purple-bg); border-color: var(--mp-purple-bd); }
 .lay-infobox.is-hub > summary { background: var(--mp-purple-hd); }
+.lay-infobox.is-hub.is-foldable { margin-top: 16px; }
 /* Ch5 widgets (step 94) */
 .rise-widget .widget-buttons .btn-copy-bibtex {
 	min-height: 30px;
