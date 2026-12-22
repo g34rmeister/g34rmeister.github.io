@@ -48,7 +48,7 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Key terms: robot cell, robot system, system integrator, enabling device, end effector, light curtain, handshake signal, programmable logic controller (PLC), factory acceptance test (FAT), takt time
 - Sections: From robot arm to robot cell · How a robot, system, cell, and line fit together · What is inside a typical cell · Safeguarding: keeping people out of harm's way · How the parts talk: PLC, robot and handshakes · Who does what: robot maker, integrator, end user · How a cell gets built: from idea to production · Three typical cells · Cycle time basics · What a cell costs
 
-## Chapter 2: Robot Programming (`robotics-programming.html`, 9 lessons, 199 min)
+## Chapter 2: Robot Programming (`robotics-programming.html`, 9 lessons, 200 min)
 
 ### 2.1 Types of Programming
 `robotics-2-1.html` · 18 min · 26 refs (fixed 1, verified 25) · 3 figures · 1 Try it
@@ -99,12 +99,12 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: Why a taught point is not enough · Choosing 2D, 2.5D, or 3D vision · Where to mount the camera: fixed or on the wrist · Calibrating the lens: pixels to millimeters · Finding where the camera sits: hand-eye calibration · The 2D factory shortcut: calibrate to a user frame · Turning a camera result into a robot move · Step-by-step math: shifting and rotating a pick point · How accurate can it be? Pixels, calibration and light
 
 ### 2.9 Palletizing
-`robotics-2-9.html` · 19 min · 41 refs (fixed 16, verified 25) · 2 figures · 1 Try it
+`robotics-2-9.html` · 20 min · 41 refs (fixed 16, verified 25) · 2 figures · 1 Try it
 - Objectives: Explain what palletizing and depalletizing are and identify standard EPAL Euro-pallet and North American 48x40 (GMA) dimensions. / Compare columnar aligned, interlocked, and hybrid stacking patterns on stability, pallet deflection, and vertical compression strength. / Select appropriate palletizing robot kinematics (4-axis versus 6-axis) and end-of-arm tooling for cases, bags, and full layers. / Outline a palletizing program structure (pallet frame, Row/Column/Layer pattern, approach/retreat paths) and cell safeguarding with muting.
 - Key terms: palletizing, depalletizing, EPAL Euro-pallet, columnar aligned, interlocked pattern, layer gripper, muting, singularity, safety distance
 - Sections: What palletizing and depalletizing are · Pallets and their standard sizes · Stacking patterns and the stability-versus-strength trade-off · Robots built for palletizing · Grippers for cases, bags, and full layers · Laying out a palletizing program · Keeping people safe at the pallet exchange · Open-source tools for palletizing · Check your understanding
 
-## Chapter 3: How to Contribute to Open Source (`robotics-oss.html`, 5 lessons, 53 min)
+## Chapter 3: How to Contribute to Open Source (`robotics-oss.html`, 5 lessons, 54 min)
 
 ### 3.1 What Open Source Is
 `robotics-3-1.html` · 10 min · 10 refs (verified 10) · 1 figures · 0 Try it
@@ -131,12 +131,12 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: Picking your first contribution to robOSStics · Path A: Edit directly in your browser · Path B: Work locally with Git and run checks · Rules for sources and auto-generated files · Opening a pull request with the project template · Replying to review feedback and getting help · Check your understanding
 
 ### 3.5 Case Study: Contributing to Nav2
-`robotics-3-5.html` · 10 min · 15 refs (fixed 1, verified 14) · 1 figures · 1 Try it
+`robotics-3-5.html` · 11 min · 15 refs (fixed 1, verified 14) · 1 figures · 1 Try it
 - Objectives: Describe what Nav2 does for a mobile robot and how localization, costmaps, planners, controllers and behavior trees fit together. / Find your way around the Nav2 project: packages, plugin interfaces and the separate documentation repository. / Tell the LICENSE wording apart from the CONTRIBUTING wording, and sign off commits for the DCO. / Follow the Nav2 contribution steps: open or claim an issue, then open a pull request with the template filled in.
 - Key terms: Nav2, costmap, planner, behavior tree, tf2, Developer Certificate of Origin, Open Navigation, vcstool
 - Sections: What Nav2 is · How a mobile robot navigates · How the project is organized · Licensing and sign-off · How to get involved · A first contribution path · Build Nav2 and try a plugin · Check your understanding
 
-## Chapter 4: Robot Operating System (ROS) (`robotics-ros.html`, 11 lessons, 228 min)
+## Chapter 4: Robot Operating System (ROS) (`robotics-ros.html`, 11 lessons, 229 min)
 
 ### 4.1 Definition and Introduction
 `robotics-4-1.html` · 17 min · 32 refs (fixed 1, verified 31) · 2 figures · 1 Try it
@@ -199,12 +199,12 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: Why this lab · What you need · Creating the robot arm package · Build and run the tests · Read the failure · Fix it and test again · Checking code style in a real ROS 2 package · Write the bug report · From report to pull request · Check your understanding
 
 ### 4.11 Robot Learning with LeRobot
-`robotics-4-11.html` · 20 min · 29 refs (fixed 8, verified 21) · 0 figures · 1 Try it
+`robotics-4-11.html` · 21 min · 29 refs (fixed 8, verified 21) · 0 figures · 1 Try it
 - Objectives: Compare imitation learning with the hand-coded waypoints and MoveIt 2 motion planning you learned earlier. / See how LeRobot combines leader-follower teleoperation, the LeRobotDataset format, and PyTorch policies. / Distinguish four main policies in LeRobot: Action Chunking with Transformers (ACT), Diffusion Policy, pi0, and SmolVLA. / Follow the calibrate-record-train-deploy loop and recognize its limits on data size, scene changes, and robot safety.
 - Key terms: imitation learning, teleoperation, policy, LeRobot, leader-follower teleoperation, LeRobotDataset, ACT, Diffusion Policy, vision-language-action model
 - Sections: Teaching a robot by showing it · What LeRobot is and how it is built · Low-cost open arms and leader-follower teleoperation · Recording datasets for the Hugging Face Hub · Policies in plain words: ACT, Diffusion Policy, π0, and SmolVLA · The workflow loop: calibrate, record, train, and deploy · Limits: data size, scene changes, and where safety lives · Connecting LeRobot with ROS 2 · Check your understanding
 
-## Chapter 5: Ethics (`robotics-ethics.html`, 5 lessons, 97 min)
+## Chapter 5: Ethics (`robotics-ethics.html`, 5 lessons, 98 min)
 
 ### 5.1 Ethics in Engineering
 `robotics-5-1.html` · 19 min · 22 refs (unreachable 1, verified 21) · 3 figures · 1 Try it
@@ -231,7 +231,7 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: From principles to a working safety plan · Three ways to reduce risk, best one first (ISO 12100) · Finding and ranking the hazards, task by task (S, E and A) · Fences, and doors that stop the robot · Light curtains and the safety distance S = K × T + C · Emergency stops, and staying safe while you teach · How reliable must a safety circuit be? Performance Levels · Safety functions inside the robot controller · Lockout/tagout: all energy off and locked before repairs · Case study: a fatal accident, layer by layer (NIOSH FACE 8420)
 
 ### 5.5 AI in Robotics: Uses and Limits
-`robotics-5-5.html` · 21 min · 40 refs (fixed 6, verified 34) · 1 figures · 1 Try it
+`robotics-5-5.html` · 22 min · 40 refs (fixed 6, verified 34) · 1 figures · 1 Try it
 - Objectives: Describe where AI is used in industrial robotics as of October 2026 (learned vision, predictive maintenance, LLM coding assistants) and separate shipping products from research foundation models. / Summarise the evidence on hallucinated packages and failure types in LLM-written code, and explain how the same errors appear in robot programs. / Explain why the safety configuration stays deterministic and outline how ISO 10218:2025, the EU Machinery Regulation and the 2026 AI Act Omnibus treat AI in machinery. / Find unit, frame, invented-function and safety-bypass errors in an AI-written URScript program and apply a nine-point verification checklist before running it.
 - Key terms: large language model, hallucination, vision-language-action model, foundation model, predictive maintenance, safety configuration, provenance, pose_trans, URSim
 - Sections: Why this lesson exists · Helping robots see: bin picking, pose estimation and inspection · Spotting wear early: predictive maintenance · AI coding assistants for robots and PLCs · Models that turn images and words into robot motion · How often AI-written code gets things wrong · Three dangerous mistakes AI makes in robot code · The safety layer stays predictable, with no AI in it · What the law says about AI in machinery (as of October 2026) · Who is responsible, and how to read this course
@@ -336,7 +336,7 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Key terms: sensor_msgs/Image, sensor_msgs/CameraInfo, plumb_bob, image_transport, TimeSynchronizer, cv_bridge
 - Sections: How cameras fit into ROS 2 · How ROS 2 stores an image: sensor_msgs/Image · Camera calibration data: sensor_msgs/CameraInfo · Saving bandwidth and syncing camera messages · Converting images for OpenCV with cv_bridge · Lab: Build an OpenCV vision node · Running and testing your node · Check your understanding
 
-## Chapter 8: Industrial Networks (`robotics-networks.html`, 6 lessons, 75 min)
+## Chapter 8: Industrial Networks (`robotics-networks.html`, 6 lessons, 77 min)
 
 ### 8.1 From Wires to Networks
 `robotics-8-1.html` · 14 min · 9 refs (verified 9) · 5 figures · 1 Try it
@@ -345,7 +345,7 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: How DC inputs and outputs wire up: sinking and sourcing · Three-wire sensors: NPN and PNP wiring · Replacing bundles of wires with a fieldbus · Moving from serial fieldbuses to industrial Ethernet · Scheduled vs. on-demand data: cyclic and acyclic communication · Cable layouts and how a Device Level Ring survives a break · Four industrial Ethernet protocols you will meet · Check your understanding
 
 ### 8.2 Industrial Ethernet Protocols
-`robotics-8-2.html` · 12 min · 9 refs (verified 9) · 3 figures · 1 Try it
+`robotics-8-2.html` · 14 min · 9 refs (verified 9) · 3 figures · 1 Try it
 - Objectives: Explain how EtherNet/IP combines standard Ethernet with CIP, contrasting implicit UDP messaging with explicit TCP messaging. / Explain PROFINET RT and IRT communication methods, device hierarchy models, and the 50 percent bandwidth reservation rule. / Describe how EtherCAT processes frames on the fly using EtherType 0x88A4, dedicated slave controllers, and distributed clocks. / Interpret XML-based device description files (GSDML, ESI) and examine the Modbus TCP register model and MBAP header.
 - Key terms: EtherNet/IP, implicit messaging, explicit messaging, PROFINET RT, GSDML, EtherCAT
 - Sections: Why factories need industrial Ethernet · EtherNet/IP: cyclic I/O and on-demand requests · PROFINET: real-time channels on one network · EtherCAT: processing on the fly · Modbus TCP: reading and writing robot data on port 502 · Device description files: adding new hardware to a project · Check your understanding
@@ -412,7 +412,7 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Key terms: Dashboard Server, robotmode, safetystatus, programState, protective stop, unlock protective stop
 - Sections: Talking to the robot with the Dashboard Server · Asking the robot what it is doing · Protective stops and emergency stops · Clearing a protective stop and the five-second rule · Lab: Checking robot state with Python · Lab: Clearing the stop and restarting the program · Check your understanding
 
-## Chapter 10: Mobile Robots and Navigation (`robotics-mobile.html`, 5 lessons, 82 min)
+## Chapter 10: Mobile Robots and Navigation (`robotics-mobile.html`, 5 lessons, 85 min)
 
 ### 10.1 Where Is the Robot? Frames, Odometry and Localization
 `robotics-10-1.html` · 10 min · 5 refs (verified 5) · 4 figures · 1 Try it
@@ -427,13 +427,13 @@ Source checks, all lessons: fixed 185, unreachable 7, verified 1368.
 - Sections: One shared picture of the world · What a costmap is · Layers and inflation · Two costmaps and one robot shape · Costmap filters: rules painted on the map · Other ways to map the world · Check your understanding
 
 ### 10.3 Planners, Controllers and Recoveries
-`robotics-10-3.html` · 21 min · 30 refs (verified 30) · 2 figures · 1 Try it
+`robotics-10-3.html` · 23 min · 30 refs (verified 30) · 2 figures · 1 Try it
 - Objectives: Explain the Nav2 costmap layer stack and the inflation layer exponential cost decay formula. / Compare global path planners (NavFn, Smac 2D, Smac Hybrid-A*) by state space and kinematic feasibility. / Compare local trajectory controllers (DWB, Regulated Pure Pursuit, MPPI) by tracking principle and obstacle response. / Describe recovery behaviors and how smoothers and the route server operate.
 - Key terms: planner, controller, smoother, route server, recovery behavior, waypoint following
 - Sections: Task servers and costmap layers · Global path planners · Smoothers and the route server · Local trajectory controllers · Behaviors and recovery · Waypoints and fleets · Check your understanding
 
 ### 10.4 Behavior Trees, Actions and Lifecycle Nodes
-`robotics-10-4.html` · 14 min · 16 refs (verified 16) · 1 figures · 1 Try it
+`robotics-10-4.html` · 15 min · 16 refs (verified 16) · 1 figures · 1 Try it
 - Objectives: Describe how a NavigateToPose ROS 2 action carries goals, streaming feedback, and results to the BT Navigator. / Explain the four core BehaviorTree.CPP node categories and the pipelined replanning semantics of PipelineSequence. / Trace the execution and recovery escalation of the canonical Nav2 NavigateToPose behavior tree XML. / Detail the four primary lifecycle states, transition methods, and CLI inspection commands for managed Nav2 nodes.
 - Key terms: action server, NavigateToPose, behavior tree, BT Navigator, lifecycle node
 - Sections: Actions: asking for a long task · Behavior trees: how Nav2 makes decisions · Walking through Nav2’s default behavior tree · Lifecycle nodes: starting and stopping in order · Where to go next · Check your understanding
