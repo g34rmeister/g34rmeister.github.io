@@ -2,7 +2,7 @@
 // text outside the SVG's viewBox, and text drawn over other text. Exits 1 if it finds any.
 // usage: NODE_PATH=<playwright>/node_modules node scripts/test_widget_text.js "$PWD" [width=1280] [pages|-] [widgets]
 //   pages: comma list like 8-2,7-5 (or - for all); widgets: comma list of data-widget names
-// Skipped: 3D widgets (their scene labels move with the camera; the chip dock repeats them) and the two
+// Skipped: 3D widgets (widgets-3d.js moves their labels apart itself; test_playwright.js checks the part names) and the two
 // markers of the 1-6 arm, which overlap only when B is placed on A.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => {

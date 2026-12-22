@@ -13,7 +13,7 @@ const pages = fs.readdirSync(root).filter(f => /^robotics-\d+-\d+\.html$/.test(f
     p.on('console', m => m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND/.test(m.text()) && errs.push(m.text()));
     await p.goto('file://' + path.join(root, f)); await p.waitForTimeout(400);
     const res = await p.evaluate(() => [...document.querySelectorAll('[data-widget]')].map(el => {
-      const svgs = [...el.querySelectorAll('svg')];
+      const svgs = [...el.querySelectorAll('svg:not([focusable="false"])')]; // not the icons
       return { name: el.dataset.widget, built: !el.querySelector(':scope > p.widget-note') && el.children.length > 0,
         wide: el.scrollWidth > el.clientWidth + 1, svgOk: svgs.every(s => ['img', 'group'].includes(s.getAttribute('role')) && s.getAttribute('aria-label')),
         buttons: el.querySelectorAll('button').length };

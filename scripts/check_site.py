@@ -10,6 +10,7 @@ Runs in CI (.github/workflows/site-sync.yml). Checks:
   photos      every figure.wp-thumb photo is in docs/images.json and credited (author, licence, source, "resized")
   externals   links in References open in a new tab with rel="noopener noreferrer"
   icons       every Font Awesome icon a page or script uses is in the subset CSS (scripts/fa_subset.py)
+  widgets     lessons with a 3D widget load widgets-3d.js after widgets.js, and only they do
   course      course-data.js + assets/js/quiz/ch<N>.js: quiz answers in range, quiz lessons exist, quizCounts, every key term
               has a glossary definition, every lesson page is listed and vice versa
 Exit code 1 lists every failure.
@@ -209,6 +210,21 @@ def check_icons():
         fail(f'icons: {problem} (run python3 scripts/fa_subset.py)')
 
 
+def check_widget_scripts(lesson_pages):
+    js = (ROOT / 'assets/js/widgets-3d.js').read_text(encoding='utf-8')
+    three_d = set(re.findall(r"^\t'([\w-]+)': \w+,?$", js[js.rindex('K.start({'):], re.M))
+    if not three_d:
+        fail('widgets-3d.js: cannot read its list of widgets')
+    for page in lesson_pages:
+        text = page.read_text(encoding='utf-8')
+        used = set(re.findall(r'data-widget="([\w-]+)"', text))
+        base, extra = text.find('assets/js/widgets.js'), text.find('assets/js/widgets-3d.js')
+        if used & three_d and not 0 < base < extra:
+            fail(f'{page.name}: has a 3D widget, so it needs widgets-3d.js after widgets.js')
+        if extra > 0 and not used & three_d:
+            fail(f'{page.name}: loads widgets-3d.js but has no 3D widget')
+
+
 def main():
     all_pages = pages()
     lesson_pages = [p for p in all_pages if re.fullmatch(r'robotics-\d+-\d+\.html', p.name)]
@@ -220,6 +236,7 @@ def main():
     check_stray_backrefs(all_pages)
     check_photos(all_pages)
     check_icons()
+    check_widget_scripts(lesson_pages)
     if failures:
         print(f'{len(failures)} problems:')
         for f in failures:
