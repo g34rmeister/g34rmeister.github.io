@@ -963,8 +963,8 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
 	.article-callout, .wp-toc, .check-answer > p { background: #fff; border-color: #777; }
 
-	/* Full address after external links in the References list only */
-	.article-spec-list li[id^="ref-"] a[href^="http"]::after {
+	/* Full address after external links in the References list only, where the text is not that address already (learning.js marks those) */
+	.article-spec-list li[id^="ref-"] a[href^="http"]:not(.says-address)::after {
 		content: " <" attr(href) ">";
 		font-size: 0.85em;
 		word-break: break-all;
@@ -1327,6 +1327,22 @@ ol.article-spec-list { list-style: decimal; }
 .quiz-choice input:disabled + span { color: var(--wp-text); }
 .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 .quiz-result { font-weight: 700; }
+.quiz-print { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.quiz-key { display: none; }
+@media print {
+	/* A quiz on paper: two columns, letters in front of the choices, no question cut in half */
+	.quiz-open .lay-infobox, .quiz-intro, .quiz-progress, .quiz-actions, .quiz-print { display: none !important; }
+	.quiz-form { columns: 2; column-gap: 9mm; margin: 0; font-size: 10pt; line-height: 1.35; }
+	.quiz-question { break-inside: avoid; margin: 0 0 4.5mm; padding: 0; border: 0; background: none; counter-reset: choice; }
+	.quiz-choice { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); gap: 0; align-items: baseline; min-height: 0; margin: 1px 0; overflow-wrap: anywhere; counter-increment: choice; }
+	.quiz-choice::before { content: counter(choice, upper-alpha) "."; }
+	.quiz-choice input { display: none; }
+	.quiz-choice:has(input:checked) { font-weight: 700; } /* your own answer, if you had started */
+	.quiz-result { column-span: all; }
+	.print-key .quiz-key { display: block; break-before: page; }
+	.quiz-key ol { columns: 2; column-gap: 9mm; margin: 0; padding: 0 0 0 2em; list-style: decimal; font-size: 9pt; line-height: 1.4; }
+	.quiz-key li { break-inside: avoid; margin: 0 0 1.5mm; }
+}
 .quiz-chapter-list { margin: 0.4em 0 1em 1.6em; list-style: disc; }
 /* learning.js (quizIndex) adds the length and your best score, and the list becomes rows */
 .has-rows .quiz-chapter-list { margin: 1em 0 2em; padding: 0; border-top: 1px solid var(--wp-border-light); list-style: none; }
@@ -1923,7 +1939,12 @@ details.deeper > :last-child { margin-bottom: 4px; }
 @media screen and (max-width: 640px) {
 	.wp-thumb, .wp-thumb-upright { float: none; width: 100%; max-width: 420px; margin: 1.2em auto; }
 }
-@media print { .wp-thumb { width: 45%; break-inside: avoid; } .wp-thumb-upright { width: 25%; } }
+@media print {
+	.wp-thumb { width: 45%; break-inside: avoid; }
+	.wp-thumb-upright { width: 25%; }
+	/* A box starts below a photo; headings are fine beside one */
+	.robotics-article-body :is([data-widget], figure.lesson-diagram, .article-callout, details.deeper, .check-answer, .plain-words, .optional-note, table, pre) { clear: right; }
+}
 
 /* Reference list folded behind one bar, and [N] previews (2026-12-02). learning.js builds both; the list
    opens for links into it, for a page opened at #ref-N, and for printing. */
@@ -2158,6 +2179,7 @@ body.lesson-layout .lesson-quicknav { display: none; } /* the infobox has the re
 	.lay-hdr-btn, .lay-panel, .lay-tabs, .lay-fold-ico, .lay-hdr-title { display: none !important; }
 	.lay-fold-btn { display: inline; width: auto; min-height: 0; } /* the heading text prints, the chevron does not */
 	.lay-infobox { float: none !important; width: auto !important; margin: 0 0 1em !important; break-inside: avoid; }
+	.lay-infobox.is-foldable > summary::after { content: none; }
 }
 
 /* ---------- Hub, glossary and quiz pages in the lesson layout (2026-12-03) ---------- */

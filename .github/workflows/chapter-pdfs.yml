@@ -1,0 +1,67 @@
+name: Chapter PDFs
+
+# One PDF per chapter (lessons, quiz and answers), built with scripts/build_pdfs.js whenever the course changes on main.
+# The files replace the ones on the release "pdf", so their addresses never change; the chapter pages link to them.
+# On a pull request that changes the builder the files are only kept with the run, to look at before merging.
+# No secrets: only the built-in GITHUB_TOKEN.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'robotics-*.html'
+      - 'assets/**'
+      - 'scripts/build_pdfs.js'
+      - '.github/workflows/chapter-pdfs.yml'
+  pull_request:
+    paths:
+      - 'scripts/build_pdfs.js'
+      - '.github/workflows/chapter-pdfs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chapter-pdfs-${{ github.ref }}
+
+jobs:
+  pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Playwright with Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Build the PDFs
+        shell: bash   # with pipefail: a failed build must not hide behind tee
+        run: node scripts/build_pdfs.js "$RUNNER_TEMP/pdf" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep them with this run
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapter-pdfs
+          path: ${{ runner.temp }}/pdf
+          retention-days: 7
+
+      - name: Put them on the release page
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Every chapter of [robOSStics](https://g34rmeister.github.io/robotics.html) as a PDF: the lessons, then the quiz and its answers. The pages fit A4 and US Letter paper.
+
+          The files are rebuilt whenever the course changes. These were made on $(date -u +'%-d %B %Y') from commit ${GITHUB_SHA::7}.
+          NOTES
+          gh release view pdf > /dev/null 2>&1 || gh release create pdf --target "$GITHUB_SHA" --title "robOSStics as PDF, chapter by chapter" --notes "" --latest=false
+          gh release upload pdf "$RUNNER_TEMP"/pdf/*.pdf --clobber
+          gh release edit pdf --notes-file "$RUNNER_TEMP/notes.md"

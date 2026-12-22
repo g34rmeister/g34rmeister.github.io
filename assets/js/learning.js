@@ -2270,6 +2270,7 @@
 		root.innerHTML = '';
 		var form = el('form', { 'class': 'quiz-form', novalidate: '' });
 		root.appendChild(el('p', {
+			'class': 'quiz-intro',
 			text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right. With a keyboard, move between choices with the arrow keys and press Enter to check.'
 		}));
 		var progress = el('p', { 'class': 'quiz-progress', 'aria-live': 'polite', text: '0 of ' + questions.length + ' answered.' });
@@ -2296,11 +2297,30 @@
 		var restart = el('button', { type: 'button', 'class': 'btn-copy-bibtex', html: '<i class="fas fa-undo" aria-hidden="true"></i> Start over', hidden: '' });
 		form.appendChild(el('div', { 'class': 'quiz-actions' }, [retry, restart]));
 		form.appendChild(result);
+		var onPaper = [['Print the questions', false], ['Print with the answers', true]].map(function (b) {
+			var button = el('button', { type: 'button', 'class': 'btn-copy-bibtex', text: b[0] });
+			button.addEventListener('click', function () { printQuiz(b[1]); });
+			return button;
+		});
+		form.appendChild(el('div', { 'class': 'quiz-print' }, onPaper));
 		root.appendChild(form);
 		root.appendChild(progress); // after the form, so that sticky bottom keeps it in view while scrolling
 		form.addEventListener('submit', function (e) { e.preventDefault(); });
 
 		function questionBox(qi) { return form.querySelector('fieldset[data-index="' + qi + '"]'); }
+
+		// On paper the choices get letters (CSS). The answers are a list after the questions, only when asked for.
+		function printQuiz(withAnswers) {
+			if (withAnswers && !root.querySelector('.quiz-key')) root.appendChild(el('section', { 'class': 'quiz-key' }, [
+				el('h2', { 'class': 'article-section-title', text: 'Answers' }),
+				el('ol', {}, questions.map(function (q) {
+					return el('li', {}, [el('strong', { text: 'ABCDEFGH'.charAt(q.answer) + '. ' + q.choices[q.answer] }), document.createTextNode('. ' + q.explanation + ' (' + q.lesson.replace('-', '.') + ')')]);
+				}))
+			]));
+			document.body.classList.toggle('print-key', withAnswers);
+			window.print();
+		}
+		window.addEventListener('afterprint', function () { document.body.classList.remove('print-key'); });
 
 		function tally() {
 			var answered = 0, correct = 0;
@@ -2584,6 +2604,11 @@
 	var openedForPrint = [];
 	window.addEventListener('beforeprint', function () {
 		fetchPhotos();
+		// Paper shows the address after a reference's link, unless the link's text already is the address
+		function plain(url) { try { url = decodeURI(url); } catch (e) { /* an odd address stays as it is */ } return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').replace(/\s+/g, ''); }
+		Array.prototype.forEach.call(document.querySelectorAll('li[id^="ref-"] a[href^="http"]'), function (a) {
+			a.classList.toggle('says-address', plain(a.textContent.trim()) === plain(a.getAttribute('href')));
+		});
 		Array.prototype.forEach.call(document.querySelectorAll('details.check-answer:not([open]), details.deeper:not([open]), details.hub-question:not([open])'), function (d) {
 			d.setAttribute('open', '');
 			openedForPrint.push(d);
