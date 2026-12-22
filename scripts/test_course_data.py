@@ -68,6 +68,11 @@ for ch, questions in course['quizzes'].items():
         if not 0 <= q['answer'] < len(q['choices']):
             print(f"ERROR: quiz {ch} question {i + 1}: answer index out of range")
             errors += 1
+            continue
+        right, others = len(q['choices'][q['answer']]), [len(c) for j, c in enumerate(q['choices']) if j != q['answer']]
+        if right - max(others) >= 10:
+            print(f"ERROR: quiz {ch} question {i + 1}: the right answer is {right - max(others)} characters longer than any other choice, which gives it away")
+            errors += 1
 print(f"OK: {sum(counts.values())} quiz questions in {len(counts)} chapter files" if not errors else f"{errors} quiz errors")
 if errors:
     sys.exit(1)
