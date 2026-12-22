@@ -543,3 +543,11 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Safety rules, limits, quotes, formulas, code and tables are untouched. In 5.5 most hard sentences are safety rules and EU law, so it changed least.
   - A script compared every old and new paragraph: all citations, links, code names, numbers, bold terms and key terms are still there. Each new sentence was read against the old one, which had been checked against its source.
   - By this count the hardest lessons are now 7.2, 7.4 and 7.1.
+- Step 112: five new interactives (2026-12-22, branch `iterate-104`, stacked on `iterate-103`; Opus). Item 9 of the December plan. Each uses only the facts of its own lesson.
+  - **2.9 Pallet builder (3D):** the lesson's worked example, box by box, with slot (C, R, L), X, Y, Z, total weight and the 1,500 kg limit; other grids and the 48×40 pallet; a second tab compares columnar aligned and interlocked layers and marks which corners stand on a corner.
+  - **4.5 Which tool shows it?** Nine situations, seven tools. Opening a tool shows a small picture of it, also when it is the wrong one.
+  - **3.3 Would this pull request pass?** Six made-up pull requests, judged by the rules of ROS 2, MoveIt 2, ros2_control and Gazebo. Two of them are fine.
+  - **9.4 Find the fault:** a 24 V sensor circuit with six faults, a multimeter and seven measurements. In one case the meter's own lead is broken. It follows the lesson's order and preparations (loads off, power off, part taken out) and repeats its safety sentence word for word.
+  - **4.11 Teach a robot by showing it:** drag the gripper to the cube, or let a button do it, then test the policy on 49 spots: 1 reached after ten demonstrations at one spot, 42 after ten at each of five, 1 after the camera moved. It says that it is a toy.
+  - `widgets-core.js` is new: the helpers that were inside `widgets.js` (94 KB sent). Lessons now load only the widget files they need, and `check_site.py` checks it. 2.9 used to load `widgets.js` without having a widget; 7.6 and 10.1 no longer load it either.
+  - Checks: every right and wrong answer of all four practice widgets, and the lesson's own numbers in the pallet builder (six new checks in `test_playwright.js`); 126 widget renders; text at 320 and 1280 px; axe in light and dark, with an answer given; printed.

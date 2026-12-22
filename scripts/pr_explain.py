@@ -54,7 +54,7 @@ def describe(path, titles):
         return 'data', 'Course data: objectives, key terms and minutes'
     if path == 'assets/js/glossary-data.js':
         return 'data', 'Glossary definitions'
-    if path in ('assets/js/widgets.js', 'assets/js/widgets-3d.js'):
+    if path.startswith('assets/js/widgets'):
         return 'widget', 'Interactive widgets'
     if path.startswith('assets/'):
         return 'asset', 'Site styling, scripts or images'

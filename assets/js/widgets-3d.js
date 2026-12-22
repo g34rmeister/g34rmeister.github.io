@@ -1,8 +1,8 @@
 /*
 	robOSStics: the 3D "Try it" widgets
-	"robot-arm-3d" and "robot-configs-3d" (1.3), "frames-3d" (1.6), "safety-cell-3d" (5.4), "arduino-uno-3d" (6.1),
-	"pinhole-projection" (7.6) and "amr-frames-3d" (10.1). Loaded only by those lessons, after widgets.js, which
-	shares its helpers as window.RoboWidgets. No libraries.
+	"robot-arm-3d" and "robot-configs-3d" (1.3), "frames-3d" (1.6), "pallet-3d" (2.9), "safety-cell-3d" (5.4),
+	"arduino-uno-3d" (6.1), "pinhole-projection" (7.6) and "amr-frames-3d" (10.1). Loaded only by those lessons, after
+	widgets-core.js, which shares its helpers as window.RoboWidgets. No libraries.
 
 	How it fits together:
 	  Scene   each frame a widget describes its solids, lines, labels and callouts in world units (Z up).
@@ -55,7 +55,7 @@ function rgb(hex) { // '#rrggbb' or 'rgb(a)(...)' to [r, g, b, a] in 0..1
 	return (rgbCache[hex] = out);
 }
 
-/* One palette for all seven scenes: robots purple, structure grey, parts teal, attention orange. */
+/* One palette for all eight scenes: robots purple, structure grey, parts teal, attention orange. */
 var LIGHT = { dark: false, link: '#6233a8', joint: '#8a63c9', base: '#43207a', steel: '#8b96a3', frame: '#59636f', black: '#2a2f36',
 	part: '#0e93b0', orange: '#e07b0c', red: '#d42a2a', green: '#23934a', gold: '#8a6a00', purple: '#461d7c', card: '#c98b4e', wood: '#8f5a2c',
 	text: '#202122', muted: '#54595d', line: '#72777d', x: '#d92b2b', y: '#23803a', z: '#1864ab', beam: '#0891b2', paper: '#ffffff', skin: '#d8a27c',
@@ -882,12 +882,14 @@ function choice(label, items, first, pick) { // one of several: [[value, text]]
 	return row;
 }
 var tabCount = 0;
-function tabs(label, items) { // [[name, [nodes]]]
+function tabs(label, items, changed) { // [[name, [nodes]]]; changed(i) when the reader picks another one
 	var base = 'w3d-tab' + (++tabCount) + '-', heads = [], panes = [];
 	function show(i, focus) {
 		heads.forEach(function (b, j) { b.setAttribute('aria-selected', i === j ? 'true' : 'false'); b.tabIndex = i === j ? 0 : -1; panes[j].hidden = i !== j; });
 		if (focus) heads[i].focus();
+		if (changed && ready) changed(i);
 	}
+	var ready = false;
 	items.forEach(function (it, i) {
 		var b = h('button', { type: 'button', role: 'tab', id: base + i, 'aria-controls': base + 'p' + i, text: it[0] });
 		b.addEventListener('click', function () { show(i); });
@@ -899,6 +901,7 @@ function tabs(label, items) { // [[name, [nodes]]]
 		panes.push(h('div', { role: 'tabpanel', id: base + 'p' + i, 'aria-labelledby': base + i }, it[1]));
 	});
 	show(0);
+	ready = true;
 	return h('div', { 'class': 'w3d-tabs' }, [h('div', { role: 'tablist', 'aria-label': label }, heads)].concat(panes));
 }
 /* Repeats while held (mouse or touch); Enter or Space runs it once. */
@@ -1464,6 +1467,144 @@ function safetyCell(root) {
 		sliders([sT, sD, sH])]));
 }
 
+/* ---------- Pallet builder (lesson 2.9) ----------
+   Plan: a grid of slots, numbered the way the lesson's worked example does it. For the Euro-pallet with 2 columns and
+   3 rows: X = 200 + C x 400, Y = 200 + R x 400, Z = 144 + (L + 1) x h, all in mm, and at most 1,500 kg.
+   Patterns: five boxes to a layer, either the same in every layer (columnar aligned) or every second layer turned by
+   180 degrees (interlocked), with a mark on every upper corner that has a corner right below it. */
+
+function palletBuilder(root) {
+	var PALLET = {
+		epal: { x: 0.8, y: 1.2, z: 0.144, limit: 1500, name: 'EPAL Euro-pallet', size: '800 × 1,200 × 144 mm' },
+		gma: { x: 1.219, y: 1.016, z: 0.152, limit: 0, name: '48×40 (GMA) pallet', size: '1,219 × 1,016 × 152 mm' }
+	};
+	var kind = 'epal', mode = 0, turned = false, n = 10, fly = null, stop = null, note = '';
+	var sC = slider('Columns (C)', 'pal3d-c', 1, 4, 1, 2, ''), sR = slider('Rows (R)', 'pal3d-r', 1, 5, 1, 3, ''), sL = slider('Layers (L)', 'pal3d-l', 1, 6, 1, 4, '');
+	var sH = slider('Item height h', 'pal3d-h', 100, 400, 10, 250, ' mm'), sW = slider('Item weight', 'pal3d-w', 5, 100, 5, 60, ' kg'), sN = slider('Box number', 'pal3d-n', 1, 24, 1, 10, '');
+	var nums = numbers(['Slot (C, R, L)', 'X', 'Y', 'Z', 'Boxes', 'Total weight']), status = statusLine();
+	function commas(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ','); }
+	function mm(v) { return commas(v * 1000) + ' mm'; }
+	function total() { return mode ? 20 : val(sC) * val(sR) * val(sL); }
+	function slot(i) { // the i-th box (from 0): rows first, then columns, then layers
+		var c = val(sC), r = val(sR), P = PALLET[kind], hgt = val(sH) / 1000, L = Math.floor(i / (c * r)), k = i % (c * r), R = k % r, C = Math.floor(k / r);
+		return { C: C, R: R, L: L, x: (C + 0.5) * P.x / c, y: (R + 0.5) * P.y / r, top: P.z + (L + 1) * hgt, w: P.x / c, d: P.y / r, h: hgt };
+	}
+	/* Five boxes of 610 x 406 mm to a layer: three with their short side along X, two with their long side. */
+	function layer(L) {
+		var P = PALLET.gma, S = P.x / 3, B = P.x / 2, off = (P.y - S - B) / 2, out = [];
+		for (var i = 0; i < 3; i++) out.push({ x: (i + 0.5) * S, y: off + B / 2, w: S, d: B });
+		for (i = 0; i < 2; i++) out.push({ x: (i + 0.5) * B, y: off + B + S / 2, w: B, d: S });
+		if (turned && L % 2) out.forEach(function (b) { b.x = P.x - b.x; b.y = P.y - b.y; });
+		return out;
+	}
+	function corners(b) { return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) { return [b.x + q[0] * b.w / 2, b.y + q[1] * b.d / 2]; }); }
+	function lined() { // of the 20 box corners in an upper layer, how many stand right on a corner of the layer below
+		var below = layer(0).reduce(function (a, b) { return a.concat(corners(b)); }, []), on = [];
+		layer(1).forEach(function (b) { corners(b).forEach(function (q) { on.push([q, below.some(function (e) { return Math.hypot(e[0] - q[0], e[1] - q[1]) < 0.004; })]); }); });
+		return on;
+	}
+
+	var st = new Stage({
+		label: '3D pallet with boxes stacked on it, the slot of the current box and the path the gripper takes to it.',
+		view: { target: [0.4, 0.6, 0.5], radius: 1.05, az: 32, el: 24, cell: 0.2, mid: [0.4, 0.6, 0], reach: 1.7, size: 3, phone: 1.05 },
+		presets: [['3/4', 32, 24, 1, 'View from one corner'], ['Side', 90, 5, 1, 'View from the side: the layers'], ['Top', 0, 89, 1.05, 'View from above: columns and rows']],
+		hint: 'Drag to turn the view. Pinch, or Ctrl + scroll, to zoom.',
+		parts: [
+			{ id: 'frame', name: 'Pallet frame', short: 'Frame', title: 'The pallet’s own frame', text: 'Slots are measured from this corner of the pallet. If the pallet shifts, you move the frame, and the whole job moves with it.' },
+			{ id: 'box', name: 'Current box', short: 'Box', title: 'The box being placed', text: 'The arm moves to an approach position above the slot, lowers the box, releases it, and moves straight up to an exit position.' },
+			{ id: 'tool', name: 'Vacuum gripper', short: 'Gripper', title: 'Vacuum gripper', text: 'Uses suction to carry items from one place to another.' },
+			{ id: 'pallet', name: 'Pallet', title: 'The pallet', text: 'Its size sets the working grid. The Euro-pallet in this lesson measures 800 × 1,200 × 144 mm and carries a safe working load of 1,500 kg; the North American 48×40 pallet measures 1,219 × 1,016 × 152 mm.' }
+		],
+		draw: draw
+	});
+
+	function pallet(sc, P) {
+		var C = sc.C, t = 0.022, euro = P === PALLET.epal, boards = euro ? 5 : 7;
+		sc.in('pallet');
+		for (var i = 0; i < boards; i++) sc.box([P.x * (0.06 + 0.88 * i / (boards - 1)), P.y / 2, P.z - t / 2], [P.x / (boards + 1.4), P.y, t], 0, C.wood); // top boards run along Y on both
+		[0.07, 0.5, 0.93].forEach(function (u) {
+			if (euro) { // three runners along Y, on blocks
+				sc.box([P.x * u, P.y / 2, t / 2], [0.1, P.y, t], 0, C.wood);
+				[0.07, 0.5, 0.93].forEach(function (w) { sc.box([P.x * u, P.y * w, P.z / 2], [0.1, 0.1, P.z - 2 * t], 0, C.wood); });
+			} else { // three stringers along X (48 in), with boards below
+				sc.box([P.x / 2, P.y * u, P.z / 2], [P.x, 0.04, P.z - 2 * t], 0, C.wood);
+				sc.box([P.x * u, P.y / 2, t / 2], [0.1, P.y, t], 0, C.wood);
+			}
+		});
+		sc.in(null);
+	}
+	function carton(sc, b, z0, hgt, color) { sc.box([b.x, b.y, z0 + hgt / 2], [b.w - 0.008, b.d - 0.008, hgt - 0.003], 0, color, { bevel: 0.006, gloss: 0.12 }); }
+	function shade(C, L) { return L % 2 ? (C.dark ? '#b57c44' : '#bb7f44') : C.card; }
+
+	function draw(sc) {
+		var C = sc.C, P = PALLET[kind], all = total(), i;
+		[sC, sR, sL].forEach(function (x) { x.out.textContent = val(x); });
+		sH.out.textContent = val(sH) + ' mm'; sW.out.textContent = val(sW) + ' kg'; sN.out.textContent = val(sN) + ' of ' + all;
+		pallet(sc, P);
+		if (mode) { drawPattern(sc, C, P); return; }
+
+		var here = slot(n - 1), lift = fly === null ? 0 : fly;
+		for (i = 0; i < n - 1; i++) { var b = slot(i); carton(sc, b, b.top - b.h, b.h, shade(C, b.L)); }
+		sc.in('box'); carton(sc, here, here.top - here.h + lift, here.h, C.part);
+		sc.in('tool');
+		var z = here.top + lift, wide = Math.min(here.w, here.d) * 0.6;
+		sc.box([here.x, here.y, z + 0.025], [wide, wide, 0.05], 0, C.black); sc.cyl([here.x, here.y, z + 0.05], [here.x, here.y, z + 0.16], 0.03, 0.03, C.steel);
+		sc.in(null);
+		if (n < all) { var nx = slot(n), z1 = nx.top - nx.h + 0.004; sc.path([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(function (q) { return [nx.x + q[0] * nx.w * 0.46, nx.y + q[1] * nx.d * 0.46, z1]; }), C.orange, { w: 1.8, dash: [6, 4] }); }
+		// The slot's distances from the corner of the pallet, on its top deck
+		var c0 = [0, 0, P.z], dz = P.z + 0.004;
+		sc.line([here.x, 0, dz], [here.x, here.y, dz], C.y, { w: 1.6, dash: [5, 4], ghost: true }); sc.line([0, here.y, dz], [here.x, here.y, dz], C.x, { w: 1.6, dash: [5, 4], ghost: true });
+		sc.axes(c0, null, 0.24, '{pallet}');
+		sc.callout('frame', c0); sc.callout('box', [here.x, here.y, here.top + lift - here.h * 0.4]); sc.callout('tool', [here.x, here.y, z + 0.11]); sc.callout('pallet', [P.x, P.y * 0.5, P.z * 0.5]);
+
+		var kg = all * val(sW), over = P.limit && kg > P.limit;
+		nums.set({ 'Slot (C, R, L)': here.C + ', ' + here.R + ', ' + here.L, X: mm(here.x), Y: mm(here.y), Z: mm(here.top), Boxes: String(all), 'Total weight': commas(kg) + ' kg' });
+		status.set(note || (over ? all + ' × ' + val(sW) + ' = ' + commas(kg) + ' kg is over the Euro-pallet’s safe working load of 1,500 kg. Take off a layer, or use lighter items.'
+			: P.limit ? all + ' × ' + val(sW) + ' = ' + commas(kg) + ' kg, under the Euro-pallet’s safe working load of 1,500 kg.'
+				: 'This lesson gives no load limit for the 48×40 pallet. Look it up before you plan a real stack.'), over);
+	}
+	function drawPattern(sc, C, P) {
+		var hgt = 0.2, on = lined(), good = on.filter(function (q) { return q[1]; }).length;
+		for (var L = 0; L < 4; L++) layer(L).forEach(function (b) { carton(sc, b, P.z + L * hgt, hgt, shade(C, L)); });
+		[1, 2, 3].forEach(function (L) { on.forEach(function (q) { var x = q[0][0], y = q[0][1]; if (x < 0.01 || y < 0.03 || x > P.x - 0.01 || y > P.y - 0.03) sc.dot([x, y, P.z + L * hgt], 4, q[1] ? C.green : C.red, C.paper); }); });
+		sc.callout('pallet', [P.x, P.y * 0.5, P.z * 0.5]);
+		status.set(turned ? 'Interlocked: every second layer is turned by 180°. Only ' + good + ' of the 20 corners in a layer stand right on a corner below (green). The load is more stable, but the boxes withstand less weight from above.'
+			: 'Columnar aligned: all 20 corners of every layer stand right on a corner below (green), where a box is strongest. That gives the greatest compression strength, but a less stable load.');
+	}
+
+	function halt() { if (stop) { stop(); stop = null; } fly = null; }
+	function look() { // the camera follows the size of the stack
+		var P = PALLET[kind], top = P.z + (mode ? 0.8 : val(sL) * val(sH) / 1000 + 0.2);
+		st.frameOn([P.x / 2, P.y / 2, top / 2], Math.max(0.8, Math.hypot(P.x / 2, P.y / 2, top / 2) * 1.08));
+	}
+	function go(to) { halt(); note = ''; n = clamp(to, 1, total()); sN.input.max = total(); set(sN, n); look(); }
+	function run() { // place the rest of the boxes, one after the other
+		halt(); note = '';
+		if (n >= total()) go(1);
+		if (CALM) { go(total()); note = 'Done: ' + total() + ' boxes.'; st.redraw(); return; }
+		(function next() {
+			stop = animate(Math.max(160, 620 - n * 22), function (k) { fly = 0.42 * (1 - ease(k)); st.redraw(); }, function () {
+				fly = null;
+				if (n < total()) { n++; set(sN, n); next(); } else { stop = null; note = 'Done: ' + total() + ' boxes, each one from the same few numbers.'; st.redraw(); }
+			});
+		})();
+	}
+	function plan(k, c, r, l, hgt, kg, upTo) { return function () { kind = k; markPallet(k); set(sC, c); set(sR, r); set(sL, l); set(sH, hgt); set(sW, kg); go(upTo || c * r * l); }; }
+	var pick = choice('Pallet', [['epal', 'Euro-pallet'], ['gma', '48×40 (GMA)']], 'epal', function (k) { kind = k; go(Math.min(n, total())); });
+	function markPallet(k) { Array.prototype.forEach.call(pick.children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === k ? 'true' : 'false'); }); }
+	listen([sC, sR, sL, sH, sW], function () { go(Math.min(n, total())); });
+	listen([sN], function () { go(val(sN)); });
+
+	root.replaceChildren(frame('3D pallet builder', [st.root, nums.row, status.row, tabs('Pallet builder', [
+		['Plan the slots', [pick, group('Program', [button('Run the program', run), button('‹ Box', function () { go(n - 1); }, '‹ Box: previous box'), button('Box ›', function () { go(n + 1); }, 'Box ›: next box')]), sliders([sN, sC, sR, sL, sH, sW]),
+			group('Examples', [button('Reset to the worked example', plan('epal', 2, 3, 4, 250, 60, 1)), button('Add a fifth layer', plan('epal', 2, 3, 5, 250, 60))])]],
+		['Compare patterns', [choice('Pattern', [['column', 'Columnar aligned'], ['turn', 'Interlocked']], 'column', function (v) { turned = v === 'turn'; st.redraw(); }),
+			h('p', { 'class': 'widget-note', text: 'Five boxes to a layer on a 48×40 pallet. This layer is our own example.' })]]
+	], function (i) { halt(); note = ''; mode = i; nums.row.hidden = !!i; kind = i ? 'gma' : 'epal'; if (!i) markPallet('epal'); st.setParts(i ? PARTS.slice(3) : PARTS); go(Math.min(n, total())); })]));
+	var PARTS = st.parts;
+	look();
+}
+
 /* ---------- Arduino Uno R3 (lesson 6.1) ----------
    Laid out from the lesson's photo of a real board: USB on the left, digital pins along the top edge, 0 on the right. */
 
@@ -1840,6 +1981,7 @@ K.start({
 	'safety-cell-3d': safetyCell,
 	'arduino-uno-3d': arduinoUno,
 	'pinhole-projection': pinhole,
+	'pallet-3d': palletBuilder,
 	'amr-frames-3d': mobileRobot
 });
 })();

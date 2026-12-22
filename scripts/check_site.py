@@ -10,7 +10,7 @@ Runs in CI (.github/workflows/site-sync.yml). Checks:
   photos      every figure.wp-thumb photo is in docs/images.json and credited (author, licence, source, "resized")
   externals   links in References open in a new tab with rel="noopener noreferrer"
   icons       every Font Awesome icon a page or script uses is in the subset CSS (scripts/fa_subset.py)
-  widgets     lessons with a 3D widget load widgets-3d.js after widgets.js, and only they do
+  widgets     each lesson loads widgets-core.js first and then only the widget files it needs
   course      course-data.js + assets/js/quiz/ch<N>.js: quiz answers in range, quiz lessons exist, quizCounts, every key term
               has a glossary definition, every lesson page is listed and vice versa
 Exit code 1 lists every failure.
@@ -213,18 +213,21 @@ def check_icons():
 
 
 def check_widget_scripts(lesson_pages):
-    js = (ROOT / 'assets/js/widgets-3d.js').read_text(encoding='utf-8')
-    three_d = set(re.findall(r"^\t'([\w-]+)': \w+,?$", js[js.rindex('K.start({'):], re.M))
-    if not three_d:
-        fail('widgets-3d.js: cannot read its list of widgets')
+    has = {}  # file -> the names of its widgets
+    for name, start in (('widgets.js', 'var INIT = {'), ('widgets-3d.js', 'K.start({'), ('widgets-practice.js', 'K.start({')):
+        js = (ROOT / 'assets/js' / name).read_text(encoding='utf-8')
+        has[name] = set(re.findall(r"^\t+'?([\w-]+)'?: \w+,?$", js[js.rindex(start):], re.M))
+        if not has[name]:
+            fail(f'{name}: cannot read its list of widgets')
     for page in lesson_pages:
         text = page.read_text(encoding='utf-8')
         used = set(re.findall(r'data-widget="([\w-]+)"', text))
-        base, extra = text.find('assets/js/widgets.js'), text.find('assets/js/widgets-3d.js')
-        if used & three_d and not 0 < base < extra:
-            fail(f'{page.name}: has a 3D widget, so it needs widgets-3d.js after widgets.js')
-        if extra > 0 and not used & three_d:
-            fail(f'{page.name}: loads widgets-3d.js but has no 3D widget')
+        loaded = re.findall(r'<script src="assets/js/(widgets[\w-]*\.js)', text)
+        needed = [name for name in has if used & has[name]]
+        for name in sorted(used - set().union(*has.values())):
+            fail(f'{page.name}: no script has a widget called "{name}"')
+        if loaded != (['widgets-core.js'] + needed if needed else []):
+            fail(f'{page.name}: its widgets need {["widgets-core.js"] + needed if needed else "no widget script"}, but it loads {loaded or "none"}')
 
 
 def main():
