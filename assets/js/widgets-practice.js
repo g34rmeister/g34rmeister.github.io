@@ -390,14 +390,15 @@ function teachByShowing(root) {
 		var p = at(e);
 		if (!holding) { svg.style.cursor = takes(p) ? 'grab' : ''; return; }
 		if (holding === 'cube') { place(p); return; }
-		grip = [Math.max(6, Math.min(TABLE.w - 6, p[0])), Math.max(6, Math.min(TABLE.h - 6, p[1]))];
-		hand.push(grip.slice());
+		follow(p);
 		draw();
 	});
-	function drop() {
+	function follow(p) { grip = [Math.max(6, Math.min(TABLE.w - 6, p[0])), Math.max(6, Math.min(TABLE.h - 6, p[1]))]; hand.push(grip.slice()); }
+	function drop(e) {
 		if (holding === 'grip') {
-			var end = hand[hand.length - 1], near = Math.hypot(end[0] - cube[0], end[1] - cube[1]) <= GRIP;
-			if (near) { demos.push({ cube: cube.slice(), path: evenly(hand) }); say.set('Recorded. ' + told() + '. Move the cube to show another spot, or test the policy.'); }
+			if (e.type === 'pointerup') follow(at(e)); // the last bit of the way does not always arrive as a move
+			var end = hand[hand.length - 1], near = Math.hypot(end[0] - cube[0], end[1] - cube[1]) <= 20; // room for a fingertip
+			if (near) { hand.push(cube.slice()); demos.push({ cube: cube.slice(), path: evenly(hand) }); say.set('Recorded. ' + told() + '. Move the cube to show another spot, or test the policy.'); }
 			else say.set('That one ended beside the cube, so it was not kept. Drag the gripper onto the cube.', 'wrong');
 			hand = null; grip = HOME.slice();
 		}

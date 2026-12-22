@@ -840,7 +840,8 @@ function Stage(o) {
 
 	/* Draw when there is something to see: the size is known, the widget is near the screen, or the theme changed. */
 	function resized(paper) { if (!size(paper)) return false; st.parts.forEach(function (p) { label(tagBtns[p.id], p); }); return true; }
-	if (window.ResizeObserver) new ResizeObserver(function () { if (Math.round(view.clientWidth) !== st.W && resized()) st.redraw(); }).observe(view);
+	// In the next frame, because resizing the picture inside the observer makes Safari report a loop
+	if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(function () { if (Math.round(view.clientWidth) !== st.W && resized()) st.redraw(); }); }).observe(view);
 	if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 		visible = es[es.length - 1].isIntersecting;
 		if (visible) st.redraw();
