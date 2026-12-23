@@ -15,7 +15,8 @@ const { chromium } = loadPlaywright();
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.pdf': 'application/pdf' };
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.pdf': 'application/pdf',
+  '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip' };
 
 // Small static server, so pages load the same way they do on GitHub Pages.
 function serve() {
