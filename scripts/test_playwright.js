@@ -413,6 +413,24 @@ const viewports = [
     await plain.close();
   }
 
+  // The Open-Source Map asks GitHub for beginner issues, but only when the reader presses the button. GitHub's answer is made up here.
+  console.log('\n=== Beginner issues on the map ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), t = await cx.newPage(), asked = []; let status = 200;
+    const issue = (repo, title, n) => ({ repository_url: 'https://api.github.com/repos/' + repo, title, html_url: `https://github.com/${repo}/issues/${n}`, created_at: '2026-11-05T10:00:00Z', comments: 1 });
+    await t.route(/api\.github\.com/, r => { asked.push(decodeURIComponent(r.request().url())); r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ total_count: 3, items: [issue('ros2/rviz', 'Fix <b>a</b> label', 1), issue('ros-navigation/navigation2', 'Add a test', 2), issue('ros2/demos', 'Write a page', 3)] }) }); });
+    await t.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' });
+    const early = asked.length; await t.click('#first-issues-ask'); await t.waitForSelector('.first-issues-list details');
+    const groups = await t.locator('.first-issues-list summary').allTextContents(), titles = await t.locator('.first-issues-list a').allTextContents();
+    ok(early === 0 && asked.length === 1 && /good first issue/.test(asked[0]) && /org:ros2 /.test(asked[0]), 'the map asks GitHub once, and only when the button is pressed', [early, asked]);
+    ok(groups.join() === 'ROS 2 2,Nav2 1' && titles.includes('Fix <b>a</b> label'), 'issues are grouped by project, titles shown as plain text', [groups, titles]);
+    status = 403; await t.click('#first-issues-ask'); await t.waitForFunction(() => /ten such questions/.test(document.querySelector('.first-issues-status').textContent), null, { timeout: 4000 }).catch(() => {});
+    ok(/ten such questions/.test(await t.locator('.first-issues-status').textContent()), 'when GitHub has had enough, the map says what to do', await t.locator('.first-issues-status').textContent());
+    await cx.close();
+  }
+
   // Search: what beginners type, and the page that must be among the first four results. The first group found nothing useful
   // before the section index (assets/search-index.json).
   console.log('\n=== Search ===');

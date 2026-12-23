@@ -829,7 +829,7 @@
 				return makeInfobox(title, meta, dl);
 			});
 			foldSections(body);
-			if (isMap) mapFilter(body, projects);
+			if (isMap) { mapFilter(body, projects); firstIssues(body, projects); }
 		});
 	}
 
@@ -847,6 +847,57 @@
 			return { h: h, parts: parts, lessons: Object.keys(used).length, name: h.textContent.replace(/^\s*\d+\.\s*/, '').trim(),
 				text: searchNorm(h.textContent + ' ' + parts.map(function (n) { return n.textContent; }).join(' ')) };
 		}).filter(function (p) { return p.parts.some(function (n) { return n.matches('table'); }); }); // robotics.js gives the other headings ids too
+	}
+
+	/* "Find your first issue": one question to GitHub, from the reader's browser and only when asked, for every project that
+	   has an "Issues for newcomers" line. No key; GitHub allows ten such questions a minute. */
+	function firstIssues(body, projects) {
+		var btn = document.getElementById('first-issues-ask'), out = body.querySelector('.first-issues-list'), say = body.querySelector('.first-issues-status');
+		if (!btn || !out || !say || !window.fetch) return;
+		var places = projects.map(function (p) {
+			var line = p.parts.filter(function (n) { return n.matches('.oss-issues'); })[0];
+			return line && { name: p.name, where: line.getAttribute('data-issues'), all: line.querySelector('a').href, issues: [] };
+		}).filter(Boolean);
+		function ask(page, got) {
+			var q = 'is:issue is:open no:assignee archived:false label:"good first issue" ' + places.map(function (p) { return p.where; }).join(' ');
+			return fetch('https://api.github.com/search/issues?sort=created&per_page=100&page=' + page + '&q=' + encodeURIComponent(q), { headers: { Accept: 'application/vnd.github+json' } }).then(function (r) {
+				if (!r.ok) throw r;
+				return r.json();
+			}).then(function (d) {
+				got = got.concat(d.items);
+				return d.items.length === 100 && page < 4 ? ask(page + 1, got) : got;
+			});
+		}
+		function show(issues) {
+			places.forEach(function (p) {
+				var owner = p.where.split(':')[1].toLowerCase(), org = p.where.indexOf('org:') === 0;
+				p.issues = issues.filter(function (i) { var repo = i.repository_url.split('/repos/')[1].toLowerCase(); return org ? repo.split('/')[0] === owner : repo === owner; });
+			});
+			var some = places.filter(function (p) { return p.issues.length; });
+			var total = some.reduce(function (n, p) { return n + p.issues.length; }, 0);
+			say.textContent = total ? total + ' open issues in ' + some.length + ' projects, newest first in each. Read the issue and its comments, then say there that you would like to take it.' : 'Every open one has an owner right now. Try again another day.';
+			out.replaceChildren();
+			some.forEach(function (p) {
+				out.appendChild(el('details', {}, [
+					el('summary', {}, [document.createTextNode(p.name + ' '), el('span', { 'class': 'first-issues-count', text: String(p.issues.length) })]),
+					el('ul', {}, p.issues.slice(0, 8).map(function (i) {
+						var when = new Date(i.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+						return el('li', {}, [el('a', { href: i.html_url, target: '_blank', rel: 'noopener noreferrer', text: i.title }),
+							el('span', { 'class': 'first-issues-meta', text: i.repository_url.split('/').pop() + ' \u00b7 ' + when + ' \u00b7 ' + (i.comments === 1 ? '1 comment' : i.comments + ' comments') })]);
+					})),
+					p.issues.length > 8 ? el('p', {}, [el('a', { href: p.all, target: '_blank', rel: 'noopener noreferrer', text: 'All ' + p.issues.length + ' on GitHub' })]) : null
+				].filter(Boolean)));
+			});
+			btn.textContent = 'Ask again';
+		}
+		btn.addEventListener('click', function () {
+			btn.disabled = true;
+			say.textContent = 'Asking GitHub\u2026';
+			ask(1, []).then(show).catch(function (r) {
+				say.textContent = r && (r.status === 403 || r.status === 429) ? 'GitHub answers ten such questions a minute, and this was one too many. Wait a minute, or use the link under each project.'
+					: 'GitHub did not answer. Try again, or use the link under each project.';
+			}).then(function () { btn.disabled = false; btn.focus({ preventScroll: true }); });
+		});
 	}
 
 	function mapFilter(body, projects) {

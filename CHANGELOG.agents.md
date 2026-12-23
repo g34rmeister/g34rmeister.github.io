@@ -503,3 +503,9 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Matching (`searchCourse` in `learning.js`): filler words are dropped, forms of a word count as one ("install", "installing"), a few other names are known (cobot, mac, price), rare words weigh more, a lesson with many sections on a topic ranks higher, typos are corrected with a note, and partial matches say so. The hub's "Find a lesson" box uses the same engine. At most 16 ms a keystroke on a phone slowed 4x (70 ms for the first).
   - **Live bug fixed:** on phones the search button in the bottom bar opened the menu with the cursor on Close, so typing did nothing. The menu is now visible at once and the field takes the cursor in the same tap.
   - Checks: 36 beginner searches with the lesson each must find (new test), Chrome and WebKit by hand on phone and computer, the usual suite.
+- Step 106: beginner issues on the Open-Source Map (2026-12-22, branch `iterate-98`, stacked on `iterate-97`; Opus). Item 5 of the December plan.
+  - 13 of the map's 28 projects use GitHub's "good first issue" label (checked through the API; `issues` in `ossProjects`, an organisation or a repository). Each has a line "Issues for newcomers" that opens GitHub's own list of the open ones without an owner, so there is nothing to keep current. The "Open source in this lesson" boxes link the same lists.
+  - "Find your first issue" above the projects: a button that asks GitHub from the reader's browser (one or two requests, no key, nothing sent before the click) and lists the issues by project. On 22 December: 177 in 11 projects. When GitHub's limit of ten questions a minute is reached, it says so.
+  - 3.2 points to it, after its paragraph on goodfirstissue.dev.
+  - `scripts/oss_issues.py` checks that every project still uses the label. The weekly link check will run it (step 107).
+  - Checks: pressed for real in Chrome and WebKit; new tests with a made-up answer; the usual suite.

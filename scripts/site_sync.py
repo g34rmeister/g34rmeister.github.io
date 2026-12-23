@@ -25,8 +25,8 @@ Generated (only these regions are touched; everything else in a page is left alo
   assets/search-index.json            the words of every section, for search (scripts/search_index.py; --check only mentions it)
   robotics-teaching.html              the per-chapter table (lessons, minutes, quiz questions)
   robotics-quiz.html                  the list of chapter quizzes
-  lesson pages, robotics-oss-map.html the 'Open source in this lesson' box, and the map's anchors and
-                                      'Used in these lessons' lines (from ossProjects in the manifest)
+  lesson pages, robotics-oss-map.html the 'Open source in this lesson' box, and the map's anchors, 'Issues for
+                                      newcomers' and 'Used in these lessons' lines (from ossProjects in the manifest)
   footer "last updated" fallback      the page's last commit month (written locally only, never
                                       checked in CI, because CI checkouts are shallow)
 
@@ -40,6 +40,7 @@ site_manifest.json, then run this script.
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 import hashlib
 import json
 import re
@@ -351,6 +352,14 @@ def references_note(lesson_id, url=None):
                 'rel="noopener noreferrer">Suggest an edit on GitHub</a>.' if url else ''))
 
 
+def issues_url(where):
+    """GitHub's own list of a project's open issues for newcomers that nobody has taken. Always current, so nothing to maintain."""
+    kind, name = where.split(':', 1)
+    if kind == 'org':
+        return 'https://github.com/search?type=issues&amp;q=' + quote(f'org:{name} is:issue is:open no:assignee archived:false label:"good first issue"', safe='')
+    return f'https://github.com/{name}/issues?q=' + quote('is:issue is:open no:assignee label:"good first issue"', safe='')
+
+
 def join_words(items):
     return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
 
@@ -366,11 +375,13 @@ def oss_note(text, lesson, where):
     if not used or int(lesson['id'].split('-')[0]) in OSS_NOTE_SKIP_CHAPTERS:
         return text
     links = join_words([f'<a href="robotics-oss-map.html#{p["id"]}">{p["name"]}</a>' for p in used])
+    ready = [f'<a href="{issues_url(p["issues"])}" target="_blank" rel="noopener noreferrer">{p["name"]}</a>' for p in used if p.get('issues')]
+    first = f' Open issues for newcomers: {join_words(ready)}.' if ready else ''
     pad = ' ' * 28
     box = (f'{pad}<!-- oss-note -->\n{pad}<div class="article-callout oss-note">\n'
            f'{pad}    <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>\n'
            f'{pad}    <p>Projects used or discussed here: {links}. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows '
-           f'{"its" if len(used) == 1 else "each project&rsquo;s"} license, where the code lives and how to make a first contribution.</p>\n'
+           f'{"its" if len(used) == 1 else "each project&rsquo;s"} license, where the code lives and how to make a first contribution.{first}</p>\n'
            f'{pad}</div>\n{pad}<!-- /oss-note -->\n\n')
     matches = list(re.finditer(r'[ \t]*<h2 class="article-section-title"(?: id="[^"]*")?>\d+\. References</h2>', text))
     if len(matches) != 1:
@@ -546,13 +557,27 @@ def oss_map_page(text, where):
         block = re.sub(r'^<h2 class="article-section-title"(?: id="[^"]*")?>',
                        f'<h2 class="article-section-title" id="{p["id"]}">', m.group(1))
         block = block[:block.index('<strong>Used in these lessons:</strong> ')] + f'<strong>Used in these lessons:</strong> {used}.'
+        block = re.sub(r'<!-- oss-issues -->.*?<!-- /oss-issues -->\s*', '', block, flags=re.S)
+        if p.get('issues'):
+            line = (f'<!-- oss-issues --><p class="oss-issues" data-issues="{p["issues"]}"><strong>Issues for newcomers:</strong> <a href="{issues_url(p["issues"])}" '
+                    'target="_blank" rel="noopener noreferrer">the open ones nobody has taken</a>, on GitHub.</p><!-- /oss-issues -->\n' + ' ' * 28)
+            block = block.replace('<p><strong>Used in these lessons:', line + '<p><strong>Used in these lessons:')
         text = text[:m.start(1)] + block + text[m.end(1):]
+    ready = sum(bool(p.get('issues')) for p in OSS_PROJECTS)
+    first = ['<div class="article-callout first-issues" id="first-issues">',
+             '    <div class="article-callout-header"><i class="fas fa-flag" aria-hidden="true"></i> Find your first issue</div>',
+             f'    <p>{ready} of these projects mark issues that suit newcomers with the label <strong>good first issue</strong>. The button asks GitHub for the ones that are '
+             'open and that nobody has taken yet. <a href="robotics-3-2.html">Lesson 3.2</a> shows how to start on one.</p>',
+             '    <p><button type="button" class="btn-read-case" id="first-issues-ask">Show the open issues</button></p>',
+             '    <p class="first-issues-status" role="status"></p>', '    <div class="first-issues-list"></div>', '</div>']
+    text = re.sub(r'[ \t]*<!-- first-issues -->.*?<!-- /first-issues -->\n', '', text, flags=re.S)
     ids = '|'.join(re.escape(p['id']) for p in OSS_PROJECTS)
     box = ('<!-- map-filter --><div class="map-filter"><label for="map-filter">Filter the projects</label>'
            '<input type="search" id="map-filter" class="glossary-filter" placeholder="e.g. Python, Apache, 6.4, simulator" autocomplete="off" />'
            '<p class="map-filter-status" role="status"></p></div><!-- /map-filter -->\n')
     text = re.sub(r'[ \t]*<!-- map-filter -->.*?<!-- /map-filter -->\n', '', text)
-    text = re.sub(rf'([ \t]*)(?=<h2 class="article-section-title" id="(?:{ids})")', lambda m: m.group(1) + box + m.group(1), text, count=1)
+    text = re.sub(rf'([ \t]*)(?=<h2 class="article-section-title" id="(?:{ids})")',
+                  lambda m: ''.join(m.group(1) + line + '\n' for line in ['<!-- first-issues -->', *first, '<!-- /first-issues -->']) + m.group(1) + box + m.group(1), text, count=1)
     return reference_page(text, where)
 
 
