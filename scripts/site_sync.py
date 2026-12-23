@@ -182,6 +182,7 @@ def last_commit_month(path):
     return date.fromisoformat(out).strftime('%B %Y') if out else None
 
 
+
 def card(href, direction, target, right=False, indent=32):
     pad = ' ' * indent
     style = ' style="text-align: right;"' if right else ''
