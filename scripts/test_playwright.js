@@ -833,6 +833,8 @@ const viewports = [
     ok(/turtle comes with Python, but it does not work on this page/.test(r[0]) && /Check the spelling/.test(r[1]) && r[2] === 'a\nno motor found\n' && /SyntaxWarning.*\n  print\(x is 5\)/.test(r[3]), 'turtle, a wrong name, sys.exit with a text, and a warning say the right thing', r);
     r = [await run('class Arm:\n    def __del__(self):\n        print("gone")\na = Arm()\nprint("end")\nexit()'), await run('input()')].map(x => x[1]);
     ok(r[0] === 'end\ngone\n' && /input\(\) does not work here/.test(r[1]), 'a program is cleared away when it ends (__del__ runs), and exit() does no harm to the next one', r);
+    r = [await run('import math, random, time\ntime.sleep = 2\nmath.pi = 3\nrandom.seed(1)\ntime.sleep(1)'), await run('import math, random, time\ntime.sleep(0.01)\nprint(math.pi, random.random())'), await run('import random\nrandom.seed(1)'), await run('import random\nprint(random.random())')].map(x => x[1]);
+    ok(/'int' object is not callable/.test(r[0]) && /^3\.14159\d+ 0\./.test(r[1]) && !r[1].includes('0.8474337369372327') && r[3] !== '0.13436424411240122\n', 'a corrected mistake is gone: each run starts with fresh modules, as on a computer', r);
     // Typing: indents, and Undo knows about them
     const text = () => page.locator('.code-edit').inputValue(), typed = '# My numbers:\nfor d in [1, 2]:\n    print(d)', before = await text(), states = [];
     await page.locator('.code-edit').press('Control+a');
