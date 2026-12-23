@@ -50,7 +50,7 @@ def build(urls):
     for url in urls:
         page = (ROOT / url).read_text(encoding='utf-8')
         body = page[page.index('<article'):page.index('<!-- Footer Navigation -->')]
-        body = re.sub(r'<!-- (page-top|goals|contents|oss-note) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)
+        body = re.sub(r'<!-- (page-top|contents|oss-note) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)
         body = re.sub(r'<svg.*?</svg>', lambda m: ' '.join(re.findall(r'aria-label="([^"]*)"', m.group(0))), body, flags=re.S)
         body = re.sub(r'<sup>.*?</sup>|<!--.*?-->|<span class="wp-credit">.*?</span></figcaption>|<div[^>]*data-widget=.*?</div>', ' ', body, flags=re.S)  # photo credits, "needs JavaScript"
         parts = re.split(r'<h2 class="article-section-title" id="([^"]+)">(.*?)</h2>', body, flags=re.S)

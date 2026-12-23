@@ -48,10 +48,10 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Key terms: robot cell, robot system, system integrator, enabling device, end effector, light curtain, handshake signal, programmable logic controller (PLC), factory acceptance test (FAT), takt time
 - Sections: From robot arm to robot cell · How a robot, system, cell, and line fit together · What is inside a typical cell · Safeguarding: keeping people out of harm's way · How the parts talk: PLC, robot and handshakes · Who does what: robot maker, integrator, end user · How a cell gets built: from idea to production · Three typical cells · Cycle time basics · What a cell costs
 
-## Chapter 2: Robot Programming (`robotics-programming.html`, 9 lessons, 198 min)
+## Chapter 2: Robot Programming (`robotics-programming.html`, 9 lessons, 200 min)
 
 ### 2.1 Types of Programming
-`robotics-2-1.html` · 17 min · 26 refs (fixed 1, verified 25) · 3 figures · 1 Try it
+`robotics-2-1.html` · 18 min · 26 refs (fixed 1, verified 25) · 3 figures · 1 Try it
 - Objectives: Compare online programming (teach pendant, lead-through) with offline programming (OLP) and block-based visual tools. / Explain the safety interlocks on an industrial teach pendant, including the three-position enabling device and the 250 mm/s reduced teach speed. / Explain how the simulation-to-reality gap is bridged through work object and robot kinematic calibration. / Compare the economic and operational trade-offs of programming methods based on cell downtime and batch size.
 - Key terms: offline programming, teach pendant, lead-through, enabling device, reduced teach speed, simulation-to-reality gap, kinematic calibration, post-processor, block-based programming
 - Sections: Ways to program a robot · Teaching on the robot with a pendant · Staying safe while teaching up close · Choosing how the arm moves when you jog · Guiding a collaborative robot by hand · Programming in 3D on a computer (OLP) · Closing the simulation-to-reality gap · Programming with drag-and-drop blocks · Comparing cost, precision, and downtime · Worked examples: spot welding vs. custom deburring · Comparing online and offline workflows
@@ -93,7 +93,7 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Sections: From one cycle to a program that keeps running · How a RAPID program is organized · How RAPID data survives a restart: CONST, VAR, and PERS · How a URScript and PolyScope program is organized · How to write loops and checks in both languages · One taught point, nine pallet slots · How RAPID handles errors: ERROR, ERRNO, and four ways out · The RETRY trap, and how to avoid it · Handling errors without exceptions: URScript and FANUC · Putting it together: a structure that survives restarts
 
 ### 2.8 Vision-Guided Picking
-`robotics-2-8.html` · 22 min · 21 refs (fixed 9, verified 12) · 2 figures · 1 Try it
+`robotics-2-8.html` · 23 min · 21 refs (fixed 9, verified 12) · 2 figures · 1 Try it
 - Objectives: Choose between 2D, 2.5D and 3D vision guidance, and between a fixed (eye-to-hand) and a wrist-mounted (eye-in-hand) camera, for a given picking job. / Explain intrinsic camera calibration (camera matrix, lens distortion, checkerboard images, re-projection error) and hand-eye calibration as the AX = XB problem. / Describe how a vision result shifts a robot frame so that taught pick points follow the part, using ABB, FANUC and UR as examples. / Compute a corrected 2D pick point with a rigid transform, explain why adding offsets alone fails, and estimate pixel resolution from field of view.
 - Key terms: vision-guided robotics, eye-in-hand, eye-to-hand, snapshot position, intrinsic calibration, camera matrix, lens distortion, re-projection error, hand-eye calibration, work object (user frame)
 - Sections: Why a taught point is not enough · Choosing 2D, 2.5D, or 3D vision · Where to mount the camera: fixed or on the wrist · Calibrating the lens: pixels to millimeters · Finding where the camera sits: hand-eye calibration · The 2D factory shortcut: calibrate to a user frame · Turning a camera result into a robot move · Step-by-step math: shifting and rotating a pick point · How accurate can it be? Pixels, calibration and light

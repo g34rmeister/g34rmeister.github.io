@@ -575,6 +575,6 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Links with a full address into the same page (every search result) opened folded sections too late (`idHere`), and Safari gives up its smooth scroll when a filter brings a long page back (`goStraightTo`).
   - **Learned:** the suite tested each feature the way its author meant it to be used. The bugs were in what people do around it: print after answering, search with small words, turn the phone, come back later. A tester who did not build it, and is asked to behave like five different people, found them in an hour.
 - Step 115: one opening box in Chapters 1 and 2 (2026-12-23, branch `iterate-107`; Opus). Item 3 of the December plan.
-  - Their 16 lessons opened with two boxes that listed the same points. Now there is one: "Start here" with its introduction, then "In this lesson you will" with the objectives. The "You will learn" bullets are gone; the introductions are unchanged.
-  - On a phone these lessons begin after 1.36 screens (median; it was 1.68, and the worst went from 2.07 to 1.75), on a laptop after 1.02 (was 1.24).
-  - `site_sync.py` writes the list into the box (`<!-- goals -->`) when a lesson has a "Start here" box, and above the page otherwise. Like the objectives before, it does not count for the reading time or the search index.
+  - Their 16 lessons opened with two boxes that listed the same points. Now there is one: "Start here" with its introduction, then "You will learn:" with the 55 plain points it always had. Gerald chose these over the formal objectives (variant B, 2026-12-23).
+  - On a phone these lessons begin after 1.15 screens (median; it was 1.68), on a laptop after 0.89 (was 1.24).
+  - The objectives stay in `course-data.js`, in the lesson index and on the lessons of the other chapters. `site_sync.py` leaves them out of a page that has a "Start here" box.
