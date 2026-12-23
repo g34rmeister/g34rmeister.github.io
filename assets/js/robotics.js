@@ -92,15 +92,17 @@ document.addEventListener('DOMContentLoaded', () => {
             return Array.prototype.filter.call(drawer.querySelectorAll('a[href], button, input'), (n) => n.offsetParent !== null);
         }
 
-        function openDrawer() {
+        // `field`: what gets the cursor instead of Close, for the buttons that open the menu to search.
+        function openDrawer(field) {
+            const first = field || closeBtn;
             body.classList.add('thesis-drawer-open');
             if (drawer) drawer.setAttribute('aria-hidden', 'false');
-            // While the slide-in transition runs the drawer still counts as hidden, so retry once it has finished.
-            if (closeBtn) {
-                closeBtn.focus();
-                if (document.activeElement !== closeBtn) setTimeout(() => { if (body.classList.contains('thesis-drawer-open')) closeBtn.focus(); }, 250);
+            if (first) {
+                first.focus();
+                if (document.activeElement !== first) setTimeout(() => { if (body.classList.contains('thesis-drawer-open')) first.focus(); }, 250);
             }
         }
+        window.roboticsOpenDrawer = openDrawer;
 
         function closeDrawer(returnFocus) {
             const wasOpen = body.classList.contains('thesis-drawer-open');
@@ -109,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (wasOpen && returnFocus === true && openBtn && openBtn.offsetParent !== null) openBtn.focus();
         }
 
-        if (openBtn) openBtn.addEventListener('click', openDrawer);
+        if (openBtn) openBtn.addEventListener('click', () => openDrawer());
         if (closeBtn) closeBtn.addEventListener('click', () => closeDrawer(true));
         if (backdrop) backdrop.addEventListener('click', () => closeDrawer(true));
 

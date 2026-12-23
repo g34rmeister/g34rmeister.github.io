@@ -413,6 +413,42 @@ const viewports = [
     await plain.close();
   }
 
+  // Search: what beginners type, and the page that must be among the first four results. The first group found nothing useful
+  // before the section index (assets/search-index.json).
+  console.log('\n=== Search ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const asks = { 'how to install ros': '4-3', 'what is a cobot': 'term-cobot', 'raspberry pi': '4-6', 'pid tuning': '6-4', 'path planning': '10-3', 'how much does a robot cost': '1-7', 'mac': '4-3',
+      'how does lidar work': '7-4', 'ISO 10218': '5-1', 'kalmn filter': '6-8', 'grippper': '2-5',
+      'inverse kinematics': '6-10', 'install ros 2': '4-3', 'docker': '2-6', 'singularity': '6-9', 'arduino': '6-1', 'python': '4-6', 'camera calibration': '7-6', 'slam': '10-1', 'pull request': '3-4',
+      'emergency stop': '5-4', 'jobs': '5-3', 'gripper': '2-5', 'urdf': '4-8', 'colcon build': '4-6', 'lidar': '7-4', 'modbus': '8-3', 'kalman filter': '6-8', 'moveit': '4-8', 'turtlesim': '4-4',
+      'gazebo': '4-5', 'wsl': '4-3', 'windows': '4-3', 'C++': '1-4', '4.4': '4-4', 'kal': '6-8' };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), t = await cx.newPage(), errs = [];
+    t.on('pageerror', e => errs.push(e.message));
+    await t.goto(base + 'robotics.html', { waitUntil: 'networkidle' });
+    const box = t.locator('#nav-search-input'), hrefs = (n = 4) => t.evaluate(n => [...document.querySelectorAll('#nav-search-list a')].slice(0, n).map(a => a.getAttribute('href')), n);
+    const loaded = t.waitForResponse(/search-index\.json/); await box.focus(); await loaded; await t.waitForTimeout(300);
+    const missed = {};
+    for (const [q, page] of Object.entries(asks)) { await box.fill(q); const got = await hrefs(); if (!got.some(h => h.includes(page))) missed[q] = got; }
+    ok(!Object.keys(missed).length, `${Object.keys(asks).length} beginner searches find their lesson`, missed);
+    await box.fill('kalmn filter'); ok(/Showing results for .kalman filter/.test(await t.locator('#nav-search-list').textContent()), 'a typo is corrected, and search says so', await t.locator('#nav-search-list').textContent());
+    await box.fill('quantum banana'); ok(/Nothing matches/.test(await t.locator('#nav-search-list').textContent()), 'nonsense finds nothing', await hrefs());
+    await box.fill('pid tuning'); await t.waitForFunction(() => document.querySelector('.nav-search-text mark'), null, { timeout: 5000 }).catch(() => {});
+    ok(await t.locator('.nav-search-text mark').count() > 0, 'a section shows the line with the words in it', await t.locator('.nav-search-text').allTextContents());
+    await box.press('ArrowDown'); await box.press('Enter'); await t.waitForURL(/robotics-6-4\.html#section-/); await t.waitForTimeout(600);
+    const top = await t.evaluate(() => Math.round(document.getElementById(location.hash.slice(1)).getBoundingClientRect().top));
+    ok(top > 40 && top < 140 && !errs.length, 'Enter opens the section itself', [t.url(), top, errs]);
+    await cx.close();
+    // Without the index (offline, or pages opened from a folder) lessons and terms are still found.
+    const off = await browser.newContext(), o = await off.newPage(); await o.route(/search-index/, r => r.abort()); await o.goto(base + 'robotics-1-1.html', { waitUntil: 'networkidle' });
+    await o.locator('#nav-search-input').fill('kalman filter'); ok((await o.locator('#nav-search-list a').first().getAttribute('href') || '').includes('kalman'), 'search works without the section index', 'nothing'); await off.close();
+    // The search button of the phone's bottom bar once put the cursor on the menu's Close button.
+    const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), h = await ph.newPage(); await h.goto(base + 'robotics-1-1.html', { waitUntil: 'networkidle' });
+    await h.locator('.lesson-bottom-search').tap(); const active = await h.evaluate(() => document.activeElement.id);
+    await h.waitForTimeout(500); await h.keyboard.type('gripper'); await h.waitForTimeout(500);
+    ok(active === 'drawer-search-input' && await h.locator('#drawer-search-list a').count() > 3, 'phone: the search button puts the cursor in the search field', [active]); await ph.close();
+  }
+
   // Accessibility (axe-core). Optional: runs only when AXE_PATH points at an axe.min.js (not vendored, not needed in CI).
   console.log('\n=== Accessibility (axe-core) ===');
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {
