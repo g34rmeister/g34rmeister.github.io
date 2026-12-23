@@ -1196,19 +1196,18 @@
 			members(h).forEach(function (n) { n.classList.toggle('lay-fold-hidden', !open); });
 			if (open && layoutPhone.matches) window.dispatchEvent(new Event('resize')); // widgets measure their width again
 		}
+		// Someone may be reading already: at a section they came for, all of them are open until now.
+		var here = layoutPhone.matches && !holding && !document.body.classList.contains('lay-prefold') ? reading() : null;
 		heads.forEach(function (h, i) { setOpen(h, i === 0); });
 		fit();
 		document.body.classList.remove('lay-prefold'); // the CSS kept them folded until now
 		layoutPhone.addEventListener('change', fit);
-		function openFor(target) {
-			if (!target || !body.contains(target)) return;
+		function openFor(target) { // true when that was needed
+			if (!target || !body.contains(target)) return false;
 			var h = heads.indexOf(target) !== -1 ? target : sectionHeadingOf(body, target);
-			if (h && heads.indexOf(h) !== -1 && h.classList.contains('is-folded')) setOpen(h, true);
-		}
-		function openForHash() {
-			var id = hashId(), target = id ? document.getElementById(id) : null;
-			openFor(target);
-			return target;
+			if (!h || heads.indexOf(h) === -1 || !h.classList.contains('is-folded')) return false;
+			setOpen(h, true);
+			return true;
 		}
 		document.addEventListener('click', function (e) {
 			var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -1217,8 +1216,12 @@
 			if (a.closest('sup') && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 			try { openFor(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (err) { /* malformed link */ }
 		}, true);
-		window.addEventListener('hashchange', openForHash);
-		openForHash(); // holdPlace keeps the page there
+		// An address typed or changed by a script: the browser looked for the place while it was folded
+		window.addEventListener('hashchange', function () { var t = document.getElementById(hashId()); if (openFor(t)) t.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+		openSectionOf = function (node) { if (layoutPhone.matches) openFor(node); };
+		openFor(document.getElementById(hashId()));
+		if (here) { openFor(here.at); putBack(here); }
+		if (holding) holding();
 	}
 
 	/* ---------- Lessons: LaTeX in the text (\( ... \) and \[ ... \]) is drawn by the vendored KaTeX ---------- */
@@ -2057,6 +2060,13 @@
 			block.classList.add('is-collapsed');
 			header.setAttribute('aria-expanded', 'false');
 		});
+		openSectionOf = function (node) {
+			var block = node.closest('.hltv-chapter-block.is-collapsed');
+			if (!block) return;
+			block.classList.remove('is-collapsed');
+			block.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+		};
+		if (holding) holding();
 	}
 
 	// The daily review box (in the page, shown to returning readers by the CSS): what is due, and the button that starts it.
@@ -2603,40 +2613,116 @@
 		openedForPrint = [];
 	});
 
-	/* ---------- Opening a page at one of its sections ---------- */
+	/* ---------- Keeping the reader's place ----------
+	   Browsers remember a place as a number of pixels. That is another place once sections have folded, widgets have grown or
+	   the phone was turned. So the page remembers what was being read: the paragraph itself while the page is open, and for
+	   Reload and Back the nearest heading (or other element with an id) and the distance to it, in this tab only. */
+
+	var HEAD = 73; // px: the header, and some air. What is read starts there.
+	var holding = null;       // while a page is being built: puts it back at the place it was opened for
+	var openSectionOf = null; // unfolds the section (phones) or the chapter (course home) that a node is in
+
+	function reading() { // {at: the paragraph, row or heading at the top of the window, top, height}
+		var main = document.getElementById('main'), found = null;
+		if (!main || window.scrollY < 5) return null;
+		for (var y = HEAD + 3; !found && y < 300; y += 20) document.elementsFromPoint(document.documentElement.clientWidth / 2, y).some(function (n) {
+			found = main.contains(n) && (n.closest('p, li, dt, dd, h1, h2, h3, h4, tr, pre, figure, summary, legend, .quiz-choice') || n.closest('main a, main button'));
+			return found;
+		});
+		if (!found) return null;
+		var r = found.getBoundingClientRect();
+		return { at: found, top: r.top, height: r.height || 1 };
+	}
+	function putBack(p) {
+		if (!p.at.getClientRects().length) return;
+		var r = p.at.getBoundingClientRect(), top = p.top < HEAD ? HEAD - (HEAD - p.top) / p.height * r.height : p.top; // the same share of it is above the window
+		if (Math.abs(r.top - top) > 1) window.scrollBy({ top: r.top - top, behavior: 'instant' });
+	}
+
+	// Reload and Back
+	var PLACE = 'robosstics-place '; // and the address, which changes with every section you go to
+	function marks() { return document.querySelectorAll('main :is(h1, h2, h3, dt, li, section, header, div)[id]:not([data-widget] *, .self-check *)'); }
+	function savePlace() {
+		if (holding) return; // still on its way: what was saved before stays
+		var mark = null, y = window.scrollY;
+		if (y > 4) Array.prototype.forEach.call(marks(), function (m) { if (m.getClientRects().length && m.getBoundingClientRect().top <= HEAD + 40) mark = m; });
+		try {
+			sessionStorage.setItem(PLACE + location.href, JSON.stringify(mark ? [mark.id, Math.round(mark.getBoundingClientRect().top), mark.closest('.is-folded, .is-collapsed') ? 1 : 0] : ['', -y])); // no heading above: the distance from the top
+		} catch (e) { /* storage blocked: the browser does what it can */ }
+	}
+	window.addEventListener('pagehide', savePlace);
+	document.addEventListener('visibilitychange', function () { if (document.hidden) savePlace(); }); // a phone may close the tab without another word
+
+	// Turning a phone or resizing the window
+	var lastRead = null, readTimer = 0, wide = document.documentElement.clientWidth; // not innerWidth, which zooming with two fingers changes too
+	window.addEventListener('scroll', function () { clearTimeout(readTimer); readTimer = setTimeout(function () { lastRead = reading(); }, 120); }, { passive: true });
+	window.addEventListener('resize', function () {
+		if (document.documentElement.clientWidth === wide) return; // only its height changed (the phone's own bars), or a widget was told to measure again
+		var p = lastRead;
+		wide = document.documentElement.clientWidth;
+		if (!p || (holding && !holding.saved)) return;
+		if (holding) holding.stop(); // the saved distance was measured at the old width
+		function back() { if (openSectionOf) openSectionOf(p.at); putBack(p); }
+		requestAnimationFrame(back);
+		setTimeout(back, 150); // the 3D pictures take their new size a little later
+	});
+
+	// Printing opens boxes and the reference list, and closes them again
+	var beforePrint = null;
+	window.addEventListener('beforeprint', function () { if (!beforePrint) beforePrint = reading(); }, true);
+	window.addEventListener('afterprint', function () { var p = beforePrint; beforePrint = null; if (p) setTimeout(function () { putBack(p); }, 50); });
 
 	// A link such as robotics-7-6.html#section-3 (every search result in a section is one) goes to its place while the page is
-	// still being built. Sections fold, widgets and the self-check grow, and the place moves. So hold it at the top until the
-	// page has been complete for a while or the reader does something. Reload and Back return to the reader's own place instead.
+	// still being built. Sections fold, widgets and the self-check grow, and the place moves. So hold it until the page has been
+	// complete, and in sight, for a while or the reader does something.
 	function holdPlace() {
 		var root = document.documentElement, visit = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-		var events = ['wheel', 'touchstart', 'pointerdown', 'keydown'], watcher = null;
-		function place() {
-			var t = document.getElementById(hashId());
-			if (t && t.getClientRects().length) t.scrollIntoView({ block: 'start', behavior: 'instant' });
-		}
-		function stop() {
+		var events = ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown', 'click', 'focusin'], watcher = null;
+		var back = !!visit && visit.type !== 'navigate', saved = null; // Reload, Back or Forward. Nothing saved: the reader left while the page was still on its way
+		try {
+			if (back) saved = JSON.parse(sessionStorage.getItem(PLACE + location.href));
+			else sessionStorage.removeItem(PLACE + location.href);
+		} catch (e) { if (back) { root.classList.remove('is-arriving'); return; } } // storage blocked: the browser does what it can
+		if (!saved && !root.classList.contains('is-arriving')) return;
+		if (visit && /:~:/.test(visit.name) && !layoutPhone.matches) { root.classList.remove('is-arriving'); return; } // a link to a sentence: the browser shows that
+		root.classList.add('is-arriving'); // no smooth scrolling meanwhile: a scroll that is still running would end up beside the place
+		holding = function () {
+			if (saved && !saved[0]) { if (Math.abs(window.scrollY + saved[1]) > 1) window.scrollTo({ top: -saved[1], behavior: 'instant' }); return; }
+			var t = document.getElementById(saved ? saved[0] : hashId());
+			if (!t) return;
+			if (openSectionOf && !(saved && saved[2])) openSectionOf(t);
+			var fold = t.closest('details:not([open])');
+			if (fold) fold.open = true;
+			if (!t.getClientRects().length) return;
+			if (!saved) t.scrollIntoView({ block: 'start', behavior: 'instant' });
+			else if (Math.abs(t.getBoundingClientRect().top - saved[1]) > 1) window.scrollBy({ top: t.getBoundingClientRect().top - saved[1], behavior: 'instant' });
+		};
+		function stop(e) {
+			if (e && e.type === 'focusin' && e.target.id === hashId()) return; // the browser itself gives a target the focus
 			if (watcher) watcher.disconnect();
 			events.forEach(function (ev) { window.removeEventListener(ev, stop, true); });
-			root.classList.remove('is-arriving'); // jumps within the page scroll smoothly again
+			window.removeEventListener('scroll', again);
+			root.classList.remove('is-arriving');
+			holding = null;
 		}
-		if (!root.classList.contains('is-arriving')) return;
-		// Reload and Back: Safari holds on to the section by itself, and any scroll after its own first one makes it let go.
-		if (visit && visit.type !== 'navigate') requestAnimationFrame(function () { window.scrollBy(0, 0); });
-		else if (window.ResizeObserver) {
-			watcher = new ResizeObserver(place);
-			watcher.observe(document.body);
+		function again() { if (holding) holding(); }
+		function later() { // a tab opened in the background is not drawn, and does not grow, until it is shown
+			setTimeout(function () { if (document.hidden) document.addEventListener('visibilitychange', later, { once: true }); else stop(); }, 2000);
+			setTimeout(function () { window.removeEventListener('scroll', again); }, 700);
 		}
+		holding.saved = !!saved;
+		holding.stop = stop;
+		if (window.ResizeObserver) { watcher = new ResizeObserver(again); watcher.observe(document.body); }
+		if (back) window.addEventListener('scroll', again, { passive: true }); // the browser puts back its own number of pixels, and Safari then goes to the section in the address
 		events.forEach(function (ev) { window.addEventListener(ev, stop, { capture: true, passive: true }); });
-		if (document.readyState === 'complete') setTimeout(stop, 2000);
-		else window.addEventListener('load', function () { setTimeout(stop, 2000); });
+		if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
 	}
 
 	// The header covers the top of the page, but a browser takes a link under it for visible. So when Shift+Tab ends on one, bring it out.
 	document.addEventListener('focusin', function (e) {
 		if (e.target.closest('main')) requestAnimationFrame(function () {
 			var r = e.target.getBoundingClientRect();
-			if (e.target === document.activeElement && r.bottom > 0 && r.bottom < 62 && e.target.matches(':focus-visible')) window.scrollBy({ top: r.top - 73, behavior: 'instant' });
+			if (e.target === document.activeElement && r.bottom > 0 && r.bottom < 62 && e.target.matches(':focus-visible')) window.scrollBy({ top: r.top - HEAD, behavior: 'instant' });
 		});
 	});
 
