@@ -106,7 +106,7 @@ def reading_minutes(lesson_url):
     body = text[text.find('robotics-article-body'):]
     end = body.find('References</h2>')
     body = body[:end] if end > 0 else body
-    body = re.sub(r'<!-- (oss-note|page-top|goals|contents|run) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)  # generated boxes, not lesson text
+    body = re.sub(r'<!-- (oss-note|page-top|contents|run) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)  # generated boxes, not lesson text
     body = re.sub(r'<details class="check-answer">.*?</details>', ' ', body, flags=re.S)  # self-check answers, not reading time
     code = sum(len(re.sub(r'<[^>]+>', ' ', c).split()) for c in re.findall(r'<pre[^>]*>(.*?)</pre>', body, re.S))
     prose = re.sub(r'<(pre|script|style|svg)[^>]*>.*?</\1>', ' ', body, flags=re.S)
@@ -414,10 +414,6 @@ def put_block(text, name, lines, anchor, pad, where):
     return text[:m[0].end()] + '\n' + pad + block + text[m[0].end():]
 
 
-# The "Start here" box of the first two chapters, up to the end of its introduction. A lesson opens with one box, not two.
-START_HERE = re.compile(r'<div class="article-callout start-here">\s*<div class="article-callout-header">.*?</div>\s*<p>.*?</p>', re.S)
-
-
 def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'):
     """Everything above the first section that learning.js used to add. Its classes are the ones learning.js looks for."""
     out = 'target="_blank" rel="noopener noreferrer"'
@@ -439,9 +435,7 @@ def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'
     top = [f'<details class="{cls}" id="lesson-infobox"><summary><span class="lay-sum-title">{box}</span>'
            f'<span class="lay-sum-meta">{" \u00b7 ".join(meta)}</span></summary></details>']
     goals = ['    <ul>'] + [f'        <li>{escape(o, quote=False)}</li>' for o in objectives] + ['    </ul>', '</div>']
-    if START_HERE.search(text): # one box: the lesson's own introduction, then what you will do in it
-        text = put_block(text, 'goals', ['<div class="learning-objectives">', '    <p>In this lesson you will:</p>'] + goals, START_HERE.pattern, 32, where)
-    elif objectives:
+    if objectives and '<div class="article-callout start-here">' not in text: # a "Start here" box says in plain words what you will learn
         top += ['<div class="article-callout learning-objectives" role="note">',
                 '    <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>'] + goals
     if kind == 'hub':
