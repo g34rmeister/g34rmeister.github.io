@@ -7,4 +7,4 @@
 - Files copied unchanged: `pyodide.mjs`, `pyodide.asm.mjs`, `pyodide.asm.wasm`, `python_stdlib.zip`, `pyodide-lock.json`. Left out: the consoles, source maps and type definitions.
 - No packages: only Python's standard library is here. NumPy (2.8 MB) and OpenCV (10.2 MB) would have to be added next to these files.
 - Loaded only when a reader presses Run, by `assets/js/python.js`. About 6 MB travel over the network (GitHub Pages compresses the files).
-- To update: put the new files in a folder with the new version in its name, change the name in `assets/js/python.js`, delete this folder, and run `scripts/test_playwright.js`, which runs every program and compares its output with the lesson.
+- To update: put the new files in a folder with the new version in its name, change the name and `SIZE` in `assets/js/python.js` (`check_site.py` says what it should be), delete this folder, and run `scripts/test_playwright.js`, which runs every program and compares its output with the lesson.
