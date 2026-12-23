@@ -90,11 +90,11 @@ window.RISE_COURSE = {
 		},
 		{
 			id: 5,
-			title: 'Ethics',
+			title: 'Ethics and Safety',
 			url: 'robotics-ethics.html',
 			prerequisites: "Chapters 1 and 2.",
 			handsOn: "work through ethical scenarios and safety checklists for real robot cells.",
-			summary: "Ethics in engineering in general, and the specific questions robots raise in hardware and software.",
+			summary: "Making a robot cell safe, what engineers owe the people around their machines, and the questions that robots and AI raise for society.",
 			lessons: [
 				{"id": "5-1", "minutes": 19, "title": "Ethics in Engineering", "objectives": ["Apply the Fundamental Canons of the NSPE and IEEE Codes of Ethics to robotics, emphasizing paramount public safety and conflict of interest disclosure.", "Examine ISO 10218:2025 and ISO/TS 15066 collaborative modes (monitored stop, hand guiding, speed-and-separation, power-and-force limiting).", "Review OSHA industrial robot accident statistics, identifying why non-routine tasks (maintenance, teaching, jam clearing) carry the highest fatality risks.", "Explain legal liability, strict product liability, and the European Union Machinery Regulation 2023/1230 governing autonomous and AI-driven machines."], "keyTerms": ["Fundamental Canons", "conflict of interest", "ISO 10218:2025", "ISO/TS 15066", "collaborative application", "OSHA", "EU Machinery Regulation", "strict product liability", "lockout/tagout", "biomechanical threshold"], "keyPoints": ["The NSPE and IEEE codes of ethics mandate that engineers hold paramount public safety, health, and welfare above all commercial pressures.", "Engineers must disclose all potential conflicts of interest promptly and practice strictly within their verified domains of technical competence.", "The European Union Machinery Regulation sets binding safety rules for autonomous mobile machines, cybersecurity risks, and self-evolving machine learning behaviors.", "Strict product liability holds robot makers and integrators liable for injuries caused by design defects or poor warnings."]},
 				{"id": "5-2", "minutes": 16, "title": "Ethics in Robotics (Hardware, Software)", "objectives": ["Explain hardware safety systems, including ISO 13850 emergency stop categories, three-position enabling devices, and dual-channel redundant safety circuits.", "Explain software safety systems, including hardware watchdog timers, geofencing safety zones, and ISO 13849 Performance Levels (PL d/e).", "Examine privacy risks and algorithmic bias in robotics perception systems, from sensor data harvesting to demographic disparities in vision models.", "Compare governance frameworks for autonomous systems, including the UN CCW lethal autonomous weapons debate, IEEE 7000, and EU AI Act risk tiers."], "keyTerms": ["emergency stop", "watchdog timer", "enabling device", "functional safety", "geofencing", "algorithmic bias", "meaningful human control", "IEEE 7000", "EU AI Act"], "keyPoints": ["Layered safety systems separate non-safe application software from certified safety controllers and physical emergency stops.", "Hardware watchdog timers trigger automated safe stops whenever main application control loops crash or become unresponsive.", "Data minimization means collecting only what the task needs; processing camera images on the robot itself is one common way.", "Engineers should audit training data and measure detection errors separately for different groups of people.", "The European Union AI Act classifies an AI safety component of machinery as high risk when the machine must undergo a third-party conformity assessment; high-risk systems need human oversight."]},
@@ -105,9 +105,9 @@ window.RISE_COURSE = {
 		},
 		{
 			id: 6,
-			title: 'Extra: Electronics and Control Basics',
+			title: 'Electronics and Control Basics',
 			url: 'robotics-control.html',
-			prerequisites: "This chapter is optional, but Chapter 10 builds on 6.5, 6.6 and 6.7, and capstone 11.3 builds on the whole chapter. Basic C++ (see 1.4) helps; an Arduino Uno kit lets you build the examples.",
+			prerequisites: "Basic C++ (see 1.4) helps; an Arduino Uno kit lets you build the examples. Chapter 10 builds on 6.5, 6.6 and 6.7, and capstone 11.3 on the whole chapter. If you only want to program robot arms, you can skip the rest.",
 			handsOn: "the PWM, encoder and PID simulators in the lessons, plus Arduino sketches you can run.",
 			summary: "How a microcontroller drives a motor with PWM, measures the result with an encoder, and closes the loop with PID.",
 			lessons: [

@@ -75,7 +75,7 @@ def load_course():
     manifest = json.loads((ROOT / 'scripts/site_manifest.json').read_text(encoding='utf-8'))['chapters']
     for ch in chapters:
         extra = manifest[str(ch['id'])]
-        ch['nav'], ch['icon'] = extra['nav'], extra['icon']
+        ch['nav'], ch['icon'], ch['canSkip'] = extra['nav'], extra['icon'], extra.get('canSkip', False)
         for key in ('featuredTitle', 'featuredDesc'):
             if key not in extra:
                 sys.exit(f'scripts/site_manifest.json: chapter {ch["id"]} needs "{key}" (the featured card on robotics.html)')
@@ -175,7 +175,7 @@ def teaching_page(text, where):
     rows = []
     for ch in CHAPTERS:
         mins = sum(MINUTES[l['id']] for l in ch['lessons'])
-        note = 'Optional' if ch['title'].startswith('Extra') else ''
+        note = 'Can be skipped' if ch.get('canSkip') else ''
         pdf = f'<a href="{pdf_url(ch)}" aria-label="Chapter {ch["id"]} as a PDF">PDF</a>'
         rows.append(f'{" " * 36}<tr><td>{ch["id"]}</td><td><a href="{ch["url"]}">{ch["title"]}</a></td>'
                     f'<td>{len(ch["lessons"])}</td><td>{mins}</td><td>{QUIZ_COUNTS.get(str(ch["id"]), 0)}</td><td>{note}</td><td>{pdf}</td></tr>')
@@ -183,7 +183,7 @@ def teaching_page(text, where):
                   lambda m: m.group(1) + '\n' + '\n'.join(rows) + m.group(3), text, count=1, flags=re.S)
     # Keep the two totals in the intro sentence current, if that wording is still there.
     total = sum(MINUTES.values())
-    core = total - sum(MINUTES[l['id']] for ch in CHAPTERS if ch['title'].startswith('Extra') for l in ch['lessons'])
+    core = total - sum(MINUTES[l['id']] for ch in CHAPTERS if ch.get('canSkip') for l in ch['lessons'])
     text = re.sub(r'come to about \d+ minutes \(roughly \d+ hours\)', f'come to about {total} minutes (roughly {hours_of(total)} hours)', text)
     return re.sub(r'or about \d+ minutes \(roughly \d+ hours\) without', f'or about {core} minutes (roughly {hours_of(core)} hours) without', text)
 
@@ -550,7 +550,7 @@ def reference_page(text, where):
 
 def quiz_page(text, where):
     """The chapter list on robotics-quiz.html: one link per chapter that has questions, in reading order."""
-    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"].removeprefix("Extra: ")}</a>'
+    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"]}</a>'
                     f'<span class="quiz-row-count">{QUIZ_COUNTS[str(ch["id"])]} questions</span><span class="quiz-row-score">Not taken</span></li>'
                     for ch in CHAPTERS if QUIZ_COUNTS.get(str(ch['id'])))
     text = replace_once(text, r'<ul class="quiz-chapter-list">(.*?)</ul>', items + '\n' + ' ' * 32, where)

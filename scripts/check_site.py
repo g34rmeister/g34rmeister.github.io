@@ -130,6 +130,14 @@ def check_course(lesson_pages):
         page = (ROOT / f'robotics-{lid}.html').read_text(encoding='utf-8') if lid in on_disk else ''
         if page and len(re.findall(r'<div class="(?:article-callout )?learning-objectives"', page)) != 1 or 'article-callout start-here' in page and 'article-callout learning-objectives' in page:
             fail(f'robotics-{lid}.html: a lesson opens with one box and lists its objectives once (site_sync.py writes them)')
+    for ch in course['chapters']:
+        page = (ROOT / ch['url']).read_text(encoding='utf-8')
+        want = f"Chapter {ch['id']}: {ch['title']}"
+        if f'<h1 class="robotics-article-headline">{want}</h1>' not in page or f'<title>{want} ' not in page or f'og:title" content="{want} ' not in page:
+            fail(f"{ch['url']}: its <h1>, <title> and og:title must start with \"{want}\" (the title in course-data.js)")
+    bars = re.findall(r'<span class="hltv-chapter-kicker">(.*?)</span>', (ROOT / 'robotics.html').read_text(encoding='utf-8'))
+    if bars != [ch['title'] for ch in course['chapters']]:
+        fail(f'robotics.html: the chapter bars say {[b for b, ch in zip(bars, course["chapters"]) if b != ch["title"]]}, not what course-data.js says')
     counts = {str(k): v for k, v in course.get('quizCounts', {}).items()}
     actual = {k: len(v) for k, v in course['quizzes'].items()}
     if counts != actual:
