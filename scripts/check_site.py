@@ -98,6 +98,8 @@ def check_ids_and_links(all_pages):
             if target and not (ROOT / target).exists():
                 fail(f'{name}: link to missing file {target}')
                 continue
+            if anchor == 'check-yourself':  # the self-check box, which learning.js adds once the quiz file is there
+                continue
             if anchor and (target or name).endswith('.html') and anchor not in ids.get(target or name, set()):
                 fail(f'{name}: link to missing anchor {href}')
         for src in re.findall(r'\ssrc="([^"]+)"', body):

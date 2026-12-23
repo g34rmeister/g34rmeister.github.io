@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -83,13 +83,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -133,6 +134,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -196,7 +198,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -206,6 +208,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">7.3 Image Processing Basics</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=7" title="The chapter 7 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-3.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-7-3.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -218,8 +230,37 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 3 of 6 · 12 min · 15 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Convert raw camera frames across color spaces (BGR, Grayscale, HSV) and isolate chromatic targets using color segmentation masks.</li>
+                                    <li>Inspect intensity distributions with grayscale histograms and apply global, Otsu, and adaptive thresholding to segment foreground objects.</li>
+                                    <li>Extract object contours, calculate centroid coordinates from spatial image moments, and filter connected components by area.</li>
+                                    <li>Detect and characterize circular objects using SimpleBlobDetector, trace boundaries with Canny edge detection, and locate parts with template matching.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. Color spaces: grayscale and color masks</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. Color spaces: grayscale and color masks</a></li>
+                                    <li><a href="#section-2">02. Brightness histograms, contrast, and equalization</a></li>
+                                    <li><a href="#section-3">03. Separating parts from the background with thresholding</a></li>
+                                    <li><a href="#section-4">04. Grouping pixels into parts and finding their centers</a></li>
+                                    <li><a href="#section-5">05. Finding spots and round parts with blob analysis</a></li>
+                                    <li><a href="#section-6">06. Finding crisp outlines with the Canny edge detector</a></li>
+                                    <li><a href="#section-7">07. Finding logos and complex patterns with template matching</a></li>
+                                    <li><a href="#section-8">08. Check your understanding</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-9">09. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. Color spaces: grayscale and color masks</h2>
                             <p>
                                 Before a robot picks up a loose part on a conveyor, it first has to find that part in a photo. A raw photo holds too much color and brightness detail for quick shape checks. You first simplify the image—keeping just brightness, or just one target color—so later steps can spot edges and shapes.
                             </p>
@@ -251,7 +292,7 @@ lower_bound = np.array([100, 150, 50])
 upper_bound = np.array([140, 255, 255])
 color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
 
-                            <h2 class="article-section-title">02. Brightness histograms, contrast, and equalization</h2>
+                            <h2 class="article-section-title" id="section-2">02. Brightness histograms, contrast, and equalization</h2>
                             <p>
                                 Once you convert an image to grayscale, every pixel is just one brightness number. Before looking for parts, you want to check whether the parts stand out clearly from the background. Counting how many pixels sit at each brightness level shows whether the image has good contrast.
                             </p>
@@ -268,7 +309,7 @@ color_mask = cv.inRange(hsv, lower_bound, upper_bound)</code></pre>
                                 Still, lighting sets the quality of the raw histogram before any software equalization. Non-uniform lighting harms signal-to-noise ratios and makes image thresholding tasks harder.<sup><a href="#ref-6">[6]</a></sup> Software cannot fully undo shadows and hot spots, which is why 7.2 treats lighting as the first fix.
                             </p>
 
-                            <h2 class="article-section-title">03. Separating parts from the background with thresholding</h2>
+                            <h2 class="article-section-title" id="section-3">03. Separating parts from the background with thresholding</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Example_of_adaptive_thresholding.png"><img src="assets/img/7-3/example-of-adaptive-thresholding.jpg" width="760" height="264" alt="Three versions of a photographed Sudoku puzzle: the grey original, a global threshold that turns the shaded half black, and an adaptive threshold that keeps every digit readable." loading="lazy" decoding="async"></a><figcaption>Example of adaptive thresholding from the OpenCV tutorial.<span class="wp-credit">Screenshot: ElkoSoltius, <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Example_of_adaptive_thresholding.png">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 Picture dark parts moving along a bright conveyor belt. To locate a part, you want a clean black-and-white mask that separates the part from the belt. Thresholding builds that mask by testing every pixel&rsquo;s brightness against a cutoff value.
@@ -303,7 +344,7 @@ thresh_adapt = cv.adaptiveThreshold(
     gray, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, 11, 2
 )</code></pre>
 
-                            <h2 class="article-section-title">04. Grouping pixels into parts and finding their centers</h2>
+                            <h2 class="article-section-title" id="section-4">04. Grouping pixels into parts and finding their centers</h2>
                             <p>
                                 A binary mask shows which pixels belong to parts, but not how many separate parts are in view. If several workpieces sit on a conveyor, the mask holds several separate islands of white pixels. To pick one part, you need to group each island, filter out dust, and find the part&rsquo;s center.
                             </p>
@@ -328,7 +369,7 @@ thresh_adapt = cv.adaptiveThreshold(
                                 <p>To save memory, the contour approximation method <code>cv.CHAIN_APPROX_SIMPLE</code> compresses straight segments by removing redundant boundary points.<sup><a href="#ref-9">[9]</a></sup> In OpenCV&rsquo;s own example, a rectangle&rsquo;s contour drops from 734 points to 4 corner points.<sup><a href="#ref-9">[9]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">05. Finding spots and round parts with blob analysis</h2>
+                            <h2 class="article-section-title" id="section-5">05. Finding spots and round parts with blob analysis</h2>
                             <p>
                                 In many factory jobs, parts look like clear spots—or &ldquo;blobs&rdquo;—of connected pixels. These spots differ in brightness or color from the surface around them. For example, you may want to find round washers, bearings, or bolt heads while ignoring scrap metal cuttings. Instead of tuning one cutoff by hand, you can use a tool that sweeps across cutoffs and filters shapes.
                             </p>
@@ -359,7 +400,7 @@ params.maxCircularity = 1.0
 detector = cv.SimpleBlobDetector_create(params)
 keypoints = detector.detect(gray)</code></pre>
 
-                            <h2 class="article-section-title">06. Finding crisp outlines with the Canny edge detector</h2>
+                            <h2 class="article-section-title" id="section-6">06. Finding crisp outlines with the Canny edge detector</h2>
                             <p>
                                 When you must gauge or align a part with high dimensional precision, boundary edge detection works better than regional thresholding. Edges mark sharp jumps in surface reflectance, material boundaries, or surface geometry. A common edge detection pipeline in industrial vision is the four-stage Canny edge detector.
                             </p>
@@ -380,7 +421,7 @@ keypoints = detector.detect(gray)</code></pre>
                                 <p>In <code>cv.Canny</code>, the <code>aperture_size</code> parameter configures the Sobel kernel size for computing image gradients and defaults to 3.<sup><a href="#ref-13">[13]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">07. Finding logos and complex patterns with template matching</h2>
+                            <h2 class="article-section-title" id="section-7">07. Finding logos and complex patterns with template matching</h2>
                             <p>
                                 Some parts have complex surface geometry, logos, or printed artwork that simple thresholds or edge filters cannot isolate. Instead of writing geometric rules, you can give the software a small reference photo of what to find. Template matching slides that smaller reference patch (the template) across a larger search image to find the strongest visual match.
                             </p>
@@ -438,7 +479,7 @@ keypoints = detector.detect(gray)</code></pre>
                                 <figcaption>Industrial 2D vision pipeline: camera images progress from color conversion and contrast conditioning to thresholding, shape feature extraction, and robot coordinate conversion.</figcaption>
                             </figure>
 
-                            <h2 class="article-section-title">08. Check your understanding</h2>
+                            <h2 class="article-section-title" id="section-8">08. Check your understanding</h2>
                             <ol class="article-spec-list">
                                 <li class="article-spec-item">In OpenCV HSV color space representation, what numerical spans are defined for the hue, saturation, and value channels?<details class="check-answer"><summary>Show answer</summary><p>The hue channel spans from 0 to 179, while saturation and value span from 0 to 255. <span class="check-answer-src">(Section 01)</span></p></details></li>
                                 <li class="article-spec-item">How does OpenCV SimpleBlobDetector calculate candidate circularity, and what numerical value represents a perfect circle?<details class="check-answer"><summary>Show answer</summary><p>It computes circularity as four times pi times the area, divided by the square of the perimeter. A value of 1.0 indicates a perfect circle. <span class="check-answer-src">(Section 05)</span></p></details></li>
@@ -461,7 +502,7 @@ keypoints = detector.detect(gray)</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">09. References</h2>
+                            <h2 class="article-section-title" id="section-9">09. References</h2>
                             <p class="references-note">Source check (December 2026): 15 of 15 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-7-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">OpenCV, &ldquo;OpenCV: Changing Colorspaces.&rdquo; <a href="https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html" target="_blank" rel="noopener noreferrer">docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html</a>.</li>
@@ -514,10 +555,10 @@ keypoints = detector.detect(gray)</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

@@ -81,6 +81,8 @@ To keep the site reliable for readers and search engines, please follow these ru
   - Navigation bars
   - The page set in `site-hygiene.yml`
   - The source-check line in each lesson
+  - The goals box ("In this lesson you will") and the contents list at the top of each lesson (the goals come from `assets/js/course-data.js`)
+  - The terms on the glossary page (from `assets/js/glossary-data.js`)
 
 Instead, update the underlying data or templates and run `python3 scripts/site_sync.py` to regenerate them.
 

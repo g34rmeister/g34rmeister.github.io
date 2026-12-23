@@ -407,39 +407,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     initBuildDate();
 
-    // 8. Wikipedia-style "Contents" box for article pages, built from the section headings
+    // 8. Contents: the list is in the page (scripts/site_sync.py). The left column on wide screens gets a copy of it
+    // that marks the section being read with aria-current="location".
     function initTableOfContents() {
-        const body = document.querySelector('.robotics-article-body');
-        if (!body) return;
-        const headings = Array.from(body.querySelectorAll('h2.article-section-title'));
-        if (headings.length < 2) return;
+        const toc = document.getElementById('contents');
+        const list = toc && toc.querySelector('ol');
+        if (!list) return;
 
-        const toc = document.createElement('nav');
-        toc.className = 'wp-toc';
-        toc.id = 'contents';
-        toc.setAttribute('aria-labelledby', 'wp-toc-title');
-        const title = document.createElement('div');
-        title.className = 'wp-toc-title';
-        title.id = 'wp-toc-title';
-        title.textContent = 'Contents';
-        const list = document.createElement('ol');
-
-        headings.forEach((heading, i) => {
-            if (!heading.id) heading.id = 'section-' + (i + 1);
-            const item = document.createElement('li');
-            const link = document.createElement('a');
-            link.href = '#' + heading.id;
-            link.textContent = heading.textContent.trim();
-            item.appendChild(link);
-            list.appendChild(item);
-        });
-
-        toc.append(title, list);
-        body.insertBefore(toc, headings[0]);
-
-        // Side copy of the same list for wide screens (CSS shows it from 1200px up):
-        // fixed in the left margin below the navbar, scrolls inside itself, and marks the
-        // section being read with aria-current="location".
         const side = document.createElement('nav');
         side.className = 'wp-toc-side';
         side.setAttribute('aria-label', 'Contents, follows your reading position');
@@ -450,7 +424,8 @@ document.addEventListener('DOMContentLoaded', () => {
         side.append(sideTitle, sideList);
         document.body.appendChild(side);
 
-        const sideLinks = Array.from(sideList.querySelectorAll('a'));
+        let sideLinks = [];
+        let headings = [];
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
         let current = null;
         let queued = false;
@@ -459,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!side.offsetParent && getComputedStyle(side).display === 'none') return;
             let idx = -1;
             headings.forEach((h, i) => {
-                if (h.getClientRects().length && h.getBoundingClientRect().top <= 110) idx = i; // skip headings in folded sections
+                if (h && h.getClientRects().length && h.getBoundingClientRect().top <= 110) idx = i; // skip headings in folded sections
             });
             if (idx < 0) idx = 0;
             if (idx === current) return;
@@ -477,29 +452,17 @@ document.addEventListener('DOMContentLoaded', () => {
         function queue() {
             if (!queued) { queued = true; window.requestAnimationFrame(updateActive); }
         }
-        window.addEventListener('scroll', queue, { passive: true });
-        window.addEventListener('resize', queue);
-        updateActive();
-
-        // Sections added after load (the "Check yourself" box, which waits for the quiz file) join both
-        // lists just before the heading `before`, keeping document order.
-        window.roboticsTocAdd = function (heading, label, before) {
-            if (!heading.id) return;
-            const at = headings.indexOf(before);
-            [list, sideList].forEach((ol, which) => {
-                const item = document.createElement('li');
-                const link = document.createElement('a');
-                link.href = '#' + heading.id;
-                link.textContent = label;
-                item.appendChild(link);
-                const ref = at >= 0 ? ol.children[at] : null;
-                ol.insertBefore(item, ref || null);
-                if (which === 1) sideLinks.splice(at >= 0 ? at : sideLinks.length, 0, link);
-            });
-            headings.splice(at >= 0 ? at : headings.length, 0, heading);
+        // The self-check box arrives after its line in the list; learning.js calls this when it is there (or will not come).
+        window.roboticsTocRefresh = function () {
+            sideLinks = Array.from(sideList.querySelectorAll('a'));
+            headings = sideLinks.map(a => document.getElementById(a.getAttribute('href').slice(1)));
             current = null;
             queue();
         };
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        window.roboticsTocRefresh();
+        updateActive();
     }
     initTableOfContents();
 

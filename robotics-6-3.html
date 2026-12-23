@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -85,13 +85,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -135,6 +136,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -198,7 +200,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -208,6 +210,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">6.3 Encoders and Shaft Encoders</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=6" title="The chapter 6 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-3.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-6-3.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -220,8 +232,38 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 3 of 10 · 18 min · 18 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Compare incremental and absolute rotary encoders, examining power-loss recovery and homing requirements.</li>
+                                    <li>Apply quadrature decoding mathematics (1x, 2x, 4x) to calculate Counts Per Revolution (CPR) from Pulses Per Revolution (PPR).</li>
+                                    <li>Compare sensor technologies (optical, magnetic, capacitive) and their operational trade-offs in harsh robotic environments.</li>
+                                    <li>Write interrupt-driven microcontroller decoding routines and compare industrial serial protocols (SSI, BiSS) used in articulated robot arms.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. How encoders track a robot's motion</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. How encoders track a robot's motion</a></li>
+                                    <li><a href="#section-2">02. Two kinds of encoders: incremental and absolute</a></li>
+                                    <li><a href="#section-3">03. Telling direction and resolution with quadrature</a></li>
+                                    <li><a href="#section-4">04. Try it yourself: quadrature encoder simulator</a></li>
+                                    <li><a href="#section-5">05. How encoders sense movement</a></li>
+                                    <li><a href="#section-6">06. Turning encoder counts into distance and speed</a></li>
+                                    <li><a href="#section-7">07. Reading fast encoders with microcontroller interrupts</a></li>
+                                    <li><a href="#section-8">08. Why industrial robot arms need absolute encoders</a></li>
+                                    <li><a href="#section-9">09. Three common encoder problems and how to avoid them</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-10">10. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. How encoders track a robot's motion</h2>
                             <p>
                                 Suppose you tell a wheeled robot to drive forward for two seconds. Without a sensor checking the wheels, the robot is only guessing how far it actually moved. A <strong>rotary encoder</strong> (also called a shaft encoder) solves this problem by measuring how far and how fast a motor shaft or wheel axle turns.
                             </p>
@@ -232,7 +274,7 @@
                                 To control motion precisely, robots use <strong>closed-loop feedback control</strong>. The most common motion sensor for this feedback is the <strong>rotary encoder</strong>. Mounted on a motor shaft or wheel axle, an encoder turns rotation into digital electrical signals that the controller can count.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup> Encoders give mobile robots the wheel-rotation data needed to estimate distance traveled (odometry).<sup><a href="#ref-1">[1]</a></sup> They also let robot arms hold joint positions, and they let speed controllers keep a steady velocity under changing loads.<sup><a href="#ref-1">[1]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">02. Two kinds of encoders: incremental and absolute</h2>
+                            <h2 class="article-section-title" id="section-2">02. Two kinds of encoders: incremental and absolute</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Optical_positioning_disk.jpg"><img src="assets/img/6-3/optical-positioning-disk.jpg" width="760" height="795" alt="A round optical encoder disk with printed markings around its edge and a hole in the middle." loading="lazy" decoding="async"></a><figcaption>An optical positioning disk.<span class="wp-credit">Photo: Amada44, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Optical_positioning_disk.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 Not all encoders remember where they are when you turn off the power. Some only count movement from wherever they started, while others know their exact angle as soon as power returns. Choosing between these two types determines how your robot starts up and how it recovers after a power loss.
@@ -254,7 +296,7 @@
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">03. Telling direction and resolution with quadrature</h2>
+                            <h2 class="article-section-title" id="section-3">03. Telling direction and resolution with quadrature</h2>
                             <p>
                                 Counting pulses from one wire tells you how fast a wheel spins, but not which way it is turning. Clockwise and counter-clockwise spins look identical when you only watch a single signal. By adding a second pulse wire shifted slightly in time, your robot can tell direction and even multiply its precision.
                             </p>
@@ -308,7 +350,7 @@
                                 <figcaption>Forward rotation: Channel A leads Channel B by 90 degrees, so B is still LOW at each rising edge of A. In reverse, B would already be HIGH.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup></figcaption>
                             </figure>
 
-                            <h2 class="article-section-title">04. Try it yourself: quadrature encoder simulator</h2>
+                            <h2 class="article-section-title" id="section-4">04. Try it yourself: quadrature encoder simulator</h2>
                             <p>
                                 Before wiring up real hardware, you can watch quadrature signals change in real time below. Turn the virtual encoder wheel step by step and follow Channels A and B. Notice how the 90-degree phase shift between them decides whether the count goes up or down.
                             </p>
@@ -317,7 +359,7 @@
                                 <p class="widget-note">The encoder simulator needs JavaScript. With it on, you can turn a wheel step by step and watch channels A and B and the count.</p>
                             </div>
 
-                            <h2 class="article-section-title">05. How encoders sense movement</h2>
+                            <h2 class="article-section-title" id="section-5">05. How encoders sense movement</h2>
                             <p>
                                 Encoders all track rotation, but they use different physical parts inside to detect the moving shaft. Some shine light through a slotted disk, some sense a spinning magnet, and others measure small changes in electric charge. How an encoder senses shaft movement decides how well it survives harsh conditions:<sup><a href="#ref-9">[9]</a></sup> On a first read, focus on the rightmost Engineering Trade-Offs column.
                             </p>
@@ -348,7 +390,7 @@
                                 </tbody>
                             </table>
 
-                            <h2 class="article-section-title">06. Turning encoder counts into distance and speed</h2>
+                            <h2 class="article-section-title" id="section-6">06. Turning encoder counts into distance and speed</h2>
                             <p>
                                 Your microcontroller counts raw encoder steps, often called "ticks." On their own, ticks do not tell you how many meters a robot drove or how fast it is moving. To convert ticks into physical units of distance and speed, you combine them with your wheel's size and your loop timing.
                             </p>
@@ -371,7 +413,7 @@
                                 <p>\[v = \omega \cdot r = \left(\frac{\Delta\text{ticks}}{\text{CPR} \times \Delta t}\right) \times (\pi \cdot d)\]</p>
                             </div>
 
-                            <h2 class="article-section-title">07. Reading fast encoders with microcontroller interrupts</h2>
+                            <h2 class="article-section-title" id="section-7">07. Reading fast encoders with microcontroller interrupts</h2>
                             <p>
                                 Motor shafts spin much faster than you might expect. If your microcontroller tries to check encoder pins one by one in a loop, it can easily miss pulses and lose track of where the robot is. To catch every pulse while still running the rest of your program, you use <strong>hardware interrupts</strong>.
                             </p>
@@ -426,7 +468,7 @@ void setup() {
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">08. Why industrial robot arms need absolute encoders</h2>
+                            <h2 class="article-section-title" id="section-8">08. Why industrial robot arms need absolute encoders</h2>
                             <figure class="wp-thumb"><a href="https://commons.wikimedia.org/wiki/File:Rotatory_EnDat_Encoder.jpg"><img src="assets/img/6-3/rotatory-endat-encoder.jpg" width="760" height="682" alt="An industrial absolute rotary encoder unit with a metal housing and mounting flange." loading="lazy" decoding="async"></a><figcaption>An absolute rotary EnDat encoder (ROQ 425).<span class="wp-credit">Photo: IP83, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Rotatory_EnDat_Encoder.jpg">Wikimedia Commons</a>, resized</span></figcaption></figure>
                             <p>
                                 On a small wheeled robot, spinning a wheel at startup to find a home mark is harmless. On a heavy factory robot arm, blind movement before knowing where the joints are is dangerous. That is why industrial arms rely on absolute encoders and sturdy serial links to report every joint angle right away.
@@ -449,7 +491,7 @@ void setup() {
                                 <li class="article-spec-item"><span class="spec-label">EnDat 2.2 (HEIDENHAIN):</span> This is a digital, bidirectional interface that transmits absolute (and incremental) position values. It lets stored parameters, such as the encoder's electronic ID label, be read and updated. It also reports diagnostics, error messages, and extra data such as temperature.<sup><a href="#ref-16">[16]</a></sup> It is the only serial absolute-encoder interface on this list that remains proprietary.<sup><a href="#ref-6">[6]</a></sup></li>
                             </ul>
 
-                            <h2 class="article-section-title">09. Three common encoder problems and how to avoid them</h2>
+                            <h2 class="article-section-title" id="section-9">09. Three common encoder problems and how to avoid them</h2>
                             <p>
                                 Even when your encoder code works, real hardware can still give you wrong numbers. Mechanical slop in gears, overloaded microcontrollers, and electrical noise from motor wires are three classic pitfalls. Knowing what causes each problem helps you prevent false counts before you build.
                             </p>
@@ -471,7 +513,7 @@ void setup() {
                                 </ol>
                             </div>
 
-                            <h2 class="article-section-title">10. References</h2>
+                            <h2 class="article-section-title" id="section-10">10. References</h2>
                             <p class="references-note">Source check (November 2026): 18 of 18 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-3.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">US Digital, &ldquo;Incremental or Absolute Encoder? Find Out Fast,&rdquo; <em>US Digital Blog</em>. <a href="https://www.usdigital.com/blog/difference-incremental-vs-absolute-encoders/" target="_blank" rel="noopener noreferrer">usdigital.com/blog/difference-incremental-vs-absolute-encoders/</a>.</li>
@@ -527,10 +569,10 @@ void setup() {
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>
