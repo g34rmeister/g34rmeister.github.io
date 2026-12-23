@@ -22,6 +22,7 @@ Generated (only these regions are touched; everything else in a page is left alo
                                       contents list, and the small script that turns the layout on. In the page itself,
                                       so the text does not move when the scripts arrive
   robotics-glossary.html              every term, its definition and its lessons (from glossary-data.js)
+  assets/search-index.json            the words of every section, for search (scripts/search_index.py; --check only mentions it)
   robotics-teaching.html              the per-chapter table (lessons, minutes, quiz questions)
   robotics-quiz.html                  the list of chapter quizzes
   lesson pages, robotics-oss-map.html the 'Open source in this lesson' box, and the map's anchors and
@@ -44,6 +45,9 @@ import json
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import search_index
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://g34rmeister.github.io/'
@@ -318,7 +322,6 @@ def sync_navbars(text, active, where):
 
 def load_source_status():
     """{lesson: (counts by status, latest check date)} from docs/sources.json, counting each ref once."""
-    sys.path.insert(0, str(ROOT / 'scripts'))
     import sources
     reg = sources.load()
     latest = {}
@@ -742,6 +745,14 @@ def main(check):
             stale.append(name)
             if not check:
                 path.write_text(new, encoding='utf-8')
+    index = ROOT / search_index.OUT
+    fresh = search_index.build([l['url'] for ch in CHAPTERS for l in ch['lessons']])
+    if not index.exists() or index.read_text(encoding='utf-8') != fresh:
+        if check:
+            print('Note: the search index is older than the lessons. Fine for a small fix; site_sync.py refreshes it.')
+        else:
+            index.write_text(fresh, encoding='utf-8')
+            stale.append(search_index.OUT)
     if check and stale:
         print('Out of sync with course-data.js / scripts/site_manifest.json. Run: python3 scripts/site_sync.py')
         for name in stale:

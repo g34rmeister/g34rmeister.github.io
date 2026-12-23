@@ -1483,64 +1483,260 @@
 		return box;
 	}
 
-	/* ---------- Search: one index for the hub box and the navbar ---------- */
+	/* ---------- Search: one engine for the navbar, the drawer and the hub box ----------
+	   Lessons (title, key terms, objectives) and glossary terms come from the data every page has. The words of every
+	   section come from assets/search-index.json (scripts/search_index.py), fetched when someone first opens a search box. */
 
-	var searchIndex = null;
-
-	// Lower case, punctuation to spaces (keeping "." so "4.4" works), so a word matches only at the start of a word:
-	// "pid" finds "PID control" but not "rapid".
-	// + and # stay, so "C++" is not every word with a c. "ROS 2" and "ros2" find each other.
+	// For the map's filter. Lower case, punctuation to spaces (keeping "." so "4.4" works), so a word matches only at the
+	// start of a word: "pid" finds "PID control" but not "rapid". + and # stay, so "C++" is not every word with a c.
+	// "ROS 2" and "ros2" find each other.
 	function searchNorm(t) { return (' ' + String(t).toLowerCase().replace(/[^a-z0-9.+#]+/g, ' ') + ' ').replace(/ ros ?2(?= )/g, ' ros 2 ros2'); }
 
-	function buildSearchIndex() {
-		if (searchIndex) return searchIndex;
-		searchIndex = {
-			lessons: allLessons().map(function (l) {
-				var head = searchNorm([l.id.replace('-', '.'), l.title].join(' '));
-				return { l: l, head: head, text: head + searchNorm([].concat(l.objectives || [], l.keyTerms || []).join(' ')) };
-			}),
-			terms: Object.keys(glossary).map(function (t) {
-				return { term: t, name: searchNorm(t), text: searchNorm(t + ' ' + glossary[t]) };
-			})
-		};
-		return searchIndex;
+	// Words that only hold a question together: "how to install ros" is about "install" and "ros".
+	var FILLER = {};
+	('a about after again all also an and any are as at be been both but by can could did do does each else explain for from get give had has have how i if in into is it its ' +
+		'just learn like may me mean means might more most much my need no not of off on one only or other our out over own per please same should show so some such tell than that ' +
+		'the their them then there these they this those through to too under until up us use used uses using very want was we were what when where which while who why will with within ' +
+		'without would you your').split(' ').forEach(function (w) { FILLER[w] = 1; });
+	// What people type for something the lessons call differently.
+	var SAME = { cobot: ['collaborative'], cobots: ['collaborative'], mac: ['macos'], macbook: ['mac', 'macos'], raspi: ['raspberry'], rpi: ['raspberry'], price: ['cost'], prices: ['cost'],
+		estop: ['emergency'], axis: ['axes'], axes: ['axis'], job: ['jobs', 'employment'], salary: ['wage', 'wages'], ros2: ['ros'], cpp: ['c++'], error: ['errors', 'troubleshooting'] };
+
+	// "Install", "installing" and "installation" count as one word, and so do "tune" and "tuning".
+	function stem(w) {
+		if (w.length < 4 || /[0-9+#]/.test(w)) return w;
+		function cut(end, keep) { var s = w.replace(end, ''); if (s.length >= keep) w = s; }
+		w = w.replace(/ies$/, 'y').replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
+		cut(/(ation|ator|ating|ated|ate|ative)$/, 4);
+		cut(/(ing|ed|er)$/, 3);
+		cut(/ic$/, 4);
+		w = w.replace(/([bdfglmnprt])\1$/, '$1');
+		cut(/e$/, 3);
+		return w;
+	}
+	function searchWords(t) {
+		var all = String(t).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().match(/[a-z0-9+#]+/g) || [];
+		return all.filter(function (w) { return w.length > 1 && !/^\d{1,3}$/.test(w); });
+	}
+	function pairs(t) { return searchWords(t).map(function (w) { return [w, stem(w)]; }); }
+	// How well a word [word, stem] fits what was typed: the word itself, another form of it, or the start of it.
+	function fit(typed, word) { return word[0] === typed[0] ? 1 : word[1] === typed[1] ? 0.6 : typed[0].length > 1 && word[0].indexOf(typed[0]) === 0 ? 0.3 : 0; }
+	function bestFit(forms, words) {
+		var best = 0;
+		words.forEach(function (w) { forms.forEach(function (f) { var v = fit(f, w) * f[2]; if (v > best) best = v; }); });
+		return best;
 	}
 
-	// Every word must appear; title (or term name) matches come first, then course order.
-	function searchCourse(query) {
-		var words = searchNorm(query).split(' ').filter(Boolean);
-		var out = { lessons: [], terms: [] };
-		if (!words.length) return out;
-		var idx = buildSearchIndex();
-		function has(text, w) { return text.indexOf(' ' + w) !== -1; }
-		function rank(list, headKey) {
-			var strong = [], weak = [];
-			list.forEach(function (x) {
-				if (!words.every(function (w) { return has(x.text, w); })) return;
-				(words.every(function (w) { return has(x[headKey], w); }) ? strong : weak).push(x);
-			});
-			return strong.concat(weak);
+	var searchData = null; // lessons and terms, ready to compare
+	function buildSearchData() {
+		if (searchData) return searchData;
+		searchData = {
+			lessons: allLessons().map(function (l) { return { l: l, title: pairs(l.title), terms: pairs((l.keyTerms || []).join(' ')), goals: pairs((l.objectives || []).join(' ')) }; }),
+			terms: Object.keys(glossary).map(function (t) { return { term: t, name: pairs(t), text: pairs(glossary[t]) }; })
+		};
+		return searchData;
+	}
+
+	var sectionIndex = null, indexAsked = false, indexWaiting = [];
+	function loadSectionIndex(then) {
+		if (sectionIndex || !window.fetch) return;
+		if (then && indexWaiting.indexOf(then) === -1) indexWaiting.push(then);
+		if (indexAsked) return;
+		indexAsked = true;
+		// no-cache: the browser asks whether its copy is still current, so the file needs no version in its address
+		fetch('assets/search-index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+			var last = '', sections = [], where = d.where.split('\n'), read = {};
+			var words = d.words.split('\n').map(function (line) { last = last.slice(0, parseInt(line.charAt(0), 36)) + line.slice(1); return [last, stem(last)]; });
+			Object.keys(d.lessons).forEach(function (id) { d.lessons[id].forEach(function (x) { sections.push({ lesson: id, anchor: x[0], title: x[1], words: pairs(x[1]) }); }); });
+			sectionIndex = { sections: sections, words: words, at: function (i) { // [[section, used often], ...]
+				if (read[i]) return read[i];
+				var n = -1;
+				return (read[i] = where[i].split(' ').map(function (g) { var v = parseInt(g, 36); n += v >> 1; return [n, v & 1]; }));
+			} };
+			indexWaiting.splice(0).forEach(function (fn) { fn(); });
+		}).catch(function () { indexAsked = false; indexWaiting.splice(0).forEach(function (fn) { fn(); }); }); // offline, or opened from a folder: lessons and terms still work
+	}
+
+	// Letters to change, add, drop or swap to get from a to b, or 9 once it is more than `most`.
+	function typoDistance(a, b, most) {
+		if (Math.abs(a.length - b.length) > most) return 9;
+		var before = [], row = [], next, i, j;
+		for (j = 0; j <= b.length; j++) row[j] = j;
+		for (i = 1; i <= a.length; i++) {
+			next = [i];
+			var low = i;
+			for (j = 1; j <= b.length; j++) {
+				next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+				if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], before[j - 2] + 1);
+				if (next[j] < low) low = next[j];
+			}
+			if (low > most) return 9;
+			before = row; row = next;
 		}
-		out.lessons = rank(idx.lessons, 'head').map(function (x) { return x.l; });
-		out.terms = rank(idx.terms, 'name').map(function (x) { return x.term; });
+		return row[b.length];
+	}
+	function nearestWord(t) {
+		var most = t.length > 7 ? 2 : 1, best = null, bestAt = most + 1, uses = 0;
+		sectionIndex.words.forEach(function (w, i) {
+			var d = typoDistance(t, w[0], most);
+			if (d > bestAt || d > most) return;
+			var n = sectionIndex.at(i).length;
+			if (d < bestAt || n > uses) { best = w[0]; bestAt = d; uses = n; }
+		});
+		return best;
+	}
+
+	// {lessons, sections, terms, exact, fixed, partial}: best first. `exact`: the first term is what was typed. `fixed`: the query
+	// with its typo corrected. `partial`: nothing has every word.
+	function searchCourse(query, corrected) {
+		var out = { lessons: [], sections: [], terms: [], exact: false, fixed: null, partial: false };
+		var number = query.trim().match(/^\d{1,2}(\.\d{0,2})?$/);
+		if (number) { out.lessons = allLessons().filter(function (l) { return (l.id.replace('-', '.') + '.').indexOf(number[0].replace(/\.$/, '') + '.') === 0 || l.id.replace('-', '.').indexOf(number[0]) === 0; }); return out; }
+		var typed = searchWords(query.replace(/^\s*how (do|does|did) (.*)\bworks?\W*$/i, '$2')), words = typed.filter(function (w) { return !FILLER[w]; }); // "how does lidar work" is about lidar
+		if (!words.length) words = typed;
+		if (!words.length) return out;
+		var data = buildSearchData(), ix = sectionIndex, sections = {}, lost = null, leasts = [];
+		var lessons = data.lessons.map(function (d) { return { l: d.l, score: 0, got: 0 }; });
+		words.forEach(function (t) {
+			var forms = [[t, stem(t), 1]].concat((SAME[t] || []).map(function (s) { return [s, stem(s), 0.7]; }));
+			var fitting = [], hits = {}, count = 0;
+			if (ix) ix.words.forEach(function (w, i) { var m = bestFit(forms, [w]); if (m) fitting.push([i, m]); });
+			// "cost" is a word the lessons use, so it is not the start of "costmap"; "kal" is not, so it may become "Kalman".
+			var sure = ix ? fitting.reduce(function (n, x) { return n + (x[1] > 0.3 ? ix.at(x[0]).length : 0); }, 0)
+				: data.lessons.filter(function (d) { return bestFit(forms, d.title.concat(d.terms, d.goals)) > 0.3; }).length * 3;
+			var least = sure > 2 ? 0.4 : 0.1;
+			leasts.push(least);
+			function good(words) { var m = bestFit(forms, words); return m >= least ? m : 0; }
+			fitting.forEach(function (x) {
+				if (x[1] >= least) ix.at(x[0]).forEach(function (p) {
+					var v = x[1] * (p[1] ? 1.4 : 1);
+					if (!hits[p[0]]) count++;
+					if (!(hits[p[0]] >= v)) hits[p[0]] = v;
+				});
+			});
+			var fits = data.lessons.map(function (d) { return Math.max(4 * good(d.title), 2.5 * good(d.terms), good(d.goals)); });
+			var rare = ix ? Math.log(1 + ix.sections.length / Math.max(1, count)) : 1; // a word in few sections says more than one in many
+			fits.forEach(function (v, i) { if (v) { lessons[i].score += rare * v; lessons[i].got++; } });
+			Object.keys(hits).forEach(function (n) {
+				var s = sections[n] = sections[n] || { score: 0, got: 0 };
+				s.score += rare * hits[n] * (1 + 2 * good(ix.sections[n].words));
+				s.got++;
+			});
+			if (ix && !count && !fits.some(Boolean) && t.length > 3 && !lost) lost = t;
+		});
+		if (lost && !corrected) {
+			var near = nearestWord(lost);
+			if (near) { out = searchCourse(words.map(function (w) { return w === lost ? near : w; }).join(' '), true); out.fixed = words.map(function (w) { return w === lost ? near : w; }).join(' '); return out; }
+		}
+		// Results with every word beat results with some of them; among equals the better score wins.
+		function best(list, least) {
+			var most = Math.max.apply(null, list.map(function (x) { return x.got; }).concat(0));
+			list = list.filter(function (x) { return x.got === most && x.score; }).sort(function (a, b) { return b.score - a.score; });
+			return { most: most, list: list.filter(function (x) { return x.score >= least * list[0].score; }) };
+		}
+		var byLesson = {};
+		lessons.forEach(function (x) { byLesson[x.l.id] = x; });
+		var secs = best(Object.keys(sections).map(function (n) {
+			var s = sections[n], sec = ix.sections[n];
+			var l = byLesson[sec.lesson], own = l.score;
+			if (own && s.got === words.length) l.more = (l.more || 0) + s.score; // a lesson with many sections on it is about it
+			return { sec: sec, got: s.got, score: s.score + 0.2 * own };
+		}), 0.3);
+		lessons.forEach(function (x) { if (x.more) x.score += 0.25 * x.more; });
+		var ls = best(lessons, 0.35);
+		// A lesson that only matches part of the question stays out when a section answers all of it.
+		out.lessons = ls.most >= secs.most || !ix ? ls.list.map(function (x) { return x.l; }) : [];
+		out.sections = secs.most >= ls.most ? secs.list.map(function (x) { return x.sec; }) : [];
+		out.partial = Math.max(ls.most, secs.most) < words.length && Math.max(ls.most, secs.most) > 0;
+		var forms = words.map(function (t) { return [[t, stem(t), 1]]; });
+		function every(list, least) { return forms.every(function (f, i) { return bestFit(f, list) >= Math.max(least, leasts[i]); }); }
+		var named = data.terms.filter(function (x) { return every(x.name, 0); }).sort(function (a, b) { return a.name.length - b.name.length; });
+		out.exact = !!named[0] && named[0].name.length === words.length && every(named[0].name, 0.6);
+		// Definitions that only mention the words help when little else was found.
+		var told = named.length + out.lessons.length + out.sections.length > 3 ? [] : data.terms.filter(function (x) { return named.indexOf(x) === -1 && every(x.text, 0.6); });
+		out.terms = named.concat(told).map(function (x) { return x.term; });
+		out.words = words;
 		return out;
 	}
 
 	function lessonLabel(l) { return l.id.replace('-', '.') + ' ' + l.title; }
+	function sectionUrl(s) { return lessonUrl(s.lesson) + '#' + s.anchor; }
 
-	// Hub box ("Find a lesson"): lessons only, same matching as the navbar search.
+	// At most `each` sections of one lesson, so one lesson does not fill the list.
+	function spread(sections, each, most) {
+		var seen = {};
+		return sections.filter(function (s) { seen[s.lesson] = (seen[s.lesson] || 0) + 1; return seen[s.lesson] <= each; }).slice(0, most);
+	}
+
+	// The line of a section that has the most of the words, read from the lesson page itself (which also makes the page quick to open).
+	var lessonPages = {};
+	function sectionLine(s, words) {
+		lessonPages[s.lesson] = lessonPages[s.lesson] || fetch(lessonUrl(s.lesson)).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); });
+		return lessonPages[s.lesson].then(function (doc) {
+			var head = doc.getElementById(s.anchor), forms = words.map(function (t) { return [t, stem(t), 1]; }), best = null, most = 0;
+			for (var n = head && head.nextElementSibling; n && !n.matches('h2'); n = n.nextElementSibling) {
+				if (n.matches('[data-widget], .oss-note, .wp-toc')) continue;
+				Array.prototype.forEach.call(n.matches('p, li, pre') ? [n] : n.querySelectorAll('p, li, td, pre, figcaption, summary'), function (b) {
+					Array.prototype.forEach.call(b.querySelectorAll('sup, script, .wp-credit'), function (x) { x.remove(); });
+					(b.tagName === 'PRE' ? b.textContent.split('\n') : [b.textContent]).forEach(function (line) {
+						var text = line.replace(/\s+/g, ' ').trim(), w = pairs(text);
+						var score = forms.reduce(function (sum, f) { return sum + bestFit([f], w); }, 0);
+						if (score && b.matches('p, li') && text.length > 40) score += 0.25; // a sentence says more than a label or a line of code
+						score -= text.length / 4000;
+						if (score > most) { most = score; best = text; }
+					});
+				});
+			}
+			return best;
+		});
+	}
+	// Fills `box` with that line, cut to about 110 letters around the first word that matches, the words in bold.
+	function showLine(box, text, words) {
+		var forms = words.map(function (t) { return [t, stem(t), 1]; });
+		var parts = text.split(/([A-Za-z0-9À-ɏ+#]+)/), first = -1, at = 0;
+		parts.forEach(function (p) { if (first < 0 && pairs(p).some(function (w) { return bestFit(forms, [w]) >= 0.3; })) first = at; at += p.length; });
+		var from = first > 60 ? text.indexOf(' ', first - 45) + 1 : 0, to = text.length > from + 115 ? text.lastIndexOf(' ', from + 110) : text.length;
+		box.textContent = from ? '… ' : '';
+		text.slice(from, to).split(/([A-Za-z0-9À-ɏ+#]+)/).forEach(function (p) {
+			var hit = pairs(p).some(function (w) { return bestFit(forms, [w]) >= 0.3; });
+			box.appendChild(hit ? el('mark', { text: p }) : document.createTextNode(p));
+		});
+		if (to < text.length) box.appendChild(document.createTextNode(' …'));
+	}
+	function slowOrSaving() { var c = navigator.connection; return !!c && (c.saveData || /2g/.test(c.effectiveType || '')); }
+	function fillLines(rows, words, still) { // rows: [[section, element], ...]; `still` says whether the list is still the one on screen
+		if (!window.fetch || !window.DOMParser || slowOrSaving()) return;
+		setTimeout(function () {
+			if (!still()) return;
+			rows.forEach(function (r) { sectionLine(r[0], words).then(function (t) { if (t && still()) showLine(r[1], t, words); }).catch(function () { /* the lesson's name stays */ }); });
+		}, 200);
+	}
+
+	function searchNote(hits) { return hits.fixed ? 'Showing results for \u201c' + hits.fixed + '\u201d.' : hits.partial && sectionIndex ? 'No lesson has all of these words. The closest:' : ''; }
+
+	// Hub box ("Find a lesson"): lessons, then sections, matched like the navbar search.
 	function initSearch() {
 		var input = document.getElementById('lesson-search'), results = document.querySelector('.lesson-search-results');
 		if (!input || !results) return;
-		input.addEventListener('input', function () {
+		var turn = 0;
+		function render() {
+			var now = ++turn, rows = [];
 			results.innerHTML = '';
 			if (!input.value.trim()) return;
-			var hits = searchCourse(input.value).lessons;
-			if (!hits.length) { results.appendChild(el('li', { text: 'No lessons match. Try a shorter word, or the glossary.' })); return; }
-			hits.slice(0, 12).forEach(function (l) {
-				results.appendChild(el('li', {}, [el('a', { href: lessonUrl(l.id), text: lessonLabel(l) })]));
+			var hits = searchCourse(input.value);
+			var note = searchNote(hits);
+			if (note) results.appendChild(el('li', { 'class': 'lesson-search-note', text: note }));
+			hits.lessons.slice(0, 6).forEach(function (l) { results.appendChild(el('li', {}, [el('a', { href: lessonUrl(l.id), text: lessonLabel(l) })])); });
+			spread(hits.sections, 2, 8).forEach(function (s) {
+				var line = el('span', { 'class': 'lesson-search-text', text: lessonLabel(getLesson(s.lesson)) });
+				results.appendChild(el('li', {}, [el('a', { href: sectionUrl(s), text: s.lesson.replace('-', '.') + ' · ' + s.title }), line]));
+				rows.push([s, line]);
 			});
-		});
+			if (!results.children.length) results.appendChild(el('li', { 'class': 'lesson-search-note', text: indexAsked && !sectionIndex ? 'Searching the lessons…' : 'Nothing matches. Try another word, or the glossary.' }));
+			fillLines(rows, hits.words, function () { return now === turn; });
+		}
+		input.addEventListener('focus', function () { loadSectionIndex(render); });
+		input.addEventListener('input', function () { loadSectionIndex(render); render(); });
 	}
 
 	/* ---------- Navbar and drawer search (markup generated by scripts/site_sync.py) ---------- */
@@ -1576,40 +1772,54 @@
 				setActive(-1);
 			}
 
-			function option(href, kind, label) {
+			function option(href, kind, label, line) {
 				var a = el('a', { href: href, role: 'option', id: uid + '-opt-' + options.length, tabindex: '-1', 'aria-selected': 'false' }, [
 					el('span', { 'class': 'nav-search-kind', text: kind }),
 					el('span', { 'class': 'nav-search-label', text: label })
 				]);
+				if (line) a.lastChild.appendChild(line);
 				options.push(a);
 				a.insertBefore(document.createTextNode(' '), a.lastChild);
 				list.appendChild(el('li', { role: 'presentation' }, [a]));
 			}
 
+			var turn = 0;
 			function render() {
-				var q = input.value.trim();
+				var q = input.value.trim(), now = ++turn, rows = [];
+				var kept = options[active] && options[active].getAttribute('href'); // sections arrive a moment later: keep the choice
 				list.innerHTML = '';
 				options = [];
 				active = -1;
 				input.removeAttribute('aria-activedescendant');
 				if (!q) { close(); status.textContent = ''; return; }
 				var hits = searchCourse(q);
-				hits.lessons.slice(0, 6).forEach(function (l) { option(lessonUrl(l.id), 'Lesson', lessonLabel(l)); });
-				hits.terms.slice(0, 4).forEach(function (t) { option('robotics-glossary.html#' + termSlug(t), 'Glossary', t); });
+				function terms(from, to) { hits.terms.slice(from, to).forEach(function (t) { option('robotics-glossary.html#' + termSlug(t), 'Glossary', t); }); }
+				var note = searchNote(hits);
+				if (note) list.appendChild(el('li', { role: 'presentation', 'class': 'nav-search-empty', text: note }));
+				if (hits.exact) terms(0, 1); // the word itself was typed, so its meaning comes first
+				hits.lessons.slice(0, 4).forEach(function (l) { option(lessonUrl(l.id), 'Lesson', lessonLabel(l)); });
+				spread(hits.sections, 2, 5).forEach(function (s) {
+					var line = el('span', { 'class': 'nav-search-text', text: lessonLabel(getLesson(s.lesson)) });
+					option(sectionUrl(s), 'In ' + s.lesson.replace('-', '.'), s.title, line);
+					rows.push([s, line]);
+				});
+				terms(hits.exact ? 1 : 0, 3);
+				var waiting = indexAsked && !sectionIndex;
 				if (!options.length) {
-					list.appendChild(el('li', { role: 'presentation', 'class': 'nav-search-empty', text: 'No matches. Try a shorter word.' }));
-					status.textContent = 'No results';
+					list.appendChild(el('li', { role: 'presentation', 'class': 'nav-search-empty', text: waiting ? 'Searching the lessons\u2026' : 'Nothing matches. Try another word.' }));
+					status.textContent = waiting ? '' : 'No results';
 				} else {
-					var total = hits.lessons.length + hits.terms.length;
-					status.textContent = options.length + (options.length === 1 ? ' result' : ' results') +
-						(total > options.length ? ' shown of ' + total : '') + '. Use the up and down arrow keys, then Enter.';
+					options.forEach(function (a, i) { if (a.getAttribute('href') === kept) setActive(i); });
+					status.textContent = (note ? note + ' ' : '') + options.length + (options.length === 1 ? ' result' : ' results') + '. Use the up and down arrow keys, then Enter.';
 				}
+				fillLines(rows, hits.words, function () { return now === turn && !list.hidden; });
 				list.hidden = false;
 				input.setAttribute('aria-expanded', 'true');
 			}
 
-			input.addEventListener('input', render);
-			input.addEventListener('focus', function () { if (input.value.trim() && list.hidden) render(); });
+			function sectionsCame() { if (input.value.trim() && !list.hidden) render(); }
+			input.addEventListener('input', function () { loadSectionIndex(sectionsCame); render(); });
+			input.addEventListener('focus', function () { loadSectionIndex(sectionsCame); if (input.value.trim() && list.hidden) render(); });
 			input.addEventListener('keydown', function (e) {
 				if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 					if (list.hidden) render();
@@ -1649,10 +1859,10 @@
 			if (!target) {
 				var toggle = document.getElementById('thesis-mobile-btn');
 				if (toggle && toggle.offsetParent !== null) {
-					toggle.click();
 					Array.prototype.forEach.call(boxes, function (box) {
 						if (box.classList.contains('nav-search-drawer')) target = box._searchInput;
 					});
+					if (window.roboticsOpenDrawer) window.roboticsOpenDrawer(target);
 				}
 			}
 			if (!target) return;
@@ -1805,10 +2015,8 @@
 			html: '<i class="fas fa-search" aria-hidden="true"></i>'
 		});
 		searchBtn.addEventListener('click', function () {
-			var toggle = document.getElementById('thesis-mobile-btn');
-			if (toggle && toggle.offsetParent !== null) toggle.click();
-			var inp = document.querySelector('.nav-search-drawer input[type="search"]') || document.querySelector('.nav-search input[type="search"]');
-			if (inp) { inp.focus(); inp.select(); }
+			var inp = document.querySelector('.nav-search-drawer input[type="search"]');
+			if (inp && window.roboticsOpenDrawer) { window.roboticsOpenDrawer(inp); inp.select(); }
 		});
 		bar.appendChild(searchBtn);
 		if (card) {
