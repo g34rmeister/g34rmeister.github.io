@@ -419,21 +419,21 @@ const viewports = [
     await plain.close();
   }
 
-  // Links to a part of a page (every search result in a section is one) end exactly there, although the page still folds and
-  // grows after the browser has gone to it. On a slow connection, because only then does the browser get there first.
+  // Links to a part of a page (every search result in a section is one) end exactly there, just below the 57 px header, although
+  // the page still folds and grows after the browser has gone to it. On a slow connection, or the browser does not get there first.
   console.log('\n=== Opening a page at one of its sections ===');
   {
     const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
     const slow = async t => { const n = await t.context().newCDPSession(t); await n.send('Network.enable'); await n.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1.2e6, uploadThroughput: 2e5 }); };
-    const off = () => { const e = document.getElementById(location.hash.slice(1)); return e ? Math.round(e.getBoundingClientRect().top - parseFloat(getComputedStyle(e).scrollMarginTop)) : 'missing'; };
+    const at = () => { const e = document.getElementById(location.hash.slice(1)); return e ? Math.round(e.getBoundingClientRect().top) : 'missing'; };
     for (const [name, opt] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 900 } }]]) {
       const cx = await browser.newContext(opt), far = {}, errs = [];
       const links = ['robotics-7-6.html#section-3', 'robotics-9-4.html#section-5', 'robotics-1-3.html#section-4', 'robotics-4-3.html#section-12', 'robotics-1-6.html#ref-9', 'robotics-1-1.html#check-yourself',
-        'robotics.html#chapter-6-header', 'robotics-glossary.html#term-lidar', 'robotics-oss-map.html#moveit-2'];
-      for (const at of links) {
+        'robotics.html#chapter-6-header', 'robotics.html#first-questions', 'robotics-glossary.html#term-lidar', 'robotics-oss-map.html#moveit-2', 'robotics-oss-map.html#first-issues'];
+      for (const link of links) {
         const t = await cx.newPage(); t.on('pageerror', e => errs.push(e.message)); await slow(t);
-        await t.goto(base + at); await t.waitForTimeout(700);
-        const d = await t.evaluate(off); if (!(Math.abs(d) <= 2)) far[at] = d;
+        await t.goto(base + link); await t.waitForTimeout(700);
+        const y = await t.evaluate(at); if (!(y >= 57 && y <= 90)) far[link] = y;
         await t.close();
       }
       ok(!Object.keys(far).length && !errs.length, `${name}: ${links.length} links to a part of a page end exactly there`, [far, errs]);
@@ -447,6 +447,12 @@ const viewports = [
       ok(Math.abs(now - was) <= 2 && Math.abs(again - was) <= 2, `${name}: a reader who has moved on is not pulled back, also after a reload`, { was, now, again });
       await cx.close();
     }
+    // The header must not cover what has the keyboard's focus, and going through the header must not move the page.
+    const t = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), hidden = []; await t.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+    await t.evaluate(() => [...document.querySelectorAll('.robotics-article-body :is(p, li) a')].filter(a => a.getClientRects().length)[30].focus());
+    for (let i = 0; i < 25; i++) { await t.keyboard.press('Shift+Tab'); await t.waitForTimeout(60); const r = await t.evaluate(() => { const a = document.activeElement, b = a.getBoundingClientRect(); return a.closest('main') && b.bottom <= 57 ? a.textContent.trim().slice(0, 40) : ''; }); if (r) hidden.push(r); }
+    const y = await t.evaluate(() => { scrollTo(0, 3000); document.querySelector('.thesis-navbar a').focus(); return scrollY; }); for (let i = 0; i < 5; i++) await t.keyboard.press('Tab');
+    const after = await t.evaluate(() => scrollY); ok(!hidden.length && y === 3000 && after === 3000, 'the header never covers the focused link, and tabbing through the header leaves the page where it is', [hidden, y, after]); await t.close();
   }
 
   // The Open-Source Map asks GitHub for beginner issues, but only when the reader presses the button. GitHub's answer is made up here.
