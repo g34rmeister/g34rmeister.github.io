@@ -128,7 +128,7 @@ function pageOf(pdf, id) {
 
 	const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 	for (const ch of course.chapters.filter(c => !ONLY.length || ONLY.includes(c.id))) {
-		const started = Date.now(), name = `Chapter ${ch.id}: ${ch.title.replace(/^Extra: /, '')}`, marks = {};
+		const started = Date.now(), name = `Chapter ${ch.id}: ${ch.title}`, marks = {};
 		ch.lessons.forEach(l => { marks[pageOfLesson(l)] = '--' + l.id; });
 		const parts = [];
 		for (const l of ch.lessons) parts.push(await take(pageOfLesson(l), '--' + l.id, marks));

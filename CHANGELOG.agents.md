@@ -578,3 +578,7 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Their 16 lessons opened with two boxes that listed the same points. Now there is one: "Start here" with its introduction, then "You will learn:" with the 55 plain points it always had. Gerald chose these over the formal objectives (variant B, 2026-12-23).
   - On a phone these lessons begin after 1.15 screens (median; it was 1.68), on a laptop after 0.89 (was 1.24).
   - The objectives stay in `course-data.js`, in the lesson index and on the lessons of the other chapters. `site_sync.py` leaves them out of a page that has a "Start here" box.
+- Step 116: two chapters say what they are (2026-12-23, branch `iterate-108`, stacked on `iterate-107`; Opus). Item 16 of the December plan. Page addresses are the same.
+  - Chapter 5 "Ethics" is "Ethics and Safety": it has the main safety lesson, 5.4. Chapter 6 lost its "Extra:": Chapter 10 builds on 6.5 to 6.7 and capstone 11.3 on the whole chapter.
+  - Sentences that called Chapter 6 an "extra" or "optional" chapter now say when you need it and when you can skip it (course home, teaching page, 9.1, 11.3, how the course was made). `canSkip` in `site_manifest.json` drives the note in the teaching page's table and the "without Chapter 6" total; it hung on the word "Extra" before.
+  - `check_site.py` fails when a chapter page's `<h1>`, `<title>` or `og:title`, or its bar on the course home, says something else than `course-data.js`. Those four are written by hand.

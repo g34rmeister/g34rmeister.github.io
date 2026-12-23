@@ -204,7 +204,7 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Key terms: imitation learning, teleoperation, policy, LeRobot, leader-follower teleoperation, LeRobotDataset, ACT, Diffusion Policy, vision-language-action model
 - Sections: Teaching a robot by showing it · What LeRobot is and how it is built · Low-cost open arms and leader-follower teleoperation · Recording datasets for the Hugging Face Hub · Policies in plain words: ACT, Diffusion Policy, π0, and SmolVLA · The workflow loop: calibrate, record, train, and deploy · Limits: data size, scene changes, and where safety lives · Connecting LeRobot with ROS 2 · Check your understanding
 
-## Chapter 5: Ethics (`robotics-ethics.html`, 5 lessons, 98 min)
+## Chapter 5: Ethics and Safety (`robotics-ethics.html`, 5 lessons, 98 min)
 
 ### 5.1 Ethics in Engineering
 `robotics-5-1.html` · 19 min · 22 refs (unreachable 1, verified 21) · 3 figures · 1 Try it
@@ -236,7 +236,7 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Key terms: large language model, hallucination, vision-language-action model, foundation model, predictive maintenance, safety configuration, provenance, pose_trans, URSim
 - Sections: Why this lesson exists · Helping robots see: bin picking, pose estimation and inspection · Spotting wear early: predictive maintenance · AI coding assistants for robots and PLCs · Models that turn images and words into robot motion · How often AI-written code gets things wrong · Three dangerous mistakes AI makes in robot code · The safety layer stays predictable, with no AI in it · What the law says about AI in machinery (as of October 2026) · Who is responsible, and how to read this course
 
-## Chapter 6: Extra: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 206 min)
+## Chapter 6: Electronics and Control Basics (`robotics-control.html`, 10 lessons, 206 min)
 
 ### 6.1 Arduino for Robotics
 `robotics-6-1.html` · 21 min · 22 refs (fixed 1, verified 21) · 4 figures · 1 Try it

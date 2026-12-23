@@ -2338,12 +2338,12 @@
 		if (picker) picker.hidden = true;
 
 		var headline = document.querySelector('.robotics-article-headline');
-		if (headline) headline.textContent = 'Chapter ' + ch.id + ' Quiz: ' + ch.title.replace(/^Extra: /, '');
+		if (headline) headline.textContent = 'Chapter ' + ch.id + ' Quiz: ' + ch.title;
 		document.title = 'Chapter ' + ch.id + ' Quiz — robOSStics';
 
 		root.innerHTML = '';
 		var form = el('form', { 'class': 'quiz-form', novalidate: '' });
-		root.appendChild(el('p', { 'class': 'quiz-intro', text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right.' },
+		root.appendChild(el('p', { 'class': 'quiz-intro', text: questions.length + ' questions on ' + ch.title + '. Pick one answer for each; you see straight away whether it is right.' },
 			[el('span', { 'class': 'kbd-hint', text: ' With a keyboard, move between choices with the arrow keys and press Enter to check.' })]));
 		var progress = el('p', { 'class': 'quiz-progress', 'aria-live': 'polite', text: '0 of ' + questions.length + ' answered.' });
 
