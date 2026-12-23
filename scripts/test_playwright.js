@@ -762,6 +762,62 @@ const viewports = [
     ok(!here[0] && here[1] >= 57 && here[1] <= 90, 'phone: a result in this very lesson closes the menu and goes there', here); await ph.close();
   }
 
+  // Python programs with a Run button (python.js): each prints what its lesson says it prints, and nothing of Python loads before the first click.
+  console.log('\n=== Programs with a Run button ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const over = b => b.waitForFunction(() => [...document.querySelectorAll('.code-run-note')].some(n => /^(Done|Stopped|Python could)/.test(n.textContent)), null, { timeout: 60000 }).catch(() => {});
+    const lessons = fs.readdirSync(ROOT).filter(f => /^robotics-\d+-\d+\.html$/.test(f) && fs.readFileSync(path.join(ROOT, f), 'utf8').includes('data-run="python"'));
+    ok(lessons.length >= 4, 'at least four lessons have a program to run', lessons);
+    for (const file of lessons) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }), asked = [];
+      page.on('request', r => { if (/python\.js|pyodide/.test(r.url())) asked.push(r.url()); });
+      await page.goto(base + file, { waitUntil: 'networkidle' });
+      ok(!asked.length, `${file}: nothing of Python is loaded before the first click`, asked);
+      await page.locator('.code-run-go').first().click();
+      await over(page);
+      // What the lesson says: in comments after print(...), or in an output block of its own
+      const r = await page.evaluate(() => {
+        const tidy = t => t.split('\n').map(l => l.trimEnd()).join('\n').trimEnd(), bar = document.querySelector('.code-run');
+        const out = tidy((document.querySelector('.code-run-out') || bar).textContent), lines = out.split('\n');
+        const said = [...bar.previousElementSibling.querySelector('code').textContent.matchAll(/^[ \t]*print\(.*\)[ \t]+# (.+)$/gm)].map(m => m[1].trim());
+        return { out, said, same: said.length ? said.length === lines.length && said.every((s, i) => lines[i].endsWith(s)) : [...document.querySelectorAll('pre.article-code code')].some(c => tidy(c.textContent) === out) };
+      });
+      ok(r.same, `${file}: the program prints what the lesson says`, r);
+      await page.close();
+    }
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(base + 'robotics-1-4.html#sec-1', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
+    const bar = page.locator('.code-run').first(), note = () => bar.locator('.code-run-note').textContent(), hint = await note();
+    const run = async code => { await page.locator('.code-edit').fill(code); await page.locator('.code-edit').press('Control+Enter'); await over(page); return [await note(), await page.locator('.code-run-out').textContent()]; };
+    await bar.locator('.code-run-edit').click();
+    await page.waitForSelector('.code-edit');
+    ok(await page.evaluate(() => { const f = document.querySelector('.code-edit'); return document.activeElement === f && f.scrollLeft === 0 && f.value.includes('print(') && !document.querySelector('pre[data-run]').offsetParent; }), 'Edit puts the program in an editor, from its first letter', null);
+    let r = await run('def f(a):\n    return a / 0\nprint("before")\nf(1)');
+    ok(/^Stopped at an error/.test(r[0]) && /^before\n/.test(r[1]) && /line 2, in f/.test(r[1]) && /ZeroDivisionError: division by zero$/.test(r[1].trim()) && !/pyodide|webloop/i.test(r[1]), 'a mistake shows Python\'s own message and the reader\'s lines only', r);
+    r = await run('import numpy');
+    ok(/No module named 'numpy'\nOnly Python’s own modules/.test(r[1]), 'a module that is not there is explained', r);
+    r = await run('input("Name? ")');
+    ok(/input\(\) does not work here/.test(r[1]), 'input() is explained', r);
+    await page.locator('.code-edit').fill('while True:\n    print("spam")');
+    await page.locator('.code-edit').press('Control+Enter');
+    await page.waitForFunction(() => /not shown/.test(document.querySelector('.code-run-out').textContent), null, { timeout: 30000 }).catch(() => {});
+    const long = await page.locator('.code-run-out').evaluate(n => n.textContent.length);
+    await bar.locator('.code-run-go').click();
+    ok(long < 21000 && await note() === 'Stopped.', 'an endless program can be stopped, and its output has an end', [long, await note()]);
+    r = await run('print("again")');
+    ok(/^Done/.test(r[0]) && r[1].trim() === 'again', 'after Stop, the next program runs', r);
+    await bar.locator('.code-run-edit').click();
+    ok(!(await page.locator('.code-edit, .code-run-out').count()) && await page.locator('pre[data-run]').first().isVisible() && await note() === hint, 'Reset brings the lesson\'s program back', await note());
+    await page.route(/pyodide\.asm\.wasm/, x => x.abort());
+    await page.reload({ waitUntil: 'networkidle' });
+    await bar.locator('.code-run-go').click();
+    await over(page);
+    ok(/^Python could not be loaded/.test(await note()), 'without a connection the reader is told so', await note());
+    await page.close();
+  }
+
   // Accessibility (axe-core). Optional: runs only when AXE_PATH points at an axe.min.js (not vendored, not needed in CI).
   console.log('\n=== Accessibility (axe-core) ===');
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {

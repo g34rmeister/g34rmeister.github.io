@@ -132,6 +132,7 @@ function Program(bar) {
 		edit.textContent = 'Reset';
 		field.focus();
 		field.setSelectionRange(0, 0);
+		field.scrollTo(0, 0); // Chrome scrolls to the cursor, and past the space on its left
 	}
 	function close() {
 		if (now === self) self.stop();

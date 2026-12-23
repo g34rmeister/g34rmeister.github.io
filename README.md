@@ -65,4 +65,5 @@ A GitHub Pages site cannot hold an API key, so the tutor's model calls need a sm
 - **Photos** (`assets/img/`): real photographs from Wikimedia Commons. Each keeps its own licence (public domain, CC0, CC BY or CC BY-SA), shown with its author under the photo. [`docs/images.json`](docs/images.json) lists the source, author and licence of every photo. The course's CC BY-SA licence does not cover them.
 - **Site template:** based on [TXT by HTML5 UP](https://html5up.net), licensed under [Creative Commons Attribution 3.0](LICENSE-HTML5UP.txt).
 - **KaTeX** (MIT license) is vendored unchanged under [`assets/vendor/katex/`](assets/vendor/katex/) to draw the formulas in the lessons.
+- **Pyodide** (Mozilla Public License 2.0; Python itself under the PSF license) is vendored unchanged under [`assets/vendor/pyodide-314.0.8/`](assets/vendor/pyodide-314.0.8/) to run the lessons' Python programs in the reader's browser.
 - Quoted material, figures and screenshots from cited sources belong to their owners and are used under their own terms.
