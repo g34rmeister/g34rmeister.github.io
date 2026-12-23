@@ -406,13 +406,8 @@ const viewports = [
       }
       ok(Object.values(moved).every(v => v <= 0.05), `${name}: nothing moves on eight kinds of page (worst ${Math.max(...Object.values(moved))})`, moved);
     }
-    // On phones sections fold, which once left a link to a section thousands of pixels away from it.
-    const cx = await browser.newContext(phone), t = await cx.newPage(), at = async (page, sel) => {
-      await t.goto('about:blank'); await t.goto(base + page, { waitUntil: 'networkidle' }); await t.waitForTimeout(400); return Math.round(await t.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel)); };
-    for (const [page, sel] of [['robotics-4-3.html#section-12', '#section-12'], ['robotics-1-6.html#ref-9', '#ref-9'], ['robotics-1-1.html#check-yourself', '#check-yourself']]) {
-      const y = await at(page, sel); ok(y > 40 && y < 140, `phone: ${page} arrives at its place`, y);
-    }
     // Folded from the start, but never for good: without learning.js everything opens after 8 seconds.
+    const cx = await browser.newContext(phone), t = await cx.newPage();
     await t.route(/learning\.js/, r => r.abort()); await t.goto(base + 'robotics-3-2.html', { waitUntil: 'load' });
     const shown = () => t.evaluate(() => { const p = [...document.querySelectorAll('.robotics-article-body > p')]; return [p.filter(e => e.offsetHeight).length, p.length]; });
     const early = await shown(); await t.waitForTimeout(8300); const late = await shown();
@@ -422,6 +417,59 @@ const viewports = [
     await n.goto(base + 'robotics-glossary.html'); const terms = await n.locator('dt:visible').count(), tools = await n.locator('.glossary-filter:visible, .lay-tabs:visible, .lay-infobox:visible').count();
     ok(terms > 500 && !tools, 'without scripts the glossary shows its terms, and no control that needs them', [terms, tools]);
     await plain.close();
+  }
+
+  // Links to a part of a page (every search result in a section is one) end exactly there, just below the 57 px header, although
+  // the page still folds and grows after the browser has gone to it. On a slow connection, or the browser does not get there first.
+  console.log('\n=== Opening a page at one of its sections ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const slow = async t => { const n = await t.context().newCDPSession(t); await n.send('Network.enable'); await n.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1.2e6, uploadThroughput: 2e5 }); };
+    const at = () => { const e = document.getElementById(location.hash.slice(1)); return e ? Math.round(e.getBoundingClientRect().top) : 'missing'; };
+    for (const [name, opt] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 900 } }]]) {
+      const cx = await browser.newContext(opt), far = {}, errs = [];
+      const links = ['robotics-7-6.html#section-3', 'robotics-9-4.html#section-5', 'robotics-1-3.html#section-4', 'robotics-4-3.html#section-12', 'robotics-1-6.html#ref-9', 'robotics-1-1.html#check-yourself',
+        'robotics.html#chapter-6-header', 'robotics.html#first-questions', 'robotics-glossary.html#term-lidar', 'robotics-oss-map.html#moveit-2', 'robotics-oss-map.html#first-issues'];
+      for (const link of links) {
+        const t = await cx.newPage(); t.on('pageerror', e => errs.push(e.message)); await slow(t);
+        await t.goto(base + link); await t.waitForTimeout(700);
+        const y = await t.evaluate(at); if (!(y >= 57 && y <= 90)) far[link] = y;
+        await t.close();
+      }
+      ok(!Object.keys(far).length && !errs.length, `${name}: ${links.length} links to a part of a page end exactly there`, [far, errs]);
+
+      const t = await cx.newPage(); await t.goto(base + 'robotics-7-6.html#section-3'); await t.waitForTimeout(300);
+      if (opt.hasTouch) await t.touchscreen.tap(200, 400); else { await t.mouse.move(600, 500); await t.mouse.wheel(0, 40); }
+      await t.evaluate(() => window.scrollBy({ top: 700, behavior: 'instant' })); await t.waitForTimeout(100);
+      const y = () => t.evaluate(() => Math.round(scrollY)), was = await y();
+      await t.evaluate(() => { document.querySelector('.article-footer-nav').style.paddingBottom = '300px'; }); await t.waitForTimeout(300);
+      const now = await y(); await t.reload(); await t.waitForTimeout(1200); const again = await y();
+      ok(Math.abs(now - was) <= 2 && Math.abs(again - was) <= 2, `${name}: a reader who has moved on is not pulled back, also after a reload`, { was, now, again });
+      await cx.close();
+    }
+    // The place is what was being read, not a number of pixels. So it survives a reload, Back and turning the phone, in a section that
+    // was opened by hand (they fold again) and after a touch while the page is still loading (here the quiz file is late).
+    const px = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), r = await px.newPage();
+    const line = text => r.evaluate(text => {
+      let n = text && [...document.querySelectorAll('main p, main li')].find(e => e.textContent.trim().slice(0, 50) === text);
+      for (let y = 80; !text && !n && y < 300; y += 20) n = document.elementsFromPoint(195, y).map(e => e.closest('main p, main li')).find(Boolean);
+      const b = n && n.getClientRects().length && n.getBoundingClientRect(); return b ? { text: n.textContent.trim().slice(0, 50), top: Math.round(b.top), bottom: Math.round(b.bottom) } : { text, top: 'folded' };
+    }, text);
+    await r.goto(base + 'robotics-9-4.html', { waitUntil: 'networkidle' }); await r.waitForTimeout(400);
+    const fifth = r.locator('.lay-fold-btn').nth(4); await fifth.scrollIntoViewIfNeeded(); await fifth.tap(); await r.evaluate(() => { document.querySelectorAll('.lay-fold-btn')[4].scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy({ top: 500, behavior: 'instant' }); }); await r.waitForTimeout(300);
+    const read = await line(); await r.reload(); await r.waitForTimeout(1300); const again = await line(read.text);
+    await r.goto(base + 'robotics-1-2.html'); await r.waitForTimeout(300); await r.goBack(); await r.waitForTimeout(1300); const back = await line(read.text);
+    await r.setViewportSize({ width: 844, height: 390 }); await r.waitForTimeout(600); const turned = await line(read.text);
+    ok(Math.abs(again.top - read.top) <= 3 && Math.abs(back.top - read.top) <= 3 && turned.top < 140 && turned.bottom > 57, 'phone: a reload, Back and turning the phone keep the line you were reading', [read, again, back, turned]);
+    await r.setViewportSize({ width: 390, height: 844 }); await r.route(/quiz\/ch7\.js/, async x => { await new Promise(f => setTimeout(f, 1800)); await x.continue(); });
+    await r.goto(base + 'robotics-7-6.html#section-3', { waitUntil: 'commit' }); await r.waitForFunction(() => window.RISEBot); await r.waitForTimeout(500); await r.touchscreen.tap(180, 420);
+    await r.waitForLoadState('load'); await r.waitForTimeout(900); const touched = await r.evaluate(at); ok(touched >= 57 && touched <= 90, 'phone: a touch while the page is loading does not lose the section', touched); await px.close();
+    // The header must not cover what has the keyboard's focus, and going through the header must not move the page.
+    const t = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), hidden = []; await t.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
+    await t.evaluate(() => [...document.querySelectorAll('.robotics-article-body :is(p, li) a')].filter(a => a.getClientRects().length)[30].focus());
+    for (let i = 0; i < 25; i++) { await t.keyboard.press('Shift+Tab'); await t.waitForTimeout(60); const r = await t.evaluate(() => { const a = document.activeElement, b = a.getBoundingClientRect(); return a.closest('main') && b.bottom <= 57 ? a.textContent.trim().slice(0, 40) : ''; }); if (r) hidden.push(r); }
+    const y = await t.evaluate(() => { scrollTo(0, 3000); document.querySelector('.thesis-navbar a').focus(); return scrollY; }); for (let i = 0; i < 5; i++) await t.keyboard.press('Tab');
+    const after = await t.evaluate(() => scrollY); ok(!hidden.length && y === 3000 && after === 3000, 'the header never covers the focused link, and tabbing through the header leaves the page where it is', [hidden, y, after]); await t.close();
   }
 
   // The Open-Source Map asks GitHub for beginner issues, but only when the reader presses the button. GitHub's answer is made up here.
