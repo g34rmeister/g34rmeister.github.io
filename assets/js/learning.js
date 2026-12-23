@@ -1218,9 +1218,7 @@
 			try { openFor(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (err) { /* malformed link */ }
 		}, true);
 		window.addEventListener('hashchange', openForHash);
-		// The browser went to the linked place while every section was still open; the folding has moved it since.
-		var arrived = openForHash();
-		if (arrived && layoutPhone.matches && !placeSelfCheck.userScrolled) arrived.scrollIntoView({ block: 'start', behavior: 'instant' });
+		openForHash(); // holdPlace keeps the page there
 	}
 
 	/* ---------- Lessons: LaTeX in the text (\( ... \) and \[ ... \]) is drawn by the vendored KaTeX ---------- */
@@ -1469,8 +1467,7 @@
 			var t = openFor(hashId());
 			if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' });
 		});
-		var target = openFor(hashId());
-		if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+		openFor(hashId()); // holdPlace keeps the page there
 		var wasOpen = false;
 		window.addEventListener('beforeprint', function () { wasOpen = fold.open; fold.open = true; });
 		window.addEventListener('afterprint', function () { fold.open = wasOpen; });
@@ -1551,25 +1548,12 @@
 		if (!refs) { body.insertBefore(check, panel); return; }
 		var before = refs.getBoundingClientRect().top;
 		body.insertBefore(check, refs);
-		// A page opened at #ref-N or #references may still be scrolling smoothly to it, so aim at the target again
-		// (instantly) instead of trusting a measured shift; otherwise keep the reader's place by the measured shift.
-		var target = null;
-		try { target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { target = null; }
-		var atOrAfterRefs = target && (target === refs || (refs.compareDocumentPosition(target) & 4));
-		var toCheck = location.hash === '#' + check.id; // the section did not exist yet when the browser looked for it
-		if ((atOrAfterRefs || toCheck) && !placeSelfCheck.userScrolled) {
-			if (toCheck) target = check;
-			target.scrollIntoView({ behavior: 'instant', block: 'start' });
-		} else if (before < window.innerHeight) {
+		if (before < window.innerHeight) {
 			var shift = refs.getBoundingClientRect().top - before;
 			if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
 		}
 		if (window.roboticsTocRefresh) window.roboticsTocRefresh(); // its line in the contents list has a place to go now
 	}
-
-	['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
-		window.addEventListener(ev, function () { placeSelfCheck.userScrolled = true; }, { passive: true, once: true });
-	});
 
 	function selfCheck(id) {
 		var chapter = chapterOfLesson(id);
@@ -2619,10 +2603,40 @@
 		openedForPrint = [];
 	});
 
+	/* ---------- Opening a page at one of its sections ---------- */
+
+	// A link such as robotics-7-6.html#section-3 (every search result in a section is one) goes to its place while the page is
+	// still being built. Sections fold, widgets and the self-check grow, and the place moves. So hold it at the top until the
+	// page has been complete for a while or the reader does something. Reload and Back return to the reader's own place instead.
+	function holdPlace() {
+		var root = document.documentElement, visit = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+		var events = ['wheel', 'touchstart', 'pointerdown', 'keydown'], watcher = null;
+		function place() {
+			var t = document.getElementById(hashId());
+			if (t && t.getClientRects().length) t.scrollIntoView({ block: 'start', behavior: 'instant' });
+		}
+		function stop() {
+			if (watcher) watcher.disconnect();
+			events.forEach(function (ev) { window.removeEventListener(ev, stop, true); });
+			root.classList.remove('is-arriving'); // jumps within the page scroll smoothly again
+		}
+		if (!root.classList.contains('is-arriving')) return;
+		// Reload and Back: Safari holds on to the section by itself, and any scroll after its own first one makes it let go.
+		if (visit && visit.type !== 'navigate') requestAnimationFrame(function () { window.scrollBy(0, 0); });
+		else if (window.ResizeObserver) {
+			watcher = new ResizeObserver(place);
+			watcher.observe(document.body);
+		}
+		events.forEach(function (ev) { window.addEventListener(ev, stop, { capture: true, passive: true }); });
+		if (document.readyState === 'complete') setTimeout(stop, 2000);
+		else window.addEventListener('load', function () { setTimeout(stop, 2000); });
+	}
+
 	/* ---------- Boot ---------- */
 
 	function boot() {
 		var page = currentPage();
+		holdPlace();
 		function ready() {
 			if (tutorRenderer) window.RISEBot.registerTutor(tutorRenderer);
 			emit('rise:ready', { page: page });
