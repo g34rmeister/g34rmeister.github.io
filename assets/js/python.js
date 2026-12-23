@@ -31,24 +31,30 @@ if (typeof document === 'undefined') {
 			var name = (lines.join(' ').match(/No module named '([^']+)'|module '([^']+)' is/) || [])[1] || '';
 			return 'ModuleNotFoundError: No module named \'' + name + '\'\nOnly Python’s own modules are here, such as math, random and statistics.';
 		}
+		if (/^OSError: \[Errno 29\]/.test(lines[lines.length - 1])) lines.push('A program on this page cannot ask you anything, so input() does not work here. Write the value into the program instead.');
 		return (mine > 0 ? ['Traceback (most recent call last):'].concat(lines.slice(mine)) : lines).join('\n');
+	};
+	// loadPyodide waits for ever when one of its big files does not arrive. So they are fetched here first; it then finds them in the browser's cache.
+	var load = function () {
+		return Promise.all(['pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide.asm.mjs'].map(function (f) {
+			return fetch(HOME + f).then(function (r) { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
+		})).then(function () { return import(HOME + 'pyodide.mjs'); }).then(function (m) { return m.loadPyodide({ indexURL: HOME }); });
 	};
 	self.onmessage = function (e) {
 		id = e.data.id;
-		(python || (python = import(HOME + 'pyodide.mjs').then(function (m) { return m.loadPyodide({ indexURL: HOME }); }))).then(function (py) {
+		(python || (python = load())).then(function (py) {
 			held = ''; sent = 0; last = Date.now();
 			self.postMessage({ id: id, type: 'start' });
 			py.setStdout({ batched: print });
 			py.setStderr({ batched: print });
 			py.setStdin({ error: true });
-			var names = py.toPy({ __name__: '__main__' }), began = performance.now();
-			return py.runPythonAsync(e.data.code, { globals: names, filename: FILE }).then(function () { return ''; }, function (error) {
-				return /^SystemExit/.test(String(error.message).trim().split('\n').pop()) ? '' : explain(error);
-			}).then(function (trouble) {
-				names.destroy();
-				flush();
-				self.postMessage({ id: id, type: 'end', error: trouble, ms: performance.now() - began });
-			});
+			var names = py.toPy({ __name__: '__main__' }), began = performance.now(), trouble = '';
+			try { py.runPython(e.data.code, { globals: names, filename: FILE }); } catch (error) {
+				if (!/^SystemExit/.test(String(error.message).trim().split('\n').pop())) trouble = explain(error);
+			}
+			names.destroy();
+			flush();
+			self.postMessage({ id: id, type: 'end', error: trouble, ms: performance.now() - began });
 		}).catch(function (error) { python = null; self.postMessage({ id: id, type: 'lost', text: String(error && error.message || error) }); });
 	};
 	return;
