@@ -18,11 +18,16 @@ if (typeof document === 'undefined') {
 	// A loop that prints for ever must not flood the page: collected for a moment, and cut after 20,000 characters.
 	var print = function (text) {
 		if (sent > MOST) return;
-		sent += text.length + 1;
-		held += text + '\n';
-		if (sent > MOST) { held += '… (more than 20,000 characters: the rest is not shown)\n'; flush(); }
+		sent += text.length;
+		held += text;
+		if (sent > MOST) { held += (/\n$/.test(held) ? '' : '\n') + '… (more than 20,000 characters: the rest is not shown)\n'; flush(); }
 		else if (Date.now() - last > 60) flush();
 	};
+	// What Python writes, byte for byte: also a line without an end.
+	var stream = function () { var d = new TextDecoder(); return { write: function (bytes) { print(d.decode(bytes, { stream: true })); return bytes.length; } }; };
+	// Things that work on a computer and not here
+	var HELP = [[/^OSError: \[Errno 29\]/, 'A program on this page cannot ask you anything, so input() does not work here. Write the value into the program instead.'],
+		[/stack switch/, 'asyncio does not work on this page.'], [/^RuntimeError: TLS not supported/, 'A program on this page cannot use the network.']];
 	// Python's own message, without the lines about how the browser runs it.
 	var explain = function (error) {
 		var lines = String(error && error.message || error).trim().split('\n'), mine = -1;
@@ -31,8 +36,9 @@ if (typeof document === 'undefined') {
 			var name = (lines.join(' ').match(/No module named '([^']+)'|module '([^']+)' is/) || [])[1] || '';
 			return 'ModuleNotFoundError: No module named \'' + name + '\'\nOnly Python’s own modules are here, such as math, random and statistics.';
 		}
-		if (/^OSError: \[Errno 29\]/.test(lines[lines.length - 1])) lines.push('A program on this page cannot ask you anything, so input() does not work here. Write the value into the program instead.');
-		return (mine > 0 ? ['Traceback (most recent call last):'].concat(lines.slice(mine)) : lines).join('\n');
+		HELP.some(function (h) { return h[0].test(lines[lines.length - 1]) && lines.push(h[1]); });
+		var text = (mine > 0 ? ['Traceback (most recent call last):'].concat(lines.slice(mine)) : lines).join('\n');
+		return text.length > 6000 ? text.slice(0, 3000) + '\n…\n' + text.slice(-3000) : text;
 	};
 	// loadPyodide waits for ever when one of its big files does not arrive. So they are fetched here first; it then finds them in the browser's cache.
 	var load = function () {
@@ -45,14 +51,16 @@ if (typeof document === 'undefined') {
 		(python || (python = load())).then(function (py) {
 			held = ''; sent = 0; last = Date.now();
 			self.postMessage({ id: id, type: 'start' });
-			py.setStdout({ batched: print });
-			py.setStderr({ batched: print });
+			py.setStdout(stream());
+			py.setStderr(stream());
 			py.setStdin({ error: true });
+			py.runPython('import sys; sys.stdout, sys.stderr = sys.__stdout__, sys.__stderr__'); // an earlier program may have changed them
 			var names = py.toPy({ __name__: '__main__' }), began = performance.now(), trouble = '';
 			try { py.runPython(e.data.code, { globals: names, filename: FILE }); } catch (error) {
 				if (!/^SystemExit/.test(String(error.message).trim().split('\n').pop())) trouble = explain(error);
 			}
 			names.destroy();
+			py.runPython('sys.__stdout__.flush(); sys.__stderr__.flush()');
 			flush();
 			self.postMessage({ id: id, type: 'end', error: trouble, ms: performance.now() - began });
 		}).catch(function (error) { python = null; self.postMessage({ id: id, type: 'lost', text: String(error && error.message || error) }); });
@@ -87,7 +95,7 @@ function listen(e) {
 function Program(bar) {
 	var pre = bar.previousElementSibling, code = pre.querySelector('code'), original = code.textContent;
 	var go = bar.querySelector('.code-run-go'), edit = bar.querySelector('.code-run-edit'), note = bar.querySelector('.code-run-note'), hint = note.textContent;
-	var out = null, field = null, self = this;
+	var out = null, field = null, began = 0, self = this;
 
 	this.say = function (text) { note.textContent = text; };
 	this.print = function (text) { out.appendChild(document.createTextNode(text)); out.scrollTop = out.scrollHeight; };
@@ -142,7 +150,10 @@ function Program(bar) {
 		if (out) { out.remove(); out = null; }
 		self.say(hint);
 	}
-	go.addEventListener('click', function () { if (now === self) self.stop(); else self.run(); });
+	go.addEventListener('click', function () {
+		if (now !== self) { began = Date.now(); self.run(); }
+		else if (Date.now() - began > 500) self.stop(); // not the second half of a double click
+	});
 	edit.addEventListener('click', function () { if (field) close(); else open(); });
 }
 
