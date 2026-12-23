@@ -255,10 +255,16 @@ def check_programs(lesson_pages):
             for name in sorted(names):
                 if name.split('.')[0] not in sys.stdlib_module_names:
                     fail(f'{p.name}: a program with a Run button imports {name}, which is not in assets/vendor/pyodide-*')
-    home = re.search(r"'\.\./vendor/([^/']+)/'", (ROOT / 'assets/js/python.js').read_text(encoding='utf-8')).group(1)
-    for f in ('pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json', 'LICENSE', 'LICENSE-python.txt'):
-        if not (ROOT / 'assets/vendor' / home / f).is_file():
-            fail(f'assets/js/python.js needs assets/vendor/{home}/{f}, which is missing')
+    runner = (ROOT / 'assets/js/python.js').read_text(encoding='utf-8')
+    home = ROOT / 'assets/vendor' / re.search(r"'\.\./vendor/([^/']+)/'", runner).group(1)
+    needed = ('pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json', 'pyodide.mjs', 'pyodide.asm.mjs', 'LICENSE', 'LICENSE-python.txt')
+    missing = [f for f in needed if not (home / f).is_file()]
+    for f in missing:
+        fail(f'assets/js/python.js needs {home.relative_to(ROOT)}/{f}, which is missing')
+    if not missing:
+        said, real = int(re.search(r'\bSIZE = (\d+);', runner).group(1)), sum((home / f).stat().st_size for f in needed[:3])
+        if said != real:
+            fail(f'assets/js/python.js: SIZE says {said} bytes, but {", ".join(needed[:3])} have {real}. The percentage while Python loads would be wrong')
 
 
 def main():
