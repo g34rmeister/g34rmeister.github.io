@@ -32,6 +32,7 @@ Personal developer portfolio hosted on GitHub Pages. Built with semantic HTML5, 
 * `assets/js/glossary-data.js` - One-sentence definitions for every key term in the course data; add one whenever a lesson adds a key term
 * `assets/js/widgets.js` - The simulators and calculators (37 of them, for example `pwm` in 6.2, `pid` in 6.4, `fov` in 7.1 and `vlan` in 8.6), mounted on any `<div data-widget="...">`. Pages that use one load `widgets.js`; `scripts/test_widgets.js` finds and tests all of them
 * `assets/js/widgets-3d.js` - The seven 3D ones (robot arm, robot types, frames, safety cell, Arduino Uno, pinhole camera, mobile robot) and their small WebGL 2 renderer, with a 2D fallback and no libraries. Only the lessons that have one load it
+* `scripts/build_pdfs.js` - One PDF per chapter (lessons, quiz, answers). `.github/workflows/chapter-pdfs.yml` rebuilds them when the course changes and keeps them on the release `pdf`
 * `assets/js/extras.js` - The daily review on the course home, and the link and QR code that move progress to another device (loaded by `learning.js` when someone asks for them)
 * `assets/js/learning.js` - Lesson objectives, "mark as complete" progress (stored in the browser), hub progress marks, quizzes, the search box in the navbar and drawer (press `/`), and the `window.RISEBot` hook for the phase 2 AI tutor
 * `404.html` - Custom not-found page
