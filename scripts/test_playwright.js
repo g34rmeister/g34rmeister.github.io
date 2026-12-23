@@ -249,7 +249,7 @@ const viewports = [
     // and the arrow keys turn the view. Then the features that once broke without a test: 10.1's click on the floor,
     // 5.4's two worked examples, and the drawing without WebGL 2.
     {
-      const W3 = [['1-3', 'robot-arm-3d'], ['1-3', 'robot-configs-3d'], ['1-6', 'frames-3d'], ['5-4', 'safety-cell-3d'], ['6-1', 'arduino-uno-3d'], ['7-6', 'pinhole-projection'], ['10-1', 'amr-frames-3d']];
+      const W3 = [['1-3', 'robot-arm-3d'], ['1-3', 'robot-configs-3d'], ['1-6', 'frames-3d'], ['2-9', 'pallet-3d'], ['5-4', 'safety-cell-3d'], ['6-1', 'arduino-uno-3d'], ['7-6', 'pinhole-projection'], ['10-1', 'amr-frames-3d']];
       const open3 = async (ctx, lesson, name) => {
         const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
         await p.goto(base + `robotics-${lesson}.html`, { waitUntil: 'networkidle' });
@@ -291,6 +291,17 @@ const viewports = [
       const [cp, cw] = await open3(calm, '5-4', 'safety-cell-3d'), S = [];
       for (const n of ['Worked example 1', 'Worked example 2']) { await cw.getByRole('button', { name: n }).click(); await cp.waitForTimeout(200); S.push(await cw.locator('.w3d-nums dd').last().textContent()); }
       if (S.join() !== '319.4 mm,500 mm') { console.error(`FAIL: 5.4 worked examples give ${S}`); totalErrors++; } else console.log('PASS: 5.4 the worked examples give S = 319.4 mm and 500 mm');
+      // 2.9: the builder must give the lesson's own numbers: slot centres 200 and 600 mm, 200 to 1,000 mm, 24 boxes of 60 kg, and a fifth layer too many.
+      const [pp, pw] = await open3(calm, '2-9', 'pallet-3d');
+      const cells = async () => (await pw.locator('.w3d-nums dd').allTextContents()).join(' | '), at = async n => { await pw.locator('#pal3d-n').fill(String(n)); await pp.waitForTimeout(120); return cells(); };
+      const seen = [await at(1), await at(4), await at(24)];
+      await pw.getByRole('button', { name: 'Add a fifth layer' }).click(); await pp.waitForTimeout(150);
+      const heavy = await cells() + ' ' + await pw.locator('.w3d-status').textContent(), warned = await pw.locator('.w3d-status.is-warn').count();
+      await pw.getByRole('tab', { name: 'Compare patterns' }).click(); await pw.getByRole('button', { name: 'Interlocked' }).click(); await pp.waitForTimeout(150);
+      const inter = await pw.locator('.w3d-status').textContent();
+      const want = ['0, 0, 0 | 200 mm | 200 mm | 394 mm | 24 | 1,440 kg', '1, 0, 0 | 600 mm | 200 mm | 394 mm | 24 | 1,440 kg', '1, 2, 3 | 600 mm | 1,000 mm | 1,144 mm | 24 | 1,440 kg'];
+      if (seen.join() !== want.join() || !/30 × 60 = 1,800 kg is over/.test(heavy) || !warned || !/Only 4 of the 20/.test(inter) || pp.errs.length) { console.error(`FAIL: 2.9 pallet builder: ${JSON.stringify([seen, heavy, inter, pp.errs])}`); totalErrors++; }
+      else console.log("PASS: 2.9 the pallet builder gives the lesson's numbers, and a fifth layer is too heavy");
       await calm.close();
       const old = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       await old.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : g.call(this, t, ...a); }; });
@@ -448,6 +459,79 @@ const viewports = [
     const q = t.locator('.hub-question'); await q.nth(1).locator('summary').click();
     ok(await q.count() === 6 && await q.nth(1).locator('p').isVisible() && await t.evaluate(() => document.getElementById('first-questions').getBoundingClientRect().top < innerHeight), 'the course home answers six first questions', await q.count());
     await cx.close();
+  }
+
+  // Practice widgets: every right answer is accepted, every wrong one is turned down with a reason, and the toy policy
+  // gets better with more demonstrations and worse when the camera moves.
+  console.log('\n=== Practice widgets ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), t = await cx.newPage(), errs = [];
+    t.on('pageerror', e => errs.push(e.message));
+    const open = async (lesson, name) => { await t.goto(`${base}robotics-${lesson}.html`, { waitUntil: 'networkidle' }); const w = t.locator(`[data-widget="${name}"]`); await w.scrollIntoViewIfNeeded(); return w; };
+    const said = w => w.locator('.pw-say').textContent();
+    let w = await open('4-5', 'which-tool'); const tools = await w.locator('.pw-tools button').count(), found = [], odd = [];
+    for (let i = 0; i < 9; i++) {
+      let yes = 0;
+      for (let k = 0; k < tools; k++) {
+        await w.locator('.pw-tools button').nth(k).click(); const s = await said(w);
+        if (/^Yes, /.test(s)) { yes++; found.push(k); if (!/\(Section 0\d\)$/.test(s)) odd.push(s); } else if (!/does not answer the question/.test(s)) odd.push(s);
+        if (await w.locator('.pw-view svg > *').count() < 4) odd.push('no picture ' + k);
+      }
+      if (yes !== 1) odd.push([i, yes]);
+      await w.getByRole('button', { name: 'Next ›' }).click();
+    }
+    ok(tools === 7 && found.length === 9 && new Set(found).size === 7 && !odd.length && /^9 of 9/.test(await w.locator('.widget-note').last().textContent()), '4.5: each situation has one right tool, and every tool is the answer once', [found, odd]);
+
+    w = await open('3-3', 'pr-check'); const verdicts = [];
+    for (let i = 0; i < 6; i++) {
+      await w.getByRole('button', { name: 'Check', exact: true }).click();
+      const none = await said(w), blocks = await w.locator('.pw-lines > li').evaluateAll(l => l.map((x, n) => x.className === 'is-block' ? n : -1).filter(n => n >= 0));
+      await w.getByRole('button', { name: 'Next ›' }).click(); await w.getByRole('button', { name: '‹ Back' }).click();
+      for (const n of blocks) await w.locator('.pw-line').nth(n).click();
+      await w.getByRole('button', { name: 'Check', exact: true }).click();
+      verdicts.push([blocks.length, blocks.length ? /^Not ready/.test(none) : /^Right/.test(none), /^Right/.test(await said(w)), await w.locator('.pw-why:visible').count() === await w.locator('.pw-line').count()]);
+      await w.getByRole('button', { name: 'Next ›' }).click();
+    }
+    ok(verdicts.map(v => v[0]).join('') === '102210' && verdicts.every(v => v[1] && v[2] && v[3]), '3.3: the blocking lines are found, two pull requests pass, and every line says why', verdicts);
+
+    w = await open('9-4', 'find-the-fault'); const cases = [];
+    const probes = w.getByRole('group', { name: 'Measure', exact: true }).getByRole('button'), picks = w.getByRole('group', { name: 'What is the fault?' }).getByRole('button');
+    for (let i = 0; i < 6; i++) {
+      const early = []; for (let k = 0; k < 6; k++) { await picks.nth(k).click(); early.push(await said(w)); }
+      await w.getByRole('button', { name: 'Next ›' }).click(); await w.getByRole('button', { name: '‹ Back' }).click();
+      for (let k = 0; k < await probes.count(); k++) await probes.nth(k).click();
+      const late = []; for (let k = 0; k < 6; k++) { await picks.nth(k).click(); late.push(await said(w)); }
+      cases.push([early.filter(x => /that was a guess/.test(x)).length, early.filter(x => /^Measure first/.test(x)).length, late.filter(x => /^Right: .*You took 7 measurements/.test(x)).length, late.filter(x => /^Not this one/.test(x)).length, /undefined/.test(early.concat(late).join())]);
+      await w.getByRole('button', { name: 'Next ›' }).click();
+    }
+    ok(cases.every(c => c.join() === '1,5,1,5,false'), '9.4: each fault can be found by measuring, and every wrong guess gets a reason', cases);
+
+    w = await open('4-11', 'teach-by-showing'); const press = n => w.getByRole('button', { name: n, exact: true }).click(), reach = async () => Number((await said(w)).match(/reaches (\d+) of 49/)[1]);
+    await press('Test the policy'); const empty = await said(w);
+    await press('Show it 10 times'); await press('Test the policy'); const one = await reach();
+    await press('10 at each of the 5 spots'); await press('Test the policy'); const five = await reach();
+    await w.locator('#teach-camera').check(); const shifted = await reach();
+    await press('Reset'); const pic = await w.locator('svg.pw-pic').boundingBox(), at = (x, y) => [pic.x + x / 300 * pic.width, pic.y + y / 190 * pic.height];
+    await t.mouse.move(...at(34, 95)); await t.mouse.down(); await t.mouse.move(...at(110, 80), { steps: 8 }); await t.mouse.move(...at(200, 95), { steps: 8 }); await t.mouse.up(); const drawn = await said(w);
+    ok(/nothing to copy/.test(empty) && one < 5 && five > 35 && shifted < 5 && /^Recorded\. 1 demonstration at 1 spot/.test(drawn), '4.11: more places teach more, a moved camera breaks it, and a dragged path is a demonstration', [empty, one, five, shifted, drawn]);
+    ok(!errs.length, 'no script errors in the practice widgets', errs);
+    await cx.close();
+    // A finger drags the gripper without scrolling the page; beside it, the same finger scrolls. (Chromium only: real touch events come from its debugger.)
+    const mx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), m = await mx.newPage();
+    await m.goto(base + 'robotics-4-11.html', { waitUntil: 'networkidle' });
+    await m.evaluate(() => { document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()); document.querySelector('.pw-pic').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await m.waitForTimeout(400);
+    const cdp = await mx.newCDPSession(m), box = await m.locator('.pw-pic').boundingBox(), spot = (x, y) => ({ x: box.x + x / 300 * box.width, y: box.y + y / 190 * box.height });
+    const finger = async (from, to) => {
+      const y0 = await m.evaluate(() => scrollY);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [spot(...from)] });
+      for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [spot(from[0] + (to[0] - from[0]) * i / 12, from[1] + (to[1] - from[1]) * i / 12)] }); await m.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await m.waitForTimeout(400);
+      return Math.abs(await m.evaluate(() => scrollY) - y0);
+    };
+    const held = await finger([34, 95], [196, 99]), kept = await m.locator('.pw-say').first().textContent(), swiped = await finger([110, 172], [110, 40]);
+    ok(held < 2 && /^Recorded/.test(kept) && swiped > 40, '4.11: a finger drags the gripper, and a swipe beside it scrolls the page', [held, kept, swiped]);
+    await mx.close();
   }
 
   // Paper: a quiz prints with letters and, only when asked, its answers; a reference's address is not printed twice.

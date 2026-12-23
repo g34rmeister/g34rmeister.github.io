@@ -136,7 +136,7 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Key terms: Nav2, costmap, planner, behavior tree, tf2, Developer Certificate of Origin, Open Navigation, vcstool
 - Sections: What Nav2 is · How a mobile robot navigates · How the project is organized · Licensing and sign-off · How to get involved · A first contribution path · Build Nav2 and try a plugin · Check your understanding
 
-## Chapter 4: Robot Operating System (ROS) (`robotics-ros.html`, 11 lessons, 229 min)
+## Chapter 4: Robot Operating System (ROS) (`robotics-ros.html`, 11 lessons, 230 min)
 
 ### 4.1 Definition and Introduction
 `robotics-4-1.html` · 17 min · 32 refs (fixed 1, verified 31) · 2 figures · 1 Try it
@@ -163,7 +163,7 @@ Source checks, all lessons: fixed 183, unreachable 7, verified 1370.
 - Sections: Hands-on robotics with Turtlesim · Launching and driving your first simulated robot · Inspecting topics and sending movement commands · Using services to spawn a second turtle · Remapping names to drive the second turtle · Setting up your ROS 2 workspace · Creating a Python package · Writing a Python node that drives the turtle · Writing a Python node that reads the turtle’s position · Building your package and running your nodes · Transferring skills to physical robots
 
 ### 4.5 ROS Tools
-`robotics-4-5.html` · 13 min · 25 refs (fixed 1, verified 24) · 3 figures · 1 Try it
+`robotics-4-5.html` · 14 min · 25 refs (fixed 1, verified 24) · 3 figures · 1 Try it
 - Objectives: Compare 3D data visualizers (RViz2) with physics simulators (Gazebo), explaining coordinate transforms through tf2. / Inspect and diagnose running ROS 2 computational graph topologies using rqt_graph and associated GUI debugging plugins. / Record, inspect, and replay high-bandwidth sensor telemetry datasets using ros2 bag with sqlite3 and MCAP storage plugins. / Explain how ros_gz_bridge translates messages between Gazebo Transport and ROS 2 topics, and how Gazebo simulates sensors with Gaussian noise.
 - Key terms: RViz, rqt_graph, Gazebo, ros2 bag, tf2, ros_gz, MCAP, Fixed Frame, robot_state_publisher
 - Sections: Tools for seeing inside a robot · RViz2: seeing what your robot sees in 3D · Lining up sensor data with tf2 · rqt_graph: seeing how nodes connect · More rqt tools: plots, logs, and services · ros2 bag: recording and replaying robot data · How ros2 bag stores your recordings · Gazebo: testing robots in a virtual world · Connecting Gazebo to ROS 2 · Ready-made packages you can build on
