@@ -1,8 +1,8 @@
 name: Weekly Link Check
 
-# Re-checks every cited source URL once a week and opens (or updates) one issue
-# listing links that loaded last time and fail now. Bot walls are ignored.
-# It does not commit anything; sources.json in the repo stays as it is.
+# Tries every URL cited in a lesson once a week. A source that really stopped working (two weeks in a row, and from a second
+# place too) goes into the "Broken source links" issue; the issue is rewritten every week and closes itself when it is empty.
+# No secrets: only the built-in GITHUB_TOKEN. Last week's failures travel as an artifact.
 
 on:
   schedule:
@@ -12,34 +12,47 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read
 
 jobs:
   links:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Re-check every cited URL
+      - name: Fetch last week's failures
         run: |
-          cp docs/sources.json "$RUNNER_TEMP/old.json"
-          python3 scripts/sources.py links --all
-          python3 scripts/link_report.py "$RUNNER_TEMP/old.json" docs/sources.json > "$RUNNER_TEMP/report.md"
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          id=$(gh run list --repo "$REPO" --workflow link-check.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$id" ] && gh run download "$id" --repo "$REPO" --name link-state --dir "$RUNNER_TEMP/last"; then echo "From run $id."; else echo "No earlier result."; fi
 
-      - name: Open or update the issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+      - name: Check every cited link
         run: |
-          if grep -q 'None this week.' "$RUNNER_TEMP/report.md"; then
-            echo "No newly broken links."
-            exit 0
-          fi
-          num=$(gh issue list --repo "$REPO" --state open --search 'in:title "Broken source links"' --json number --jq '.[0].number')
-          if [ -n "$num" ]; then
-            gh issue comment "$num" --repo "$REPO" --body-file "$RUNNER_TEMP/report.md"
+          python3 scripts/link_check.py --last "$RUNNER_TEMP/last/link-state.json" --state "$RUNNER_TEMP/link-state.json" --report "$RUNNER_TEMP/report.md" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check that the map's projects still mark issues for newcomers
+        run: |
+          python3 scripts/oss_issues.py | tee "$RUNNER_TEMP/labels.md" >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^- ' "$RUNNER_TEMP/labels.md"; then { echo; echo '### Issues for newcomers on the Open-Source Map'; echo; grep '^- ' "$RUNNER_TEMP/labels.md"; } >> "$RUNNER_TEMP/report.md"; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-state
+          path: ${{ runner.temp }}/link-state.json
+          retention-days: 90
+
+      - name: Open, rewrite or close the issue
+        run: |
+          num=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search 'in:title "Broken source links"' --json number --jq '.[0].number // empty')
+          if [ ! -s "$RUNNER_TEMP/report.md" ]; then
+            echo "Nothing to report."
+            if [ -n "$num" ]; then gh issue close "$num" --repo "$REPO" --comment "No source has failed two weeks in a row, so this closes by itself. A new issue opens when one does."; fi
+          elif [ -n "$num" ]; then
+            gh issue edit "$num" --repo "$REPO" --body-file "$RUNNER_TEMP/report.md"
           else
             gh issue create --repo "$REPO" --title "Broken source links" --body-file "$RUNNER_TEMP/report.md"
           fi

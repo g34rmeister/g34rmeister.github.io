@@ -20,7 +20,7 @@ TOKEN = os.environ.get('GH_TOKEN', '')
 def problem(where):
     """None when the project has ever used the label, else what is wrong."""
     url = 'https://api.github.com/search/issues?per_page=1&q=' + quote(f'is:issue label:"good first issue" {where}')
-    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'robosstics-label-check/1.0'}
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'course-label-check/1.0'}
     if TOKEN:
         headers['Authorization'] = f'Bearer {TOKEN}'
     for attempt in range(3):

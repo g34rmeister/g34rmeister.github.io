@@ -349,8 +349,9 @@
 				href: 'robotics-quiz.html?chapter=' + chapter.id,
 				html: '<i class="fas fa-question-circle" aria-hidden="true"></i> ' +
 					(isLast ? 'Finished the chapter? Take the Chapter ' + chapter.id + ' quiz' : 'Chapter ' + chapter.id + ' quiz')
-			})
-		]);
+			}),
+			tutorCopy(lesson)
+		].filter(Boolean));
 
 		// Phase 2: the AI tutor mounts here. Hidden until a tutor registers.
 		var slot = el('aside', {
@@ -707,7 +708,7 @@
 			var b = document.getElementById('chapter-' + c.id + '-header');
 			if (b) items.push({ href: '#' + b.id, target: b, label: c.id + '. ' + c.title });
 		});
-		[['about-project', 'About the project'], ['thesis-cite', 'Citing this project']].forEach(function (x) {
+		[['first-questions', 'Questions before you start'], ['about-project', 'About the project'], ['thesis-cite', 'Citing this project']].forEach(function (x) {
 			var t = document.getElementById(x[0]);
 			if (t) items.push({ href: '#' + x[0], target: t, label: x[1] });
 		});
@@ -2356,15 +2357,63 @@
 
 	/* ---------- Phase 2 hook: window.RISEBot ---------- */
 
+	// The lesson as plain text with headings, lists, code and tables. No references, widgets, quiz or page furniture.
 	function lessonText() {
-		var body = document.querySelector('.robotics-article-body');
+		var body = document.querySelector('.robotics-article-body'), out = [], done = false;
 		if (!body) return '';
-		var copy = body.cloneNode(true);
-		Array.prototype.forEach.call(
-			copy.querySelectorAll('.article-footer-nav, .lesson-complete-panel, .rise-tutor-slot, .learning-objectives, .wp-toc, .lay-infobox, script'),
-			function (n) { n.remove(); }
-		);
-		return copy.textContent.replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
+		function words(n) {
+			var c = n.cloneNode(true);
+			Array.prototype.forEach.call(c.querySelectorAll('.katex'), function (k) { var tex = k.querySelector('annotation'); k.replaceWith(tex ? tex.textContent : k.textContent); });
+			Array.prototype.forEach.call(c.querySelectorAll('sup, svg, script, .wp-credit, .code-copy'), function (x) { x.remove(); });
+			return c.textContent;
+		}
+		function line(n) { return words(n).replace(/\s+/g, ' ').trim(); }
+		function walk(n) {
+			if (done || n.nodeType !== 1) return;
+			if (n.matches('nav, script, style, svg, [data-widget], .rise-widget, .lay-infobox, .learning-objectives, .self-check, .oss-note, .references-note, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot')) return;
+			var t;
+			if (n.matches('h2, h3, h4')) {
+				t = line(n);
+				if (/^(\d+\.\s*)?References$/.test(t)) { done = true; return; }
+				out.push((n.tagName === 'H2' ? '## ' : '### ') + t);
+			} else if (n.tagName === 'PRE') out.push('```\n' + words(n).replace(/\s+$/, '') + '\n```');
+			else if (n.matches('ul, ol')) out.push(Array.prototype.map.call(n.children, function (li) { return '- ' + line(li); }).join('\n'));
+			else if (n.tagName === 'TABLE') out.push(Array.prototype.map.call(n.rows, function (r) { return Array.prototype.map.call(r.cells, line).join(' | '); }).join('\n'));
+			else if (n.tagName === 'FIGURE') { t = n.querySelector('figcaption'); if (t) out.push('[Picture: ' + line(t) + ']'); }
+			else if (n.matches('p, summary, .article-callout-header')) out.push(line(n));
+			else Array.prototype.forEach.call(n.children, walk);
+		}
+		Array.prototype.forEach.call(body.children, walk);
+		return out.filter(function (x) { return x.trim(); }).join('\n\n');
+	}
+
+	/* ---------- "Copy this lesson for an AI tutor", at the end of a lesson ----------
+	   Works with any assistant the reader already uses: the lesson goes to the clipboard with instructions for a tutor.
+	   This site sends nothing anywhere. */
+	function tutorPrompt(lesson) {
+		return [
+			'Please be my tutor for one lesson of robOSStics, an open course in industrial robotics. The lesson is below.',
+			'How to help me:\n' +
+			'- First ask what I already know and what I find hard.\n' +
+			'- Then ask me one question at a time about the lesson, and wait for my answer. If I am stuck, give a hint before the answer.\n' +
+			'- Use plain words. When you say something that is not in the lesson, tell me so.\n' +
+			'- You can be wrong. For anything about safety, send me back to the lesson and its sources.',
+			'Lesson ' + lessonLabel(lesson) + '\nhttps://g34rmeister.github.io/' + lessonUrl(lesson.id) + '\nText: Gerald L\u00ea, CC BY-SA 4.0',
+			'Goals:\n' + (lesson.objectives || []).map(function (o) { return '- ' + o; }).join('\n'),
+			lessonText()
+		].join('\n\n') + '\n';
+	}
+	function tutorCopy(lesson) {
+		if (!navigator.clipboard) return null;
+		var label = '<i class="fas fa-copy" aria-hidden="true"></i> Copy this lesson for an AI tutor';
+		var btn = el('button', { type: 'button', 'class': 'btn-copy-bibtex lesson-tutor-btn', html: label });
+		var say = el('span', { role: 'status', text: 'Paste it into any AI assistant to be quizzed on it. Its answers can be wrong; on safety, trust the lesson and its sources.' });
+		btn.addEventListener('click', function () {
+			navigator.clipboard.writeText(tutorPrompt(lesson)).then(function () {
+				say.textContent = 'Copied. Now paste it into your assistant. Its answers can be wrong; on safety, trust the lesson and its sources.';
+			}).catch(function () { say.textContent = 'Your browser did not allow copying.'; });
+		});
+		return el('div', { 'class': 'lesson-tutor' }, [btn, say]);
 	}
 
 	function getLessonContext() {
@@ -2445,7 +2494,7 @@
 	var openedForPrint = [];
 	window.addEventListener('beforeprint', function () {
 		fetchPhotos();
-		Array.prototype.forEach.call(document.querySelectorAll('details.check-answer:not([open]), details.deeper:not([open])'), function (d) {
+		Array.prototype.forEach.call(document.querySelectorAll('details.check-answer:not([open]), details.deeper:not([open]), details.hub-question:not([open])'), function (d) {
 			d.setAttribute('open', '');
 			openedForPrint.push(d);
 		});
