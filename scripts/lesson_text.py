@@ -37,10 +37,10 @@ def render(lesson, section=None, refs=False, outline=False):
     out = [f'# {h1}  ({path.name}, article lines {start + 1}-{end})']
     show, in_refs, svg_from, svg_label, in_pre, generated = section is None, False, None, '', False, False
     for n, raw in enumerate(lines[start + 1:end], start + 2):
-        if re.search(r'<!-- (page-top|contents) -->', raw):  # the objectives and contents list site_sync.py writes
+        if re.search(r'<!-- (page-top|goals|contents) -->', raw):  # the objectives and contents list site_sync.py writes
             generated = True
         if generated:
-            generated = not re.search(r'<!-- /(page-top|contents) -->', raw)
+            generated = not re.search(r'<!-- /(page-top|goals|contents) -->', raw)
             continue
         if svg_from is None and '<svg' in raw:
             svg_from = n

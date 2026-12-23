@@ -127,6 +127,9 @@ def check_course(lesson_pages):
                 fail(f'glossary-data.js: no definition for key term "{term}" (lesson {lid})')
         if not lesson.get('objectives'):
             fail(f'course-data.js: lesson {lid} has no objectives')
+        page = (ROOT / f'robotics-{lid}.html').read_text(encoding='utf-8') if lid in on_disk else ''
+        if page and len(re.findall(r'<div class="(?:article-callout )?learning-objectives"', page)) != 1 or 'article-callout start-here' in page and 'article-callout learning-objectives' in page:
+            fail(f'robotics-{lid}.html: a lesson opens with one box and lists its objectives once (site_sync.py writes them)')
     counts = {str(k): v for k, v in course.get('quizCounts', {}).items()}
     actual = {k: len(v) for k, v in course['quizzes'].items()}
     if counts != actual:
