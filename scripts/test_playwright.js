@@ -450,6 +450,35 @@ const viewports = [
     await cx.close();
   }
 
+  // Paper: a quiz prints with letters and, only when asked, its answers; a reference's address is not printed twice.
+  console.log('\n=== Printing ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await cx.addInitScript(() => { window.prints = []; window.print = () => window.prints.push(document.body.className.includes('print-key')); });
+    const t = await cx.newPage();
+    await t.goto(base + 'robotics-quiz.html?chapter=7', { waitUntil: 'networkidle' });
+    const key = t.locator('.quiz-key');
+    await t.getByRole('button', { name: 'Print the questions' }).click(); await t.getByRole('button', { name: 'Print with the answers' }).click();
+    const onScreen = await key.isVisible(); await t.emulateMedia({ media: 'print' });
+    const paper = await t.evaluate(() => {
+      const qs = window.RISE_COURSE.quizzes[7], shown = [...document.querySelectorAll('.quiz-question')], keys = [...document.querySelectorAll('.quiz-key li')];
+      const right = shown.filter((f, i) => {
+        const q = qs.find(x => f.querySelector('legend').textContent === (i + 1) + '. ' + x.question), said = keys[i].textContent;
+        return q && f.querySelectorAll('.quiz-choice')[said.charCodeAt(0) - 65].textContent.trim() === q.choices[q.answer] && said.includes(q.explanation);
+      }).length;
+      return { prints: window.prints, questions: qs.length, right, letters: getComputedStyle(shown[0].querySelector('label'), '::before').content, controls: [...document.querySelectorAll('.quiz-print, .quiz-progress, .quiz-intro, .quiz-choice input')].filter(e => e.offsetWidth).length };
+    });
+    ok(!onScreen && await key.isVisible() && paper.prints.join() === 'false,true' && paper.right === paper.questions && /upper-alpha/.test(paper.letters) && !paper.controls, 'a quiz prints with letters, and the key names the right letter for every question', paper);
+    await t.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok(!await key.isVisible(), 'after that, a plain print leaves the answers out');
+    await t.goto(base + 'robotics-4-1.html', { waitUntil: 'networkidle' }); await t.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const refs = await t.evaluate(() => [...document.querySelectorAll('li[id^="ref-"] a[href^="http"]')].map(a => [a.textContent.trim(), a.href, getComputedStyle(a, '::after').content]));
+    const twice = refs.filter(r => r[1].replace(/^https?:\/\/(www\.)?/, '') === r[0].replace(/^https?:\/\/(www\.)?/, '') && r[2] !== 'none' && r[2] !== 'normal'), none = refs.filter(r => !r[0].includes('/') && !/http/.test(r[2]));
+    ok(refs.length > 25 && !twice.length && !none.length, "a reference's address is printed once", [refs.length, twice.slice(0, 2), none.slice(0, 2)]);
+    await cx.close();
+  }
+
   // Daily review: a missed question is due the next day and comes first; a right answer doubles the wait. Then the link that
   // carries progress to another device: it asks first, only adds, and a damaged one changes nothing.
   console.log('\n=== Daily review, and moving progress ===');
