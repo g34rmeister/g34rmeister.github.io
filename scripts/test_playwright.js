@@ -431,6 +431,25 @@ const viewports = [
     await cx.close();
   }
 
+  // End of a lesson: the whole lesson goes to the clipboard, with instructions for an AI tutor.
+  console.log('\n=== Copy for an AI tutor, and first questions ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const cx = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }), t = await cx.newPage();
+    for (const [lesson, has] of [['4-3', /sudo apt install ros-lyrical-desktop/], ['6-10', /cos/]]) {
+      await t.goto(`${base}robotics-${lesson}.html`, { waitUntil: 'networkidle' }); await t.waitForTimeout(600);
+      await t.click('.lesson-tutor-btn'); await t.waitForFunction(() => /^Copied/.test(document.querySelector('.lesson-tutor span').textContent), null, { timeout: 3000 }).catch(() => {});
+      const text = await t.evaluate(() => navigator.clipboard.readText());
+      const sections = (text.match(/^## \d+\. /gm) || []).length, real = await t.locator('.robotics-article-body h2.article-section-title').count();
+      ok(/^Please be my tutor/.test(text) && has.test(text) && sections === real - 1 && !/Check yourself|Mark lesson|References$/m.test(text) && !/\[\d+\]/.test(text),
+        `${lesson}: the copied text has the instructions and every section, without references or buttons`, [sections, real, text.slice(0, 80)]);
+    }
+    await t.goto(base + 'robotics.html', { waitUntil: 'networkidle' }); await t.click('.hub-quicklinks a[href="#first-questions"]'); await t.waitForTimeout(300);
+    const q = t.locator('.hub-question'); await q.nth(1).locator('summary').click();
+    ok(await q.count() === 6 && await q.nth(1).locator('p').isVisible() && await t.evaluate(() => document.getElementById('first-questions').getBoundingClientRect().top < innerHeight), 'the course home answers six first questions', await q.count());
+    await cx.close();
+  }
+
   // Search: what beginners type, and the page that must be among the first four results. The first group found nothing useful
   // before the section index (assets/search-index.json).
   console.log('\n=== Search ===');

@@ -693,6 +693,7 @@ def hub_page(text, where):
                    rf'((?:\s*<a href="robotics-\d+-\d+\.html" class="hltv-feed-row">.*?</a>\n)+)')
         text = replace_once(text, pattern, hub_rows(ch), where)
     chapters, lessons, hours = course_totals()
+    text = re.sub(r'The \d+ lessons are about \d+ hours of reading', f'The {lessons} lessons are about {hours} hours of reading', text)
     text = first_screen(text, where, 'Course', ('robotics-glossary.html', 'Glossary'), 'About robOSStics',
                         [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h', f'0 of {lessons} done'], kind='hub')
     return sync_navbars(text, 'robotics.html', where)
