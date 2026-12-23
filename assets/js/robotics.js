@@ -132,9 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Close when clicking any drawer link
         if (drawer) {
-            drawer.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', () => closeDrawer(false));
-            });
+            drawer.addEventListener('click', (e) => { if (e.target.closest('a')) closeDrawer(false); }); // search results come later than this
 
             // Swipe to close rightward (matching right-bound pullout)
             let touchStartX = 0;

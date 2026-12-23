@@ -46,14 +46,22 @@ function rng(seed) { // the same "random" numbers every time, so everybody sees 
 /* ---------- Which tool shows it? (lesson 4.5) ---------- */
 
 var TOOLS = [
-	{ id: 'rviz', name: 'RViz2', shows: 'RViz2 draws the data that flows through ROS in 3D: the robot, its scans, its maps. It simulates nothing.', draw: function (svg) {
+	{ id: 'rviz', name: 'RViz2', shows: 'RViz2 draws the data that flows through ROS in 3D: the robot, its scans, its maps. It simulates nothing.', draw: function (svg, pic) {
 		for (var i = 0; i < 7; i++) { put(svg, 'line', { x1: 30 + i * 40, y1: 148, x2: 90 + i * 20, y2: 58, 'class': 'plot-axis' }); if (i < 5) put(svg, 'line', { x1: 34 + i * 12.5, y1: 142 - i * 20, x2: 266 - i * 12.5, y2: 142 - i * 20, 'class': 'plot-axis' }); }
-		for (var x = 60; x <= 240; x += 9) if (x < 128 || x > 172) put(svg, 'circle', { cx: x, cy: 72 + Math.abs(x - 150) * 0.02, r: 2.4, 'class': 'pw-red' });
-		put(svg, 'path', { d: 'M150 118 L128 74 M150 118 L172 74', 'class': 'd-line', 'stroke-dasharray': '4 3' });
+		// In a moving Fixed Frame the old scans do not stay behind: they pile up in front of the robot.
+		for (var k = 0; k < (pic === 'moving' ? 4 : 1); k++) for (var x = 60; x <= 240; x += 9) if (x + k * 17 < 128 || x + k * 17 > 172) put(svg, 'circle', { cx: x + k * 5, cy: 72 + k * 9 + Math.abs(x - 150) * 0.02, r: 2.4, 'class': 'pw-red' });
+		if (pic !== 'moving') put(svg, 'path', { d: 'M150 118 L128 74 M150 118 L172 74', 'class': 'd-line', 'stroke-dasharray': '4 3' });
 		put(svg, 'rect', { x: 134, y: 112, width: 32, height: 20, rx: 4, 'class': 'd-fill' });
-		words(svg, 10, 20, 'Fixed Frame: map'); words(svg, 290, 20, 'Laser Scan', 'd-muted', 'end'); words(svg, 150, 50, 'doorway', 'd-muted', 'middle');
+		words(svg, 10, 20, 'Fixed Frame: ' + (pic === 'moving' ? 'base_link' : 'map')); words(svg, 290, 20, 'Laser Scan', 'd-muted', 'end'); words(svg, 150, 50, pic === 'moving' ? 'four scans, one on top of the other' : 'doorway', 'd-muted', 'middle');
 	} },
-	{ id: 'graph', name: 'rqt_graph', shows: 'rqt_graph draws the running nodes (ovals) and the topics that connect them (boxes).', draw: function (svg) {
+	{ id: 'graph', name: 'rqt_graph', shows: 'rqt_graph draws the running nodes (ovals) and the topics that connect them (boxes).', draw: function (svg, pic) {
+		if (pic !== 'typo') { // one topic between the two nodes
+			[[52, 'lidar'], [248, 'planner']].forEach(function (n) { put(svg, 'ellipse', { cx: n[0], cy: 76, rx: 44, ry: 20, 'class': 'd-box' }); words(svg, n[0], 80, n[1], 'd-text', 'middle'); });
+			put(svg, 'rect', { x: 116, y: 62, width: 68, height: 28, 'class': 'd-box-gold' }); words(svg, 150, 81, '/scan', 'd-text', 'middle');
+			put(svg, 'path', { d: 'M96 76h12M184 76h12', 'class': 'd-strong' }); put(svg, 'path', { d: 'M116 76l-10 -5v10zM204 76l-10 -5v10z', 'class': 'd-fill' });
+			if (pic === 'qos') { put(svg, 'rect', { x: 113, y: 59, width: 74, height: 34, 'class': 'pw-redline' }); words(svg, 150, 116, 'flagged: QoS does not match', 'd-title', 'middle'); }
+			return;
+		}
 		[[62, 'lidar'], [238, 'planner']].forEach(function (n) { put(svg, 'ellipse', { cx: n[0], cy: n[1] === 'lidar' ? 42 : 118, rx: 50, ry: 20, 'class': 'd-box' }); words(svg, n[0], n[1] === 'lidar' ? 46 : 122, n[1], 'd-text', 'middle'); });
 		[[196, 28, '/scann'], [18, 104, '/scan']].forEach(function (b) { put(svg, 'rect', { x: b[0], y: b[1], width: 84, height: 28, 'class': 'd-box-gold' }); words(svg, b[0] + 42, b[1] + 19, b[2], 'd-text', 'middle'); });
 		put(svg, 'path', { d: 'M112 42h76M102 118h78', 'class': 'd-strong' });
@@ -99,14 +107,14 @@ var TOOLS = [
 ];
 var SITUATIONS = [
 	{ q: 'The robot stops in front of an open doorway and will not drive through. Does its laser scanner see a clear path, or an obstacle?', a: 'rviz', sec: '02', why: 'Add the Laser Scan display, and RViz2 draws what the scanner sees around the robot.' },
-	{ q: 'You start a sensor driver and a planner, and nothing moves. You suspect a typo in a topic name.', a: 'graph', sec: '04', why: 'Two nodes that should share one topic hang on two different ones. That is the typo.' },
+	{ q: 'You start a sensor driver and a planner, and nothing moves. You suspect a typo in a topic name.', a: 'graph', pic: 'typo', sec: '04', why: 'Two nodes that should share one topic hang on two different ones. That is the typo.' },
 	{ q: 'You are tuning a controller. You want to watch /turtle1/pose/x change over time.', a: 'plot', sec: '05', why: 'Enter the topic field, and rqt_plot draws its value on a 2D graph.' },
 	{ q: 'Hundreds of log messages scroll past. You only want to see the ERROR ones.', a: 'console', sec: '05', why: 'rqt_console collects the log messages and filters them by severity.' },
 	{ q: 'You want to call the /spawn service once, with a click and without writing code.', a: 'caller', sec: '05', why: 'Pick /spawn, fill in the request fields and click Call.' },
 	{ q: 'The rover failed at a tricky spot outdoors. Tomorrow you want to look at that same run again in the lab.', a: 'bag', sec: '06', why: 'If you recorded the topics during the run, ros2 bag play publishes them again. The rover can stay in the garage.' },
 	{ q: 'Before you use the real robot, you want to try your algorithm with wheel slip and noisy sensor readings.', a: 'gazebo', sec: '08', why: 'Gazebo has physics, a WheelSlip plugin, and sensors whose readings can include noise.' },
-	{ q: 'Both nodes use the right topic name, but no messages arrive. Maybe their Quality of Service (QoS) settings do not fit together.', a: 'graph', sec: '04', why: 'Recent versions flag topics whose publishers and subscribers have incompatible message types or QoS settings.' },
-	{ q: 'In the 3D view, everything the robot has seen stays in front of it while it drives.', a: 'rviz', sec: '03', why: 'The Fixed Frame is set to a moving frame, such as the robot’s base. Set it to map or world.' }
+	{ q: 'Both nodes use the right topic name, but no messages arrive. Maybe their Quality of Service (QoS) settings do not fit together.', a: 'graph', pic: 'qos', sec: '04', why: 'Recent versions flag topics whose publishers and subscribers have incompatible message types or QoS settings.' },
+	{ q: 'In the 3D view, everything the robot has seen stays in front of it while it drives.', a: 'rviz', pic: 'moving', sec: '03', why: 'The Fixed Frame is set to a moving frame, such as the robot’s base. Set it to map or world.' }
 ];
 
 function whichTool(root) {
@@ -115,9 +123,9 @@ function whichTool(root) {
 	function open(t) {
 		btns.forEach(function (b, i) { press(b, TOOLS[i] === t); });
 		var pic = picture(300, 152, t.name + ': ' + t.shows);
-		t.draw(pic);
-		view.replaceChildren(pic);
 		var ok = t.id === cur.a;
+		t.draw(pic, ok && cur.pic);
+		view.replaceChildren(pic);
 		if (ok) solved[SITUATIONS.indexOf(cur)] = 1;
 		say.set(ok ? 'Yes, ' + t.name + '. ' + cur.why + ' (Section ' + cur.sec + ')' : t.shows + ' That does not answer the question. Try another tool.', ok ? 'right' : 'wrong');
 		count();
@@ -148,7 +156,7 @@ var PULLS = [
 		['Files', '1 file, 1 word', 0, 'A trivial change.'],
 		['Commits', 'No Signed-off-by line', 0, 'Not needed here. Trivial changes, such as typo corrections or whitespace removal, are exempt from the sign-off.'],
 		['Approvals', '1, from a developer who did not write it', 0, 'That is the minimum in ROS 2.']] },
-	{ where: 'ros2_control', title: 'Smoother opening for the gripper controller', into: 'the main project', sec: '05', lines: [
+	{ where: 'ros2_control', title: 'Smoother opening for the gripper controller', into: 'the main project', by: 'by a contributor who is not a maintainer', sec: '05', lines: [
 		['Approvals', '1 maintainer', 1, 'ros2_control needs two maintainers. Only a pull request by a maintainer gets by with one.'],
 		['Scope', 'Changes one thing', 0, 'Unrelated fixes belong in separate pull requests.'],
 		['History', 'Force-pushed after the review', 1, 'Contributors must not do that. It breaks GitHub’s review view, and the reviewers have to read everything again.']] },
@@ -170,6 +178,7 @@ var PULLS = [
 function prCheck(root) {
 	var cur, rows, checked, say = answer(), card = h('div', { 'class': 'pw-pr' }), solved = {}, score = note('');
 	var check = button('Check', function () {
+		if (checked) return;
 		checked = true;
 		var found = 0, missed = 0, extra = 0;
 		rows.forEach(function (r) {
@@ -187,10 +196,10 @@ function prCheck(root) {
 		say.set(text + ' (Section ' + cur.sec + ')', missed || extra ? 'wrong' : 'right');
 		if (!missed && !extra) solved[PULLS.indexOf(cur)] = 1;
 		var n = Object.keys(solved).length; score.textContent = n ? n + ' of ' + PULLS.length + ' judged right.' : '';
-		check.disabled = true;
+		check.setAttribute('aria-disabled', 'true'); // not disabled: the keyboard's focus would be lost with it
 	});
 	var pages = pager('Pull request', PULLS.length, function (i) {
-		cur = PULLS[i]; checked = false; check.disabled = false;
+		cur = PULLS[i]; checked = false; check.removeAttribute('aria-disabled');
 		rows = cur.lines.map(function (line) {
 			var why = h('p', { 'class': 'pw-why', hidden: '' });
 			var btn = h('button', { type: 'button', 'class': 'pw-line', 'aria-pressed': 'false' }, [h('b', { text: line[0] + ' ' }), h('span', { text: line[1] })]);
@@ -199,7 +208,7 @@ function prCheck(root) {
 		});
 		card.replaceChildren(
 			h('p', { 'class': 'pw-pr-title' }, [h('span', { 'class': 'pw-open', text: 'Open' }), h('b', { text: ' ' + cur.title })]),
-			h('p', { 'class': 'pw-pr-sub', text: cur.where + ' · wants to merge into ' + cur.into }),
+			h('p', { 'class': 'pw-pr-sub', text: cur.where + ' · wants to merge into ' + cur.into + (cur.by ? ' · ' + cur.by : '') }),
 			h('ul', { 'class': 'pw-lines' }, rows.map(function (r) { return r.li; })));
 		say.set('');
 	});
@@ -228,8 +237,9 @@ var FAULTS = [
 	  why: 'There are 24 V before the fuse and nothing after it, and the fuse has no continuity. Find and fix whatever caused the excess current before you replace it. (Section 02)' },
 	{ id: 'wire', name: 'Broken wire to the sensor', test: 'wire', reads: { D: OFF, wire: NONE },
 	  why: 'The voltage is there after the fuse, but it never reaches the sensor, and the wire has no continuity. (Section 02)' },
-	{ id: 'leads', name: 'Broken meter lead', test: 'leads', reads: { leads: NONE, A: OFF, B: OFF, C: OFF, D: OFF, fuse: NONE, wire: NONE },
-	  why: 'With a broken lead every reading is worthless: it says 0 V even where there is voltage. That is why the first step is to “ohm out” the leads. (Section 01)' },
+	{ id: 'leads', name: 'Broken meter lead', test: 'leads', reads: { leads: NONE, A: OFF, B: OFF, C: OFF, D: OFF, fuse: NONE, wire: NONE }, works: 1,
+	  start: 'This cell works: the PLC input switches on for every part. But in a routine check, the meter reads 0 V at point A. What is wrong?',
+	  why: 'The cell is fine. With a broken lead every reading is worthless: 0 V where there is voltage, and no path where there is one. That is why the first step is to “ohm out” the leads. (Section 01)' },
 	{ id: 'overload', name: 'Overloaded supply', test: 'C', reads: { C: HICCUP, D: HICCUP },
 	  why: 'Without its loads the supply gives 24 V. With them, too many devices draw power at once, so it switches itself off and keeps trying to restart (“hiccup mode”) until you clear the overload. (Section 01)' },
 	{ id: 'mains', name: 'No AC power', test: 'A', reads: { A: OFF, B: OFF, C: OFF, D: OFF },
@@ -254,9 +264,9 @@ function findTheFault(root) {
 			solved[cur.id] = 1;
 			say.set('Right: ' + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + '. ' + (n ? 'You took ' + n + (n === 1 ? ' measurement. ' : ' measurements. ') : 'But that was a guess: you have not measured anything. ') + cur.why, 'right');
 		} else if (!n) say.set('Measure first. So far nothing points to one fault or another.', 'wrong');
-		else if (seen.leads === undefined && cur.id === 'leads') say.set('Not this one. Can you trust the meter? You have not checked its leads yet.', 'wrong');
+		else if (cur.id === 'leads') say.set(seen.leads === undefined ? 'Not this one: the cell works. Can you trust the meter? You have not checked its leads yet.' : 'Not this one. The meter finds no path even through its own leads, so none of its other readings count.', 'wrong');
 		else if (seen[f.test] === undefined) say.set('Not this one. This measurement would have told you: “' + probe.name + '”.', 'wrong');
-		else say.set(f.id === 'sensor' ? 'Not this one. The sensor cannot work without its 24 V.' : 'Not this one. With that fault, “' + probe.name + '” would not read ' + seen[f.test] + '.', 'wrong');
+		else say.set(f.id === 'sensor' ? 'Not this one. The sensor cannot work without a steady 24 V.' : 'Not this one. With that fault, “' + probe.name + '” would not read ' + seen[f.test] + '.', 'wrong');
 		var k = Object.keys(solved).length; score.textContent = k ? k + ' of ' + FAULTS.length + ' faults found.' : '';
 	}
 	function draw() {
@@ -264,7 +274,7 @@ function findTheFault(root) {
 		function box(x, y, w, a, b, hot) { put(svg, 'rect', { x: x, y: y, width: w, height: 40, rx: 3, 'class': hot ? 'd-box-gold' : 'd-box' }); words(svg, x + w / 2, y + (b ? 17 : 24), a, 'd-text', 'middle'); if (b) words(svg, x + w / 2, y + 32, b, 'd-muted', 'middle'); }
 		put(svg, 'path', { d: 'M64 60H104M190 60H230M264 80V122M264 166V204H190M104 204H72', 'class': 'd-strong' });
 		box(6, 40, 58, 'Mains', 'AC'); box(104, 40, 86, 'Supply', '24 V DC', last && last.id === 'B'); box(230, 40, 64, 'Fuse', '', last && last.id === 'fuse');
-		box(104, 184, 86, 'Sensor'); box(6, 184, 66, 'PLC', 'input: off');
+		box(104, 184, 86, 'Sensor'); box(6, 184, 66, 'PLC', cur.works ? 'input: on' : 'input: off');
 		var wire = last && last.id === 'wire'; words(svg, 256, 134, 'wire', wire ? 'd-title' : 'd-muted', 'end');
 		put(svg, 'path', { d: 'M264 122V166', 'class': wire ? 'pw-redline' : 'd-strong' });
 		[['A', 84, 60, 84, 30, 'middle'], ['B', 210, 60, 210, 30, 'middle'], ['C', 264, 100, 250, 105, 'end'], ['D', 210, 204, 212, 176, 'middle']].forEach(function (p) {
@@ -280,7 +290,7 @@ function findTheFault(root) {
 	}
 	var pages = pager('Fault', FAULTS.length, function (i) {
 		cur = FAULTS[i]; seen = {}; last = null;
-		say.set('The PLC input stays off, even with a part right in front of the 24 V sensor. Where would you measure first?');
+		say.set(cur.start || 'The PLC input stays off, even with a part right in front of the 24 V sensor. Where would you measure first?');
 		draw();
 	});
 	svg = picture(300, 232, 'Circuit: mains, 24 V supply, fuse, wire, sensor and PLC input, with test points A to D and a multimeter that shows the last reading');
@@ -345,11 +355,14 @@ function teachByShowing(root) {
 		g.appendChild(s('circle', { r: 13, 'class': 'pw-halo' })); g.appendChild(s('path', { d: 'M-14 0H-6M-6 -9V9M-6 -9H6M-6 9H6', 'class': 'pw-fingers' }));
 		words(svg, HOME[0], TABLE.h - 10, 'start', 'd-muted', 'middle');
 	}
-	function changed() { tried = null; run = null; grip = HOME.slice(); cancelAnimationFrame(loop); }
+	function changed(now) { // the last verdict no longer holds
+		if (tried) say.set(now || 'Test the policy again.');
+		tried = null; run = null; grip = HOME.slice(); cancelAnimationFrame(loop); }
 	function spotsShown() { var n = {}; demos.forEach(function (d) { n[d.cube.map(Math.round).join()] = 1; }); return Object.keys(n).length; }
 	function told() { return demos.length + (demos.length === 1 ? ' demonstration' : ' demonstrations') + ' at ' + spotsShown() + (spotsShown() === 1 ? ' spot' : ' spots'); }
 	function show(times) { changed(); for (var i = 0; i < times; i++) demos.push(demo(cube)); say.set(told() + '. Move the cube to show another spot, or test the policy.'); draw(); }
-	function place(p) { changed(); cube = [Math.max(80, Math.min(TABLE.w - 14, p[0])), Math.max(16, Math.min(TABLE.h - 16, p[1]))]; draw(); }
+	var MOVED = 'The cube has moved. Test the policy again, or show it this spot too.';
+	function place(p) { changed(MOVED); cube = [Math.max(80, Math.min(TABLE.w - 14, p[0])), Math.max(16, Math.min(TABLE.h - 16, p[1]))]; draw(); }
 	function test() {
 		if (!demos.length) { say.set('There is nothing to copy yet. Show the robot at least one demonstration first.', 'wrong'); return; }
 		cancelAnimationFrame(loop);
@@ -381,7 +394,7 @@ function teachByShowing(root) {
 		if (e.button) return;
 		holding = takes(at(e));
 		if (!holding) return;
-		changed();
+		changed(holding === 'cube' ? MOVED : 'Let go on the cube to record this path.');
 		if (holding === 'grip') hand = [HOME.slice()];
 		try { svg.setPointerCapture(e.pointerId); } catch (_) { /* not capturable */ }
 		draw();

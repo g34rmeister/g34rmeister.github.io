@@ -539,6 +539,7 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	box-shadow: none;
 	max-height: 50vh;
 }
+.nav-search-drawer .nav-search-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; } /* one line is too short here to reach the word */
 
 /* ==========================================================================
    4. Buttons (Wikipedia's plain grey buttons; purple for the main action)
@@ -1323,6 +1324,7 @@ ol.article-spec-list { list-style: decimal; }
 .quiz-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--wp-link); }
 .quiz-feedback { margin-top: 8px; font-size: 14px; }
 .quiz-feedback:focus { outline: none; }
+@media (hover: none) and (pointer: coarse) { .kbd-hint { display: none; } }
 /* Sticks to the bottom of the window: the navbar is sticky at the top and would cover it there. */
 .quiz-progress { position: sticky; bottom: 0; z-index: 2; margin: 8px 0; padding: 6px 10px; font-weight: 700; background: var(--wp-bg); border-top: 1px solid var(--wp-border-light); }
 .quiz-choice input:disabled + span { color: var(--wp-text); }
@@ -1340,6 +1342,8 @@ ol.article-spec-list { list-style: decimal; }
 	.quiz-choice input { display: none; }
 	.quiz-choice:has(input:checked) { font-weight: 700; } /* your own answer, if you had started */
 	.quiz-result { column-span: all; }
+	.print-sheet :is(.quiz-feedback, .quiz-result) { display: none !important; }
+	.print-sheet .quiz-choice:has(input:checked) { font-weight: 400; }
 	.print-key .quiz-key { display: block; break-before: page; }
 	.quiz-key ol { columns: 2; column-gap: 9mm; margin: 0; padding: 0 0 0 2em; list-style: decimal; font-size: 9pt; line-height: 1.4; }
 	.quiz-key li { break-inside: avoid; margin: 0 0 1.5mm; }
@@ -1526,6 +1530,11 @@ html.diagram-open { overflow: hidden; }
 	.w3d { display: contents; }
 	.w3d-stage { position: sticky; top: calc(var(--lay-nav-h, 57px) + 4px); z-index: 4; }
 	body.lesson-layout main .w3d-stage :is([id], a, button, input) { scroll-margin-top: 0; } /* already below the header */
+	/* What your last step led to stays in sight right below the picture: always on a tall phone, a warning on any */
+	.w3d-status.is-warn { position: sticky; top: calc(var(--lay-nav-h, 57px) + 4px + var(--w3d-h, 318px)); z-index: 3; padding: 6px 0; background: var(--wp-bg-subtle); }
+}
+@media screen and (max-width: 719px) and (min-height: 740px) {
+	.w3d-status { position: sticky; top: calc(var(--lay-nav-h, 57px) + 4px + var(--w3d-h, 318px)); z-index: 3; padding: 6px 0; background: var(--wp-bg-subtle); }
 }
 @media print { .w3d-bar, .w3d-zoom, .w3d-tabs, .w3d-checks, .w3d-hint { display: none !important; } .w3d-stage { width: fit-content; margin: 8px auto; } }
 @media (forced-colors: active) { .w3d-tag[aria-pressed="true"], .w3d-tool[aria-pressed="true"] { border: 2px solid Highlight; } }
@@ -1991,7 +2000,7 @@ html[data-lesson-text="large"] body.lesson-layout { --lay-text-scale: 1.13; }
 body.lesson-layout .robotics-article-body { font-size: calc(clamp(16px, 0.25vw + 12.5px, 18.5px) * var(--lay-text-scale)); }
 /* A link to any place on the page ends below the header, and so does the keyboard's focus (in Safari; learning.js helps Chrome).
    Not with scroll-padding on html: that moves the page by hundreds of pixels each time the focus goes through the header itself. */
-body.lesson-layout main :is([id], a, button, input, select, summary) { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
+body.lesson-layout main :is([id], a, button, input, select, summary, fieldset) { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
 .lay-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Header: Contents button, condensed lesson title, Aa ---------- */
@@ -2494,6 +2503,7 @@ body.hub-started .hub-tracks { display: flex; }
 .pw-line { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 8px; width: 100%; min-height: 40px; box-sizing: border-box; align-items: center; padding: 7px 8px; border: 0; background: none; color: var(--wp-text); font: 14px/1.4 var(--wp-sans); text-align: left; cursor: pointer; }
 .pw-line:hover:not(:disabled) { background: var(--wp-bg-muted); }
 .pw-line[aria-pressed="true"] { background: var(--wp-gold-soft); box-shadow: inset 0 0 0 1px var(--wp-gold-text); }
+.btn-copy-bibtex[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .pw-line:disabled { cursor: default; color: var(--wp-text); opacity: 1; }
 .rise-widget .pw-why { padding: 0 8px 8px; font-size: 13.5px; line-height: 1.45; color: var(--wp-text-muted); }
 /* drawings */
@@ -2522,7 +2532,7 @@ body.hub-started .hub-tracks { display: flex; }
 
 /* Daily review: a box under the tracks, only for returning readers */
 .hub-review { display: none; order: 5; width: 100%; box-sizing: border-box; margin-top: 14px; padding: 0 14px 12px; border: 1px solid var(--mp-green-bd); background: var(--mp-green-bg); }
-body.hub-started .hub-review { display: block; }
+:is(.hub-started, .hub-has-cards) .hub-review { display: block; }
 .hub-review-title { margin: 0 -14px 10px; padding: 6px 14px; border-bottom: 1px solid var(--mp-green-bd); background: var(--mp-green-hd); font-family: var(--wp-serif); font-size: 18px; font-weight: 400; }
 .hub-review-text { margin: 0 0 8px; }
 .hub-review [hidden] { display: none; }
