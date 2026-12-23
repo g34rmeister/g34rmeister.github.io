@@ -87,6 +87,7 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
+html.is-arriving { scroll-behavior: auto; } /* a page opened at a section: go there at once (holdPlace in learning.js) */
 *, ::before, ::after { box-sizing: inherit; }
 html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, address, cite, code, del, dfn, em, img, ins,
 kbd, q, s, samp, small, strong, sub, sup, var, b, u, i, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -982,7 +983,6 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 	font-size: 22px;
 	font-weight: 400;
 	line-height: 1.3;
-	scroll-margin-top: 70px;
 }
 .article-section-title::before { content: none; }
 
@@ -1498,6 +1498,7 @@ html.diagram-open { overflow: hidden; }
 .w3d-nums { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 6px; }
 .w3d-nums dt { color: var(--wp-text-muted); font-size: 12px; line-height: 1.3; }
 .w3d-nums dd { margin: 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.w3d-nums dd:empty::before { content: '\00a0'; } /* the numbers come with the first drawing; their line is there before that */
 .rise-widget .w3d-status { min-height: 2.9em; margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
 .w3d-status.is-warn { color: var(--wp-gold-text); font-weight: 600; }
 .w3d-tabs [role="tablist"] { display: flex; gap: 2px; margin: 10px 0; border-bottom: 1px solid var(--wp-border-light); }
@@ -1524,6 +1525,7 @@ html.diagram-open { overflow: hidden; }
 @media screen and (max-width: 719px) and (min-height: 640px) {
 	.w3d { display: contents; }
 	.w3d-stage { position: sticky; top: calc(var(--lay-nav-h, 57px) + 4px); z-index: 4; }
+	body.lesson-layout main .w3d-stage :is([id], a, button, input) { scroll-margin-top: 0; } /* already below the header */
 }
 @media print { .w3d-bar, .w3d-zoom, .w3d-tabs, .w3d-checks, .w3d-hint { display: none !important; } .w3d-stage { width: fit-content; margin: 8px auto; } }
 @media (forced-colors: active) { .w3d-tag[aria-pressed="true"], .w3d-tool[aria-pressed="true"] { border: 2px solid Highlight; } }
@@ -1598,7 +1600,6 @@ html.diagram-open { overflow: hidden; }
 .lesson-search-results li { margin: 2px 0; }
 .lesson-search-text { display: block; color: var(--wp-text-muted); font-size: 13px; }
 .lesson-search-results .lesson-search-note { list-style: none; color: var(--wp-text-muted); }
-.self-check { scroll-margin-top: 70px; }
 .self-check h2.article-callout-header { margin-top: 0; padding: 0; border: 0; font-family: inherit; }
 .self-check .quiz-question { margin-top: 10px; }
 
@@ -1674,11 +1675,10 @@ html.diagram-open { overflow: hidden; }
 }
 
 /* Wayfinding and focus (accessibility round, 2026-11-10) */
-html { scroll-padding-top: 70px; scroll-padding-bottom: 56px; }
+html { scroll-padding-bottom: 56px; }
 .article-breadcrumb-bar a, .lesson-quicknav a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 2px; }
 .lesson-quicknav { order: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 4px; font-size: 13px; color: var(--wp-text-muted); }
 .lesson-quicknav-pos { font-weight: 700; }
-li[id^="ref-"], sup[id^="cite-"] { scroll-margin-top: 80px; }
 li[id^="ref-"]:target { background: var(--wp-gold-soft); outline: 2px solid var(--wp-gold); outline-offset: 2px; }
 .ref-backlinks { margin-left: 6px; white-space: nowrap; }
 .ref-backlinks a { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; font-weight: 700; }
@@ -1800,7 +1800,6 @@ main .ref-backlinks a:not([class]):hover, main .ref-backlinks a:not([class]):foc
 .glossary-letters { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 4px 0 12px; font-size: 14px; }
 .glossary-letters a { display: inline-block; min-width: 26px; min-height: 26px; line-height: 26px; text-align: center; text-decoration: none; border: 1px solid var(--wp-border-light); }
 .glossary-letters a:hover, .glossary-letters a:focus-visible { border-color: var(--wp-link); text-decoration: underline; }
-.glossary-list dt { scroll-margin-top: 70px; }
 
 /* Reading progress bar, bottom-bar search, and persistent hub tracks strip */
 .lesson-read-progress {
@@ -1990,9 +1989,9 @@ body.lesson-layout {
 html[data-lesson-text="small"] body.lesson-layout { --lay-text-scale: 0.9; }
 html[data-lesson-text="large"] body.lesson-layout { --lay-text-scale: 1.13; }
 body.lesson-layout .robotics-article-body { font-size: calc(clamp(16px, 0.25vw + 12.5px, 18.5px) * var(--lay-text-scale)); }
-html:has(body.lesson-layout) { scroll-padding-top: calc(var(--lay-nav-h) + 16px); }
-body.lesson-layout .robotics-article-body h2.article-section-title,
-body.lesson-layout li[id^="ref-"] { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
+/* A link to any place on the page ends below the header, and so does the keyboard's focus (in Safari; learning.js helps Chrome).
+   Not with scroll-padding on html: that moves the page by hundreds of pixels each time the focus goes through the header itself. */
+body.lesson-layout main :is([id], a, button, input, select, summary) { scroll-margin-top: calc(var(--lay-nav-h) + 16px); }
 .lay-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Header: Contents button, condensed lesson title, Aa ---------- */

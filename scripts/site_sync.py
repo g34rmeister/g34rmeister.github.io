@@ -449,13 +449,15 @@ def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'
         text = put_block(text, 'page-top', top, r'<article class="robotics-article-body">', 28, where)
 
     # The layout is on from the first paint. Sections that fold on phones start folded, except behind a link to one of them;
-    # after 8 seconds without learning.js they open, so nothing stays hidden.
+    # after 8 seconds without learning.js they open, so nothing stays hidden. A page opened at a section goes there without
+    # the smooth scroll (.is-arriving), because holdPlace in learning.js still has to correct the place while the page is built.
     fold = " if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); }"
+    arrive = " if (location.hash) document.documentElement.classList.add('is-arriving');"
     script = {'lesson': "b.classList.add('lesson-layout', 'has-bottom-bar');" + fold,
               'reference': "b.classList.add('lesson-layout', 'is-reference');" + fold,
               'quiz': "b.classList.add('lesson-layout'); if (/[?&]chapter=\\d/.test(location.search)) b.classList.add('quiz-open');",
               'hub': "b.classList.add('lesson-layout'); try { if (Object.keys(JSON.parse(localStorage.getItem('rise-progress-v1')).completed).length) b.classList.add('hub-started'); } catch (e) { /* new here, or a private window */ }",
-              }.get(kind, "b.classList.add('lesson-layout');")
+              }.get(kind, "b.classList.add('lesson-layout');") + arrive
     if len(LAYOUT_SCRIPT.findall(text)) != 1:
         sys.exit(f'{where}: expected one inline script that adds .lesson-layout')
     return LAYOUT_SCRIPT.sub(lambda _: f'<script>(function (b) {{ {script} }})(document.body); /* written by scripts/site_sync.py */</script>', text)
