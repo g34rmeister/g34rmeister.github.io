@@ -165,6 +165,11 @@ def pdf_url(ch):
     return f'https://github.com/g34rmeister/g34rmeister.github.io/releases/download/pdf/robosstics-chapter-{ch["id"]}.pdf'
 
 
+def hours_of(minutes):
+    """Halves go up, as in learning.js; Python's round() would turn 22.5 into 22."""
+    return int(minutes / 60 + 0.5)
+
+
 def teaching_page(text, where):
     text = reference_page(text, where)
     rows = []
@@ -179,8 +184,8 @@ def teaching_page(text, where):
     # Keep the two totals in the intro sentence current, if that wording is still there.
     total = sum(MINUTES.values())
     core = total - sum(MINUTES[l['id']] for ch in CHAPTERS if ch['title'].startswith('Extra') for l in ch['lessons'])
-    text = re.sub(r'come to about \d+ minutes \(roughly \d+ hours\)', f'come to about {total} minutes (roughly {round(total / 60)} hours)', text)
-    return re.sub(r'or about \d+ minutes \(roughly \d+ hours\) without', f'or about {core} minutes (roughly {round(core / 60)} hours) without', text)
+    text = re.sub(r'come to about \d+ minutes \(roughly \d+ hours\)', f'come to about {total} minutes (roughly {hours_of(total)} hours)', text)
+    return re.sub(r'or about \d+ minutes \(roughly \d+ hours\) without', f'or about {core} minutes (roughly {hours_of(core)} hours) without', text)
 
 
 def last_commit_month(path):
@@ -487,7 +492,7 @@ def contents(text, where, self_check=False):
 
 def course_totals():
     lessons = [l for ch in CHAPTERS for l in ch['lessons']]
-    return len(CHAPTERS), len(lessons), round(sum(l['minutes'] for l in lessons) / 60)
+    return len(CHAPTERS), len(lessons), hours_of(sum(l['minutes'] for l in lessons))
 
 
 def load_glossary():
