@@ -1592,7 +1592,7 @@
 		if (!qs.length) return null;
 		var box = el('section', { 'class': 'article-callout self-check', id: 'check-yourself', 'aria-labelledby': 'check-yourself-title' }, [
 			el('h2', { 'class': 'article-callout-header', id: 'check-yourself-title', html: '<i class="fas fa-clipboard-check" aria-hidden="true"></i> Check yourself' }),
-			el('p', { text: 'Pick an answer to see if you got it (with a keyboard: the arrow keys, then Enter). These questions also appear in the Chapter ' + chapter.id + ' quiz.' })
+			el('p', { html: 'Pick an answer to see if you got it<span class="kbd-hint"> (with a keyboard: the arrow keys, then Enter)</span>. These questions also appear in the Chapter ' + chapter.id + ' quiz.' })
 		]);
 		qs.forEach(function (q, qi) {
 			var name = 'sc' + qi, noted = false;
@@ -2333,10 +2333,8 @@
 
 		root.innerHTML = '';
 		var form = el('form', { 'class': 'quiz-form', novalidate: '' });
-		root.appendChild(el('p', {
-			'class': 'quiz-intro',
-			text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right. With a keyboard, move between choices with the arrow keys and press Enter to check.'
-		}));
+		root.appendChild(el('p', { 'class': 'quiz-intro', text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right.' },
+			[el('span', { 'class': 'kbd-hint', text: ' With a keyboard, move between choices with the arrow keys and press Enter to check.' })]));
 		var progress = el('p', { 'class': 'quiz-progress', 'aria-live': 'polite', text: '0 of ' + questions.length + ' answered.' });
 
 		var picks = questions.map(function () { return null; });
