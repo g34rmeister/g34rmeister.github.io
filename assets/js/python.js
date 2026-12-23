@@ -31,21 +31,29 @@ if (typeof document === 'undefined') {
 			return bytes.length;
 		} };
 	};
-	var PRELUDE = ['import gc, io, linecache, sys',
+	var PRELUDE = ['import gc, io, linecache, random, sys',
 		'def begin(code):', // an earlier program may have changed any of this
 		'    for n, name in (1, "stdout"), (2, "stderr"):', // nothing held back, as with python -u
 		'        out = io.TextIOWrapper(open(n, "wb", 0, closefd=False), "utf-8", "backslashreplace", write_through=True)',
 		'        setattr(sys, name, out); setattr(sys, f"__{name}__", out)',
 		'    sys.stdin = sys.__stdin__ = io.TextIOWrapper(open(0, "rb", closefd=False), "utf-8")', // exit() closes it
 		'    sys.setrecursionlimit(1000)',
+		'    random.seed()',
 		'    linecache.cache["program.py"] = len(code), None, code.splitlines(True), "program.py"', // a warning quotes this program, not the one before
 		'def leave():', // sys.exit("text") prints the text
 		'    code = sys.last_exc.code',
 		'    if code is not None and not isinstance(code, int): print(code, file=sys.stderr)',
-		'def tidy():', // frees the memory of the program that has ended. What a __del__ prints now still belongs to it
+		'def known(name): return name.split(".")[0] in sys.stdlib_module_names',
+		// Each run starts as on a computer. Without this, a wrong `time.sleep = 2` still breaks the program after it has been corrected.
+		'def tidy():',
 		'    sys.last_exc = sys.last_value = sys.last_type = sys.last_traceback = None',
-		'    gc.collect()',
-		'def known(name): return name.split(".")[0] in sys.stdlib_module_names'].join('\n');
+		'    for name in [n for n in sys.modules if known(n) and n not in first]: del sys.modules[name]', // what the program imported
+		'    for name, (module, was) in first.items():',
+		'        sys.modules[name], now = module, vars(module)',
+		'        for k, v in was.items():',
+		'            if now.get(k) is not v: now[k] = v',
+		'    gc.collect()', // frees its memory. What a __del__ prints now still belongs to it
+		'first = {n: (m, {} if n == "sys" else dict(vars(m))) for n, m in sys.modules.items() if known(n)}'].join('\n');
 	// What a beginner cannot read out of Python's own message
 	var HELP = [[/^OSError: \[Errno 29\]/, 'A program on this page cannot ask you anything, so input() does not work here. Write the value into the program instead.'],
 		[/stack switch/, 'asyncio does not work on this page.'], [/^RuntimeError: TLS not supported/, 'A program on this page cannot use the network.'],

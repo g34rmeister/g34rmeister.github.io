@@ -596,6 +596,7 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
     - Undo scrambled the program, because `setRangeText` goes past the browser's undo list: use `document.execCommand('insertText')`. New lines are indented after a line that opens a block, no longer after a comment that ends in a colon, and with a tab in a program that has tabs.
     - A double tap on Edit closed the editor again; turning a phone lost it (`reading()` in `learning.js` did not know a `<textarea>`); on paper it was cut off (python.js puts the text in an attribute for print).
     - Reload lost the reader's program. It stays now, with its output, in `sessionStorage` (this tab only) until Reset, and Reset can be undone.
+    - After `time.sleep = 2` (instead of `time.sleep(2)`) the corrected program gave the same error until the page was reloaded, because modules live on between runs. `tidy()` puts them back after each run, so every run starts as on a computer.
     - `turtle`, `sys.exit("text")`, `exit()`, `__del__`, threads and warnings say or do the right thing, and the memory of a program is freed when it ends (ten runs of a big one used to fill it for good).
   - Not done: 7.3 and 7.5 need NumPy and OpenCV, 13 MB more in the repository. Gerald agreed to 13 MB, not 27: ask first.
 - Step 118: the site can be published by a GitHub workflow (2026-12-23, branch `iterate-110`, stacked on `iterate-109`; Opus). Item 24 of the December plan, first half. Nothing changes until Gerald sets Settings > Pages > Source to "GitHub Actions".
