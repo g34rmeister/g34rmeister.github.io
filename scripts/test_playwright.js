@@ -447,6 +447,23 @@ const viewports = [
       ok(Math.abs(now - was) <= 2 && Math.abs(again - was) <= 2, `${name}: a reader who has moved on is not pulled back, also after a reload`, { was, now, again });
       await cx.close();
     }
+    // The place is what was being read, not a number of pixels. So it survives a reload, Back and turning the phone, in a section that
+    // was opened by hand (they fold again) and after a touch while the page is still loading (here the quiz file is late).
+    const px = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), r = await px.newPage();
+    const line = text => r.evaluate(text => {
+      let n = text && [...document.querySelectorAll('main p, main li')].find(e => e.textContent.trim().slice(0, 50) === text);
+      for (let y = 80; !text && !n && y < 300; y += 20) n = document.elementsFromPoint(195, y).map(e => e.closest('main p, main li')).find(Boolean);
+      const b = n && n.getClientRects().length && n.getBoundingClientRect(); return b ? { text: n.textContent.trim().slice(0, 50), top: Math.round(b.top), bottom: Math.round(b.bottom) } : { text, top: 'folded' };
+    }, text);
+    await r.goto(base + 'robotics-9-4.html', { waitUntil: 'networkidle' }); await r.waitForTimeout(400);
+    const fifth = r.locator('.lay-fold-btn').nth(4); await fifth.scrollIntoViewIfNeeded(); await fifth.tap(); await r.evaluate(() => { document.querySelectorAll('.lay-fold-btn')[4].scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy({ top: 500, behavior: 'instant' }); }); await r.waitForTimeout(300);
+    const read = await line(); await r.reload(); await r.waitForTimeout(1300); const again = await line(read.text);
+    await r.goto(base + 'robotics-1-2.html'); await r.waitForTimeout(300); await r.goBack(); await r.waitForTimeout(1300); const back = await line(read.text);
+    await r.setViewportSize({ width: 844, height: 390 }); await r.waitForTimeout(600); const turned = await line(read.text);
+    ok(Math.abs(again.top - read.top) <= 3 && Math.abs(back.top - read.top) <= 3 && turned.top < 140 && turned.bottom > 57, 'phone: a reload, Back and turning the phone keep the line you were reading', [read, again, back, turned]);
+    await r.setViewportSize({ width: 390, height: 844 }); await r.route(/quiz\/ch7\.js/, async x => { await new Promise(f => setTimeout(f, 1800)); await x.continue(); });
+    await r.goto(base + 'robotics-7-6.html#section-3', { waitUntil: 'commit' }); await r.waitForFunction(() => window.RISEBot); await r.waitForTimeout(500); await r.touchscreen.tap(180, 420);
+    await r.waitForLoadState('load'); await r.waitForTimeout(900); const touched = await r.evaluate(at); ok(touched >= 57 && touched <= 90, 'phone: a touch while the page is loading does not lose the section', touched); await px.close();
     // The header must not cover what has the keyboard's focus, and going through the header must not move the page.
     const t = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), hidden = []; await t.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' });
     await t.evaluate(() => [...document.querySelectorAll('.robotics-article-body :is(p, li) a')].filter(a => a.getClientRects().length)[30].focus());
