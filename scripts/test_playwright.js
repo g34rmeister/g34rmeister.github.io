@@ -528,7 +528,7 @@ const viewports = [
     const prints = await t.evaluate(texts => texts.map(x => { const m = window.RISEExtras({}).qrCode(x); let s = 5381; m.forEach(r => r.forEach(c => { s = (s * 33 ^ (c ? 1 : 0)) >>> 0; })); return m.length + ' ' + s; }),
       ['https://g34rmeister.github.io/robotics.html#p=1.c1-1', 'https://g34rmeister.github.io/robotics.html#p=1.c1-3j.c2-e7.c3-v.c4-1kv.c5-v.c6-sf.c7-1r.c8-1r.c9-1r.c10-v.c11-f.q1-32-32.q2-45-45.q3-30-30.q4-57-57.q5-24-24.q6-50-50.q7-24-24.q8-26-26.q9-24-24.q10-29-29.q11-19-19']);
     ok(prints.join() === '29 2882011748,53 3497180485', 'QR codes are the ones a reader could scan', prints);
-    await t.keyboard.press('Escape');
+    await t.keyboard.press('Escape'); await t.waitForFunction(() => !document.querySelector('.lay-dialog'), null, { timeout: 3000 }).catch(() => {}); // it leaves a moment after the key
     ok(await t.locator('.lay-dialog').count() === 0 && await t.evaluate(() => document.activeElement.classList.contains('lay-aa-btn')), 'Escape closes the dialog and the cursor is back on the Aa button');
 
     const cx2 = await browser.newContext({ viewport: { width: 390, height: 844 } }), o = await cx2.newPage();
