@@ -456,7 +456,7 @@ def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'
     script = {'lesson': "b.classList.add('lesson-layout', 'has-bottom-bar');" + fold,
               'reference': "b.classList.add('lesson-layout', 'is-reference');" + fold,
               'quiz': "b.classList.add('lesson-layout'); if (/[?&]chapter=\\d/.test(location.search)) b.classList.add('quiz-open');",
-              'hub': "b.classList.add('lesson-layout'); try { if (Object.keys(JSON.parse(localStorage.getItem('rise-progress-v1')).completed).length) b.classList.add('hub-started'); } catch (e) { /* new here, or a private window */ }",
+              'hub': "b.classList.add('lesson-layout'); try { if (/\"q\":\\{\"/.test(localStorage.getItem('robosstics-review-v1'))) b.classList.add('hub-has-cards'); if (Object.keys(JSON.parse(localStorage.getItem('rise-progress-v1')).completed).length) b.classList.add('hub-started'); } catch (e) { /* new here, or a private window */ }",
               }.get(kind, "b.classList.add('lesson-layout');") + arrive
     if len(LAYOUT_SCRIPT.findall(text)) != 1:
         sys.exit(f'{where}: expected one inline script that adds .lesson-layout')

@@ -143,7 +143,7 @@
 	}
 
 	function saveProgress(p) {
-		try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+		try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); return true; } catch (e) { return false; } // blocked or full
 	}
 
 	function isComplete(id) { return !!loadProgress().completed[id]; }
@@ -163,9 +163,20 @@
 	var REVIEW_KEY = 'robosstics-review-v1';
 	function today() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
 	function loadReview() {
-		var r = null;
+		var r = null, day = today();
 		try { r = JSON.parse(localStorage.getItem(REVIEW_KEY)); } catch (e) { /* blocked or half-written */ }
-		return r && r.q && r.t ? r : { q: {}, t: {} };
+		if (!r || typeof r.q !== 'object' || typeof r.t !== 'object' || !r.q || !r.t) return { q: {}, t: {} };
+		// A damaged note is dropped. One that is due later than the longest wait was written while the clock was wrong: due now.
+		function tidy(notes, n) {
+			Object.keys(notes).forEach(function (k) {
+				var x = notes[k];
+				if (!Array.isArray(x) || x.length !== n || !(x[n - 1] > 0) || (n === 3 && typeof x[0] !== 'string')) delete notes[k];
+				else if (x[n - 1] > day + 64) x[n - 1] = day;
+			});
+		}
+		tidy(r.q, 3); tidy(r.t, 2);
+		if (!Array.isArray(r.done) || r.done[0] > day || r.done[1] > day + 64) delete r.done;
+		return r;
 	}
 	function saveReview(r) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(r)); } catch (e) { /* private window */ } }
 	// Questions have no ids; a reworded one simply starts again.
@@ -174,23 +185,40 @@
 		for (var i = 0; i < q.question.length; i++) h = (h * 33 ^ q.question.charCodeAt(i)) >>> 0;
 		return h.toString(36);
 	}
+	// Radio buttons: the arrow keys select as they go, so they must not count as an answer, or a keyboard user could never look at
+	// the choices first. A click, Enter or the space bar answers: answered(input). moved(fieldset): the reader is choosing again.
+	function onAnswer(box, answered, moved) {
+		var arrows = false;
+		box.addEventListener('keydown', function (e) {
+			if (e.target.type !== 'radio') return;
+			var fs = e.target.closest('fieldset'), on = fs.querySelector('input:checked');
+			arrows = e.key.indexOf('Arrow') === 0;
+			if (arrows && moved) moved(fs);
+			if ((e.key === 'Enter' || e.key === ' ') && on && !on.disabled) { e.preventDefault(); answered(on); }
+		});
+		box.addEventListener('pointerdown', function () { arrows = false; });
+		box.addEventListener('click', function (e) { if (e.target.type === 'radio' && !e.target.disabled && !(arrows && e.detail === 0)) answered(e.target); }); // detail 0: the click a browser fires for an arrow key
+	}
 	function nextWait(wait, right) { return right ? (wait ? Math.min(wait * 2, 64) : 2) : 1; }
 	function noteAnswer(q, right) {
 		var r = loadReview(), k = questionKey(q), was = r.q[k], day = today();
 		if (was && right && was[2] > day) return;
 		var wait = nextWait(was && was[1], right);
 		r.q[k] = [q.lesson, wait, day + wait];
+		dueFrom(r, day + wait);
 		saveReview(r);
 	}
 	function noteTerm(term, known) {
 		var r = loadReview(), wait = nextWait(r.t[term] && r.t[term][0], known);
 		r.t[term] = [wait, today() + wait];
+		dueFrom(r, today() + wait);
 		saveReview(r);
 	}
+	function dueFrom(r, day) { if (r.done && day < r.done[1]) r.done[1] = day; } // an answer after the review can be due before the rest
 	function markReviewDone(next) { var r = loadReview(); r.done = [today(), next, Object.keys(loadProgress().completed).length]; saveReview(r); }
 	function nextCards(next) {
 		var days = next - today();
-		return (days < 65 ? 'The next cards come back ' + (days === 1 ? 'tomorrow' : 'in ' + days + ' days') + '. ' : '') + 'Finish another lesson for new ones now.';
+		return (days < 65 ? 'The next cards come back ' + (days === 1 ? 'tomorrow' : 'in ' + days + ' days') + '. ' : '') + 'Finish ' + (Object.keys(loadProgress().completed).length ? 'another' : 'a') + ' lesson for new ones now.';
 	}
 
 	// extras.js, once: fn(what it offers), or fn(null) when it cannot be loaded.
@@ -200,7 +228,7 @@
 		if (extrasWaiting.push(fn) > 1) return;
 		loadScript(EXTRAS, function (ok) {
 			if (ok && window.RISEExtras) extras = window.RISEExtras({ el: el, course: course, glossary: glossary, getLesson: getLesson, getChapter: getChapter, lessonUrl: lessonUrl, loadQuiz: loadQuiz,
-				loadProgress: loadProgress, saveProgress: saveProgress, loadReview: loadReview, saveReview: saveReview, today: today, questionKey: questionKey, noteAnswer: noteAnswer, noteTerm: noteTerm, markReviewDone: markReviewDone, nextCards: nextCards });
+				loadProgress: loadProgress, saveProgress: saveProgress, loadReview: loadReview, saveReview: saveReview, today: today, questionKey: questionKey, noteAnswer: noteAnswer, noteTerm: noteTerm, onAnswer: onAnswer, markReviewDone: markReviewDone, nextCards: nextCards });
 			extrasWaiting.splice(0).forEach(function (f) { f(extras); });
 		});
 	}
@@ -942,7 +970,7 @@
 			});
 			var some = places.filter(function (p) { return p.issues.length; });
 			var total = some.reduce(function (n, p) { return n + p.issues.length; }, 0);
-			say.textContent = total ? total + ' open issues in ' + some.length + ' projects, newest first in each. Read the issue and its comments, then say there that you would like to take it.' : 'Every open one has an owner right now. Try again another day.';
+			say.textContent = total ? total + (total === 1 ? ' open issue in ' : ' open issues in ') + some.length + (some.length === 1 ? ' project' : ' projects, newest first in each') + '. Read the issue and its comments, then say there that you would like to take it.' : 'Every open one has an owner right now. Try again another day.';
 			out.replaceChildren();
 			some.forEach(function (p) {
 				out.appendChild(el('details', {}, [
@@ -992,12 +1020,9 @@
 		// A link to a project the filter hides (a search result, the contents, "Used most") shows every project again.
 		function reveal(id) {
 			var p = projects.filter(function (x) { return x.h.id === id; })[0];
-			if (p && p.h.classList.contains('map-filtered')) { input.value = ''; run(); }
+			if (p && p.h.classList.contains('map-filtered')) { input.value = ''; run(); goStraightTo(p.h); }
 		}
-		document.addEventListener('click', function (e) {
-			var a = e.target.closest && e.target.closest('a[href^="#"]');
-			if (a) reveal(a.getAttribute('href').slice(1));
-		}, true);
+		document.addEventListener('click', function (e) { reveal(idHere(e)); }, true);
 		window.addEventListener('hashchange', function () { reveal(hashId()); });
 	}
 
@@ -1210,11 +1235,10 @@
 			return true;
 		}
 		document.addEventListener('click', function (e) {
-			var a = e.target.closest && e.target.closest('a[href^="#"]');
-			if (!a || a.getAttribute('href').length < 2) return;
+			var id = idHere(e);
 			// On touch screens a citation tap only shows the reference preview (addReferencePreviews), so nothing opens.
-			if (a.closest('sup') && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-			try { openFor(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (err) { /* malformed link */ }
+			if (!id || (e.target.closest('sup') && !window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+			openFor(document.getElementById(id));
 		}, true);
 		// An address typed or changed by a script: the browser looked for the place while it was folded
 		window.addEventListener('hashchange', function () { var t = document.getElementById(hashId()); if (openFor(t)) t.scrollIntoView({ block: 'start', behavior: 'instant' }); });
@@ -1436,6 +1460,16 @@
 		});
 	}
 
+	// The id a clicked link goes to when it points into this very page: "#section-3", or "robotics-1-3.html#section-3" from the search.
+	function idHere(e) {
+		var a = e.target.closest && e.target.closest('a[href*="#"]');
+		if (!a || a.pathname !== location.pathname || a.search !== location.search || a.target === '_blank') return '';
+		try { return decodeURIComponent(a.hash.slice(1)); } catch (err) { return ''; /* a malformed link */ }
+	}
+	// After a filter has brought most of the page back: Safari gives up its smooth scroll then, and first needs to draw the longer page.
+	function goStraightTo(node) {
+		requestAnimationFrame(function () { requestAnimationFrame(function () { node.scrollIntoView({ block: 'start', behavior: 'instant' }); }); });
+	}
 	function hashId() {
 		try { return location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : ''; } catch (e) { return ''; }
 	}
@@ -1462,10 +1496,7 @@
 			return t;
 		}
 		// Capture phase: the list is open before the browser follows the link.
-		document.addEventListener('click', function (e) {
-			var a = e.target.closest && e.target.closest('a[href^="#"]');
-			if (a) { try { openFor(decodeURIComponent(a.getAttribute('href').slice(1))); } catch (err) { /* bad escape */ } }
-		}, true);
+		document.addEventListener('click', function (e) { openFor(idHere(e)); }, true);
 		window.addEventListener('hashchange', function () {
 			var t = openFor(hashId());
 			if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -1564,29 +1595,23 @@
 		if (!qs.length) return null;
 		var box = el('section', { 'class': 'article-callout self-check', id: 'check-yourself', 'aria-labelledby': 'check-yourself-title' }, [
 			el('h2', { 'class': 'article-callout-header', id: 'check-yourself-title', html: '<i class="fas fa-clipboard-check" aria-hidden="true"></i> Check yourself' }),
-			el('p', { text: 'Pick an answer to see if you got it. These questions also appear in the Chapter ' + chapter.id + ' quiz.' })
+			el('p', { html: 'Pick an answer to see if you got it<span class="kbd-hint"> (with a keyboard: the arrow keys, then Enter)</span>. These questions also appear in the Chapter ' + chapter.id + ' quiz.' })
 		]);
-		var arrows = false; // moving through the choices with the arrow keys is not an answer yet
-		box.addEventListener('keydown', function (e) { arrows = e.key.indexOf('Arrow') === 0; });
-		box.addEventListener('pointerdown', function () { arrows = false; });
 		qs.forEach(function (q, qi) {
 			var name = 'sc' + qi, noted = false;
 			var fb = el('div', { 'class': 'quiz-feedback', 'aria-live': 'polite', hidden: '' });
 			var fs = el('fieldset', { 'class': 'quiz-question' }, [el('legend', { text: (qi + 1) + '. ' + q.question })]);
 			q.choices.forEach(function (c, ci) {
-				var input = el('input', { type: 'radio', name: name, id: name + '-' + ci, value: String(ci) });
-				input.addEventListener('change', function () {
-					var right = ci === q.answer;
-					if (!noted && !arrows) { noted = true; noteAnswer(q, right); } // the first answer counts, not the second try
-					fs.classList.remove('is-right', 'is-wrong');
-					fs.classList.add(right ? 'is-right' : 'is-wrong');
-					fb.hidden = false;
-					fb.innerHTML = '';
-					fb.appendChild(el('strong', { text: right ? 'Correct. ' : 'Not quite. ' }));
-					fb.appendChild(document.createTextNode(right ? q.explanation : 'Have another look at the lesson and try again.'));
-				});
-				fs.appendChild(el('label', { 'class': 'quiz-choice', 'for': name + '-' + ci }, [input, el('span', { text: ' ' + c })]));
+				fs.appendChild(el('label', { 'class': 'quiz-choice', 'for': name + '-' + ci }, [el('input', { type: 'radio', name: name, id: name + '-' + ci, value: String(ci) }), el('span', { text: ' ' + c })]));
 			});
+			onAnswer(fs, function (input) {
+				var right = Number(input.value) === q.answer;
+				if (!noted) { noted = true; noteAnswer(q, right); } // the first answer counts, not the second try
+				fs.classList.toggle('is-right', right);
+				fs.classList.toggle('is-wrong', !right);
+				fb.hidden = false;
+				fb.replaceChildren(el('strong', { text: right ? 'Correct. ' : 'Not quite. ' }), document.createTextNode(right ? q.explanation : 'Have another look at the lesson and try again.'));
+			}, function () { fs.classList.remove('is-right', 'is-wrong'); fb.hidden = true; });
 			fs.appendChild(fb);
 			box.appendChild(fs);
 		});
@@ -1603,14 +1628,23 @@
 	function searchNorm(t) { return (' ' + String(t).toLowerCase().replace(/[^a-z0-9.+#]+/g, ' ') + ' ').replace(/ ros ?2(?= )/g, ' ros 2 ros2'); }
 
 	// Words that only hold a question together: "how to install ros" is about "install" and "ros".
-	var FILLER = {};
+	var FILLER = Object.create(null); // no built-in names in it: "constructor" is a word like any other
 	('a about after again all also an and any are as at be been both but by can could did do does each else explain for from get give had has have how i if in into is it its ' +
 		'just learn like may me mean means might more most much my need no not of off on one only or other our out over own per please same should show so some such tell than that ' +
 		'the their them then there these they this those through to too under until up us use used uses using very want was we were what when where which while who why will with within ' +
-		'without would you your').split(' ').forEach(function (w) { FILLER[w] = 1; });
+		'without would you your vs versus between difference differences compare compared meaning definition define whats whos hows wheres whens im ive dont cant doesnt isnt wont please pls').split(' ').forEach(function (w) { FILLER[w] = 1; });
 	// What people type for something the lessons call differently.
-	var SAME = { cobot: ['collaborative'], cobots: ['collaborative'], mac: ['macos'], macbook: ['mac', 'macos'], raspi: ['raspberry'], rpi: ['raspberry'], price: ['cost'], prices: ['cost'],
-		estop: ['emergency'], axis: ['axes'], axes: ['axis'], job: ['jobs', 'employment'], salary: ['wage', 'wages'], ros2: ['ros'], cpp: ['c++'], error: ['errors', 'troubleshooting'] };
+	var SAME = Object.assign(Object.create(null), { cobot: ['collaborative'], cobots: ['collaborative'], mac: ['macos'], macbook: ['mac', 'macos'], raspi: ['raspberry'], rpi: ['raspberry'], price: ['cost'], prices: ['cost'],
+		estop: ['emergency'], axis: ['axes'], axes: ['axis'], job: ['jobs', 'employment'], salary: ['wage', 'wages'], ros2: ['ros'], cpp: ['c++'], error: ['errors', 'troubleshooting'] });
+	// The pages that are not lessons: [address, name, words people look for them with]. A name's own words count only together ("open source map").
+	var PAGES = [
+		['robotics-quiz.html', 'Chapter Quizzes', 'quiz quizzes exam'],
+		['robotics-glossary.html', 'Glossary', 'glossary dictionary vocabulary'],
+		['robotics-oss-map.html', 'Robotics Open-Source Map', ''],
+		['robotics-teaching.html', 'Using This in a Class', 'teach teacher teaching classroom syllabus'],
+		['robotics-method.html', 'How This Course Was Made', ''],
+		['robotics.html#first-questions', 'Questions Before You Start', 'certificate prerequisites free']
+	];
 
 	// "Install", "installing" and "installation" count as one word, and so do "tune" and "tuning".
 	function stem(w) {
@@ -1696,15 +1730,33 @@
 		return best;
 	}
 
-	// {lessons, sections, terms, exact, fixed, partial}: best first. `exact`: the first term is what was typed. `fixed`: the query
-	// with its typo corrected. `partial`: nothing has every word.
+	// "4.4", "lesson 4.4", "chapter 3", "quiz 3", "chapter 3 quiz": the chapter's page and quiz, and the lessons with that number.
+	function byNumber(query, out) {
+		var m = query.trim().toLowerCase().match(/^(?:(quiz|test) )?(?:(chapter|ch\.?|unit|module) ?|lesson ?)?(\d{1,2})(?:[.-](\d{0,2}))?(?: (quiz|test))?$/);
+		if (!m) return false;
+		var ch = m[4] === undefined && getChapter(m[3]), quiz = m[1] || m[5], n = m[3] + '.' + (m[4] || '');
+		if (ch && !quiz) out.pages.push([ch.url, 'Chapter', ch.id + ' ' + ch.title]);
+		if (ch && (quiz || m[2])) out.pages.push(['robotics-quiz.html?chapter=' + ch.id, 'Quiz', 'Chapter ' + ch.id + ' quiz']);
+		if (!quiz) out.lessons = allLessons().filter(function (l) { return l.id.replace('-', '.').indexOf(m[4] === undefined && !m[2] ? m[3] : n) === 0; });
+		return true; // also when there is no such lesson: "lesson 12.9" is not about the word "lesson"
+	}
+	function pagesFor(words) {
+		return PAGES.filter(function (p) {
+			var known = pairs(p[2]), name = pairs(p[1]).filter(function (w) { return !FILLER[w[0]]; });
+			function has(list, t) { return bestFit([[t, stem(t), 1]], list) >= 0.6; }
+			return words.every(function (t) { return has(known, t) || has(name, t); }) && (words.some(function (t) { return has(known, t); }) || words.length > 1);
+		}).map(function (p) { return [p[0], 'Page', p[1]]; });
+	}
+
+	// {pages, lessons, sections, terms, exact, fixed, partial}: best first. pages: [[address, kind, name], ...]. `exact`: the first
+	// term is what was typed. `fixed`: the query with its typo corrected. `partial`: nothing has every word.
 	function searchCourse(query, corrected) {
-		var out = { lessons: [], sections: [], terms: [], exact: false, fixed: null, partial: false };
-		var number = query.trim().match(/^\d{1,2}(\.\d{0,2})?$/);
-		if (number) { out.lessons = allLessons().filter(function (l) { return (l.id.replace('-', '.') + '.').indexOf(number[0].replace(/\.$/, '') + '.') === 0 || l.id.replace('-', '.').indexOf(number[0]) === 0; }); return out; }
+		var out = { pages: [], lessons: [], sections: [], terms: [], exact: false, fixed: null, partial: false };
+		if (byNumber(query, out)) return out;
 		var typed = searchWords(query.replace(/^\s*how (do|does|did) (.*)\bworks?\W*$/i, '$2')), words = typed.filter(function (w) { return !FILLER[w]; }); // "how does lidar work" is about lidar
 		if (!words.length) words = typed;
 		if (!words.length) return out;
+		out.pages = pagesFor(words);
 		var data = buildSearchData(), ix = sectionIndex, sections = {}, lost = null, leasts = [];
 		var lessons = data.lessons.map(function (d) { return { l: d.l, score: 0, got: 0 }; });
 		words.forEach(function (t) {
@@ -1732,7 +1784,7 @@
 				s.score += rare * hits[n] * (1 + 2 * good(ix.sections[n].words));
 				s.got++;
 			});
-			if (ix && !count && !fits.some(Boolean) && t.length > 3 && !lost) lost = t;
+			if (ix && !count && !fits.some(Boolean) && t.length > 3 && !lost && !out.pages.length) lost = t;
 		});
 		if (lost && !corrected) {
 			var near = nearestWord(lost);
@@ -1787,10 +1839,11 @@
 			for (var n = head && head.nextElementSibling; n && !n.matches('h2'); n = n.nextElementSibling) {
 				if (n.matches('[data-widget], .oss-note, .wp-toc')) continue;
 				Array.prototype.forEach.call(n.matches('p, li, pre') ? [n] : n.querySelectorAll('p, li, td, pre, figcaption, summary'), function (b) {
-					Array.prototype.forEach.call(b.querySelectorAll('sup, script, .wp-credit'), function (x) { x.remove(); });
+					Array.prototype.forEach.call(b.querySelectorAll('script, .wp-credit'), function (x) { x.remove(); });
+					plainSup(b);
 					(b.tagName === 'PRE' ? b.textContent.split('\n') : [b.textContent]).forEach(function (line) {
-						var text = line.replace(/\s+/g, ' ').trim(), w = pairs(text);
-						var score = forms.reduce(function (sum, f) { return sum + bestFit([f], w); }, 0);
+						var text = plainTex(line).replace(/\s+/g, ' ').trim(), w = pairs(text);
+						var score = forms.reduce(function (sum, f) { return sum + bestFit([f], w); }, 0) - 0.3 * (text.match(/\(…\)/g) || []).length; // rather a sentence without a formula
 						if (score && b.matches('p, li') && text.length > 40) score += 0.25; // a sentence says more than a label or a line of code
 						score -= text.length / 4000;
 						if (score > most) { most = score; best = text; }
@@ -1800,12 +1853,29 @@
 			return best;
 		});
 	}
-	// Fills `box` with that line, cut to about 110 letters around the first word that matches, the words in bold.
+	// Reference marks go; "10<sup>-8</sup>" becomes "10^-8" and "K<sub>p</sub>" "K_p", or the number would be another one.
+	function plainSup(node) {
+		Array.prototype.forEach.call(node.querySelectorAll('sup, sub'), function (x) {
+			var t = x.textContent.replace(/\u2212/g, '-').trim();
+			if (x.querySelector('a[href^="#ref-"]')) x.remove(); else x.replaceWith((x.tagName === 'SUP' ? '^' : '_') + (/\s/.test(t) ? '(' + t + ')' : t));
+		});
+	}
+	// A page that has not run still has its formulas as TeX: a short one becomes "K_p = 0.6", a long one "(…)".
+	var TEX = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', omega: 'ω', Omega: 'Ω',
+		cdot: '·', times: '×', approx: '≈', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', pm: '±', circ: '°', to: '→', rightarrow: '→', infty: '∞', quad: ' ', left: '', right: '' };
+	function plainTex(text) {
+		return text.replace(/\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g, function (m, a, b) {
+			var f = (a || b || '').replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, '$1').replace(/\\([a-zA-Z]+) ?/g, function (w, n) { return Object.prototype.hasOwnProperty.call(TEX, n) ? TEX[n] : w; })
+				.replace(/\\[,;! ]/g, ' ').replace(/\^°/g, '°').replace(/([_^])\{([^{}\s]{1,12})\}/g, '$1$2').trim();
+			return /[\\{}]/.test(f) || f.length > 45 ? '(…)' : f;
+		});
+	}
+	// Fills `box` with that line, cut to about 110 letters from just before the first word that matches (a phone shows some 60 of them), the words in bold.
 	function showLine(box, text, words) {
 		var forms = words.map(function (t) { return [t, stem(t), 1]; });
 		var parts = text.split(/([A-Za-z0-9À-ɏ+#]+)/), first = -1, at = 0;
 		parts.forEach(function (p) { if (first < 0 && pairs(p).some(function (w) { return bestFit(forms, [w]) >= 0.3; })) first = at; at += p.length; });
-		var from = first > 60 ? text.indexOf(' ', first - 45) + 1 : 0, to = text.length > from + 115 ? text.lastIndexOf(' ', from + 110) : text.length;
+		var from = first > 28 ? text.indexOf(' ', first - 24) + 1 : 0, to = text.length > from + 115 ? text.lastIndexOf(' ', from + 110) : text.length;
 		box.textContent = from ? '… ' : '';
 		text.slice(from, to).split(/([A-Za-z0-9À-ɏ+#]+)/).forEach(function (p) {
 			var hit = pairs(p).some(function (w) { return bestFit(forms, [w]) >= 0.3; });
@@ -1836,7 +1906,8 @@
 			var hits = searchCourse(input.value);
 			var note = searchNote(hits);
 			if (note) results.appendChild(el('li', { 'class': 'lesson-search-note', text: note }));
-			hits.lessons.slice(0, 6).forEach(function (l) { results.appendChild(el('li', {}, [el('a', { href: lessonUrl(l.id), text: lessonLabel(l) })])); });
+			hits.pages.forEach(function (p) { results.appendChild(el('li', {}, [el('a', { href: p[0], text: (p[1] === 'Chapter' ? 'Chapter ' : '') + p[2] })])); });
+			hits.lessons.slice(0, hits.pages.length ? 12 : 6).forEach(function (l) { results.appendChild(el('li', {}, [el('a', { href: lessonUrl(l.id), text: lessonLabel(l) })])); });
 			spread(hits.sections, 2, 8).forEach(function (s) {
 				var line = el('span', { 'class': 'lesson-search-text', text: lessonLabel(getLesson(s.lesson)) });
 				results.appendChild(el('li', {}, [el('a', { href: sectionUrl(s), text: s.lesson.replace('-', '.') + ' · ' + s.title }), line]));
@@ -1847,6 +1918,10 @@
 		}
 		input.addEventListener('focus', function () { loadSectionIndex(render); });
 		input.addEventListener('input', function () { loadSectionIndex(render); render(); });
+		input.addEventListener('keydown', function (e) { // Enter opens the first one, as in the search at the top
+			var first = e.key === 'Enter' && results.querySelector('a');
+			if (first) { e.preventDefault(); location.href = first.getAttribute('href'); }
+		});
 	}
 
 	/* ---------- Navbar and drawer search (markup generated by scripts/site_sync.py) ---------- */
@@ -1906,8 +1981,9 @@
 				function terms(from, to) { hits.terms.slice(from, to).forEach(function (t) { option('robotics-glossary.html#' + termSlug(t), 'Glossary', t); }); }
 				var note = searchNote(hits);
 				if (note) list.appendChild(el('li', { role: 'presentation', 'class': 'nav-search-empty', text: note }));
+				hits.pages.forEach(function (p) { option(p[0], p[1], p[2]); });
 				if (hits.exact) terms(0, 1); // the word itself was typed, so its meaning comes first
-				hits.lessons.slice(0, 4).forEach(function (l) { option(lessonUrl(l.id), 'Lesson', lessonLabel(l)); });
+				hits.lessons.slice(0, hits.pages.length ? 12 : 4).forEach(function (l) { option(lessonUrl(l.id), 'Lesson', lessonLabel(l)); });
 				spread(hits.sections, 2, 5).forEach(function (s) {
 					var line = el('span', { 'class': 'nav-search-text', text: lessonLabel(getLesson(s.lesson)) });
 					option(sectionUrl(s), 'In ' + s.lesson.replace('-', '.'), s.title, line);
@@ -2039,7 +2115,9 @@
 		if (startCards && started) startCards.hidden = true;
 
 		initReview();
-		if (/^#p=/.test(location.hash)) withExtras(function (x) { if (x) x.receiveProgress(); });
+		function received() { if (/^#p=/.test(location.hash)) withExtras(function (x) { if (x) x.receiveProgress(); }); }
+		received();
+		window.addEventListener('hashchange', received); // the link pasted into a tab that shows this page already
 
 		// Only the chapter in progress starts open (Chapter 1 for a new visitor), unless the link points into another one.
 		var upNext = nextLesson();
@@ -2073,10 +2151,12 @@
 	function initReview() {
 		var box = document.querySelector('.hub-review'), start = box && box.querySelector('.hub-review-start'), text = box && box.querySelector('.hub-review-text');
 		if (!start) return;
-		var r = loadReview(), day = today(), done = r.done || [];
-		var due = Object.keys(r.q).filter(function (k) { return r.q[k][2] <= day; }).length + Object.keys(r.t).filter(function (t) { return r.t[t][1] <= day; }).length;
+		var r = loadReview(), day = today(), done = r.done || [], lessons = Object.keys(loadProgress().completed).length;
+		var days = Object.keys(r.q).map(function (k) { return r.q[k][2]; }).concat(Object.keys(r.t).map(function (t) { return r.t[t][1]; }));
+		var due = days.filter(function (d) { return d <= day; }).length;
+		document.body.classList.toggle('hub-has-cards', !!days.length); // someone who only takes quizzes has cards too
 		if (due) text.textContent = due === 1 ? 'One card is due.' : due + ' cards are due. The ones you missed come first.';
-		else if (done[1] > day && done[2] === Object.keys(loadProgress().completed).length) { text.textContent = nextCards(done[1]); start.hidden = true; }
+		else if (!lessons || (done[1] > day && done[2] === lessons)) { text.textContent = nextCards(lessons ? done[1] : Math.min.apply(null, days)); start.hidden = true; }
 		else if (done[0] === day) start.textContent = 'More cards';
 		start.addEventListener('click', function () {
 			start.disabled = true;
@@ -2263,10 +2343,8 @@
 
 		root.innerHTML = '';
 		var form = el('form', { 'class': 'quiz-form', novalidate: '' });
-		root.appendChild(el('p', {
-			'class': 'quiz-intro',
-			text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right. With a keyboard, move between choices with the arrow keys and press Enter to check.'
-		}));
+		root.appendChild(el('p', { 'class': 'quiz-intro', text: questions.length + ' questions on ' + ch.title.replace(/^Extra: /, '') + '. Pick one answer for each; you see straight away whether it is right.' },
+			[el('span', { 'class': 'kbd-hint', text: ' With a keyboard, move between choices with the arrow keys and press Enter to check.' })]));
 		var progress = el('p', { 'class': 'quiz-progress', 'aria-live': 'polite', text: '0 of ' + questions.length + ' answered.' });
 
 		var picks = questions.map(function () { return null; });
@@ -2311,10 +2389,11 @@
 					return el('li', {}, [el('strong', { text: 'ABCDEFGH'.charAt(q.answer) + '. ' + q.choices[q.answer] }), document.createTextNode('. ' + q.explanation + ' (' + q.lesson.replace('-', '.') + ')')]);
 				}))
 			]));
+			document.body.classList.add('print-sheet'); // a clean sheet: none of your own answers, and what they brought up
 			document.body.classList.toggle('print-key', withAnswers);
 			window.print();
 		}
-		window.addEventListener('afterprint', function () { document.body.classList.remove('print-key'); });
+		window.addEventListener('afterprint', function () { document.body.classList.remove('print-sheet', 'print-key'); });
 
 		function tally() {
 			var answered = 0, correct = 0;
@@ -2392,25 +2471,12 @@
 			update(); // the feedback box has focus, so a screen reader reads the result there
 		}
 
-		// Arrow keys move between the choices of a radio group and select as they go. That must not
-		// count as an answer, or a keyboard user could never look through the choices first.
-		var arrowNav = false;
-		form.addEventListener('keydown', function (e) {
-			var input = e.target;
-			if (!input || input.type !== 'radio') return;
-			arrowNav = e.key.indexOf('Arrow') === 0;
-			if (e.key === 'Enter' || e.key === ' ') {
-				var picked = input.closest('.quiz-question').querySelector('input:checked');
-				if (picked && !picked.disabled) { e.preventDefault(); commit(picked); }
-			}
-		});
-		form.addEventListener('pointerdown', function () { arrowNav = false; });
-		form.addEventListener('click', function (e) {
-			var input = e.target;
-			if (!input || input.type !== 'radio' || input.disabled) return;
-			if (arrowNav && e.detail === 0) return; // the click a browser fires for an arrow-key move
-			commit(input);
-		});
+		onAnswer(form, commit);
+		// Safari does not scroll to a radio button that gets the focus
+		function goTo(qi) {
+			questionBox(qi).scrollIntoView({ block: 'start' });
+			form.querySelector('input[name="q' + qi + '"]').focus({ preventScroll: true });
+		}
 
 		retry.addEventListener('click', function () {
 			var first = -1;
@@ -2418,17 +2484,13 @@
 				if (p !== questions[i].answer) { clearQuestion(i); if (first < 0) first = i; }
 			});
 			update('Retrying the missed questions.');
-			if (first >= 0) {
-				var r = form.querySelector('input[name="q' + first + '"]');
-				if (r) r.focus();
-			}
+			if (first >= 0) goTo(first);
 		});
 
 		restart.addEventListener('click', function () {
 			questions.forEach(function (q, i) { clearQuestion(i); });
 			update('Started over.');
-			var r = form.querySelector('input[name="q0"]');
-			if (r) r.focus();
+			goTo(0);
 		});
 	}
 
@@ -2454,8 +2516,8 @@
 		});
 		// A link to a term the filter hides (a letter, another page's link) shows every term again.
 		document.addEventListener('click', function (e) {
-			var a = e.target.closest && e.target.closest('a[href^="#"]'), t = a && document.getElementById(a.getAttribute('href').slice(1));
-			if (t && t.hidden) { filter.value = ''; filter.dispatchEvent(new Event('input')); }
+			var t = document.getElementById(idHere(e));
+			if (t && t.hidden) { filter.value = ''; filter.dispatchEvent(new Event('input')); goStraightTo(t); }
 		}, true);
 	}
 
@@ -2468,10 +2530,25 @@
 		function words(n) {
 			var c = n.cloneNode(true);
 			Array.prototype.forEach.call(c.querySelectorAll('.katex'), function (k) { var tex = k.querySelector('annotation'); k.replaceWith(tex ? tex.textContent : k.textContent); });
-			Array.prototype.forEach.call(c.querySelectorAll('sup, svg, script, .wp-credit, .code-copy'), function (x) { x.remove(); });
+			Array.prototype.forEach.call(c.querySelectorAll('svg, script, .wp-credit, .code-copy'), function (x) { x.remove(); });
+			Array.prototype.forEach.call(c.querySelectorAll('.check-answer > summary'), function (x) { x.textContent = ' Answer: '; });
+			plainSup(c);
 			return c.textContent;
 		}
 		function line(n) { return words(n).replace(/\s+/g, ' ').trim(); }
+		function code(pre) { return '```\n' + words(pre).replace(/\s+$/, '') + '\n```'; }
+		// A list, with the code and the lists inside its steps on lines of their own
+		function list(n, indent) {
+			return Array.prototype.map.call(n.children, function (li, i) {
+				var c = li.cloneNode(true), parts = [];
+				Array.prototype.forEach.call(c.querySelectorAll('pre, ul, ol'), function (x) {
+					if (!c.contains(x)) return; // was inside one that is done
+					parts.push(x.tagName === 'PRE' ? '\n' + code(x) + '\n' : '\n' + list(x, indent + '  ') + '\n');
+					x.replaceWith(' \u0001 ');
+				});
+				return indent + (n.tagName === 'OL' ? i + 1 + '. ' : '- ') + line(c).split(/ ?\u0001 ?/).map(function (t, k) { return t + (parts[k] || ''); }).join('').replace(/\n+$/, '');
+			}).join('\n');
+		}
 		function walk(n) {
 			if (done || n.nodeType !== 1) return;
 			if (n.matches('nav, script, style, svg, [data-widget], .rise-widget, .lay-infobox, .learning-objectives, .self-check, .oss-note, .references-note, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot')) return;
@@ -2480,8 +2557,8 @@
 				t = line(n);
 				if (/^(\d+\.\s*)?References$/.test(t)) { done = true; return; }
 				out.push((n.tagName === 'H2' ? '## ' : '### ') + t);
-			} else if (n.tagName === 'PRE') out.push('```\n' + words(n).replace(/\s+$/, '') + '\n```');
-			else if (n.matches('ul, ol')) out.push(Array.prototype.map.call(n.children, function (li) { return '- ' + line(li); }).join('\n'));
+			} else if (n.tagName === 'PRE') out.push(code(n));
+			else if (n.matches('ul, ol')) out.push(list(n, ''));
 			else if (n.tagName === 'TABLE') out.push(Array.prototype.map.call(n.rows, function (r) { return Array.prototype.map.call(r.cells, line).join(' | '); }).join('\n'));
 			else if (n.tagName === 'FIGURE') { t = n.querySelector('figcaption'); if (t) out.push('[Picture: ' + line(t) + ']'); }
 			else if (n.matches('p, summary, .article-callout-header')) out.push(line(n));

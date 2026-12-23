@@ -578,6 +578,7 @@ function Stage(o) {
 		view.style.height = st.H + 'px';
 		svg.setAttribute('viewBox', '0 0 ' + st.W + ' ' + st.H);
 		cam.focal = st.H / 2 / Math.tan(FOV / 2);
+		if (st.root && st.root.parentNode) st.root.parentNode.style.setProperty('--w3d-h', st.root.firstChild.offsetHeight + 'px'); // on phones the status line sticks right below it
 		return true;
 	}
 	function fit() { cam.dist = v.radius / Math.sin(FOV / 2) * Math.max(1, st.H / st.W * 1.16) * cam.zoom * (st.small ? v.phone || 1 : 1); }
@@ -1479,7 +1480,7 @@ function palletBuilder(root) {
 		epal: { x: 0.8, y: 1.2, z: 0.144, limit: 1500, name: 'EPAL Euro-pallet', size: '800 × 1,200 × 144 mm' },
 		gma: { x: 1.219, y: 1.016, z: 0.152, limit: 0, name: '48×40 (GMA) pallet', size: '1,219 × 1,016 × 152 mm' }
 	};
-	var kind = 'epal', mode = 0, turned = false, n = 10, fly = null, stop = null, note = '';
+	var kind = 'epal', planned = 'epal', mode = 0, turned = false, n = 10, fly = null, stop = null, note = '';
 	var sC = slider('Columns (C)', 'pal3d-c', 1, 4, 1, 2, ''), sR = slider('Rows (R)', 'pal3d-r', 1, 5, 1, 3, ''), sL = slider('Layers (L)', 'pal3d-l', 1, 6, 1, 4, '');
 	var sH = slider('Item height h', 'pal3d-h', 100, 400, 10, 250, ' mm'), sW = slider('Item weight', 'pal3d-w', 5, 100, 5, 60, ' kg'), sN = slider('Box number', 'pal3d-n', 1, 24, 1, 10, '');
 	var nums = numbers(['Slot (C, R, L)', 'X', 'Y', 'Z', 'Boxes', 'Total weight']), status = statusLine();
@@ -1560,8 +1561,9 @@ function palletBuilder(root) {
 
 		var kg = all * val(sW), over = P.limit && kg > P.limit;
 		nums.set({ 'Slot (C, R, L)': here.C + ', ' + here.R + ', ' + here.L, X: mm(here.x), Y: mm(here.y), Z: mm(here.top), Boxes: String(all), 'Total weight': commas(kg) + ' kg' });
-		status.set(note || (over ? all + ' × ' + val(sW) + ' = ' + commas(kg) + ' kg is over the Euro-pallet’s safe working load of 1,500 kg. Take off a layer, or use lighter items.'
-			: P.limit ? all + ' × ' + val(sW) + ' = ' + commas(kg) + ' kg, under the Euro-pallet’s safe working load of 1,500 kg.'
+		var load = all + ' × ' + val(sW) + ' = ' + commas(kg) + ' kg';
+		status.set((note ? note + ' ' : '') + (over ? (note ? 'But ' : '') + load + ' is over the Euro-pallet’s safe working load of 1,500 kg. ' + (val(sL) > 1 ? 'Take off a layer, or use lighter items.' : 'Use lighter items, or fewer of them.')
+			: P.limit ? load + ', ' + (kg === P.limit ? 'exactly' : 'under') + ' the Euro-pallet’s safe working load of 1,500 kg.'
 				: 'This lesson gives no load limit for the 48×40 pallet. Look it up before you plan a real stack.'), over);
 	}
 	function drawPattern(sc, C, P) {
@@ -1601,7 +1603,7 @@ function palletBuilder(root) {
 			group('Examples', [button('Reset to the worked example', plan('epal', 2, 3, 4, 250, 60, 1)), button('Add a fifth layer', plan('epal', 2, 3, 5, 250, 60))])]],
 		['Compare patterns', [choice('Pattern', [['column', 'Columnar aligned'], ['turn', 'Interlocked']], 'column', function (v) { turned = v === 'turn'; st.redraw(); }),
 			h('p', { 'class': 'widget-note', text: 'Five boxes to a layer on a 48×40 pallet. This layer is our own example.' })]]
-	], function (i) { halt(); note = ''; mode = i; nums.row.hidden = !!i; kind = i ? 'gma' : 'epal'; if (!i) markPallet('epal'); st.setParts(i ? PARTS.slice(3) : PARTS); go(Math.min(n, total())); })]));
+	], function (i) { if (i === mode) return; halt(); note = ''; if (i) planned = kind; mode = i; nums.row.hidden = !!i; kind = i ? 'gma' : planned; st.setParts(i ? PARTS.slice(3) : PARTS); go(Math.min(n, total())); })]));
 	var PARTS = st.parts;
 	look();
 }

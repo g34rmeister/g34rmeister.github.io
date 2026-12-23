@@ -129,6 +129,11 @@ const viewports = [
       if (!r.box || !r.h2 || !r.before || !r.kp || !r.main || !r.side || !r.order) { console.error(`FAIL: ${name} check-yourself ${JSON.stringify(r)}`); totalErrors++; }
       else console.log(`PASS: ${name} Check yourself after Key points, before References, in both contents lists`);
     }
+    // With the keyboard: the arrow keys only look through the choices, Enter answers, and that answer is noted for the review.
+    await pg.goto(base + 'robotics-1-1.html', { waitUntil: 'networkidle' }); await pg.locator('#sc0-0').focus(); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowDown');
+    const sc = () => pg.evaluate(() => [document.querySelector('.self-check .quiz-feedback').hidden, Object.values((JSON.parse(localStorage.getItem('robosstics-review-v1')) || { q: {} }).q).length]);
+    const looking = await sc(); await pg.keyboard.press('Enter'); const answered = await sc();
+    if (looking.join() === 'true,0' && answered.join() === 'false,1') console.log('PASS: Check yourself: arrow keys look, Enter answers and is noted'); else { console.error('FAIL: Check yourself with the keyboard: ' + JSON.stringify([looking, answered])); totalErrors++; }
     // Layout round: hub starts with one chapter open and start cards; lessons get a bottom bar below 1200px and a filled Next card.
     {
       const hp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -495,7 +500,8 @@ const viewports = [
   {
     const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
     const cx = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }), t = await cx.newPage();
-    for (const [lesson, has] of [['4-3', /sudo apt install ros-lyrical-desktop/], ['6-10', /cos/]]) {
+    // 5.2 has a powers of ten (one probability per hour), 4.7 a launch file inside a numbered step.
+    for (const [lesson, has] of [['4-3', /sudo apt install ros-lyrical-desktop/], ['6-10', /cos/], ['5-2', /between 10\^-8 and 10\^-7 per hour/], ['4-7', /\n {4}return LaunchDescription\(|\n +Node\(\n/]]) {
       await t.goto(`${base}robotics-${lesson}.html`, { waitUntil: 'networkidle' }); await t.waitForTimeout(600);
       await t.click('.lesson-tutor-btn'); await t.waitForFunction(() => /^Copied/.test(document.querySelector('.lesson-tutor span').textContent), null, { timeout: 3000 }).catch(() => {});
       const text = await t.evaluate(() => navigator.clipboard.readText());
@@ -525,6 +531,7 @@ const viewports = [
         await w.locator('.pw-tools button').nth(k).click(); const s = await said(w);
         if (/^Yes, /.test(s)) { yes++; found.push(k); if (!/\(Section 0\d\)$/.test(s)) odd.push(s); } else if (!/does not answer the question/.test(s)) odd.push(s);
         if (await w.locator('.pw-view svg > *').count() < 4) odd.push('no picture ' + k);
+        if (/^Yes, /.test(s)) { const pic = await w.locator('.pw-view svg').textContent(); if (/a typo/.test(pic) !== (i === 1) || /QoS/.test(pic) !== (i === 7) || /base_link/.test(pic) !== (i === 8)) odd.push(['the picture tells another story', i, pic]); }
       }
       if (yes !== 1) odd.push([i, yes]);
       await w.getByRole('button', { name: 'Next ›' }).click();
@@ -542,27 +549,36 @@ const viewports = [
       await w.getByRole('button', { name: 'Next ›' }).click();
     }
     ok(verdicts.map(v => v[0]).join('') === '102210' && verdicts.every(v => v[1] && v[2] && v[3]), '3.3: the blocking lines are found, two pull requests pass, and every line says why', verdicts);
+    await w.getByRole('button', { name: 'Check', exact: true }).press('Enter'); ok(await t.evaluate(() => document.activeElement.textContent) === 'Check', '3.3: the Check button keeps the focus after it was used');
 
-    w = await open('9-4', 'find-the-fault'); const cases = [];
+    w = await open('9-4', 'find-the-fault'); const cases = [], meter = [], names = [], hints = [];
     const probes = w.getByRole('group', { name: 'Measure', exact: true }).getByRole('button'), picks = w.getByRole('group', { name: 'What is the fault?' }).getByRole('button');
     for (let i = 0; i < 6; i++) {
       const early = []; for (let k = 0; k < 6; k++) { await picks.nth(k).click(); early.push(await said(w)); }
       await w.getByRole('button', { name: 'Next ›' }).click(); await w.getByRole('button', { name: '‹ Back' }).click();
-      for (let k = 0; k < await probes.count(); k++) await probes.nth(k).click();
-      const late = []; for (let k = 0; k < 6; k++) { await picks.nth(k).click(); late.push(await said(w)); }
+      meter[i] = {}; for (let k = 0; k < await probes.count(); k++) { await probes.nth(k).click(); meter[i][await probes.nth(k).textContent()] = await w.locator('.pw-digits').textContent(); }
+      const late = []; for (let k = 0; k < 6; k++) {
+        await picks.nth(k).click(); const s = await said(w), name = await picks.nth(k).textContent(), hint = s.match(/With that fault, “(.+?)” would not read (.+)\.$/);
+        late.push(s); if (/^Right/.test(s)) names[i] = name; if (hint) hints.push([name, hint[1], hint[2]]);
+      }
       cases.push([early.filter(x => /that was a guess/.test(x)).length, early.filter(x => /^Measure first/.test(x)).length, late.filter(x => /^Right: .*You took 7 measurements/.test(x)).length, late.filter(x => /^Not this one/.test(x)).length, /undefined/.test(early.concat(late).join())]);
       await w.getByRole('button', { name: 'Next ›' }).click();
     }
-    ok(cases.every(c => c.join() === '1,5,1,5,false'), '9.4: each fault can be found by measuring, and every wrong guess gets a reason', cases);
+    const untrue = hints.filter(h => meter[names.indexOf(h[0])][h[1]] === h[2]); // "a blown fuse would not read No path", when that is just what it reads
+    ok(cases.every(c => c.join() === '1,5,1,5,false') && hints.length > 15 && !untrue.length, '9.4: each fault can be found by measuring, and every wrong guess gets a reason that is true', [cases, hints.length, untrue]);
 
     w = await open('4-11', 'teach-by-showing'); const press = n => w.getByRole('button', { name: n, exact: true }).click(), reach = async () => Number((await said(w)).match(/reaches (\d+) of 49/)[1]);
     await press('Test the policy'); const empty = await said(w);
-    await press('Show it 10 times'); await press('Test the policy'); const one = await reach();
+    await press('Show it 10 times'); await press('Test the policy'); const one = await reach(); await press('Cube at spot 1'); const moved = await said(w);
     await press('10 at each of the 5 spots'); await press('Test the policy'); const five = await reach();
     await w.locator('#teach-camera').check(); const shifted = await reach();
     await press('Reset'); const pic = await w.locator('svg.pw-pic').boundingBox(), at = (x, y) => [pic.x + x / 300 * pic.width, pic.y + y / 190 * pic.height];
     await t.mouse.move(...at(34, 95)); await t.mouse.down(); await t.mouse.move(...at(110, 80), { steps: 8 }); await t.mouse.move(...at(200, 95), { steps: 8 }); await t.mouse.up(); const drawn = await said(w);
-    ok(/nothing to copy/.test(empty) && one < 5 && five > 35 && shifted < 5 && /^Recorded\. 1 demonstration at 1 spot/.test(drawn), '4.11: more places teach more, a moved camera breaks it, and a dragged path is a demonstration', [empty, one, five, shifted, drawn]);
+    ok(/nothing to copy/.test(empty) && one < 5 && five > 35 && shifted < 5 && /^Recorded\. 1 demonstration at 1 spot/.test(drawn) && /has moved/.test(moved), '4.11: more places teach more, a moved camera breaks it, a dragged path is a demonstration, and a moved cube ends the last verdict', [empty, one, five, shifted, drawn, moved]);
+    w = await open('2-9', 'pallet-3d'); const load = () => w.locator('.w3d-status').textContent(), tap = n => w.getByRole('button', { name: n }).click(); await t.waitForTimeout(500);
+    await tap('Add a fifth layer'); await tap('Run the program'); await t.waitForTimeout(200); const heavy = await load();
+    await tap('48×40 (GMA)'); await w.getByRole('tab', { name: 'Compare patterns' }).click(); await w.getByRole('tab', { name: 'Plan the slots' }).click(); await t.waitForTimeout(200); const back = await load();
+    ok(/^Done: 30 boxes.*But 30 × 60 = 1,800 kg is over/.test(heavy) && /no load limit for the 48×40/.test(back), '2.9: a stack that is too heavy says so after the program too, and the pallet you picked stays', [heavy, back]);
     ok(!errs.length, 'no script errors in the practice widgets', errs);
     await cx.close();
     // A finger drags the gripper without scrolling the page; beside it, the same finger scrolls. (Chromium only: real touch events come from its debugger.)
@@ -579,6 +595,11 @@ const viewports = [
     };
     const held = await finger([34, 95], [196, 99]), kept = await m.locator('.pw-say').first().textContent(), swiped = await finger([110, 172], [110, 40]);
     ok(held < 2 && /^Recorded/.test(kept) && swiped > 40, '4.11: a finger drags the gripper, and a swipe beside it scrolls the page', [held, kept, swiped]);
+    // On a phone the picture sticks to the top while you use the controls. What they lead to must not end up behind it.
+    await m.goto(base + 'robotics-2-9.html', { waitUntil: 'networkidle' }); await m.evaluate(() => { document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()); }); await m.waitForTimeout(400);
+    const fifth = m.getByRole('button', { name: 'Add a fifth layer' }); await fifth.evaluate(b => b.scrollIntoView({ block: 'end', behavior: 'instant' })); await m.waitForTimeout(400); await fifth.tap(); await m.waitForTimeout(500);
+    const warned = await m.evaluate(() => { const s = document.querySelector('.w3d-status'), r = s.getBoundingClientRect(); return [s.textContent.slice(0, 40), document.elementFromPoint(r.left + 12, r.top + 12) === s]; });
+    ok(/1,800 kg is over/.test(warned[0]) && warned[1], '2.9: on a phone the warning is in sight, below the picture', warned);
     await mx.close();
   }
 
@@ -590,7 +611,7 @@ const viewports = [
     await cx.addInitScript(() => { window.prints = []; window.print = () => window.prints.push(document.body.className.includes('print-key')); });
     const t = await cx.newPage();
     await t.goto(base + 'robotics-quiz.html?chapter=7', { waitUntil: 'networkidle' });
-    const key = t.locator('.quiz-key');
+    const key = t.locator('.quiz-key'); await t.locator('input[name=q0]').nth(0).click(); await t.locator('input[name=q1]').nth(1).click(); // answered on the screen, but not on the sheet
     await t.getByRole('button', { name: 'Print the questions' }).click(); await t.getByRole('button', { name: 'Print with the answers' }).click();
     const onScreen = await key.isVisible(); await t.emulateMedia({ media: 'print' });
     const paper = await t.evaluate(() => {
@@ -599,11 +620,11 @@ const viewports = [
         const q = qs.find(x => f.querySelector('legend').textContent === (i + 1) + '. ' + x.question), said = keys[i].textContent;
         return q && f.querySelectorAll('.quiz-choice')[said.charCodeAt(0) - 65].textContent.trim() === q.choices[q.answer] && said.includes(q.explanation);
       }).length;
-      return { prints: window.prints, questions: qs.length, right, letters: getComputedStyle(shown[0].querySelector('label'), '::before').content, controls: [...document.querySelectorAll('.quiz-print, .quiz-progress, .quiz-intro, .quiz-choice input')].filter(e => e.offsetWidth).length };
+      return { prints: window.prints, questions: qs.length, right, letters: getComputedStyle(shown[0].querySelector('label'), '::before').content, controls: [...document.querySelectorAll('.quiz-print, .quiz-progress, .quiz-intro, .quiz-choice input, .quiz-feedback')].filter(e => e.offsetWidth).length };
     });
     ok(!onScreen && await key.isVisible() && paper.prints.join() === 'false,true' && paper.right === paper.questions && /upper-alpha/.test(paper.letters) && !paper.controls, 'a quiz prints with letters, and the key names the right letter for every question', paper);
     await t.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    ok(!await key.isVisible(), 'after that, a plain print leaves the answers out');
+    ok(!await key.isVisible() && await t.locator('.quiz-feedback:visible').count() === 2, 'after that, a plain print leaves the key out, and has what you answered yourself');
     await t.goto(base + 'robotics-4-1.html', { waitUntil: 'networkidle' }); await t.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     const refs = await t.evaluate(() => [...document.querySelectorAll('li[id^="ref-"] a[href^="http"]')].map(a => [a.textContent.trim(), a.href, getComputedStyle(a, '::after').content]));
     const twice = refs.filter(r => r[1].replace(/^https?:\/\/(www\.)?/, '') === r[0].replace(/^https?:\/\/(www\.)?/, '') && r[2] !== 'none' && r[2] !== 'normal'), none = refs.filter(r => !r[0].includes('/') && !/http/.test(r[2]));
@@ -655,7 +676,7 @@ const viewports = [
 
     await t.click('.lay-aa-btn'); await t.locator('#lesson-appearance .lay-move-btn').click(); await t.waitForSelector('.lay-qr svg');
     const link = await t.locator('.lay-dialog input').inputValue();
-    ok(/robotics\.html#p=1\.c1-1\.c4-1$/.test(link), 'the link carries the finished lessons', link);
+    ok(/robotics\.html#p=2\.c1-1\.c4-1\.x[0-9a-z]{3}$/.test(link), 'the link carries the finished lessons', link);
     // Fingerprints of codes that OpenCV read back correctly (all lengths up to 425 characters were checked on 2026-12-22).
     const prints = await t.evaluate(texts => texts.map(x => { const m = window.RISEExtras({}).qrCode(x); let s = 5381; m.forEach(r => r.forEach(c => { s = (s * 33 ^ (c ? 1 : 0)) >>> 0; })); return m.length + ' ' + s; }),
       ['https://g34rmeister.github.io/robotics.html#p=1.c1-1', 'https://g34rmeister.github.io/robotics.html#p=1.c1-3j.c2-e7.c3-v.c4-1kv.c5-v.c6-sf.c7-1r.c8-1r.c9-1r.c10-v.c11-f.q1-32-32.q2-45-45.q3-30-30.q4-57-57.q5-24-24.q6-50-50.q7-24-24.q8-26-26.q9-24-24.q10-29-29.q11-19-19']);
@@ -668,12 +689,23 @@ const viewports = [
     const saved = () => o.evaluate(() => { const p = JSON.parse(localStorage.getItem('rise-progress-v1')); return Object.keys(p.completed).sort().join() + ' ' + JSON.stringify(Object.keys(p.quizzes).map(c => [c, p.quizzes[c].best])); });
     await o.goto(base + 'robotics.html'); await o.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ completed: { '2-2': 'mine' }, quizzes: { 1: { last: 9, best: 30, total: 32, at: 'x' } }, migrated: 3 })));
     const visit = async hash => { await o.goto('about:blank'); await o.goto(base + 'robotics.html' + hash, { waitUntil: 'networkidle' }); await o.waitForSelector('.lay-dialog', { timeout: 4000 }).catch(() => {}); return o.locator('.lay-dialog p').first().textContent(); };
-    const asks = await visit(link.slice(link.indexOf('#')) + '.q1-12-32'), before = await saved();
+    const more = '#p=' + await t.evaluate(() => window.RISEExtras({ getLesson: () => true, getChapter: () => true }).pack({ completed: { '1-1': 'x', '4-1': 'x' }, quizzes: { 1: { best: 12, total: 32 } } })); // a worse quiz score with it
+    const asks = await visit(more), before = await saved();
     await o.getByRole('button', { name: 'No, thanks' }).click(); await o.waitForFunction(() => !location.hash, null, { timeout: 2000 }).catch(() => {});
     ok(/2 finished lessons that are not/.test(asks) && before === '2-2 [["1",30]]' && await saved() === before && !/#p=/.test(o.url()), 'the other device asks first, and "No, thanks" changes nothing', [asks, before, await saved(), o.url()]);
-    await visit(link.slice(link.indexOf('#')) + '.q1-12-32'); await Promise.all([o.waitForEvent('load'), o.getByRole('button', { name: 'Add it' }).click()]);
+    await visit(more); await Promise.all([o.waitForEvent('load'), o.getByRole('button', { name: 'Add it' }).click()]);
     ok(await saved() === '1-1,2-2,4-1 [["1",30]]', '"Add it" adds the lessons and keeps the better score', await saved());
-    ok(/already here/.test(await visit(link.slice(link.indexOf('#')))) && /not complete/.test(await visit('#p=1.c1-1.c4%%')) && await saved() === '1-1,2-2,4-1 [["1",30]]', 'a second visit or a damaged link changes nothing', await saved());
+    ok(/already here/.test(await visit(link.slice(link.indexOf('#')))) && /not complete/.test(await visit('#p=2.c1-1.c4%%')) && /not complete/.test(await visit(link.slice(link.indexOf('#'), -1))) && await saved() === '1-1,2-2,4-1 [["1",30]]', 'a second visit or a damaged link changes nothing', await saved());
+    // Someone who only takes quizzes has cards too. A damaged note, or one written while the clock was wrong, does not get in the way.
+    const cx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } }), q = await cx3.newPage(); q.on('pageerror', e => errs.push(e.message)); await q.goto(base + 'robotics.html');
+    const see = async kept => {
+      await q.evaluate(n => { const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); localStorage.setItem('robosstics-review-v1', n.replace(/D(\d+)/g, (m, x) => d + Number(x))); }, kept);
+      await q.reload({ waitUntil: 'networkidle' }); return [await q.locator('.hub-review').isVisible(), (await q.locator('.hub-review-text').textContent()).slice(0, 50), await q.locator('.wp-toc-side').count() > 0].join(' | ');
+    };
+    const box = { due: await see('{"q":{"a":["1-1",1,D0]},"t":{}}'), later: await see('{"q":{"a":["1-1",1,D1]},"t":{}}'), clock: await see('{"q":{"a":["1-1",2,D102]},"t":{}}'), broken: await see('{"q":{"a":null,"b":["1-1",1]},"t":{}}') };
+    ok(/^true \| One card is due.* true$/.test(box.due) && /^true \| The next cards come back tomorrow.* true$/.test(box.later) && box.clock === box.due && /^false .* true$/.test(box.broken), 'cards for someone who only takes quizzes; wrong clocks and damaged notes', box);
+    await q.evaluate(h => { location.hash = h; }, link.slice(link.indexOf('#'))); await q.waitForSelector('.lay-dialog', { timeout: 4000 }).catch(() => {});
+    ok(await q.locator('.lay-dialog').count() === 1 && /2 finished lessons/.test(await q.locator('.lay-dialog p').first().textContent()), 'a link pasted into a tab that shows the course home is read too'); await cx3.close();
     ok(!errs.length, 'no script errors in the review or the dialogs', errs);
     await cx2.close(); await cx.close();
   }
@@ -687,7 +719,8 @@ const viewports = [
       'how does lidar work': '7-4', 'ISO 10218': '5-1', 'kalmn filter': '6-8', 'grippper': '2-5',
       'inverse kinematics': '6-10', 'install ros 2': '4-3', 'docker': '2-6', 'singularity': '6-9', 'arduino': '6-1', 'python': '4-6', 'camera calibration': '7-6', 'slam': '10-1', 'pull request': '3-4',
       'emergency stop': '5-4', 'jobs': '5-3', 'gripper': '2-5', 'urdf': '4-8', 'colcon build': '4-6', 'lidar': '7-4', 'modbus': '8-3', 'kalman filter': '6-8', 'moveit': '4-8', 'turtlesim': '4-4',
-      'gazebo': '4-5', 'wsl': '4-3', 'windows': '4-3', 'C++': '1-4', '4.4': '4-4', 'kal': '6-8' };
+      'gazebo': '4-5', 'wsl': '4-3', 'windows': '4-3', 'C++': '1-4', '4.4': '4-4', 'kal': '6-8', 'lesson 4.4': '4-4', 'chapter 3': 'robotics-oss.html', 'quiz 3': 'quiz.html?chapter=3', 'quizzes': 'robotics-quiz.html',
+      'whats singularity': 'term-singularity', 'agv vs amr': '1-3', 'constructor': '11-2', 'certificate': '#first-questions' };
     const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), t = await cx.newPage(), errs = [];
     t.on('pageerror', e => errs.push(e.message));
     await t.goto(base + 'robotics.html', { waitUntil: 'networkidle' });
@@ -697,6 +730,7 @@ const viewports = [
     for (const [q, page] of Object.entries(asks)) { await box.fill(q); const got = await hrefs(); if (!got.some(h => h.includes(page))) missed[q] = got; }
     ok(!Object.keys(missed).length, `${Object.keys(asks).length} beginner searches find their lesson`, missed);
     await box.fill('kalmn filter'); ok(/Showing results for .kalman filter/.test(await t.locator('#nav-search-list').textContent()), 'a typo is corrected, and search says so', await t.locator('#nav-search-list').textContent());
+    await box.fill('lesson 12.9'); ok(!(await hrefs()).length, 'a lesson that does not exist is not found', await hrefs());
     await box.fill('quantum banana'); ok(/Nothing matches/.test(await t.locator('#nav-search-list').textContent()), 'nonsense finds nothing', await hrefs());
     await box.fill('pid tuning'); await t.waitForFunction(() => document.querySelector('.nav-search-text mark'), null, { timeout: 5000 }).catch(() => {});
     ok(await t.locator('.nav-search-text mark').count() > 0, 'a section shows the line with the words in it', await t.locator('.nav-search-text').allTextContents());
@@ -711,7 +745,20 @@ const viewports = [
     const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), h = await ph.newPage(); await h.goto(base + 'robotics-1-1.html', { waitUntil: 'networkidle' });
     await h.locator('.lesson-bottom-search').tap(); const active = await h.evaluate(() => document.activeElement.id);
     await h.waitForTimeout(500); await h.keyboard.type('gripper'); await h.waitForTimeout(500);
-    ok(active === 'drawer-search-input' && await h.locator('#drawer-search-list a').count() > 3, 'phone: the search button puts the cursor in the search field', [active]); await ph.close();
+    ok(active === 'drawer-search-input' && await h.locator('#drawer-search-list a').count() > 3, 'phone: the search button puts the cursor in the search field', [active]);
+    // The line under a result: no TeX, and the word itself in sight, also in the narrow menu.
+    const poor = []; let lines = 0;
+    for (const q of ['integral', 'covariance', 'jacobian', 'light curtain', 'duty cycle']) {
+      await h.locator('#drawer-search-input').fill(q); await h.waitForFunction(() => document.querySelector('#drawer-search-list mark'), null, { timeout: 5000 }).catch(() => {}); await h.waitForTimeout(400);
+      const got = await h.evaluate(() => [...document.querySelectorAll('#drawer-search-list .nav-search-text')].map(l => { const m = l.querySelector('mark'), a = l.getBoundingClientRect(), b = m && m.getBoundingClientRect(); return [l.textContent, !!m && b.right <= a.right + 1 && b.bottom <= a.bottom + 2 && !/\\[a-zA-Z(\[]/.test(l.textContent)]; }));
+      lines += got.length; got.filter(g => !g[1]).forEach(g => poor.push(q + ': ' + g[0].slice(0, 80)));
+    }
+    ok(lines > 15 && !poor.length, `phone: ${lines} preview lines show the word, without TeX`, poor);
+    // A result in the lesson on screen: the menu closes, the folded section opens, and the page is there.
+    await h.goto(base + 'robotics-1-3.html', { waitUntil: 'networkidle' }); await h.locator('.lesson-bottom-search').tap(); await h.waitForTimeout(300); await h.keyboard.type('cobot'); await h.waitForTimeout(700);
+    await h.locator('#drawer-search-list a[href^="robotics-1-3.html#"]').first().tap(); await h.waitForTimeout(1400);
+    const here = await h.evaluate(() => [document.body.classList.contains('thesis-drawer-open'), Math.round(document.getElementById(location.hash.slice(1)).getBoundingClientRect().top)]);
+    ok(!here[0] && here[1] >= 57 && here[1] <= 90, 'phone: a result in this very lesson closes the menu and goes there', here); await ph.close();
   }
 
   // Accessibility (axe-core). Optional: runs only when AXE_PATH points at an axe.min.js (not vendored, not needed in CI).

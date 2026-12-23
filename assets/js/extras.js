@@ -9,20 +9,23 @@ window.RISEExtras = function (api) {
 	var el = api.el;
 
 	/* ---------- Progress in a link ----------
-	   "1.c4-7f.q4-20-57": version 1; chapter 4, finished lessons as bits in base 36; chapter 4 quiz, best 20 of 57.
+	   "2.c4-7f.q4-20-57.x0kq": version 2; chapter 4, finished lessons as bits in base 36; chapter 4 quiz, best 20 of 57; and a
+	   check over all of that, because a link that lost its end can still look whole ("5 of 57" becomes "5 of 5").
 	   It goes behind the # of the address, which a browser never sends to the server. Links stay valid when lessons are
 	   added; if chapters are ever renumbered again, raise the version and translate the old one here. */
+	function check(text) { for (var h = 5381, i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return '.x' + ('00' + (h % 46656).toString(36)).slice(-3); }
 	function pack(p) {
-		var bits = {}, parts = ['1'];
+		var bits = {}, parts = ['2'];
 		Object.keys(p.completed).forEach(function (id) { var m = id.split('-'); if (api.getLesson(id)) bits[m[0]] = (bits[m[0]] || 0) + Math.pow(2, m[1] - 1); });
 		Object.keys(bits).sort(function (a, b) { return a - b; }).forEach(function (ch) { parts.push('c' + ch + '-' + bits[ch].toString(36)); });
 		Object.keys(p.quizzes).forEach(function (ch) { var q = p.quizzes[ch]; if (api.getChapter(ch) && q.total > 0) parts.push('q' + ch + '-' + q.best + '-' + q.total); });
-		return parts.join('.');
+		return parts.join('.') + check(parts.join('.'));
 	}
 	// {completed: [ids], quizzes: {ch: {best, total}}}, or null when the text is not whole. Lessons this version does not know are left out.
 	function unpack(text) {
-		var parts = String(text).split('.'), out = { completed: [], quizzes: {} };
-		if (parts.shift() !== '1' || !parts.length) return null;
+		text = String(text);
+		var parts = text.slice(0, -5).split('.'), out = { completed: [], quizzes: {} };
+		if (check(text.slice(0, -5)) !== text.slice(-5) || parts.shift() !== '2' || !parts.length) return null;
 		for (var i = 0; i < parts.length; i++) {
 			var c = parts[i].match(/^c(\d{1,2})-([0-9a-z]{1,8})$/), q = parts[i].match(/^q(\d{1,2})-(\d{1,3})-(\d{1,3})$/);
 			if (c) {
@@ -197,7 +200,12 @@ window.RISEExtras = function (api) {
 			el('p', { 'class': 'lay-dialog-link' }, [yes, no])
 		]);
 		yes.focus();
-		yes.addEventListener('click', function () { api.saveProgress(merge(p, more)); done(); location.reload(); });
+		yes.addEventListener('click', function () {
+			if (api.saveProgress(merge(p, more))) { done(); location.reload(); return; }
+			box.removeEventListener('close', done); // the link stays in the address, to try it elsewhere
+			box.querySelector('p').textContent = 'This browser does not let the page save anything, so nothing was added. That happens in some private windows, and when its storage is full or switched off. Open the same link in a normal window.';
+			yes.parentNode.remove();
+		});
 		no.addEventListener('click', function () { box.close(); });
 		box.addEventListener('close', done);
 	}
@@ -287,7 +295,7 @@ window.RISEExtras = function (api) {
 			}
 			var q = card.q, fb = el('div', { 'class': 'quiz-feedback', 'aria-live': 'polite', hidden: '' });
 			var fs = el('fieldset', { 'class': 'quiz-question' }, [el('legend', { text: q.question })]);
-			var arrows = false, answered = false;
+			var answered = false;
 			shuffle(q.choices.map(function (c, i) { return i; })).forEach(function (ci, n) {
 				fs.appendChild(el('label', { 'class': 'quiz-choice', 'for': 'rv-' + n }, [el('input', { type: 'radio', name: 'rv', id: 'rv-' + n, value: String(ci) }), el('span', { text: ' ' + q.choices[ci] })]));
 			});
@@ -304,14 +312,7 @@ window.RISEExtras = function (api) {
 				fb.replaceChildren(el('strong', { text: ok ? '✓ Correct. ' : '✗ Not quite. ' }), document.createTextNode((ok ? '' : 'The answer is "' + q.choices[q.answer] + '". ') + q.explanation + ' From '), lessonLink(q.lesson), document.createTextNode('.'));
 				var b = nextButton(); body.appendChild(el('p', { 'class': 'hub-review-buttons' }, [b])); b.focus({ preventScroll: true });
 			}
-			// As in the quizzes: arrow keys only move between the choices, Enter or a click answers.
-			fs.addEventListener('keydown', function (e) {
-				arrows = e.key.indexOf('Arrow') === 0;
-				var on = fs.querySelector('input:checked');
-				if ((e.key === 'Enter' || e.key === ' ') && on && !answered) { e.preventDefault(); answer(on); }
-			});
-			fs.addEventListener('pointerdown', function () { arrows = false; });
-			fs.addEventListener('click', function (e) { if (e.target.type === 'radio' && !(arrows && e.detail === 0)) answer(e.target); });
+			api.onAnswer(fs, answer);
 			body.appendChild(fs);
 		}
 		function finish() {
