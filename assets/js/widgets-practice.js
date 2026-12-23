@@ -412,7 +412,7 @@ function teachByShowing(root) {
 	root.replaceChildren(frame('teach a robot by showing it', [
 		note('Drag the gripper onto the cube to record a demonstration, or let the buttons do it. Then test what the robot has learned. This is a toy that copies the nearest recorded moves; LeRobot’s policies are neural networks.'),
 		svg, say.row,
-		group('Where the cube is', [h('span', { text: 'Cube at spot: ' })].concat(SPOTS.map(function (p, i) { return button(String(i + 1), function () { place(p); }, 'Cube at spot ' + (i + 1)); }))),
+		group('Where the cube is', [h('span', { text: 'Cube at spot: ' })].concat(SPOTS.map(function (p, i) { return button(String(i + 1), function () { place(p); }, 'Cube at spot ' + (i + 1)); })), 'pw-where'),
 		group('Demonstrations', [button('Show it once', function () { show(1); }), button('Show it 10 times', function () { show(10); }), button('10 at each of the 5 spots', function () { changed(); demos = []; SPOTS.forEach(function (p) { for (var i = 0; i < 10; i++) demos.push(demo(p)); }); say.set(told() + ', the starting point that the guides in this section give. Now test the policy.'); draw(); })]),
 		group('Policy', [button('Test the policy', test), button('Reset', function () { changed(); demos = []; random = rng(7); cube = SPOTS[2].slice(); moved.checked = false; hello(); draw(); })]),
 		h('div', { 'class': 'pw-check' }, [moved, h('label', { 'for': 'teach-camera', text: 'Move the camera after the demonstrations' })])]));
