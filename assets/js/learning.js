@@ -2632,6 +2632,14 @@
 		else window.addEventListener('load', function () { setTimeout(stop, 2000); });
 	}
 
+	// The header covers the top of the page, but a browser takes a link under it for visible. So when Shift+Tab ends on one, bring it out.
+	document.addEventListener('focusin', function (e) {
+		if (e.target.closest('main')) requestAnimationFrame(function () {
+			var r = e.target.getBoundingClientRect();
+			if (e.target === document.activeElement && r.bottom > 0 && r.bottom < 62 && e.target.matches(':focus-visible')) window.scrollBy({ top: r.top - 73, behavior: 'instant' });
+		});
+	});
+
 	/* ---------- Boot ---------- */
 
 	function boot() {
