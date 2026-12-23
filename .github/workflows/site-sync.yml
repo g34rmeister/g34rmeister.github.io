@@ -1,13 +1,14 @@
 name: Site Sync Checks
 
+# On pull requests, and on main as a part of publish.yml, which publishes the site only when this passes.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,3 +30,6 @@ jobs:
 
       - name: The weekly link check still judges the December links right
         run: python3 scripts/test_link_check.py
+
+      - name: The published folder is the repository plus versions
+        run: python3 scripts/test_build_site.py

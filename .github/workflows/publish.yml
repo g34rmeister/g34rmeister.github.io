@@ -1,0 +1,105 @@
+name: Publish
+
+# Every push to main: all the checks, then the site. scripts/build_site.py makes the folder to publish: the files of the repository,
+# with a version on each link to assets/ of the course pages, so that readers get a changed file at once.
+#
+# It publishes only when Settings > Pages > Source is "GitHub Actions". With "Deploy from a branch", GitHub publishes main by itself, and
+# this workflow stops after building. So the way back is that setting: "Deploy from a branch", main, / (root).
+#
+# On a pull request that changes the builder or this file, the folder is built and nothing is published.
+# No secrets: only the built-in GITHUB_TOKEN.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/build_site.py'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/site-hygiene.yml
+
+  sync:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/site-sync.yml
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build the folder to publish
+        run: python3 scripts/build_site.py "$RUNNER_TEMP/site"
+
+      - name: Does GitHub Pages take the site from this workflow?
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "Pages source: $source"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "::notice::Built, not published: this is a pull request."
+          elif [ "$source" = workflow ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Built, not published: Settings > Pages > Source is 'Deploy from a branch', so GitHub publishes main by itself."
+          fi
+
+      - name: Keep the folder for the next job
+        if: steps.source.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    needs: [hygiene, sync, build]
+    if: needs.build.outputs.publish == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # One at a time, and each run gets its turn; an older one then sees that it is not the newest. Without `queue: max` only one may wait,
+    # and an older run that arrives late would push the newest one out.
+    concurrency:
+      group: pages
+      queue: max
+    steps:
+      - name: Is this still the newest version?
+        id: newest
+        run: |
+          for try in 1 2 3; do
+            newest=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+            if [ -n "$newest" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "$newest" ]; then
+            echo "::error::GitHub did not say which version of main is the newest. Nothing was published: run this workflow again."
+            exit 1
+          elif [ "$newest" = "$GITHUB_SHA" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published: main has moved on to $newest, which has a run of its own."
+          fi
+
+      - name: Publish
+        id: pages
+        if: steps.newest.outputs.yes == 'true'
+        uses: actions/deploy-pages@v5

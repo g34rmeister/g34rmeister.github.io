@@ -41,13 +41,13 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
-import hashlib
 import json
 import re
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_site
 import search_index
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -132,12 +132,7 @@ NEW_TEXT = {}  # files rewritten earlier in this run, so asset hashes see their 
 
 
 def stamp_assets(text):
-    def repl(m):
-        path = m.group(1)
-        data = NEW_TEXT.get(path)
-        raw = data.encode('utf-8') if data is not None else (ROOT / path).read_bytes()
-        return f'{path}?v={hashlib.sha1(raw).hexdigest()[:8]}{m.group(3)}'
-    return re.sub(r'(assets/(?:js|css)/[A-Za-z0-9_.-]+\.(?:js|css))(\?v=[^"\']*)?(["\'])', repl, text)
+    return build_site.stamp(text, lambda path: NEW_TEXT[path].encode('utf-8') if path in NEW_TEXT else (ROOT / path).read_bytes())
 
 
 def lesson_jsonld(text, lesson, where):

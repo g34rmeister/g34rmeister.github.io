@@ -1,13 +1,14 @@
 name: Site Hygiene Checks
 
+# On pull requests, and on main as a part of publish.yml, which publishes the site only when this passes.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 jobs:
   hygiene:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -111,6 +112,7 @@ jobs:
   browser:
     # Pinned: Playwright 1.56.1 cannot install Chromium on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
+    timeout-minutes: 30 # it takes about 9. Without a limit a test that hangs would hold up publishing for six hours
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
