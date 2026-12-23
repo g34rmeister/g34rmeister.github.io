@@ -790,7 +790,7 @@ const viewports = [
     await page.goto(base + 'robotics-1-4.html#sec-1', { waitUntil: 'networkidle' });
     await page.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
     const bar = page.locator('.code-run').first(), note = () => bar.locator('.code-run-note').textContent(), hint = await note();
-    const run = async code => { await page.locator('.code-edit').fill(code); await page.locator('.code-edit').press('Control+Enter'); await over(page); return [await note(), await page.locator('.code-run-out').textContent()]; };
+    const run = async code => { await page.locator('.code-edit').fill(code); await page.locator('.code-edit').press('Control+Enter'); await over(page); return [await note(), await page.evaluate(() => (document.querySelector('.code-run-out') || {}).textContent || '')]; };
     await bar.locator('.code-run-edit').click();
     await page.waitForSelector('.code-edit');
     ok(await page.evaluate(() => { const f = document.querySelector('.code-edit'); return document.activeElement === f && f.scrollLeft === 0 && f.value.includes('print(') && !document.querySelector('pre[data-run]').offsetParent; }), 'Edit puts the program in an editor, from its first letter', null);
@@ -812,16 +812,99 @@ const viewports = [
     const long = await page.locator('.code-run-out').evaluate(n => n.textContent.length);
     await bar.locator('.code-run-go').click();
     ok(long < 21000 && await note() === 'Stopped.', 'an endless program can be stopped, and its output has an end', [long, await note()]);
+    await page.waitForTimeout(600); // a double click would not count
+    await bar.locator('.code-run-go').click();
+    ok(/^Starting Python again/.test(await note()), 'after Stop it does not say that it loads 6 MB again', await note());
     r = await run('print("again")');
     ok(/^Done/.test(r[0]) && r[1].trim() === 'again', 'after Stop, the next program runs', r);
-    await bar.locator('.code-run-edit').click();
-    ok(!(await page.locator('.code-edit, .code-run-out').count()) && await page.locator('pre[data-run]').first().isVisible() && await note() === hint, 'Reset brings the lesson\'s program back', await note());
-    await page.route(/pyodide\.asm\.wasm/, x => x.abort());
-    await page.reload({ waitUntil: 'networkidle' });
+    // Found by a fresh pair of eyes on 2026-12-23. In Chrome this kind of mistake ends Python itself, and that was reported as a lost connection.
+    r = await run('class Motor:\n    @property\n    def rpm(self):\n        return 1\n    @rpm.setter\n    def rpm(self, v):\n        self.rpm = v\nprint("start")\nMotor().rpm = 3');
+    ok(/^Stopped at an error/.test(r[0]) && /^start\nTraceback/.test(r[1]) && /line 7, in rpm\n    self\.rpm = v/.test(r[1]) && /RecursionError: maximum recursion depth exceeded\nSomething here calls itself/.test(r[1]), 'a setter that sets itself gives a RecursionError with its line', r);
+    r = await run('print("still here")');
+    ok(r[1] === 'still here\n', 'and the next program runs', r);
+    await page.locator('.code-edit').fill('print("start")\nwhile True:\n    pass');
+    await page.locator('.code-edit').press('Control+Enter');
+    const early = await page.waitForFunction(() => document.querySelector('.code-run-out').textContent === 'start\n', null, { timeout: 15000 }).then(() => true, () => false);
+    ok(early && /^Running/.test(await note()), 'what a program prints before an endless loop is shown', [early, await note()]);
     await bar.locator('.code-run-go').click();
-    await over(page);
-    ok(/^Python could not be loaded/.test(await note()), 'without a connection the reader is told so', await note());
+    r = await run('print("ha" * 5000000)');
+    ok(r[1].length < 21000 && /not shown/.test(r[1]), 'one enormous print is cut too', r[1].length);
+    r = [await run('import turtle'), await run('import maths'), await run('import sys\nprint("a")\nsys.exit("no motor found")'), await run('x = 5\nprint(x is 5)')].map(x => x[1]);
+    ok(/turtle comes with Python, but it does not work on this page/.test(r[0]) && /Check the spelling/.test(r[1]) && r[2] === 'a\nno motor found\n' && /SyntaxWarning.*\n  print\(x is 5\)/.test(r[3]), 'turtle, a wrong name, sys.exit with a text, and a warning say the right thing', r);
+    r = [await run('class Arm:\n    def __del__(self):\n        print("gone")\na = Arm()\nprint("end")\nexit()'), await run('input()')].map(x => x[1]);
+    ok(r[0] === 'end\ngone\n' && /input\(\) does not work here/.test(r[1]), 'a program is cleared away when it ends (__del__ runs), and exit() does no harm to the next one', r);
+    // Typing: indents, and Undo knows about them
+    const text = () => page.locator('.code-edit').inputValue(), typed = '# My numbers:\nfor d in [1, 2]:\n    print(d)', before = await text(), states = [];
+    await page.locator('.code-edit').press('Control+a');
+    await page.keyboard.type('# My numbers:\nfor d in [1, 2]:\nprint(d)');
+    const got = await text();
+    for (let i = 0; i < 12 && await text() !== before; i++) { await page.keyboard.press('Control+z'); states.push(await text()); }
+    ok(got === typed && states.pop() === before && states.every(x => typed.startsWith(x)), 'a new line is indented after a colon, not after a comment, and Undo goes back step by step', [got, states]);
+    await page.locator('.code-edit').fill('if True:\n\tfor d in [1, 2]:');
+    await page.locator('.code-edit').press('Control+End');
+    await page.keyboard.type('\nprint(d)');
+    ok((await text()).endsWith(':\n\t\tprint(d)'), 'a program with tabs gets a tab', await text());
+    await page.locator('.code-edit').fill(Array.from({ length: 30 }, (_, i) => `x${i} = ${i}`).join('\n') + '\n    y = 1');
+    await page.locator('.code-edit').press('Control+End');
+    await page.keyboard.press('Enter');
+    ok(await page.locator('.code-edit').evaluate(f => f.scrollTop + f.clientHeight >= f.scrollHeight - 20), 'the cursor stays in sight at the end of a long program', await page.locator('.code-edit').evaluate(f => [f.scrollTop, f.clientHeight, f.scrollHeight]));
+    // Turning the phone, and Reload: the place and the program stay
+    const top = q => page.locator(q).first().evaluate(n => Math.round(n.getBoundingClientRect().top)), at = (q, y) => page.locator(q).first().evaluate((n, y) => window.scrollBy({ top: n.getBoundingClientRect().top - y, behavior: 'instant' }), y);
+    await page.locator('.code-edit').evaluate(f => { f.style.height = '600px'; }); // as high as the programs in 2.8 and 6.10
+    await at('.code-edit', 10);
+    await page.waitForTimeout(400);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    const turned = await top('.code-edit');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    ok(Math.abs(turned - 10) < 40, 'turning the phone keeps the editor in sight', turned);
+    await run('print("mine")\nprint(1 / 0)');
+    const after = '.code-run-out + p, .code-run-out + pre + p', saved = await page.locator('.code-run-out').textContent();
+    await at(after, 200);
+    await page.waitForTimeout(400);
+    const was = await top(after);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('.code-edit', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    r = await page.evaluate(q => { const f = document.querySelector('.code-edit'), o = document.querySelector('.code-run-out'), n = document.querySelector(q); return [f && f.value, o && o.textContent, o ? o.querySelectorAll('.is-error').length : 0, document.querySelector('.code-run-note').textContent, n && Math.round(n.getBoundingClientRect().top)]; }, after);
+    ok(r[0] === 'print("mine")\nprint(1 / 0)' && r[1] === saved && r[2] === 1 && /^Stopped at an error/.test(r[3]) && Math.abs(r[4] - was) < 8, 'Reload keeps the reader\'s program, its output and the place', [was, ...r]);
+    await bar.locator('.code-run-edit').click();
+    ok(!(await page.locator('.code-edit, .code-run-out').count()) && await page.locator('pre[data-run]').first().isVisible() && /^This is the lesson’s program again/.test(await note()), 'Reset brings the lesson\'s program back', await note());
+    await bar.locator('.code-run-note button').click();
+    ok(await text() === 'print("mine")\nprint(1 / 0)', 'and Undo the reader\'s own', null);
+    await page.waitForTimeout(600);
+    await bar.locator('.code-run-edit').click();
+    await page.reload({ waitUntil: 'networkidle' });
+    ok(!(await page.locator('.code-edit').count()) && await note() === hint, 'after Reset, Reload finds the lesson\'s program', await note());
+    await page.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
+    await bar.locator('.code-run-edit').click();
+    await page.waitForSelector('.code-edit');
+    await page.waitForTimeout(170);
+    await bar.locator('.code-run-edit').click();
+    ok(await page.locator('.code-edit').count() === 1, 'a double click on Edit does not close the editor again', null);
+    // Loading goes wrong
+    for (const [how, said] of [[x => x.abort(), /^Python could not be loaded\. Check your connection/], [x => x.fulfill({ status: 404, body: 'no' }), /^Python could not be loaded\. Check your connection/], [x => x.fulfill({ status: 200, contentType: 'application/wasm', body: 'something else' }), /^Python could not start in this browser/]]) {
+      await page.route(/pyodide\.asm\.wasm/, how);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
+      await bar.locator('.code-run-go').click();
+      await page.waitForFunction(() => /^Python could/.test(document.querySelector('.code-run-note').textContent), null, { timeout: 20000 }).catch(() => {});
+      ok(said.test(await note()), `when Python does not load, the reader is told why (${said.source.slice(-12)})`, await note());
+      await page.unroute(/pyodide\.asm\.wasm/);
+    }
     await page.close();
+    // On paper: the whole program and a part of a long output
+    const sheet = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await sheet.goto(base + 'robotics-1-4.html', { waitUntil: 'networkidle' });
+    await sheet.locator('.code-run-edit').first().click();
+    await sheet.locator('.code-edit').fill(Array.from({ length: 30 }, (_, i) => `x${i} = ${i}`).join('\n') + '\nfor i in range(80):\n    print("line", i)');
+    await sheet.locator('.code-edit').press('Control+Enter');
+    await over(sheet);
+    await sheet.emulateMedia({ media: 'print' });
+    const paper = await sheet.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); const o = document.querySelector('.code-run-out'); return { editor: getComputedStyle(document.querySelector('.code-edit')).display, program: getComputedStyle(document.querySelector('.code-edit-box'), '::after').content, out: o.dataset.paper, high: [o.clientHeight, o.scrollHeight] }; });
+    ok(paper.editor === 'none' && /x0 = 0/.test(paper.program) && /print\(/.test(paper.program) && /^line 0\n/.test(paper.out) && /\(30 more lines\)/.test(paper.out) && /line 79$/.test(paper.out) && paper.high[0] >= paper.high[1], 'on paper: the whole program, and not more than fifty lines of output', paper);
+    await sheet.close();
   }
 
   // Accessibility (axe-core). Optional: runs only when AXE_PATH points at an axe.min.js (not vendored, not needed in CI).

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""What scripts/build_site.py publishes is the repository, with the right version on each link to assets/ of the course pages, and nothing else."""
+"""What scripts/build_site.py publishes is the repository, with the right version on each link to assets/ of the course pages, and nothing else.
+And publish.yml can neither hang for hours nor lose the newest version in the queue."""
 from pathlib import Path
 import re
 import sys
@@ -31,6 +32,14 @@ with tempfile.TemporaryDirectory() as folder:
             links += 1
             if stamp != build_site.version((out / path).read_bytes()):
                 errors.append(f'{name}: {path} has the version "{stamp}", which is not the file\'s')
+flows = build_site.ROOT / '.github/workflows'
+for name in ('publish.yml', 'site-hygiene.yml', 'site-sync.yml'):
+    jobs = re.split(r'^  (?=[\w-]+:\n)', (flows / name).read_text(encoding='utf-8').split('\njobs:\n', 1)[1], flags=re.M)[1:]
+    for job in jobs:
+        if 'uses: ./' not in job and not re.search(r'^    timeout-minutes: \d+', job, re.M):
+            errors.append(f'{name}: the job "{job.split(":")[0]}" has no timeout-minutes, so one that hangs would hold up publishing for six hours')
+if 'queue: max' not in (flows / 'publish.yml').read_text(encoding='utf-8'):
+    errors.append('publish.yml: without `queue: max` an older run that arrives late pushes the newest one out of the queue')
 for e in errors[:20]:
     print(f'ERROR: {e}')
 if errors:

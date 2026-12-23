@@ -302,21 +302,29 @@
 	var diagramDialog = null;
 
 	/* ---------- Python programs with a Run button ----------
-	   The buttons are in the page (site_sync.py). python.js, which runs the programs, comes with the first click. */
+	   The buttons are in the page (site_sync.py). python.js, which runs the programs, comes with the first click, or at once
+	   when the reader has left a program of this page changed or run in this tab. */
 	function initPrograms() {
-		Array.prototype.forEach.call(document.querySelectorAll('.code-run'), function (bar) {
+		Array.prototype.forEach.call(document.querySelectorAll('.code-run'), function (bar, i) {
 			if (!PYTHON || !window.Worker || !window.WebAssembly || location.protocol === 'file:') { bar.hidden = true; return; } // a page opened from a folder cannot start a worker
-			bar.addEventListener('click', function first(e) {
+			var key = 'robosstics-program ' + location.pathname + ' ' + i, note = bar.querySelector('.code-run-note'), hint = note.textContent, kept = null, wait = 0;
+			function load(then) { if (window.RISEPython) then(true); else loadScript(PYTHON, then); }
+			function first(e) {
 				var button = e.target.closest('button');
 				if (!button) return;
 				bar.removeEventListener('click', first);
-				function start(ok) {
-					if (ok && window.RISEPython) { window.RISEPython(bar); button.click(); return; }
-					bar.querySelector('.code-run-note').textContent = 'This could not be loaded. Check your connection and try again.';
+				wait = setTimeout(function () { note.textContent = 'Loading…'; }, 300);
+				load(function (ok) {
+					clearTimeout(wait);
+					note.textContent = hint;
+					if (ok && window.RISEPython) { window.RISEPython(bar, key); button.click(); return; }
+					note.textContent = 'This could not be loaded. Check your connection and try again.';
 					bar.addEventListener('click', first);
-				}
-				if (window.RISEPython) start(true); else loadScript(PYTHON, start);
-			});
+				});
+			}
+			try { kept = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
+			if (kept) load(function (ok) { if (ok && window.RISEPython) window.RISEPython(bar, key); else bar.addEventListener('click', first); });
+			else bar.addEventListener('click', first);
 		});
 	}
 
@@ -2724,7 +2732,7 @@
 		var main = document.getElementById('main'), found = null;
 		if (!main || window.scrollY < 5) return null;
 		for (var y = HEAD + 3; !found && y < 300; y += 20) document.elementsFromPoint(document.documentElement.clientWidth / 2, y).some(function (n) {
-			found = main.contains(n) && (n.closest('p, li, dt, dd, h1, h2, h3, h4, tr, pre, figure, summary, legend, .quiz-choice') || n.closest('main a, main button'));
+			found = main.contains(n) && (n.closest('p, li, dt, dd, h1, h2, h3, h4, tr, pre, textarea, figure, summary, legend, .quiz-choice') || n.closest('main a, main button'));
 			return found;
 		});
 		if (!found) return null;
