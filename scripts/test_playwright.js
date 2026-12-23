@@ -800,6 +800,12 @@ const viewports = [
     ok(/No module named 'numpy'\nOnly Python’s own modules/.test(r[1]), 'a module that is not there is explained', r);
     r = await run('input("Name? ")');
     ok(/input\(\) does not work here/.test(r[1]), 'input() is explained', r);
+    r = [await run('print("a", end="")\nprint("b", end="")'), await run('print("c")')].map(x => x[1]);
+    ok(r[0] === 'ab' && r[1] === 'c\n', 'a line without an end is shown, and not in the next run', r);
+    await page.locator('.code-edit').fill('import time\ntime.sleep(1)\nprint("slept")');
+    await bar.locator('.code-run-go').dblclick();
+    await over(page);
+    ok((await page.locator('.code-run-out').textContent()) === 'slept\n', 'a double click on Run does not stop the program', await note());
     await page.locator('.code-edit').fill('while True:\n    print("spam")');
     await page.locator('.code-edit').press('Control+Enter');
     await page.waitForFunction(() => /not shown/.test(document.querySelector('.code-run-out').textContent), null, { timeout: 30000 }).catch(() => {});
