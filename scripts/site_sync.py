@@ -439,10 +439,10 @@ def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'
     cls = 'lay-infobox is-foldable is-waiting' + (' is-hub' if kind == 'hub' else '')
     top = [f'<details class="{cls}" id="lesson-infobox"><summary><span class="lay-sum-title">{box}</span>'
            f'<span class="lay-sum-meta">{" \u00b7 ".join(meta)}</span></summary></details>']
-    if objectives:
+    goals = ['    <ul>'] + [f'        <li>{escape(o, quote=False)}</li>' for o in objectives] + ['    </ul>', '</div>']
+    if objectives and '<div class="article-callout start-here">' not in text: # a "Start here" box says in plain words what you will learn
         top += ['<div class="article-callout learning-objectives" role="note">',
-                '    <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>',
-                '    <ul>'] + [f'        <li>{escape(o, quote=False)}</li>' for o in objectives] + ['    </ul>', '</div>']
+                '    <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>'] + goals
     if kind == 'hub':
         text = put_block(text, 'page-top', top, r'<section class="thesis-masthead".*?</section>', 20, where)
     else:
