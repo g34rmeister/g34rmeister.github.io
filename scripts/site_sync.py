@@ -12,8 +12,8 @@ Generated (only these regions are touched; everything else in a page is left alo
   chapter pages                       "Articles in this chapter" list and footer nav
   lesson pages                        prev/next footer nav, source-check line under References
                                       (counts from docs/sources.json)
-  every robotics-* page               navbar and drawer links; ?v= on assets/ links set to a
-                                      hash of the file, so caches refresh exactly when it changes
+  every robotics-* page               navbar and drawer links; no ?v= on assets/ links (build_site.py
+                                      adds the versions when the site is published)
   assets/js/course-data.js            each lesson's "minutes" (reading time computed from the page) and
                                       "quizCounts" (questions per chapter, counted in assets/js/quiz/ch<N>.js)
   lesson pages                        a schema.org LearningResource JSON-LD block in <head>
@@ -126,13 +126,6 @@ def course_data(text):
                 sys.exit(f'assets/js/course-data.js: cannot find "minutes" for lesson {lesson["id"]}')
             text = re.sub(pat, lambda m: m.group(1) + str(MINUTES[lesson['id']]), text, count=1)
     return text
-
-
-NEW_TEXT = {}  # files rewritten earlier in this run, so asset hashes see their new content
-
-
-def stamp_assets(text):
-    return build_site.stamp(text, lambda path: NEW_TEXT[path].encode('utf-8') if path in NEW_TEXT else (ROOT / path).read_bytes())
 
 
 def lesson_jsonld(text, lesson, where):
@@ -794,13 +787,11 @@ def main(check):
         text = path.read_text(encoding='utf-8')
         new = job(text)
         if name.startswith('robotics') and name.endswith('.html'):
-            new = stamp_assets(new)
+            new = build_site.LINK.sub(r'\1\2', new)  # links to assets/ get their version when the site is published (build_site.py)
             if not check:
                 month = last_commit_month(name)
                 if month:
                     new = re.sub(r'(<span data-build-date>)[^<]*(</span>)', lambda m: m.group(1) + month + m.group(2), new)
-        if name.startswith('assets/'):
-            NEW_TEXT[name] = new
         if new != text:
             stale.append(name)
             if not check:
