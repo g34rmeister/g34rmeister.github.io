@@ -106,7 +106,7 @@ def reading_minutes(lesson_url):
     body = text[text.find('robotics-article-body'):]
     end = body.find('References</h2>')
     body = body[:end] if end > 0 else body
-    body = re.sub(r'<!-- (oss-note|page-top|contents) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)  # generated boxes, not lesson text
+    body = re.sub(r'<!-- (oss-note|page-top|contents|run) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)  # generated boxes, not lesson text
     body = re.sub(r'<details class="check-answer">.*?</details>', ' ', body, flags=re.S)  # self-check answers, not reading time
     code = sum(len(re.sub(r'<[^>]+>', ' ', c).split()) for c in re.findall(r'<pre[^>]*>(.*?)</pre>', body, re.S))
     prose = re.sub(r'<(pre|script|style|svg)[^>]*>.*?</\1>', ' ', body, flags=re.S)
@@ -594,7 +594,24 @@ def oss_map_page(text, where):
     return reference_page(text, where)
 
 
+# Python programs a reader can run: <pre class="article-code" data-run="python" data-try="a question to play with">. The buttons
+# are in the page, so nothing moves when the scripts arrive; assets/js/python.js and Python itself come with the first click.
+RUN = re.compile(r'(?P<pre>(?P<pad>[ \t]*)<pre class="article-code" data-run="python"(?: data-try="(?P<try>[^"]*)")?>.*?</pre>)(?:\n[ \t]*<!-- run -->.*?<!-- /run -->)?', re.S)
+
+
+def run_buttons(text):
+    def row(m):
+        hint = f' <span class="code-run-try">Try: {m["try"]}</span>' if m['try'] else ''
+        return (m['pre'] + f'\n{m["pad"]}<!-- run --><div class="code-run" role="group" aria-label="Run this program">'
+                '<button type="button" class="btn-read-case code-run-go"><i class="fas fa-play" aria-hidden="true"></i> <span>Run</span></button> '
+                '<button type="button" class="btn-copy-bibtex code-run-edit">Edit</button> '
+                f'<span class="code-run-note" role="status">Runs Python in your browser. The first run loads about 6 MB.</span>{hint}</div><!-- /run -->')
+    text, programs = RUN.subn(row, text)
+    return re.sub(r'( data-extras="assets/js/extras\.js[^"]*")(?: data-python="[^"]*")?', lambda m: m.group(1) + (' data-python="assets/js/python.js"' if programs else ''), text)
+
+
 def lesson_page(text, ch, i, where):
+    text = run_buttons(text)
     text = lesson_jsonld(text, ch['lessons'][i], where)
     text = oss_note(text, ch['lessons'][i], where)
     text = replace_once(text, r'<p class="references-note">(.*?)</p>', references_note(ch['lessons'][i]['id'], ch['lessons'][i]['url']), where)

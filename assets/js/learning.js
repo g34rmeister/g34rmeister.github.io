@@ -28,6 +28,7 @@
 
 	var STORAGE_KEY = 'rise-progress-v1';
 	var EXTRAS = (document.currentScript && document.currentScript.getAttribute('data-extras')) || 'assets/js/extras.js';
+	var PYTHON = document.currentScript && document.currentScript.getAttribute('data-python'); // only on pages with a program to run
 	var tutorRenderer = null;
 
 	/* ---------- Course lookups ---------- */
@@ -300,6 +301,33 @@
 	var DIAGRAM_MIN_SCALE = 0.7, DIAGRAM_ZOOM_SCALE = 0.92; // 12-unit labels: 8.4 px, 11 px
 	var diagramDialog = null;
 
+	/* ---------- Python programs with a Run button ----------
+	   The buttons are in the page (site_sync.py). python.js, which runs the programs, comes with the first click, or at once
+	   when the reader has left a program of this page changed or run in this tab. */
+	function initPrograms() {
+		Array.prototype.forEach.call(document.querySelectorAll('.code-run'), function (bar, i) {
+			if (!PYTHON || !window.Worker || !window.WebAssembly || location.protocol === 'file:') { bar.hidden = true; return; } // a page opened from a folder cannot start a worker
+			var key = 'robosstics-program ' + location.pathname + ' ' + i, note = bar.querySelector('.code-run-note'), hint = note.textContent, kept = null, wait = 0;
+			function load(then) { if (window.RISEPython) then(true); else loadScript(PYTHON, then); }
+			function first(e) {
+				var button = e.target.closest('button');
+				if (!button) return;
+				bar.removeEventListener('click', first);
+				wait = setTimeout(function () { note.textContent = 'Loading…'; }, 300);
+				load(function (ok) {
+					clearTimeout(wait);
+					note.textContent = hint;
+					if (ok && window.RISEPython) { window.RISEPython(bar, key); button.click(); return; }
+					note.textContent = 'This could not be loaded. Check your connection and try again.';
+					bar.addEventListener('click', first);
+				});
+			}
+			try { kept = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
+			if (kept) load(function (ok) { if (ok && window.RISEPython) window.RISEPython(bar, key); else bar.addEventListener('click', first); });
+			else bar.addEventListener('click', first);
+		});
+	}
+
 	function initDiagrams(body) {
 		Array.prototype.forEach.call(body.querySelectorAll('figure.lesson-diagram'), function (fig) {
 			var svg = fig.querySelector('svg');
@@ -390,6 +418,7 @@
 		foldReferences(body);
 		addReferencePreviews(body);
 		initDiagrams(body);
+		initPrograms();
 
 		// "Key points" summary after the self-check list, else just before the References heading (from course-data.js keyPoints).
 		if (lesson.keyPoints && lesson.keyPoints.length) {
@@ -2551,7 +2580,7 @@
 		}
 		function walk(n) {
 			if (done || n.nodeType !== 1) return;
-			if (n.matches('nav, script, style, svg, [data-widget], .rise-widget, .lay-infobox, .learning-objectives, .self-check, .oss-note, .references-note, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot')) return;
+			if (n.matches('nav, script, style, svg, [data-widget], .rise-widget, .lay-infobox, .learning-objectives, .self-check, .oss-note, .references-note, .article-footer-nav, .lesson-complete-panel, .rise-tutor-slot, .code-run, .code-run-out')) return;
 			var t;
 			if (n.matches('h2, h3, h4')) {
 				t = line(n);
@@ -2703,7 +2732,7 @@
 		var main = document.getElementById('main'), found = null;
 		if (!main || window.scrollY < 5) return null;
 		for (var y = HEAD + 3; !found && y < 300; y += 20) document.elementsFromPoint(document.documentElement.clientWidth / 2, y).some(function (n) {
-			found = main.contains(n) && (n.closest('p, li, dt, dd, h1, h2, h3, h4, tr, pre, figure, summary, legend, .quiz-choice') || n.closest('main a, main button'));
+			found = main.contains(n) && (n.closest('p, li, dt, dd, h1, h2, h3, h4, tr, pre, textarea, figure, summary, legend, .quiz-choice') || n.closest('main a, main button'));
 			return found;
 		});
 		if (!found) return null;

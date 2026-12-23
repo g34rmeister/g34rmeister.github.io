@@ -17,6 +17,7 @@ Exit code 1 lists every failure.
 """
 from html import unescape
 from pathlib import Path
+import ast
 import json
 import re
 import subprocess
@@ -241,6 +242,31 @@ def check_widget_scripts(lesson_pages):
             fail(f'{page.name}: its widgets need {["widgets-core.js"] + needed if needed else "no widget script"}, but it loads {loaded or "none"}')
 
 
+def check_programs(lesson_pages):
+    """Programs with a Run button (<pre data-run="python">): valid Python, only modules that are in the reader's browser, and Python itself is there."""
+    for p in lesson_pages:
+        for program in re.findall(r'<pre class="article-code" data-run="python"[^>]*><code>(.*?)</code></pre>', p.read_text(encoding='utf-8'), re.S):
+            try:
+                tree = ast.parse(unescape(re.sub(r'<[^>]+>', '', program)))
+            except SyntaxError as e:
+                fail(f'{p.name}: a program with a Run button is not valid Python: {e}')
+                continue
+            names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module or '' for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+            for name in sorted(names):
+                if name.split('.')[0] not in sys.stdlib_module_names:
+                    fail(f'{p.name}: a program with a Run button imports {name}, which is not in assets/vendor/pyodide-*')
+    runner = (ROOT / 'assets/js/python.js').read_text(encoding='utf-8')
+    home = ROOT / 'assets/vendor' / re.search(r"'\.\./vendor/([^/']+)/'", runner).group(1)
+    needed = ('pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json', 'pyodide.mjs', 'pyodide.asm.mjs', 'LICENSE', 'LICENSE-python.txt')
+    missing = [f for f in needed if not (home / f).is_file()]
+    for f in missing:
+        fail(f'assets/js/python.js needs {home.relative_to(ROOT)}/{f}, which is missing')
+    if not missing:
+        said, real = int(re.search(r'\bSIZE = (\d+);', runner).group(1)), sum((home / f).stat().st_size for f in needed[:3])
+        if said != real:
+            fail(f'assets/js/python.js: SIZE says {said} bytes, but {", ".join(needed[:3])} have {real}. The percentage while Python loads would be wrong')
+
+
 def main():
     all_pages = pages()
     lesson_pages = [p for p in all_pages if re.fullmatch(r'robotics-\d+-\d+\.html', p.name)]
@@ -253,6 +279,7 @@ def main():
     check_photos(all_pages)
     check_icons()
     check_widget_scripts(lesson_pages)
+    check_programs(lesson_pages)
     if failures:
         print(f'{len(failures)} problems:')
         for f in failures:
