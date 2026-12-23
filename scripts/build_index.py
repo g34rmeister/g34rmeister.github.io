@@ -47,7 +47,7 @@ def build():
         lines += [f'## Chapter {ch["id"]}: {ch["title"]} (`{ch["url"]}`, {len(ch["lessons"])} lessons, {minutes} min)', '']
         for l in ch['lessons']:
             text = (ROOT / l['url']).read_text(encoding='utf-8')
-            heads = [re.sub(r'^\d+\.\s*', '', plain(h)) for h in re.findall(r'<h2 class="article-section-title">(.*?)</h2>', text, re.S)]
+            heads = [re.sub(r'^\d+\.\s*', '', plain(h)) for h in re.findall(r'<h2 class="article-section-title"[^>]*>(.*?)</h2>', text, re.S)]
             heads = [h for h in heads if h != 'References']
             refs = len(re.findall(r'<li id="ref-\d+">', text))
             figs = text.count('<figure')

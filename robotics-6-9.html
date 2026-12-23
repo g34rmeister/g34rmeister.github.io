@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -86,13 +86,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -136,6 +137,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -199,7 +201,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -209,6 +211,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">6.9 Motion Profiles and Interpolation</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=6" title="The chapter 6 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-9.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-6-9.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -221,8 +233,39 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 9 of 10 · 26 min · 26 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Compute the accel, cruise and total times of a trapezoidal velocity profile by hand and check them with the area under v(t).</li>
+                                    <li>Recognize when a short move becomes a triangular profile and explain why jerk-limited S-curve profiles reduce vibration.</li>
+                                    <li>Compare cubic and quintic time scaling and distinguish joint, linear and circular interpolation as separate path choices.</li>
+                                    <li>Explain how zones and blend radii round corners, how MoveIt time-parameterizes a path with TOTG and Ruckig, and why MoveL can fail near a singularity.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
-                            <h2 class="article-section-title">01. From "go there" to a plan in time</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. From "go there" to a plan in time</a></li>
+                                    <li><a href="#section-2">02. Speeding up, cruising, and slowing down: the trapezoidal profile</a></li>
+                                    <li><a href="#section-3">03. Short moves that never reach full speed: the triangular profile</a></li>
+                                    <li><a href="#section-4">04. Smoothing out the bumps: jerk and the S-curve profile</a></li>
+                                    <li><a href="#section-5">05. Smooth curves with polynomials: cubic and quintic time scaling</a></li>
+                                    <li><a href="#section-6">06. Choosing the path: joint, straight-line, and circular moves</a></li>
+                                    <li><a href="#section-7">07. Rounding corners without stopping: zones and blend radii</a></li>
+                                    <li><a href="#section-8">08. Adding timing to paths in ROS 2 and MoveIt</a></li>
+                                    <li><a href="#section-9">09. Why straight-line moves can get stuck: singularities</a></li>
+                                    <li><a href="#section-10">10. Choosing a profile in practice</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-11">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. From "go there" to a plan in time</h2>
                             <p>
                                 Imagine telling a robot arm to move its tool to a new target at 250 mm/s. If you sent that final position straight to the motor controller all at once, the arm would try to jump there instantly. Instead, a <strong>motion profile</strong> breaks the trip into a smooth stream of tiny steps. Every control cycle, it hands the controller the next setpoint so the robot speeds up, travels, and stops under control.
                             </p>
@@ -243,7 +286,7 @@
                                 The Modern Robotics code library keeps those two ideas apart. Its trajectory functions take a time-scaling method (cubic or quintic) as one argument and compute the path separately, either in joint space or in Cartesian space.<sup><a href="#ref-2">[2]</a></sup> Any profile can drive any path. Sections 02 to 05 cover profiles, and sections 06 and 07 cover paths and corners.
                             </p>
 
-                            <h2 class="article-section-title">02. Speeding up, cruising, and slowing down: the trapezoidal profile</h2>
+                            <h2 class="article-section-title" id="section-2">02. Speeding up, cruising, and slowing down: the trapezoidal profile</h2>
                             <p>
                                 Think about driving a car from one stoplight to the next. You press the gas to reach the speed limit, cruise at that limit, and brake to a stop at the next light. A robot axis does the same thing in a <strong>trapezoidal velocity profile</strong>, the most widely taught profile in robotics. In a rest-to-rest move of distance D, the axis speeds up at a constant rate a<sub>max</sub> until it reaches v<sub>max</sub>. It cruises at v<sub>max</sub>, then slows down at a<sub>max</sub> to stop right at the target.
                             </p>
@@ -292,7 +335,7 @@ Phase 3  (t_a + t_c &lt;= t &lt;= T):   a = -a_max   v = a_max (T - t)   s = D -
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">03. Short moves that never reach full speed: the triangular profile</h2>
+                            <h2 class="article-section-title" id="section-3">03. Short moves that never reach full speed: the triangular profile</h2>
                             <p>
                                 What happens if two traffic lights are only a few car lengths apart? You have to start braking before you ever hit the speed limit. A short robot move behaves the exact same way. Speeding up to v<sub>max</sub> takes distance d<sub>a</sub>, and braking takes another d<sub>a</sub>, so a move must be at least 2d<sub>a</sub> = v<sub>max</sub>&sup2;/a<sub>max</sub> long to reach full speed.
                             </p>
@@ -348,7 +391,7 @@ D=0.05 m: t_a=0.316 s, t_c=0.000 s, T=0.632 s, v_peak=0.158 m/s, area=0.050 m</c
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">04. Smoothing out the bumps: jerk and the S-curve profile</h2>
+                            <h2 class="article-section-title" id="section-4">04. Smoothing out the bumps: jerk and the S-curve profile</h2>
                             <p>
                                 Have you ever felt a jolt when an elevator starts moving or a car shifts abruptly? That jolt happens when acceleration changes in an instant instead of building up smoothly. Engineers measure how fast acceleration changes and call it <strong>jerk</strong>. To keep robot arms and gearboxes from shaking, you round off those sharp corners with an <strong>S-curve profile</strong>.
                             </p>
@@ -372,7 +415,7 @@ D=0.05 m: t_a=0.316 s, t_c=0.000 s, T=0.632 s, v_peak=0.158 m/s, area=0.050 m</c
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">05. Smooth curves with polynomials: cubic and quintic time scaling</h2>
+                            <h2 class="article-section-title" id="section-5">05. Smooth curves with polynomials: cubic and quintic time scaling</h2>
                             <p>
                                 Instead of gluing ramps together piece by piece, you can time a move with one smooth math curve. Imagine a slider s(t) that glides from 0 at the start to 1 at the end over your chosen duration T. At each instant, s tells you what fraction of the path the robot should have covered. This progress curve is called a <strong>time scaling</strong>.
                             </p>
@@ -422,7 +465,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">06. Choosing the path: joint, straight-line, and circular moves</h2>
+                            <h2 class="article-section-title" id="section-6">06. Choosing the path: joint, straight-line, and circular moves</h2>
                             <p>
                                 So far you have picked <em>when</em> the robot speeds up and slows down. Now you pick <em>where</em> the robot goes in space. Imagine moving a pen from one corner of a desk to the opposite corner. You can swing your shoulder and elbow along whatever curve feels easiest for your joints, or you can force the pen tip to trace a dead-straight line or a smooth arc.
                             </p>
@@ -449,7 +492,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">07. Rounding corners without stopping: zones and blend radii</h2>
+                            <h2 class="article-section-title" id="section-7">07. Rounding corners without stopping: zones and blend radii</h2>
                             <p>
                                 If a robot used a full rest-to-rest profile for every move in a list, it would stop at every waypoint. A full stop is right where a gripper must open or close, and wasteful everywhere else. Lesson <a href="robotics-2-3.html">2.3 Common Programming Languages</a> introduced the fix: <strong>blending (zone)</strong>, which lets the robot round a corner without stopping.
                             </p>
@@ -476,7 +519,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">08. Adding timing to paths in ROS 2 and MoveIt</h2>
+                            <h2 class="article-section-title" id="section-8">08. Adding timing to paths in ROS 2 and MoveIt</h2>
                             <p>
                                 When a robot arm plans around obstacles, the planner first solves only <em>where</em> the arm goes, without any speeds or timestamps. A second step then fills in how fast each joint should move along that path. In Robot Operating System 2 (ROS 2), you can see both steps clearly.
                             </p>
@@ -503,7 +546,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">09. Why straight-line moves can get stuck: singularities</h2>
+                            <h2 class="article-section-title" id="section-9">09. Why straight-line moves can get stuck: singularities</h2>
                             <p>
                                 Suppose you tell a robot arm to drag its tool in a dead-straight line across a table. Even when the line looks simple, the arm's joints may have to spin rapidly just to keep the tool on course. When two joint axes line up, the math runs into a jam called a <strong>singularity</strong>. That is why a straight-line move (<code>MoveL</code>) can fail in places where a joint move (<code>MoveJ</code>) glides right through.
                             </p>
@@ -527,7 +570,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                                 </p>
                             </details>
 
-                            <h2 class="article-section-title">10. Choosing a profile in practice</h2>
+                            <h2 class="article-section-title" id="section-10">10. Choosing a profile in practice</h2>
                             <p>
                                 With four profiles in your toolkit, how do you pick the right one for a job? Most of the choice comes down to two questions. First, do you specify speed and acceleration limits, or do you pick a fixed duration T? Second, can your arm tolerate sudden jumps in acceleration at the ends of a move?
                             </p>
@@ -595,7 +638,7 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
                             </div>
                             <!-- /oss-note -->
 
-                            <h2 class="article-section-title">11. References</h2>
+                            <h2 class="article-section-title" id="section-11">11. References</h2>
                             <p class="references-note">Source check (November 2026): 26 of 26 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-6-9.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">WPILib, frc-docs documentation on trapezoidal motion profiles (source file <code>source/docs/software/advanced-controls/controllers/trapezoidal-profiles.rst</code>), GitHub, main branch, accessed October 21, 2026. <a href="https://github.com/wpilibsuite/wpilib-docs/blob/main/source/docs/software/advanced-controls/controllers/trapezoidal-profiles.rst" target="_blank" rel="noopener noreferrer">github.com/wpilibsuite/wpilib-docs/blob/main/source/docs/software/advanced-controls/controllers/trapezoidal-profiles.rst</a>.</li>
@@ -659,10 +702,10 @@ QuinticTimeScaling(T, t) = 10 (t/T)^3 - 15 (t/T)^4 + 6 (t/T)^5</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

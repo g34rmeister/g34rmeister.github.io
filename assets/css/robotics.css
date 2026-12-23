@@ -1787,7 +1787,7 @@ input[type="range"] { min-height: 24px; }
 /* Hub: stacked meta chips on phones, room above the start cards, one entry point for new visitors */
 @media (max-width: 600px) { .thesis-meta-chips { flex-direction: column; align-items: flex-start; gap: 0; } .thesis-chip + .thesis-chip::before { content: none; } }
 .hub-start { margin-top: 4px; }
-.thesis-masthead-actions:has(+ .hub-start:not([hidden])) { display: none; }
+body:not(.hub-started) .thesis-masthead-actions:has(+ .hub-start:not([hidden])) { display: none; }
 .article-meta-item.chapter-progress-pill::before { content: none; }
 .article-meta-item.chapter-progress-pill { margin-left: 10px; }
 @media (max-width: 1199px) { .lesson-bottom-next { flex: 0 1 420px; margin-left: auto; gap: 6px; } }
@@ -1901,7 +1901,7 @@ main .ref-backlinks a:not([class]):hover, main .ref-backlinks a:not([class]):foc
 
 .hub-tracks {
 	order: 5;
-	display: flex;
+	display: none;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px 14px;
@@ -2486,3 +2486,21 @@ body.lesson-layout .thesis-masthead-inner { max-width: none; padding: 0; } /* th
 }
 /* these four read out sentences, not numbers: normal text font */
 :is([data-widget="collab-modes"], [data-widget="dual-channel"], [data-widget="task-framework"], [data-widget="ai-code-review"]) .widget-readout { font-family: inherit; font-size: 14px; }
+
+/* ---------- The first screen, 2026-12-22 ----------
+   The tabs, the "From ..." line, the folded "About" line, the objectives and the glossary are in the pages themselves
+   (scripts/site_sync.py). These rules keep the page still while learning.js wires it up. */
+/* No scripts: nothing here for them to drive */
+body:not(.lesson-layout) :is(.lay-tabs, .lay-tagline, .lay-infobox, .glossary-filter, .map-filter, .lesson-search, .quiz-row-score, li:has(> a[href="#check-yourself"])) { display: none; }
+/* A returning reader gets the Continue button and a line of tracks instead of the start cards */
+body.hub-started .hub-start { display: none; }
+body.hub-started .hub-tracks { display: flex; }
+/* One quiz: the list of quizzes stays away, and the footer out of sight, until the questions are in */
+body.quiz-open #quiz-chapter-picker { display: none; }
+body.quiz-open #rise-quiz { min-height: 100vh; }
+/* Phones: sections look folded from the start; learning.js then makes the headings buttons */
+@media screen and (max-width: 719px) {
+	body.lay-prefold .robotics-article-body > h2.article-section-title { box-sizing: content-box; min-height: 44px; padding-right: 28px; align-content: center; }
+	body.lay-prefold .robotics-article-body > h2.article-section-title ~ h2.article-section-title { margin-top: 0.8em; margin-bottom: 0; }
+	body.lay-prefold .robotics-article-body > h2.article-section-title ~ h2.article-section-title ~ :not(h2.article-section-title, .article-footer-nav) { display: none; }
+}

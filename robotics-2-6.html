@@ -29,7 +29,7 @@
         <link rel="manifest" href="site.webmanifest" />
         <link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=615a506f" />
         <link rel="stylesheet" href="assets/css/main.css?v=8d97c4ff" />
-        <link rel="stylesheet" href="assets/css/robotics.css?v=8fd3eaab" />
+        <link rel="stylesheet" href="assets/css/robotics.css?v=a4884299" />
         <script>
             (function() {
                 var saved = localStorage.getItem('theme');
@@ -86,13 +86,14 @@
         </script>
     </head>
     <body class="is-preload">
-        <script>document.body.classList.add('lesson-layout'); /* learning.js builds the lesson layout; on from the first paint so the text does not jump */</script>
+        <script>(function (b) { b.classList.add('lesson-layout', 'has-bottom-bar'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } })(document.body); /* written by scripts/site_sync.py */</script>
         <a class="skip-link" href="#main">Skip to content</a>
         <div id="page-wrapper">
 
             <!-- Course Navbar -->
             <nav class="thesis-navbar" aria-label="Course Navigation">
                 <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
                     <a href="robotics.html" class="thesis-brand" title="robOSStics">
                         <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
                         <div class="thesis-brand-text">
@@ -136,6 +137,7 @@
                         <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
                             <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
                         </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
                         <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -199,7 +201,7 @@
                 <main id="main">
                     <div class="robotics-article-container">
 
-                        <header class="robotics-article-masthead">
+                        <header class="robotics-article-masthead" id="top">
                             <nav class="article-breadcrumb-bar" aria-label="Breadcrumb">
                                 <a href="robotics.html" class="article-breadcrumb-link">Course Home</a>
                                 <span class="article-breadcrumb-divider" aria-hidden="true">/</span>
@@ -209,6 +211,16 @@
                             </nav>
 
                             <h1 class="robotics-article-headline">2.6 Your First Pick-and-Place</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Lesson</a></li><li><a href="robotics-quiz.html?chapter=2" title="The chapter 2 self-check quiz">Self-check</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-2-6.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-2-6.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
 
                             <div class="robotics-article-meta-bar">
                                 <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
@@ -221,6 +233,18 @@
                         </header>
 
                         <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 6 of 9 · 23 min · 35 sources</span></summary></details>
+                            <div class="article-callout learning-objectives" role="note">
+                                <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
+                                <ul>
+                                    <li>Set up a free robot simulator (URSim in Docker, or ABB RobotStudio) and explain the licensing limits to plan around.</li>
+                                    <li>Define a tool center point and payload, and keep UR units (meters, radians) and ABB units (millimeters, quaternions) straight.</li>
+                                    <li>Build a complete pick-and-place cycle: MoveJ approach, MoveL descent to an exact stop, grip and wait, retract, MoveJ transfer and place.</li>
+                                    <li>Teach targets in a three-point fixture frame so that moving the fixture only requires re-teaching three points.</li>
+                                </ul>
+                            </div>
+                            <!-- /page-top -->
 
                             <div class="article-callout start-here">
                                 <div class="article-callout-header"><i class="fas fa-flag" aria-hidden="true"></i> Start here</div>
@@ -232,7 +256,26 @@
                                 </ul>
                             </div>
 
-                            <h2 class="article-section-title">01. The job: one part, two places</h2>
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#section-1">01. The job: one part, two places</a></li>
+                                    <li><a href="#section-2">02. Getting a simulator</a></li>
+                                    <li><a href="#section-3">03. Tell the robot what it is holding: TCP and payload</a></li>
+                                    <li><a href="#section-4">04. Tying targets to the table: the three-point work object</a></li>
+                                    <li><a href="#section-5">05. Approach and retract points: offsets instead of extra teaching</a></li>
+                                    <li><a href="#section-6">06. Speeds and blends: where to stop exactly</a></li>
+                                    <li><a href="#section-7">07. The program on a UR: PolyScope and URScript</a></li>
+                                    <li><a href="#section-8">08. The program on an ABB: RAPID in RobotStudio</a></li>
+                                    <li><a href="#section-9">09. The payoff: move the fixture, re-teach three points</a></li>
+                                    <li><a href="#section-10">10. Common beginner mistakes</a></li>
+                                    <li><a href="#check-yourself">Check yourself</a></li>
+                                    <li><a href="#section-11">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="section-1">01. The job: one part, two places</h2>
                             <p>
                                 Imagine a robot arm on a table that picks up one small part and sets it down in a new spot. Pick-and-place is the first program most robot programmers write. It is also one of the most common jobs in a factory. Earlier lessons gave you the building blocks. You saw joint and linear moves (<code>MoveJ</code> and <code>MoveL</code>) and the RAPID and URScript languages (<a href="robotics-2-3.html">2.3</a>). You also saw how a digital output switches a gripper (<a href="robotics-2-5.html">2.5</a>). This lesson puts those pieces together into one working cycle in a simulator. You will also tie your targets to the fixture (the worktable holding the parts) instead of the robot itself. That way, your program keeps working even if the table shifts.
                             </p>
@@ -255,7 +298,7 @@
                                 <figcaption>The six steps of section 01 seen from the side. Joint moves (dashed) cross free space and may blend. The straight moves (solid) go down and up, and the robot stops exactly (<code>fine</code> or <code>r=0</code>) wherever the gripper changes state. The approach points are computed 100 millimeters (mm) above the grip points, as in section 05.</figcaption>
                             </figure>
 
-                            <h2 class="article-section-title">02. Getting a simulator</h2>
+                            <h2 class="article-section-title" id="section-2">02. Getting a simulator</h2>
                             <p>
                                 You do not need a real robot arm on your desk to write and test pick-and-place programs. A free simulator lets you practice on your computer without risking hardware. You can build a cell, teach points, and watch the virtual arm move before touching a real machine.
                             </p>
@@ -281,7 +324,7 @@
                                 <p>For ABB RobotStudio, an older ABB subscription-model document (2011) says that without activation the software runs in Premium mode for 30 days and then reverts to Basic functionality mode.<sup><a href="#ref-10">[10]</a></sup> ABB&rsquo;s current RobotStudio page lists a 30-day trial and an Education license for universities, schools and training centers, shared by up to 100 users.<sup><a href="#ref-11">[11]</a></sup> Trials are also tied to the release: in a 2026 forum thread, an ABB reply said trial licenses for RobotStudio 2025.x were no longer available and pointed users to 2026.x.<sup><a href="#ref-12">[12]</a></sup> It is not clear whether Basic mode alone lets you build a station and create work objects graphically.</p>
                             </details>
 
-                            <h2 class="article-section-title">03. Tell the robot what it is holding: TCP and payload</h2>
+                            <h2 class="article-section-title" id="section-3">03. Tell the robot what it is holding: TCP and payload</h2>
                             <p>
                                 When you tell a robot arm to move to a point, it needs to know which spot on the tool you mean. Every Cartesian target describes where the <strong>tool center point (TCP)</strong> should go, not where the bare wrist flange goes. If the controller thinks the TCP is at the flange while a 150 mm gripper is bolted on, every &ldquo;grip&rdquo; stops 150 mm away from where you meant. Defining the tool and its weight is the first step in any pick-and-place job.
                             </p>
@@ -309,7 +352,7 @@
                                 <p>CAD models and real mounted tools rarely agree to the millimeter, which is why real cells calibrate. One university lab that calibrated a marker tool with the four-point method on an ABB IRB 140 reported a mean error of 0.353 mm. Its calibrated TCP (x = 7.63, y = 4.37, z = 211.04 mm) differed by several millimeters from the CAD value (x = 12.25, y = 0, z = 214.74 mm).<sup><a href="#ref-13">[13]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">04. Tying targets to the table: the three-point work object</h2>
+                            <h2 class="article-section-title" id="section-4">04. Tying targets to the table: the three-point work object</h2>
                             <p>
                                 Imagine teaching the pick and place points directly in the robot&rsquo;s base frame. Everything works fine until someone bumps the fixture table 5 centimeters (cm) to the side. Then every single point is wrong and has to be re-taught. The fix is to attach a coordinate frame to the fixture instead, and store your targets inside that frame. ABB calls this a <strong>work object</strong>, while UR and general robotics call it a <strong>user frame</strong> or <strong>feature</strong>. Because targets live inside that frame, moving the frame moves every target with it.
                             </p>
@@ -332,7 +375,7 @@
                                 <p>In UR, programs exported from PolyScope show feature-relative waypoints computed directly with <code>pose_trans</code>, appearing as chains of <code>pose_trans</code> calls on a reference frame.<sup><a href="#ref-23">[23]</a></sup><sup><a href="#ref-24">[24]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">05. Approach and retract points: offsets instead of extra teaching</h2>
+                            <h2 class="article-section-title" id="section-5">05. Approach and retract points: offsets instead of extra teaching</h2>
                             <p>
                                 To pick up a part without knocking it sideways, the robot moves to a point above the part first. You could teach that approach point as a separate waypoint, yet it is cleaner to teach only the grip point and compute the approach point from it. Then the approach is always directly above the grip. If you re-teach the grip point later, the approach follows automatically.
                             </p>
@@ -354,7 +397,7 @@
                                 In URScript, the same job is done by <code>pose_trans</code>. Suppose <code>pick</code> is the grip pose and <code>app = p[0, 0, -0.100, 0, 0, 0]</code>. Then <code>pose_trans(pick, app)</code> is the point 100 mm back along the tool Z axis. That point sits above the part when the tool points down. Pickit&rsquo;s UR example uses this exact pattern: define a pre-pick offset with a negative tool-Z component and compute the approach with <code>pose_trans</code>.<sup><a href="#ref-27">[27]</a></sup> UR also has <code>pose_add</code>, which adds a translation in the base frame. One third-party guide recommends <code>pose_trans</code> when the surface is tilted.<sup><a href="#ref-28">[28]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">06. Speeds and blends: where to stop exactly</h2>
+                            <h2 class="article-section-title" id="section-6">06. Speeds and blends: where to stop exactly</h2>
                             <p>
                                 A robot arm does not have to stop completely at every single corner. Cutting corners smoothly—called blending—keeps motion fast and fluid. Yet if the robot cuts the corner while picking up or dropping a part, it can miss the part or place it off-target. Knowing where to blend and where to stop completely keeps your cycle both smooth and accurate.
                             </p>
@@ -377,7 +420,7 @@
                                 On UR, blends cannot overlap. A blend radius can be at most half the length of the shortest segment it touches.<sup><a href="#ref-31">[31]</a></sup> For example, a 100 mm retract with a 0.2 m blend radius is not allowed.
                             </p>
 
-                            <h2 class="article-section-title">07. The program on a UR: PolyScope and URScript</h2>
+                            <h2 class="article-section-title" id="section-7">07. The program on a UR: PolyScope and URScript</h2>
                             <p>
                                 Now you can turn the six steps into a full Universal Robots program. In PolyScope, you build the cycle visually in a program tree instead of typing code from scratch. When you save, PolyScope turns that tree into URScript. Reading the compact script below shows you what every Move, Set, and Wait node in the tree actually does.
                             </p>
@@ -418,7 +461,7 @@ end</code></pre>
                                 <p>Exported PolyScope programs show feature-relative linear moves as nested <code>pose_trans</code> calls: lines such as <code>movel(pose_trans(referencePoint, pose_trans(p[...], ToolActionPoint_p)), a=1.2, v=0.15)</code> followed by <code>set_tool_digital_out(1, False)</code> and a short wait.<sup><a href="#ref-23">[23]</a></sup> Joint moves to an approach point appear as <code>movej(get_inverse_kin(pose_trans(...), qnear=...))</code>.<sup><a href="#ref-32">[32]</a></sup></p>
                             </details>
 
-                            <h2 class="article-section-title">08. The program on an ABB: RAPID in RobotStudio</h2>
+                            <h2 class="article-section-title" id="section-8">08. The program on an ABB: RAPID in RobotStudio</h2>
                             <p>
                                 The ABB RAPID version follows the exact same six-step structure. Comparing it with the URScript above shows you that the robot logic stays the same across brands, even when the commands look different. It declares a tool, a work object for the fixture, and two targets stored inside that work object.
                             </p>
@@ -448,7 +491,7 @@ ENDMODULE</code></pre>
                                 The quaternion <code>[0,0,1,0]</code> is a 180&deg; rotation about Y, so the tool Z axis points down into the table. Because tool Z points down, <code>RelTool(pPick,0,0,-dApp)</code> lifts the TCP away from the part. Because <code>wobjFixture</code> has Z pointing up, <code>Offs(pPick,0,0,dApp)</code> would give the same point. The signs differ because <code>Offs</code> works in work-object axes and <code>RelTool</code> works in tool axes.<sup><a href="#ref-25">[25]</a></sup> Note also the good habits that real code shows: every move names the tool and the work object explicitly.<sup><a href="#ref-3">[3]</a></sup>
                             </p>
 
-                            <h2 class="article-section-title">09. The payoff: move the fixture, re-teach three points</h2>
+                            <h2 class="article-section-title" id="section-9">09. The payoff: move the fixture, re-teach three points</h2>
                             <p>
                                 Here is why setting up a fixture frame in section 04 pays off. Suppose someone bumps your worktable out of position or turns it slightly. Because your pick and place points are stored inside the fixture frame instead of the robot&rsquo;s base, you do not have to re-teach your targets one by one.
                             </p>
@@ -462,7 +505,7 @@ ENDMODULE</code></pre>
                                 Compare that with a program taught in the base frame. There, every waypoint (grip, approach and release points for both sides) would need re-teaching. In a real cell with dozens of points, this is the difference between a five-minute fix and an afternoon.
                             </p>
 
-                            <h2 class="article-section-title">10. Common beginner mistakes</h2>
+                            <h2 class="article-section-title" id="section-10">10. Common beginner mistakes</h2>
                             <p>
                                 Even when your six-step program looks clean, a few common slip-ups can send the robot to the wrong spot or stall a move. Most beginner bugs come from mismatched frames, missing exact stops, wrong units, or straight moves passing near an awkward wrist angle. Check this list whenever your first simulator run behaves unexpectedly.
                             </p>
@@ -487,7 +530,7 @@ ENDMODULE</code></pre>
                                 </ol>
                             </div>
 
-                            <h2 class="article-section-title">11. References</h2>
+                            <h2 class="article-section-title" id="section-11">11. References</h2>
                             <p class="references-note">Source check (October 2026): 35 of 35 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-2-6.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">Inxton, &ldquo;Vision.mod,&rdquo; TcOpen repository (ABB RAPID module, TcoAbbRobotics), GitHub, accessed October 21, 2026. <a href="https://github.com/Inxton/TcOpen/blob/HEAD/src/TcoAbbRobotics/src/Robot/RAPID/TASK1/PROGMOD/Vision.mod" target="_blank" rel="noopener noreferrer">github.com/Inxton/TcOpen/blob/HEAD/src/TcoAbbRobotics/src/Robot/RAPID/TASK1/PROGMOD/Vision.mod</a>.</li>
@@ -560,10 +603,10 @@ ENDMODULE</code></pre>
         </div>
 
         <!-- Scripts -->
-            <script src="assets/js/robotics.js?v=7cc688be" defer></script>
-            <script src="assets/js/course-data.js?v=7f0d97e3" defer></script>
+            <script src="assets/js/robotics.js?v=f202ee5d" defer></script>
+            <script src="assets/js/course-data.js?v=bd077624" defer></script>
             <script src="assets/js/glossary-data.js?v=f833d70c" defer></script>
-            <script src="assets/js/learning.js?v=7d7ee2e5" defer></script>
+            <script src="assets/js/learning.js?v=c1ee4112" defer></script>
             <script src="assets/js/widgets.js?v=ba017a22" defer></script>
 
     </body>

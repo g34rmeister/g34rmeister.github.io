@@ -58,6 +58,11 @@ def stem(w):
     return w
 
 
+def heading(section, page):
+    """The section headings with this text (site_sync.py gives each one an id)."""
+    return re.findall(r'<h2 class="article-section-title"[^>]*>' + re.escape(section) + '</h2>', page)
+
+
 def words(s):
     return {stem(w) for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in SMALL}
 
@@ -114,7 +119,7 @@ def check(args):
             if not p.get('credit') and (len(p['meta']['artist']) > 60 or '\n' in p['meta']['artist'] or re.search(r'(?i)please|credit', p['meta']['artist'])):
                 why.append('author field is not a plain name; add "credit" to the proposal (read the file page for the wording the author asks for)')
             page = ROOT / f'robotics-{p["lesson"]}.html'
-            if not page.exists() or f'<h2 class="article-section-title">{p["section"]}</h2>' not in page.read_text(encoding='utf-8'):
+            if not page.exists() or len(heading(p['section'], page.read_text(encoding='utf-8'))) == 0:
                 why.append('section heading not found in the lesson')
         p['verdict'] = 'REJECTED: ' + '; '.join(why) if why else 'ok'
         if ii.get('thumburl'):
@@ -175,9 +180,10 @@ def install(args):
                f'<img src="{rel}" width="{im.width}" height="{im.height}" alt="{html.escape(p["alt"])}" loading="lazy" decoding="async"></a>'
                f'<figcaption>{html.escape(p["caption"])}<span class="wp-credit">{"Screenshot" if shot else "Photo"}: {html.escape(who)}, {lic}, via '
                f'<a href="{html.escape(m["page"])}">Wikimedia Commons</a>, resized</span></figcaption></figure>')
-        tag = f'<h2 class="article-section-title">{p["section"]}</h2>'
-        if page.count(tag) != 1:
+        tags = heading(p['section'], page)
+        if len(tags) != 1:
             sys.exit(f'id {p["id"]}: heading not found once in {page_path.name}')
+        tag = tags[0]
         page_path.write_text(page.replace(tag, tag + '\n                            ' + fig, 1), encoding='utf-8')
         ledger[rel] = {'lesson': p['lesson'], 'section': p['section'], 'caption': p['caption'], 'alt': p['alt'], 'source': m['page'],
                        'commons_file': p['file'], 'author': m['artist'], 'credited_as': who, 'licence': m['licence'],

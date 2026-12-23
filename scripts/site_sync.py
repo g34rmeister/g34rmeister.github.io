@@ -17,6 +17,11 @@ Generated (only these regions are touched; everything else in a page is left alo
   assets/js/course-data.js            each lesson's "minutes" (reading time computed from the page) and
                                       "quizCounts" (questions per chapter, counted in assets/js/quiz/ch<N>.js)
   lesson pages                        a schema.org LearningResource JSON-LD block in <head>
+  every robotics-* page               what shows before the first section: the tabs and "From ..." line under the title,
+                                      the folded "About ..." line, a lesson's objectives, the section anchors and the
+                                      contents list, and the small script that turns the layout on. In the page itself,
+                                      so the text does not move when the scripts arrive
+  robotics-glossary.html              every term, its definition and its lessons (from glossary-data.js)
   robotics-teaching.html              the per-chapter table (lessons, minutes, quiz questions)
   robotics-quiz.html                  the list of chapter quizzes
   lesson pages, robotics-oss-map.html the 'Open source in this lesson' box, and the map's anchors and
@@ -32,6 +37,7 @@ Adding a lesson: create robotics-<c>-<n>.html, add it to course-data.js and a su
 site_manifest.json, then run this script.
 """
 from datetime import date
+from html import escape
 from pathlib import Path
 import hashlib
 import json
@@ -46,6 +52,13 @@ SITE_PAGES = ['index.html', 'about.html', 'affiliations.html', 'portfolio.html',
 EXTRA_COURSE_PAGES = ['robotics-quiz.html']
 TRAILING_COURSE_PAGES = ['robotics-oss-map.html', 'robotics-teaching.html', 'robotics-method.html', 'robotics-glossary.html']
 REPO_EDIT = 'https://github.com/g34rmeister/g34rmeister.github.io/edit/main/'  # 'Suggest an edit' link in each lesson
+REPO_HISTORY = 'https://github.com/g34rmeister/g34rmeister.github.io/commits/main/'
+# Pages about the course: the name of their own tab, the second tab, and the title of their "About" box (learning.js fills it).
+REFERENCE_PAGES = {
+    'robotics-oss-map.html': ('Map', ('robotics-oss.html', 'Chapter 3'), 'About this map'),
+    'robotics-method.html': ('Method', ('robotics-teaching.html', 'Using this in a class'), 'The course in numbers'),
+    'robotics-teaching.html': ('For teachers', ('robotics-method.html', 'How it was made'), 'The course in numbers'),
+}
 
 
 def load_course():
@@ -72,11 +85,11 @@ def load_course():
 
 
 def load_quiz_counts():
-    """Questions per chapter, counted in assets/js/quiz/ch<N>.js (course-data.js holds only quizCounts)."""
+    """Questions per chapter, and the lessons that have any, from assets/js/quiz/ch<N>.js (course-data.js holds only quizCounts)."""
     js = ("global.window={};const fs=require('fs'),path=require('path');require(process.argv[1]);"
           "const d=process.argv[2];for(const f of fs.readdirSync(d).sort())if(/^ch\\d+\\.js$/.test(f))require(path.join(d,f));"
-          "const q=window.RISE_COURSE.quizzes,o={};for(const k in q)o[k]=q[k].length;"
-          "process.stdout.write(JSON.stringify(o))")
+          "const q=window.RISE_COURSE.quizzes,o={},l={};for(const k in q){o[k]=q[k].length;for(const x of q[k])l[x.lesson]=1}"
+          "process.stdout.write(JSON.stringify([o,Object.keys(l)]))")
     out = subprocess.run(['node', '-e', js, str(ROOT / 'assets/js/course-data.js'), str(ROOT / 'assets/js/quiz')],
                          capture_output=True, check=True, text=True, encoding="utf-8").stdout
     return json.loads(out)
@@ -88,7 +101,7 @@ def reading_minutes(lesson_url):
     body = text[text.find('robotics-article-body'):]
     end = body.find('References</h2>')
     body = body[:end] if end > 0 else body
-    body = re.sub(r'<!-- oss-note -->.*?<!-- /oss-note -->', ' ', body, flags=re.S)  # generated box, not lesson text
+    body = re.sub(r'<!-- (oss-note|page-top|contents) -->.*?<!-- /\1 -->', ' ', body, flags=re.S)  # generated boxes, not lesson text
     body = re.sub(r'<details class="check-answer">.*?</details>', ' ', body, flags=re.S)  # self-check answers, not reading time
     code = sum(len(re.sub(r'<[^>]+>', ' ', c).split()) for c in re.findall(r'<pre[^>]*>(.*?)</pre>', body, re.S))
     prose = re.sub(r'<(pre|script|style|svg)[^>]*>.*?</\1>', ' ', body, flags=re.S)
@@ -143,7 +156,7 @@ def lesson_jsonld(text, lesson, where):
 
 
 def teaching_page(text, where):
-    text = sync_navbars(text, None, where)
+    text = reference_page(text, where)
     rows = []
     for ch in CHAPTERS:
         mins = sum(MINUTES[l['id']] for l in ch['lessons'])
@@ -278,7 +291,25 @@ def sync_block(text, kind, anchor, where):
     return text[:m[0].start()] + block + '\n' + pad + text[m[0].start():]
 
 
+CONTENTS_BUTTON = ('<!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc">'
+                   + '<svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->')
+APPEARANCE_BUTTON = ('<!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" '
+                     'aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->')
+
+
+def header_buttons(text, where):
+    """Contents and Aa in the header (learning.js makes them work; the CSS shows them with the layout only)."""
+    for name, button, anchor in (('nav-contents', CONTENTS_BUTTON, r'(<div class="thesis-navbar-inner">\n)([ \t]*)'),
+                                 ('nav-appearance', APPEARANCE_BUTTON, r'()([ \t]*)(?=<button type="button" class="thesis-theme-toggle")')):
+        text = re.sub(rf'[ \t]*<!-- {name} -->.*?<!-- /{name} -->\n', '', text)
+        text, n = re.subn(anchor, lambda m: f'{m.group(1)}{m.group(2)}{button}\n{m.group(2)}', text, count=1)
+        if n != 1:
+            sys.exit(f'{where}: no place for the {name} button in the header')
+    return text
+
+
 def sync_navbars(text, active, where):
+    text = header_buttons(text, where)
     text = replace_once(text, r'<ul class="thesis-nav-links">(.*?)</ul>(?=\s*<div class="thesis-nav-actions">)', nav_links(CHAPTERS, active, False), where)
     text = replace_once(text, r'<div class="thesis-drawer-links">(.*?)</div>', nav_links(CHAPTERS, active, True), where)
     text = sync_block(text, 'nav', r'<div class="thesis-nav-actions">', where)
@@ -338,17 +369,163 @@ def oss_note(text, lesson, where):
            f'{pad}    <p>Projects used or discussed here: {links}. The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> shows '
            f'{"its" if len(used) == 1 else "each project&rsquo;s"} license, where the code lives and how to make a first contribution.</p>\n'
            f'{pad}</div>\n{pad}<!-- /oss-note -->\n\n')
-    matches = list(re.finditer(r'[ \t]*<h2 class="article-section-title">\d+\. References</h2>', text))
+    matches = list(re.finditer(r'[ \t]*<h2 class="article-section-title"(?: id="[^"]*")?>\d+\. References</h2>', text))
     if len(matches) != 1:
         sys.exit(f'{where}: expected one References heading, found {len(matches)}')
     return text[:matches[0].start()] + box + text[matches[0].start():]
 
 
+LAY_ICON = '<svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{}</svg>'
+EDIT_ICON = LAY_ICON.format('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>')
+HISTORY_ICON = LAY_ICON.format('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')
+LAYOUT_SCRIPT = re.compile(r"<script>[^<]*classList\.add\('lesson-layout'[^<]*</script>")
+
+
+def put_block(text, name, lines, anchor, pad, where):
+    """A generated block between <!-- name --> comments: replaced where it stands, or placed after `anchor` the first time."""
+    pad = ' ' * pad
+    block = '\n'.join([f'<!-- {name} -->'] + [pad + line for line in lines] + [f'{pad}<!-- /{name} -->'])
+    old = re.compile(rf'<!-- {name} -->.*?<!-- /{name} -->', re.S)
+    if old.search(text):
+        return old.sub(lambda _: block, text, count=1)
+    m = list(re.finditer(anchor, text, re.S))
+    if len(m) != 1:
+        sys.exit(f'{where}: expected one place for the {name} block, found {len(m)}')
+    return text[:m[0].end()] + '\n' + pad + block + text[m[0].end():]
+
+
+def first_screen(text, where, tab, second, box, meta, objectives=(), kind='page'):
+    """Everything above the first section that learning.js used to add. Its classes are the ones learning.js looks for."""
+    out = 'target="_blank" rel="noopener noreferrer"'
+    title = f' title="{second[2]}"' if second and len(second) > 2 else ''
+    other = f'<li><a href="{second[0]}"{title}>{second[1]}</a></li>' if second else ''
+    tabs = ['<nav class="lay-tabs" aria-label="Page tabs">',
+            f'    <ul><li><a href="#top" aria-current="page">{tab}</a></li>{other}</ul>',
+            '    <ul class="lay-tabs-right">',
+            f'        <li><a href="{REPO_EDIT}{where}" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." {out}>'
+            f'{EDIT_ICON}<span class="lay-tab-lbl">Edit on GitHub</span></a></li>',
+            f'        <li><a href="{REPO_HISTORY}{where}" title="Every change to this page, on GitHub" {out}>{HISTORY_ICON}<span class="lay-tab-lbl">History</span></a></li>',
+            '    </ul>', '</nav>']
+    if kind != 'hub':
+        tabs.append('<p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald L\u00ea</p>')
+    text = put_block(text, 'page-tabs', tabs, r'<h1[^>]*>.*?</h1>', 28, where)
+    text = re.sub(r'(<(?:header class="robotics-article-masthead"|section class="thesis-masthead"))(?: id="top")?', r'\1 id="top"', text, count=1)
+
+    cls = 'lay-infobox is-foldable is-waiting' + (' is-hub' if kind == 'hub' else '')
+    top = [f'<details class="{cls}" id="lesson-infobox"><summary><span class="lay-sum-title">{box}</span>'
+           f'<span class="lay-sum-meta">{" \u00b7 ".join(meta)}</span></summary></details>']
+    if objectives:
+        top += ['<div class="article-callout learning-objectives" role="note">',
+                '    <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>',
+                '    <ul>'] + [f'        <li>{escape(o, quote=False)}</li>' for o in objectives] + ['    </ul>', '</div>']
+    if kind == 'hub':
+        text = put_block(text, 'page-top', top, r'<section class="thesis-masthead".*?</section>', 20, where)
+    else:
+        text = put_block(text, 'page-top', top, r'<article class="robotics-article-body">', 28, where)
+
+    # The layout is on from the first paint. Sections that fold on phones start folded, except behind a link to one of them;
+    # after 8 seconds without learning.js they open, so nothing stays hidden.
+    fold = " if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); }"
+    script = {'lesson': "b.classList.add('lesson-layout', 'has-bottom-bar');" + fold,
+              'reference': "b.classList.add('lesson-layout', 'is-reference');" + fold,
+              'quiz': "b.classList.add('lesson-layout'); if (/[?&]chapter=\\d/.test(location.search)) b.classList.add('quiz-open');",
+              'hub': "b.classList.add('lesson-layout'); try { if (Object.keys(JSON.parse(localStorage.getItem('rise-progress-v1')).completed).length) b.classList.add('hub-started'); } catch (e) { /* new here, or a private window */ }",
+              }.get(kind, "b.classList.add('lesson-layout');")
+    if len(LAYOUT_SCRIPT.findall(text)) != 1:
+        sys.exit(f'{where}: expected one inline script that adds .lesson-layout')
+    return LAYOUT_SCRIPT.sub(lambda _: f'<script>(function (b) {{ {script} }})(document.body); /* written by scripts/site_sync.py */</script>', text)
+
+
+SECTION = re.compile(r'<h2 class="article-section-title"(?: id="([^"]*)")?>(.*?)</h2>', re.S)
+CONTENTS = re.compile(r'[ \t]*<!-- contents -->.*?<!-- /contents -->\n', re.S)
+
+
+def contents(text, where, self_check=False):
+    """An anchor on every section, and the list of them before the first one (robotics.js copies it to the left column).
+    section-1, section-2, ... unless a heading has an id of its own. The self-check box comes from learning.js, just
+    before the References, and has its line here already."""
+    text, items = CONTENTS.sub('', text), []
+
+    def anchor(m):
+        own = m.group(1) if m.group(1) and not re.fullmatch(r'section-\d+', m.group(1)) else f'section-{len(items) + 1}'
+        label = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.group(2))).strip()
+        items.append((own, label))
+        return f'<h2 class="article-section-title" id="{own}">{m.group(2)}</h2>'
+    text = SECTION.sub(anchor, text)
+    if len(items) < 2:
+        sys.exit(f'{where}: expected at least two sections, found {len(items)}')
+    if self_check:
+        at = next((i for i, (_, label) in enumerate(items) if re.fullmatch(r'\d+\. References', label)), len(items))
+        items.insert(at, ('check-yourself', 'Check yourself'))
+    first = re.search(r'[ \t]*<h2 class="article-section-title"', text)
+    pad = re.match(r'[ \t]*', first.group(0)).group(0)
+    lines = ['<!-- contents -->', '<nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">',
+             '    <div class="wp-toc-title" id="wp-toc-title">Contents</div>', '    <ol>',
+             *(f'        <li><a href="#{i}">{label}</a></li>' for i, label in items), '    </ol>', '</nav>', '<!-- /contents -->']
+    return text[:first.start()] + ''.join(f'{pad}{line}\n' for line in lines) + text[first.start():]
+
+
+def course_totals():
+    lessons = [l for ch in CHAPTERS for l in ch['lessons']]
+    return len(CHAPTERS), len(lessons), round(sum(l['minutes'] for l in lessons) / 60)
+
+
+def load_glossary():
+    """[(term, anchor, definition, [lesson ids])] in the page's order. Sorted by node, so it is the order browsers use."""
+    js = ("global.window={};require(process.argv[1]);require(process.argv[2]);const g=window.RISE_GLOSSARY,w={};"
+          "for(const c of window.RISE_COURSE.chapters)for(const l of c.lessons)for(const t of l.keyTerms||[])(w[t]=w[t]||[]).push(l.id);"
+          "const slug=t=>'term-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');"
+          "process.stdout.write(JSON.stringify(Object.keys(g).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase(),'en')).map(t=>[t,slug(t),g[t],w[t]||[]])))")
+    out = subprocess.run(['node', '-e', js, str(ROOT / 'assets/js/course-data.js'), str(ROOT / 'assets/js/glossary-data.js')],
+                         capture_output=True, check=True, text=True, encoding='utf-8').stdout
+    return json.loads(out)
+
+
+def glossary_page(text, where):
+    terms = load_glossary()
+    letters, seen = [], set()
+    for term, slug, _, _ in terms:
+        c = term[0].upper()
+        key = c if 'A' <= c <= 'Z' else '#'
+        if key not in seen:
+            seen.add(key)
+            label = 'Terms that start with a symbol' if key == '#' else f'Terms starting with {key}'
+            letters.append(f'<a href="#{slug}" aria-label="{label}">{key}</a>')
+    lines = [f'<p>{len(terms)} terms used in the course. Each one links to the lessons that use it.</p>',
+             '<input type="search" class="glossary-filter" placeholder="Filter terms" aria-label="Filter glossary terms" />',
+             '<p class="map-filter-status" role="status"></p>',
+             f'<nav class="glossary-letters" aria-label="Glossary letters">{"".join(letters)}</nav>',
+             '<dl class="glossary-list">']
+    for term, slug, definition, ids in terms:
+        see = ', '.join(f'<a href="robotics-{i}.html">lesson {i.replace("-", ".")}</a>' for i in ids)
+        see = f' See {see}.' if see else ''
+        lines.append(f'    <dt id="{slug}">{escape(term, quote=False)}</dt><dd>{escape(definition, quote=False)}{see}</dd>')
+    lines.append('</dl>')
+    text = put_block(text, 'glossary', lines, r'<div id="rise-glossary">', 32, where)
+    text = first_screen(text, where, 'Glossary', ('robotics-quiz.html', 'Quizzes'), 'About this glossary', [f'{len(terms)} terms'])
+    return sync_navbars(text, None, where)
+
+
+def reference_page(text, where):
+    """The Open-Source Map, How This Course Was Made and Using This in a Class: their opening lines."""
+    tab, second, box = REFERENCE_PAGES[where]
+    chapters, lessons, hours = course_totals()
+    refs = len(re.findall(r'<li id="ref-', text))
+    meta = [f'{len(OSS_PROJECTS)} projects', f'{refs} references'] if where == 'robotics-oss-map.html' else [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h']
+    return sync_navbars(contents(first_screen(text, where, tab, second, box, meta, kind='reference'), where), None, where)
+
+
 def quiz_page(text, where):
     """The chapter list on robotics-quiz.html: one link per chapter that has questions, in reading order."""
-    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"].removeprefix("Extra: ")}</a></li>'
+    items = ''.join(f'\n{" " * 36}<li><a href="robotics-quiz.html?chapter={ch["id"]}">Chapter {ch["id"]} quiz: {ch["title"].removeprefix("Extra: ")}</a>'
+                    f'<span class="quiz-row-count">{QUIZ_COUNTS[str(ch["id"])]} questions</span><span class="quiz-row-score">Not taken</span></li>'
                     for ch in CHAPTERS if QUIZ_COUNTS.get(str(ch['id'])))
     text = replace_once(text, r'<ul class="quiz-chapter-list">(.*?)</ul>', items + '\n' + ' ' * 32, where)
+    # ?chapter=2 is that quiz: its title is set while the page is still being read, so a long one does not push the page down later
+    text = put_block(text, 'quiz-title', ['<script>(function (m) { var a = m && document.querySelector(\'.quiz-chapter-list a[href$="=\' + m[1] + \'"]\');',
+                                          "    if (a) document.querySelector('h1').textContent = a.textContent.replace(' quiz:', ' Quiz:'); })(location.search.match(/[?&]chapter=(\\d+)/));</script>"],
+                     r'<ul class="quiz-chapter-list">.*?</ul>\s*</div>', 28, where)
+    text = first_screen(text, where, 'Quizzes', None, 'Your quiz scores', [f'0 of {len(CHAPTERS)} taken'], kind='quiz')
     return sync_navbars(text, 'robotics-quiz.html', where)
 
 
@@ -367,7 +544,13 @@ def oss_map_page(text, where):
                        f'<h2 class="article-section-title" id="{p["id"]}">', m.group(1))
         block = block[:block.index('<strong>Used in these lessons:</strong> ')] + f'<strong>Used in these lessons:</strong> {used}.'
         text = text[:m.start(1)] + block + text[m.end(1):]
-    return sync_navbars(text, None, where)
+    ids = '|'.join(re.escape(p['id']) for p in OSS_PROJECTS)
+    box = ('<!-- map-filter --><div class="map-filter"><label for="map-filter">Filter the projects</label>'
+           '<input type="search" id="map-filter" class="glossary-filter" placeholder="e.g. Python, Apache, 6.4, simulator" autocomplete="off" />'
+           '<p class="map-filter-status" role="status"></p></div><!-- /map-filter -->\n')
+    text = re.sub(r'[ \t]*<!-- map-filter -->.*?<!-- /map-filter -->\n', '', text)
+    text = re.sub(rf'([ \t]*)(?=<h2 class="article-section-title" id="(?:{ids})")', lambda m: m.group(1) + box + m.group(1), text, count=1)
+    return reference_page(text, where)
 
 
 def lesson_page(text, ch, i, where):
@@ -395,6 +578,11 @@ def lesson_page(text, ch, i, where):
         if len(re.findall(r'\n([ \t]*)</header>', text)) != 1:
             sys.exit(f'{where}: expected one masthead </header>')
         text = re.sub(r'\n([ \t]*)</header>', lambda m: '\n' + m.group(1) + '    ' + quick + '\n' + m.group(1) + '</header>', text, count=1)
+    lesson, refs = lessons[i], len(re.findall(r'<li id="ref-', text))
+    meta = [f'Lesson {i + 1} of {len(lessons)}', f'{lesson["minutes"]} min'] + ([f'{refs} source{"" if refs == 1 else "s"}'] if refs else [])
+    quiz = (f'robotics-quiz.html?chapter={ch["id"]}', 'Self-check', f'The chapter {ch["id"]} self-check quiz')
+    text = first_screen(text, where, 'Lesson', quiz, 'About this lesson', meta, lesson.get('objectives', []), 'lesson')
+    text = contents(text, where, lesson['id'] in QUIZ_LESSONS)
     return sync_navbars(text, ch['url'], where)
 
 
@@ -408,6 +596,11 @@ def chapter_page(text, ch, where):
     items = ''.join(f'\n{" " * 32}<li><a href="{l["url"]}">{l["label"]}</a>: {l["blurb"]}</li>' for l in ch['lessons'])
     text = replace_once(text, r'Articles in this chapter</h2>\s*<ol class="article-spec-list">(.*?)</ol>',
                         items + '\n' + ' ' * 28, where)
+    n, mins = len(ch['lessons']), sum(l['minutes'] for l in ch['lessons'])
+    quiz = (f'robotics-quiz.html?chapter={ch["id"]}', 'Quiz', f'The chapter {ch["id"]} self-check quiz')
+    text = first_screen(text, where, 'Chapter', quiz, 'About this chapter',
+                        [f'Chapter {k + 1} of {len(CHAPTERS)}', f'{n} lessons', f'{mins} min', f'0 of {n} done'])
+    text = contents(text, where)
     return sync_navbars(text, ch['url'], where)
 
 
@@ -471,6 +664,9 @@ def hub_page(text, where):
         pattern = (rf'id="chapter-{ch["id"]}-feed"[^>]*>.*?</a>\n'
                    rf'((?:\s*<a href="robotics-\d+-\d+\.html" class="hltv-feed-row">.*?</a>\n)+)')
         text = replace_once(text, pattern, hub_rows(ch), where)
+    chapters, lessons, hours = course_totals()
+    text = first_screen(text, where, 'Course', ('robotics-glossary.html', 'Glossary'), 'About robOSStics',
+                        [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h', f'0 of {lessons} done'], kind='hub')
     return sync_navbars(text, 'robotics.html', where)
 
 
@@ -519,8 +715,8 @@ def page_jobs():
         for i, lesson in enumerate(ch['lessons']):
             jobs[lesson['url']] = lambda t, ch=ch, i=i, u=lesson['url']: lesson_page(t, ch, i, u)
     jobs['robotics-quiz.html'] = lambda t: quiz_page(t, 'robotics-quiz.html')
-    for page in TRAILING_COURSE_PAGES:
-        jobs[page] = lambda t, p=page: sync_navbars(t, None, p)
+    jobs['robotics-glossary.html'] = lambda t: glossary_page(t, 'robotics-glossary.html')
+    jobs['robotics-method.html'] = lambda t: reference_page(t, 'robotics-method.html')
     jobs['robotics-teaching.html'] = lambda t: teaching_page(t, 'robotics-teaching.html')
     jobs['robotics-oss-map.html'] = lambda t: oss_map_page(t, 'robotics-oss-map.html')
     return jobs
@@ -558,7 +754,7 @@ def main(check):
 CHAPTERS = load_course()
 OSS_PROJECTS = json.loads((ROOT / 'scripts/site_manifest.json').read_text(encoding='utf-8')).get('ossProjects', [])
 SOURCE_STATUS = load_source_status()
-QUIZ_COUNTS = load_quiz_counts()
+QUIZ_COUNTS, QUIZ_LESSONS = load_quiz_counts()
 MINUTES = {l['id']: reading_minutes(l['url']) for ch in CHAPTERS for l in ch['lessons']}
 for _ch in CHAPTERS:  # pages built in this run use the new minutes, not the ones course-data.js had
     for _l in _ch['lessons']:
