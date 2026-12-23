@@ -76,14 +76,20 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
+    # One at a time, and each run gets its turn; an older one then sees that it is not the newest. Without `queue: max` only one may wait,
+    # and an older run that arrives late would push the newest one out.
     concurrency:
       group: pages
-      cancel-in-progress: false
+      queue: max
     steps:
       - name: Is this still the newest version?
         id: newest
         run: |
-          newest=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          for try in 1 2 3; do
+            newest=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+            if [ -n "$newest" ]; then break; fi
+            sleep 10
+          done
           if [ -z "$newest" ]; then
             echo "::error::GitHub did not say which version of main is the newest. Nothing was published: run this workflow again."
             exit 1
