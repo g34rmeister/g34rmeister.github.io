@@ -406,13 +406,8 @@ const viewports = [
       }
       ok(Object.values(moved).every(v => v <= 0.05), `${name}: nothing moves on eight kinds of page (worst ${Math.max(...Object.values(moved))})`, moved);
     }
-    // On phones sections fold, which once left a link to a section thousands of pixels away from it.
-    const cx = await browser.newContext(phone), t = await cx.newPage(), at = async (page, sel) => {
-      await t.goto('about:blank'); await t.goto(base + page, { waitUntil: 'networkidle' }); await t.waitForTimeout(400); return Math.round(await t.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel)); };
-    for (const [page, sel] of [['robotics-4-3.html#section-12', '#section-12'], ['robotics-1-6.html#ref-9', '#ref-9'], ['robotics-1-1.html#check-yourself', '#check-yourself']]) {
-      const y = await at(page, sel); ok(y > 40 && y < 140, `phone: ${page} arrives at its place`, y);
-    }
     // Folded from the start, but never for good: without learning.js everything opens after 8 seconds.
+    const cx = await browser.newContext(phone), t = await cx.newPage();
     await t.route(/learning\.js/, r => r.abort()); await t.goto(base + 'robotics-3-2.html', { waitUntil: 'load' });
     const shown = () => t.evaluate(() => { const p = [...document.querySelectorAll('.robotics-article-body > p')]; return [p.filter(e => e.offsetHeight).length, p.length]; });
     const early = await shown(); await t.waitForTimeout(8300); const late = await shown();
@@ -422,6 +417,36 @@ const viewports = [
     await n.goto(base + 'robotics-glossary.html'); const terms = await n.locator('dt:visible').count(), tools = await n.locator('.glossary-filter:visible, .lay-tabs:visible, .lay-infobox:visible').count();
     ok(terms > 500 && !tools, 'without scripts the glossary shows its terms, and no control that needs them', [terms, tools]);
     await plain.close();
+  }
+
+  // Links to a part of a page (every search result in a section is one) end exactly there, although the page still folds and
+  // grows after the browser has gone to it. On a slow connection, because only then does the browser get there first.
+  console.log('\n=== Opening a page at one of its sections ===');
+  {
+    const ok = (pass, what, got) => { if (pass) console.log(`PASS: ${what}`); else { console.error(`FAIL: ${what}: ${JSON.stringify(got)}`); totalErrors++; } };
+    const slow = async t => { const n = await t.context().newCDPSession(t); await n.send('Network.enable'); await n.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1.2e6, uploadThroughput: 2e5 }); };
+    const off = () => { const e = document.getElementById(location.hash.slice(1)); return e ? Math.round(e.getBoundingClientRect().top - parseFloat(getComputedStyle(e).scrollMarginTop)) : 'missing'; };
+    for (const [name, opt] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 900 } }]]) {
+      const cx = await browser.newContext(opt), far = {}, errs = [];
+      const links = ['robotics-7-6.html#section-3', 'robotics-9-4.html#section-5', 'robotics-1-3.html#section-4', 'robotics-4-3.html#section-12', 'robotics-1-6.html#ref-9', 'robotics-1-1.html#check-yourself',
+        'robotics.html#chapter-6-header', 'robotics-glossary.html#term-lidar', 'robotics-oss-map.html#moveit-2'];
+      for (const at of links) {
+        const t = await cx.newPage(); t.on('pageerror', e => errs.push(e.message)); await slow(t);
+        await t.goto(base + at); await t.waitForTimeout(700);
+        const d = await t.evaluate(off); if (!(Math.abs(d) <= 2)) far[at] = d;
+        await t.close();
+      }
+      ok(!Object.keys(far).length && !errs.length, `${name}: ${links.length} links to a part of a page end exactly there`, [far, errs]);
+
+      const t = await cx.newPage(); await t.goto(base + 'robotics-7-6.html#section-3'); await t.waitForTimeout(300);
+      if (opt.hasTouch) await t.touchscreen.tap(200, 400); else { await t.mouse.move(600, 500); await t.mouse.wheel(0, 40); }
+      await t.evaluate(() => window.scrollBy({ top: 700, behavior: 'instant' })); await t.waitForTimeout(100);
+      const y = () => t.evaluate(() => Math.round(scrollY)), was = await y();
+      await t.evaluate(() => { document.querySelector('.article-footer-nav').style.paddingBottom = '300px'; }); await t.waitForTimeout(300);
+      const now = await y(); await t.reload(); await t.waitForTimeout(1200); const again = await y();
+      ok(Math.abs(now - was) <= 2 && Math.abs(again - was) <= 2, `${name}: a reader who has moved on is not pulled back, also after a reload`, { was, now, again });
+      await cx.close();
+    }
   }
 
   // The Open-Source Map asks GitHub for beginner issues, but only when the reader presses the button. GitHub's answer is made up here.
