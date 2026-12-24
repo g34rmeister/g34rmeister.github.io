@@ -22,6 +22,7 @@ Personal developer portfolio hosted on GitHub Pages. Built with semantic HTML5, 
 * `robotics.html` - robOSStics course hub (honors research project)
 * `robotics-intro.html` / `robotics-programming.html` / `robotics-oss.html` / `robotics-ros.html` / `robotics-ethics.html` / `robotics-control.html` / `robotics-vision.html` / `robotics-networks.html` / `robotics-maintenance.html` / `robotics-capstone.html` / `robotics-mobile.html` - Chapter overview pages for Chapters 1 to 11 (Intro to Robotics, Robot Programming, How to Contribute to Open Source, ROS, Ethics and Safety, Electronics and Control Basics, Machine Vision, Industrial Networks, Maintenance and Troubleshooting, Capstone Projects, and Mobile Robots and Navigation)
 * `robotics-<chapter>-<n>.html` - Lessons (7, 8, 5, 9, 5, 10, 6, 6, 6, 4 and 4 per chapter)
+* `robotics-start-here.html` - Start Here: a guided path through nine lessons to a first issue. Its stops are `startPath` in `scripts/site_manifest.json`; times come from the lessons, check marks from the reader's saved progress
 * `robotics-how-to-contribute.html` - How to Contribute to a Robotics Project: every step on one page, and the rules of ROS 2, MoveIt 2, Nav2, ros2_control and Gazebo compared
 * `robotics-oss-map.html` - Robotics Open-Source Map: the open-source projects the lessons use, with license, code location and how to start contributing
 * `robotics-teaching.html` - Using this in a class: chapter order, times and quiz sizes

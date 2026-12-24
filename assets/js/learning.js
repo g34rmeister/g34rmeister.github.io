@@ -58,6 +58,7 @@
 
 	// Pages about the course rather than in it, and the title of their "About" box. They get the lesson layout too (initReference).
 	var REFERENCE_PAGES = {
+		'robotics-start-here.html': 'About this path',
 		'robotics-how-to-contribute.html': 'About this page',
 		'robotics-oss-map.html': 'About this map',
 		'robotics-method.html': 'The course in numbers',
@@ -915,17 +916,17 @@
 		}, { side: s.side, sideTitle: 'Quizzes' });
 	}
 
-	/* The guide to contributing, the Open-Source Map, How This Course Was Made and Using This in a Class. Numbered sections like a lesson, so they
+	/* Start Here, the guide to contributing, the Open-Source Map, How This Course Was Made and Using This in a Class. Numbered sections like a lesson, so they
 	   use its contents list, phone folding and reference previews; the infobox only counts what the page or course has. */
 	function initReference(title, file) {
 		var body = document.querySelector('.robotics-article-body');
 		if (!body) { noLayout(); return; }
 		document.body.classList.add('is-reference');
-		var isMap = file === 'robotics-oss-map.html', isGuide = file === 'robotics-how-to-contribute.html';
+		var isMap = file === 'robotics-oss-map.html', isGuide = file === 'robotics-how-to-contribute.html', isPath = file === 'robotics-start-here.html';
 		var refs = body.querySelectorAll('li[id^="ref-"]').length;
 		if (refs) { foldReferences(body); addReferencePreviews(body); }
 		addReadingProgress(body);
-		var projects = isMap ? mapProjects(body) : [];
+		var projects = isMap ? mapProjects(body) : [], path = isPath ? pathStops(body) : null;
 		whenContentsReady(function () {
 			pageLayout(body, function () {
 				var dl = infoRows(), meta;
@@ -938,6 +939,13 @@
 					})), true);
 					dl.row('References', String(refs));
 					meta = [projects.length + ' projects', refs + ' references'];
+				} else if (isPath) {
+					dl.row('Lessons', String(path.lessons));
+					dl.row('Reading time', path.minutes + ' min');
+					dl.row('Done', path.done + ' of ' + path.lessons);
+					if (path.next) dl.row(path.done ? 'Next stop' : 'First stop', el('a', { href: path.next.getAttribute('href'), text: path.next.firstChild.textContent }), true);
+					dl.row('References', String(refs));
+					meta = [path.lessons + ' lessons', path.minutes + ' min', path.done + ' of ' + path.lessons + ' done'];
 				} else if (isGuide) { // the sections before the comparison are its steps
 					var steps = Array.prototype.indexOf.call(body.querySelectorAll('h2.article-section-title'), document.getElementById('compare'));
 					var compared = body.querySelectorAll('#compare ~ table th[scope="row"] a');
@@ -958,12 +966,34 @@
 					meta = [course.chapters.length + ' chapters', lessons.length + ' lessons', 'about ' + Math.round(mins / 60) + ' h'];
 				}
 				dl.row('Licence', LICENCE, true);
-				dl.row('Around it', pager(['robotics.html', 'Course home'], isMap || isGuide ? ['robotics-oss.html', 'Chapter 3'] : ['robotics-glossary.html', 'Glossary']), true);
+				dl.row('Around it', pager(['robotics.html', 'Course home'], isMap || isGuide ? ['robotics-oss.html', 'Chapter 3'] : isPath ? ['robotics-how-to-contribute.html', 'How to contribute'] : ['robotics-glossary.html', 'Glossary']), true);
 				return makeInfobox(title, meta, dl);
 			});
 			foldSections(body);
 			if (isMap) { mapFilter(body, projects); firstIssues(body, projects); }
 		});
+	}
+
+	// The guided path: a check mark on the lessons this browser knows to be done, and the first one that is not.
+	function pathStops(body) {
+		var p = loadProgress(), out = { lessons: 0, minutes: 0, done: 0, next: null };
+		Array.prototype.forEach.call(body.querySelectorAll('.path-stop[data-lesson]'), function (stop) {
+			var id = stop.getAttribute('data-lesson'), link = stop.querySelector('.path-name');
+			out.lessons++;
+			out.minutes += (getLesson(id) || {}).minutes || 0;
+			if (!p.completed[id]) { if (!out.next) out.next = link; return; }
+			out.done++;
+			stop.classList.add('is-done');
+			link.appendChild(el('span', { 'class': 'sr-only', text: ' (completed)' }));
+		});
+		if (!out.next) out.next = body.querySelector('.path-stop.is-goal .path-name'); // every lesson is done: the first issue
+		var card = nextCard();
+		if (out.done && out.next && card) { // the last button of the page goes on from there, not back to the first stop
+			card.setAttribute('href', out.next.getAttribute('href'));
+			card.querySelector('.article-nav-dir').textContent = 'Next stop \u2192';
+			card.querySelector('.article-nav-target').textContent = out.next.textContent;
+		}
+		return out;
 	}
 
 	// One entry per project section on the map: its heading, everything up to the next heading, and the lessons that use it.
@@ -1678,6 +1708,7 @@
 	var PAGES = [
 		['robotics-quiz.html', 'Chapter Quizzes', 'quiz quizzes exam'],
 		['robotics-glossary.html', 'Glossary', 'glossary dictionary vocabulary'],
+		['robotics-start-here.html', 'Start Here', 'start begin beginner beginners newcomer path'],
 		['robotics-how-to-contribute.html', 'How to Contribute to a Robotics Project', 'contribute contributing contribution contributor'],
 		['robotics-oss-map.html', 'Robotics Open-Source Map', ''],
 		['robotics-teaching.html', 'Using This in a Class', 'teach teacher teaching classroom syllabus'],
