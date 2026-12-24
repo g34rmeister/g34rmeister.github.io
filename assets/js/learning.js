@@ -988,6 +988,7 @@
 			stop.classList.add('is-done');
 			link.appendChild(el('span', { 'class': 'sr-only', text: ' (completed)' }));
 		});
+		reloadIfStale();
 		if (!out.next) out.next = body.querySelector('.path-stop.is-goal .path-name'); // every lesson is done: the first issue
 		var card = nextCard();
 		if (out.done && out.next && card) { // the last button of the page goes on from there, not back to the first stop
@@ -2133,6 +2134,14 @@
 
 	/* ---------- Hub and chapter pages: progress marks ---------- */
 
+	/* For the Back button a browser shows a page as it was, without loading it again. So the pages that say what is done (the course
+	   home, the chapters, the path) are loaded again when that has changed since. The page keeps its place, as on any reload. */
+	function reloadIfStale() {
+		function now() { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
+		var drawn = now();
+		window.addEventListener('pageshow', function (e) { if (e.persisted && now() !== drawn) location.reload(); });
+	}
+
 	function markLessonLinks() {
 		var p = loadProgress();
 		var links = document.querySelectorAll('main a[href^="robotics-"]');
@@ -2157,6 +2166,7 @@
 
 	function initHub() {
 		markLessonLinks();
+		reloadIfStale();
 		initSearch();
 		// With progress, the one primary button becomes "Continue: <next lesson>"
 		// (or a pointer to the capstones once every lesson is done).
@@ -2360,6 +2370,7 @@
 
 	function initChapter(chId) {
 		markLessonLinks();
+		reloadIfStale();
 		addNextReadingTime();
 		var ch = getChapter(chId);
 		var cbody = document.querySelector('.robotics-article-body');
