@@ -39,6 +39,7 @@
 	--wp-on-link: #ffffff;
 	--wp-gold: #fdd023;
 	--wp-gold-soft: #fff8d6;
+	--wp-gold-box: #fff8d6;
 	--wp-gold-text: #6b5200; --wp-red-text: #b32424;
 	--wp-bib-key: #8a6a00;
 }
@@ -55,6 +56,7 @@
 	--wp-link-hover: #ddd0f7;
 	--wp-on-link: #1a0b33;
 	--wp-gold-soft: rgba(253, 208, 35, 0.12);
+	--wp-gold-box: #363424; /* that gold on a figure, but solid: lines behind a box must not show through its text */
 	--wp-gold-text: #fdd023; --wp-red-text: #ff9b94;
 	--wp-bib-key: #fdd023;
 }
@@ -72,6 +74,7 @@
 		--wp-link-hover: #ddd0f7;
 		--wp-on-link: #1a0b33;
 		--wp-gold-soft: rgba(253, 208, 35, 0.12);
+		--wp-gold-box: #363424; /* that gold on a figure, but solid: lines behind a box must not show through its text */
 		--wp-gold-text: #fdd023; --wp-red-text: #ff9b94;
 		--wp-bib-key: #fdd023;
 	}
@@ -922,6 +925,7 @@ body.thesis-drawer-open .thesis-drawer-backdrop {
 		--wp-link: #000000;
 		--wp-link-hover: #000000;
 		--wp-gold-soft: #ffffff;
+		--wp-gold-box: #ffffff;
 		--wp-gold-text: #000000; --wp-red-text: #b32424;
 		--wp-bib-key: #000000;
 	}
@@ -1444,7 +1448,7 @@ html.diagram-open { overflow: hidden; }
 .plot-trace { stroke-width: 2; stroke-dasharray: 4 3; }
 .arm-link { stroke-width: 6; stroke-linecap: round; }
 .arm-joint { fill: var(--wp-bg); stroke: var(--wp-link); stroke-width: 2; }
-.arm-mark { fill: var(--wp-gold-soft); stroke: var(--wp-gold-text); stroke-width: 2; }
+.arm-mark { fill: var(--wp-gold-box); stroke: var(--wp-gold-text); stroke-width: 2; }
 .block-program { list-style: none; margin: 8px 0; padding: 0; }
 .block { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0; padding: 6px 8px; font-size: 14px; background: var(--wp-bg); border: 1px solid var(--wp-border-light); border-left: 4px solid var(--wp-link); border-radius: 4px; }
 .block-grip { border-left-color: var(--wp-gold-text); }
@@ -1458,18 +1462,22 @@ html.diagram-open { overflow: hidden; }
 .rise-widget .lesson-diagram { margin: 8px 0; padding: 0; border: 0; }
 .rise-widget .widget-plot-compact,
 .widget-plot.widget-plot-compact { max-width: calc(var(--plot-w, 380) * 650px / 560); margin-left: auto; margin-right: auto; } /* 360-400-unit SVGs match the 560-unit widgets' desktop scale (650/560) */
-.lesson-diagram g.d-active > rect { fill: var(--wp-gold-soft); stroke: var(--wp-gold-text); stroke-width: 3.5; }
+.lesson-diagram g.d-active > rect { fill: var(--wp-gold-box); stroke: var(--wp-gold-text); stroke-width: 3.5; }
 .fsm-log { margin: 6px 0 0 1.4em; padding: 0; font-family: var(--wp-mono); font-size: 13px; }
 .references-note { margin: -4px 0 12px; font-size: 13px; color: var(--wp-text-muted); }
 .lesson-diagram figcaption { margin-top: 4px; font-size: 13px; color: var(--wp-text-muted); }
 .lesson-diagram .d-box { fill: var(--wp-bg); stroke: var(--wp-link); stroke-width: 1.5; }
-.lesson-diagram .d-box-gold { fill: var(--wp-gold-soft); stroke: var(--wp-gold-text); stroke-width: 1.5; }
+.lesson-diagram .d-box-gold { fill: var(--wp-gold-box); stroke: var(--wp-gold-text); stroke-width: 1.5; }
 .lesson-diagram .d-line { stroke: var(--wp-text-muted); stroke-width: 1.5; fill: none; }
 .lesson-diagram .d-strong { stroke: var(--wp-link); stroke-width: 2.5; fill: none; }
 .lesson-diagram .d-fill { fill: var(--wp-link); }
 .lesson-diagram .d-text { fill: var(--wp-text); font-family: var(--wp-sans); font-size: 14px; }
 .lesson-diagram .d-title { fill: var(--wp-text); font-family: var(--wp-sans); font-size: 15px; font-weight: 700; }
 .lesson-diagram .d-muted { fill: var(--wp-text-muted); font-family: var(--wp-sans); font-size: 12px; }
+/* A label that a line can pass behind: an edge in the colour of the figure (or of a box) keeps the letters free. It has to come after the line. */
+.lesson-diagram .d-halo { paint-order: stroke; stroke: var(--wp-bg-subtle); stroke-width: 4px; stroke-linejoin: round; }
+.lesson-diagram .d-halo-box { stroke: var(--wp-bg); }
+.lesson-diagram .d-halo-box.is-active { stroke: var(--wp-gold-box); }
 .try-it { border-left-color: var(--wp-link); }
 .try-it .article-callout-header i { color: var(--wp-gold-text); }
 .try-it ol, .try-it ul { margin: 4px 0 0 1.4em; padding: 0; font-size: 14px; list-style: decimal; }

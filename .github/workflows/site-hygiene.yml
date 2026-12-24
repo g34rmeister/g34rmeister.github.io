@@ -129,3 +129,24 @@ jobs:
 
       - name: Check layout, JS errors and quizzes in a browser
         run: node scripts/test_playwright.js
+
+  figures:
+    # Beside the browser job, not after it, so that publishing does not take longer.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20 # it takes about 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Measure every figure and simulator (nothing drawn over text, out of its box or out of the picture)
+        run: node scripts/test_figures.js
