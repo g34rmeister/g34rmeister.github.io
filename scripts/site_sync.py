@@ -122,6 +122,12 @@ def course_data(text):
     if not re.search(r'quizCounts: \{[^}]*\}', text):
         sys.exit('assets/js/course-data.js: cannot find "quizCounts"')
     text = re.sub(r'quizCounts: \{[^}]*\}', lambda _: f'quizCounts: {{{counts}}}', text, count=1)
+    stops = [stop for part in START_PATH for stop in part['stops']]
+    goal = stops[-1]
+    path = json.dumps({'stops': [s['lesson'] for s in stops if 'lesson' in s], 'goal': [goal['url'], goal['name']]}, ensure_ascii=False)
+    text, n = re.subn(r'startPath: \{[^}]*\}', lambda _: 'startPath: ' + path, text, count=1)
+    if not n:
+        sys.exit('assets/js/course-data.js: cannot find "startPath"')
     for ch in CHAPTERS:
         for lesson in ch['lessons']:
             pat = r'(\{"id": "%s", "minutes": )\d+' % re.escape(lesson['id'])

@@ -485,6 +485,7 @@
 			hidden: ''
 		});
 
+		var here = followPath(id); // before the two lines below, which read the Next button
 		addNextReadingTime();
 		addLessonBottomBar(chapter);
 		addReadingProgress(body);
@@ -492,6 +493,7 @@
 		if (footerNav) {
 			body.insertBefore(panel, footerNav);
 			body.insertBefore(slot, footerNav);
+			if (here) body.insertBefore(here, footerNav);
 		} else {
 			body.appendChild(panel);
 			body.appendChild(slot);
@@ -2240,6 +2242,41 @@
 	function nextCard() {
 		var cards = document.querySelectorAll('.article-footer-nav a.article-nav-card');
 		return cards.length ? cards[cards.length - 1] : null;
+	}
+
+	/* Start Here: a reader who opens a lesson from that page follows the path, so the Next button of the lesson goes to the
+	   next stop, and a line above it says where they are and names the next lesson of the chapter. It holds for this tab, from
+	   stop to stop. Coming from a chapter, the course home or a lesson off the path, they read by chapter, and nothing changes. */
+	var PATH_KEY = 'robosstics-path';
+	function followPath(id) {
+		var path = course.startPath || { stops: [] }, at = path.stops.indexOf(id), card = nextCard();
+		if (at < 0 || !card) return null;
+		try {
+			var from = document.referrer && new URL(document.referrer), page = from && from.host === location.host ? from.pathname.replace(/^.*\//, '').replace(/\.html$/, '') : null;
+			var lesson = page && (page.match(/^robotics-(\d+-\d+)$/) || [])[1];
+			var byChapter = page === '' || page === 'robotics' || (lesson && path.stops.indexOf(lesson) < 0) || course.chapters.some(function (c) { return c.url === page + '.html'; });
+			if (page === 'robotics-start-here') sessionStorage.setItem(PATH_KEY, '1');
+			else if (byChapter) sessionStorage.removeItem(PATH_KEY);
+			if (!sessionStorage.getItem(PATH_KEY)) return null;
+		} catch (e) { return null; } // no storage: the lesson keeps its own Next button
+		var done = loadProgress().completed, next = path.stops.slice(at + 1).filter(function (s) { return !done[s]; })[0];
+		var dir = card.querySelector('.article-nav-dir'), target = card.querySelector('.article-nav-target');
+		var href = next ? 'robotics-' + next + '.html' : path.goal[0], same = card.getAttribute('href') === href;
+		var line = el('p', { 'class': 'path-here' }, [
+			document.createTextNode('Stop ' + (at + 1) + ' of ' + (path.stops.length + 1) + ' on the path from '),
+			el('a', { href: 'robotics-start-here.html', text: 'Start Here' }), document.createTextNode('.')
+		]);
+		if (!same && target) {
+			line.appendChild(document.createTextNode(' To read on in this chapter instead: '));
+			var own = el('a', { href: card.getAttribute('href'), text: target.textContent.trim() });
+			own.addEventListener('click', function () { try { sessionStorage.removeItem(PATH_KEY); } catch (e) { /* nothing was kept */ } });
+			line.appendChild(own);
+			line.appendChild(document.createTextNode('.'));
+		}
+		card.setAttribute('href', href);
+		if (dir) dir.textContent = 'Next stop \u2192';
+		if (target) target.textContent = next ? next.replace('-', '.') + ' ' + getLesson(next).title : path.goal[1];
+		return line;
 	}
 
 	function addNextReadingTime() {
