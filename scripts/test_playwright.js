@@ -44,6 +44,17 @@ const viewports = [
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  // A page that hangs while it opens gets one more try. It happened once in 200 runs on GitHub's machines, and a failed run holds back publishing.
+  const first = await browser.newPage(), Page = Object.getPrototypeOf(first), open = Page.goto;
+  Page.goto = function (url, how) {
+    return open.call(this, url, how).catch(async e => {
+      if (e.name !== 'TimeoutError') throw e;
+      console.log(`(second try: ${url})`);
+      await open.call(this, 'about:blank'); // else a link with a # only scrolls the page that hangs
+      return open.call(this, url, how);
+    });
+  };
+  await first.close();
   let totalErrors = 0;
 
   for (const vp of viewports) {
@@ -894,6 +905,18 @@ const viewports = [
       await page.waitForFunction(() => /^Python could/.test(document.querySelector('.code-run-note').textContent), null, { timeout: 20000 }).catch(() => {});
       ok(said.test(await note()), `when Python does not load, the reader is told why (${said.source.slice(-12)})`, await note());
       await page.unroute(/pyodide\.asm\.wasm/);
+    }
+    // Python itself breaks down while it starts, as in Safari now and then: the page starts it again, twice at most
+    const breaks = `export async function loadPyodide() { await WebAssembly.instantiateStreaming(new Response(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]), { headers: { 'Content-Type': 'application/wasm' } })); throw new WebAssembly.RuntimeError('Out of bounds memory access'); }`;
+    for (const [times, said, what] of [[2, /^Done/, 'when Python breaks down while it starts, the page starts it again and the program runs'], [9, /^Python could not start in this browser/, 'after the third breakdown the reader is told']]) {
+      let starts = 0;
+      await page.route(/pyodide\.mjs/, x => ++starts <= times ? x.fulfill({ status: 200, contentType: 'text/javascript', body: breaks }) : x.continue());
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.evaluate(() => document.querySelectorAll('.is-folded .lay-fold-btn').forEach(b => b.click()));
+      await bar.locator('.code-run-go').click();
+      await over(page);
+      ok(said.test(await note()) && starts === 3, what, [await note(), starts]);
+      await page.unroute(/pyodide\.mjs/);
     }
     await page.close();
     // On paper: the whole program and a part of a long output

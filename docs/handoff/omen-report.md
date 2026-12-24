@@ -6,7 +6,7 @@ Who this is for: the next agent session (or Gerald) picking up robOSStics on the
 - `main` is at `10d52ec`, clean. Everything is merged: PR #23 (`site-architecture-tools`: agent tools, Chapter 11, quizzes split into `assets/js/quiz/ch<N>.js`, KaTeX, chapters menu and navbar search, show-answer blocks, accessibility fixes) and PR #24 (issue #22 source links). CI passed on both.
 - 70 lessons in 11 chapters, 95 pages, 240 quiz questions; Chapter 10 (Mobile Robots and Navigation, 10.1-10.4; it was Chapter 11 until the 2026-11-10 swap) has no lab yet, and the capstones are Chapter 11. Every cited ref has a recorded claim check (`sources.py check` passes, 1111 sources).
 - No open PRs, no open issues (#22 closed 2026-11-10 by #24).
-- The repo's GitHub account is `g34rmeister`. If this machine has more than one GitHub account logged in, run `gh auth switch -u g34rmeister` before pushing or touching issues.
+- The repo's GitHub account is `g34rmeister`. If this machine's `gh` has more than one account logged in, run `gh auth switch -u g34rmeister` before pushing or touching issues.
 
 ## Round of 2026-11-09/10 (details in the changelog)
 - Uncommitted on branch `nav-a11y-plain-language` (2026-11-10): Check yourself above References, breadcrumb and previous/next line on lessons, reference back-links, accessibility fixes, and the plain-language pass (see the last changelog entry). Gerald has not asked for a commit or PR. To repeat the language pass: `scripts/plain_language.py` and tickets `docs/handoff/step-47.md` and `step-49.md`. If agy prints "authentication required", Gerald must run `agy` to log in.
