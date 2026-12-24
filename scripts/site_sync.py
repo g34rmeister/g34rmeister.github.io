@@ -752,7 +752,7 @@ def hub_page(text, where):
     chapters, lessons, hours = course_totals()
     text = re.sub(r'The \d+ lessons are about \d+ hours of reading', f'The {lessons} lessons are about {hours} hours of reading', text)
     stops = [LESSONS[s['lesson']] for part in START_PATH for s in part['stops'] if 'lesson' in s] # the line under "Start here"
-    text = replace_once(text, r'<p class="hub-resume-meta">(.*?)</p>', f'{len(stops)} lessons \u00b7 {sum(l["minutes"] for l in stops)} min \u00b7 to your first open-source issue', where)
+    text = replace_once(text, r'<p class="hub-resume-meta">(.*?)</p>', f'{len(stops)} lessons \u00b7 {sum(l["minutes"] for l in stops)} min of reading \u00b7 to your first issue', where)
     text = first_screen(text, where, 'Course', ('robotics-glossary.html', 'Glossary'), 'About robOSStics',
                         [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h', f'0 of {lessons} done'], kind='hub')
     return sync_navbars(text, 'robotics.html', where)

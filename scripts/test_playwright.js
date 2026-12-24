@@ -159,9 +159,11 @@ const viewports = [
         gutter: Math.round(document.querySelector('.robotics-container').getBoundingClientRect().left) }));
       await hp.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: { '1-1': 1 }, quizzes: {} }))); await hp.reload({ waitUntil: 'networkidle' });
       const back = await hp.evaluate(() => ({ button: [...document.querySelectorAll('.thesis-masthead-actions a')].map(a => a.textContent.trim() + ' ' + a.getAttribute('href')).join(), line: document.querySelector('.hub-resume-meta').textContent, cards: [...document.querySelectorAll('.hub-start-card')].filter(a => a.offsetParent).length }));
+      await hp.evaluate(() => { const all = {}; RISE_COURSE.chapters.forEach(c => c.lessons.forEach(l => { all[l.id] = 1; })); localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: all, quizzes: {} })); }); await hp.reload({ waitUntil: 'networkidle' });
+      const end = await hp.evaluate(() => document.querySelector('.thesis-masthead-actions').innerText.trim());
       await hp.evaluate(() => localStorage.removeItem('rise-progress-v1'));
-      if (hub.button !== 'Start here robotics-start-here.html' || !/^Continue: 1\.2 .* robotics-1-2\.html$/.test(back.button) || !/lesson 2 of 7$/.test(back.line) || back.cards) { console.error(`FAIL: the button of the course home ${JSON.stringify([hub.button, back])}`); totalErrors++; }
-      else console.log('PASS: the course home has one button: Start here for a new visitor, Continue for a returning reader');
+      if (end !== 'All lessons complete: try a capstone project' || hub.button !== 'Start here robotics-start-here.html' || !/^Continue: 1\.2 .* robotics-1-2\.html$/.test(back.button) || !/lesson 2 of 7$/.test(back.line) || back.cards) { console.error(`FAIL: the button of the course home ${JSON.stringify([hub.button, back, end])}`); totalErrors++; }
+      else console.log('PASS: the course home has one button: Start here for a new visitor, Continue for a returning reader, a capstone at the end');
       if (hub.open !== 1 || hub.pills !== hub.blocks || hub.cards !== 3 || hub.gutter < 40) { console.error(`FAIL: hub layout ${JSON.stringify(hub)}`); totalErrors++; }
       else console.log('PASS: hub opens one chapter, labels every chapter and shows three start cards to a new visitor');
       await hp.setViewportSize({ width: 375, height: 760 });

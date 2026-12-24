@@ -2178,6 +2178,7 @@
 				start.setAttribute('href', 'robotics-capstone.html');
 				start.innerHTML = '<i class="fas fa-flag-checkered" aria-hidden="true"></i> ';
 				start.appendChild(document.createTextNode('All lessons complete: try a capstone project'));
+				if (meta) meta.textContent = '\u00a0'; // that line was about "Start here"
 			}
 		}
 		// The three cards are for first-time visitors, like "Start here" above them; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
