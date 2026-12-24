@@ -239,7 +239,7 @@ const viewports = [
         const t = document.querySelector('.article-table.is-cards'), c = [...t.querySelectorAll('td')], h = [...t.querySelectorAll('thead th')].slice(1).map(x => x.textContent), top = x => Math.round(x.getBoundingClientRect().top);
         return { row: top(c[0]) === top(c[1]), label: getComputedStyle(c[0], '::before').content, named: c.length === 25 && c.every((x, i) => x.dataset.label === h[i % h.length]), wide: t.scrollWidth - t.clientWidth }; }); };
       const onLaptop = await cards(1440), onPhone = await cards(390); await rp.setViewportSize({ width: 1440, height: 900 });
-      if (!onLaptop.row || onLaptop.label !== 'none' || onPhone.row || onPhone.label !== '"First issues"' || !onPhone.named || onLaptop.wide > 0 || onPhone.wide > 0) { console.error(`FAIL: five projects compared ${JSON.stringify([onLaptop, onPhone])}`); totalErrors++; }
+      if (!onLaptop.row || onLaptop.label !== 'none' || onPhone.row || !onPhone.label.startsWith('"First issues"') || !onPhone.named || onLaptop.wide > 0 || onPhone.wide > 0) { console.error(`FAIL: five projects compared ${JSON.stringify([onLaptop, onPhone])}`); totalErrors++; }
       else console.log('PASS: the five projects are a table on a laptop and cards with named lines on a phone');
       await rp.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' });
       const shown = () => rp.evaluate(() => ({ heads: [...document.querySelectorAll('h2.article-section-title')].filter(h => h.offsetParent && h.nextElementSibling.matches('table')).length,

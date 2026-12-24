@@ -575,7 +575,7 @@ def oss_map_page(text, where):
     first = ['<div class="article-callout first-issues" id="first-issues">',
              '    <div class="article-callout-header"><i class="fas fa-flag" aria-hidden="true"></i> Find your first issue</div>',
              f'    <p>{ready} of these projects mark issues that suit newcomers with the label <strong>good first issue</strong>. The button asks GitHub for the ones that are '
-             'open and that nobody has taken yet. <a href="robotics-3-2.html">Lesson 3.2</a> shows how to start on one.</p>',
+             'open and assigned to nobody. Somebody may still have claimed one in a comment, so read its thread first. <a href="robotics-3-2.html">Lesson 3.2</a> shows how to start on one.</p>',
              '    <p><button type="button" class="btn-read-case" id="first-issues-ask">Show the open issues</button></p>',
              '    <p class="first-issues-status" role="status"></p>', '    <div class="first-issues-list"></div>', '</div>']
     text = re.sub(r'[ \t]*<!-- first-issues -->.*?<!-- /first-issues -->\n', '', text, flags=re.S)
