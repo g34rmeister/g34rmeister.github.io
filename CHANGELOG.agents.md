@@ -626,3 +626,7 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - The stops are data: `startPath` in `scripts/site_manifest.json` (`after` completes "After it, you can ..."). `site_sync.py` writes their names, links and times into the page; `pathStops()` in `learning.js` puts the check marks on them from the saved progress, names the next stop in the About box and points the last button there.
   - It says that nothing here teaches programming or Git from zero, and links five free places that do (each opened and checked).
   - The open-source track in Chapter 3 stays the longer version of this path; the two link to each other.
+- Step 124: the first screen of the course home says who it is for (2026-12-23, branch `iterate-116`, stacked on `iterate-115`; Opus). Third of the three additions; not merged before a yes on phone and laptop pictures.
+  - First line: "for people who can code a little and are new to robots, or to open source", as in About the Project. Then what you get, then one button, "Start here", to the guided path of step 123. A new visitor had no button before: the CSS hid it and showed only the three cards.
+  - The look, all links and the three cards are as they were. The heading of the cards is "Or choose where to start" now, and returning readers, whose button is "Continue", find the path under Tracks.
+  - `initHub` finds the button by its class now, not by its link. `site_sync.py` writes the line under it (lessons and minutes of the path).

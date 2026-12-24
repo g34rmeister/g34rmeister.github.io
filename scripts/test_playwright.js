@@ -153,8 +153,15 @@ const viewports = [
       const hub = await hp.evaluate(() => ({ open: document.querySelectorAll('.hltv-chapter-block:not(.is-collapsed)').length,
         pills: document.querySelectorAll('.chapter-progress-pill').length, blocks: document.querySelectorAll('.hltv-chapter-block').length,
         cards: document.querySelectorAll('.hub-start:not([hidden]) .hub-start-card').length,
+        // One button above the cards. initHub turns it into "Continue" for a returning reader.
+        button: [...document.querySelectorAll('.thesis-masthead-actions a')].filter(a => a.offsetParent).map(a => a.textContent.trim() + ' ' + a.getAttribute('href')).join(),
         // The chapter list sits in a centred column: a dropped .robotics-container rule once let it run edge to edge.
         gutter: Math.round(document.querySelector('.robotics-container').getBoundingClientRect().left) }));
+      await hp.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: { '1-1': 1 }, quizzes: {} }))); await hp.reload({ waitUntil: 'networkidle' });
+      const back = await hp.evaluate(() => ({ button: [...document.querySelectorAll('.thesis-masthead-actions a')].map(a => a.textContent.trim() + ' ' + a.getAttribute('href')).join(), line: document.querySelector('.hub-resume-meta').textContent, cards: [...document.querySelectorAll('.hub-start-card')].filter(a => a.offsetParent).length }));
+      await hp.evaluate(() => localStorage.removeItem('rise-progress-v1'));
+      if (hub.button !== 'Start here robotics-start-here.html' || !/^Continue: 1\.2 .* robotics-1-2\.html$/.test(back.button) || !/lesson 2 of 7$/.test(back.line) || back.cards) { console.error(`FAIL: the button of the course home ${JSON.stringify([hub.button, back])}`); totalErrors++; }
+      else console.log('PASS: the course home has one button: Start here for a new visitor, Continue for a returning reader');
       if (hub.open !== 1 || hub.pills !== hub.blocks || hub.cards !== 3 || hub.gutter < 40) { console.error(`FAIL: hub layout ${JSON.stringify(hub)}`); totalErrors++; }
       else console.log('PASS: hub opens one chapter, labels every chapter and shows three start cards to a new visitor');
       await hp.setViewportSize({ width: 375, height: 760 });

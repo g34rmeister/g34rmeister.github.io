@@ -2157,7 +2157,7 @@
 		initSearch();
 		// With progress, the one primary button becomes "Continue: <next lesson>"
 		// (or a pointer to the capstones once every lesson is done).
-		var start = document.querySelector('.thesis-masthead-actions a[href="robotics-intro.html"]');
+		var start = document.querySelector('.thesis-masthead-actions .btn-read-case'); // "Start here", for a new visitor
 		var started = Object.keys(loadProgress().completed).length > 0;
 		document.body.classList.toggle('hub-started', started); // the page's inline script did this already, unless storage changed since
 		if (start && started) {
@@ -2179,7 +2179,7 @@
 				start.appendChild(document.createTextNode('All lessons complete: try a capstone project'));
 			}
 		}
-		// The "where to start" cards are for first-time visitors; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
+		// The three cards are for first-time visitors, like "Start here" above them; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
 		var startCards = document.querySelector('.hub-start');
 		if (startCards && started) startCards.hidden = true;
 
