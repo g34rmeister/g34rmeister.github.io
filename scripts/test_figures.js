@@ -2,9 +2,10 @@
 //   text leaves the box it is written in, or lies on other text
 //   a line, an arrowhead or the edge of a box runs through text
 //   an arrowhead is longer than its arrow, so that it reaches back into the box it comes from
+//   the edge that keeps a label free of lines (d-halo) has another colour than the box behind it
 //   something is drawn outside the picture (the page does not cut it off: it would lie on the text around the figure)
 // Figures are measured with text 6% wider than here, because every computer uses its own font (Apple's is wider than Arial).
-// Simulators are measured after moving every slider, list, checkbox and button, on a laptop and on a phone (in dark mode).
+// Simulators are measured after using every slider, list, checkbox, button and clickable part of a drawing, on a laptop and on a phone (in dark mode).
 // The 3D simulators are left out: they move their labels apart themselves, and test_playwright.js checks them.
 //
 // usage: NODE_PATH=<playwright>/node_modules node scripts/test_figures.js [REPO] [pages]      pages: a comma list such as 7-6,1-7
@@ -50,10 +51,10 @@ function measure(what) {
 					q = { x: Math.min(a.x, z.x), y: a.y, width: Math.max(a.x + a.width, z.x + z.width) - Math.min(a.x, z.x), height: a.height };
 				}
 				const z = box(e, q), hgt = z.b - z.y;
-				texts.push({ t: t.textContent.trim().replace(/\s+/g, ' ').slice(0, 48), x: z.x, r: z.r, y: z.y + hgt * 0.2, b: z.b - hgt * 0.22, halo, at: order.get(e) });
+				texts.push({ t: t.textContent.trim().replace(/\s+/g, ' ').slice(0, 48), x: z.x, r: z.r, y: z.y + hgt * 0.2, b: z.b - hgt * 0.22, halo, edge: s.stroke, at: order.get(e) });
 			});
 		});
-		const shapes = [...svg.querySelectorAll('rect, circle, ellipse')].filter(shown).map(e => Object.assign(box(e), { round: e.tagName !== 'rect', stroke: strokeOf(e), filled: filled(e), at: order.get(e) })).filter(z => (z.stroke || z.filled) && z.r - z.x > 0.5);
+		const shapes = [...svg.querySelectorAll('rect, circle, ellipse')].filter(shown).map(e => Object.assign(box(e), { round: e.tagName !== 'rect', stroke: strokeOf(e), filled: filled(e), colour: style(e).fill, at: order.get(e) })).filter(z => (z.stroke || z.filled) && z.r - z.x > 0.5);
 		const lines = [...svg.querySelectorAll('line, path, polyline, polygon')].filter(shown).filter(e => strokeOf(e)).map(e => ({ e, stroke: strokeOf(e), at: order.get(e), L: e.getTotalLength ? e.getTotalLength() : 0 })).filter(z => z.L);
 		const area = z => (z.r - z.x) * (z.b - z.y), holds = (s, x, y) => !s.round ? x > s.x && x < s.r && y > s.y && y < s.b : ((x - (s.x + s.r) / 2) / ((s.r - s.x) / 2)) ** 2 + ((y - (s.y + s.b) / 2) / ((s.b - s.y) / 2)) ** 2 < 1;
 		const bad = new Set(), q = s => '“' + s + '”';
@@ -74,6 +75,7 @@ function measure(what) {
 				const rx = (home.r - home.x) / 2, ry = (home.b - home.y) / 2;
 				const room = home.round ? (1 - Math.max(...[z.x, z.r].map(x => Math.hypot((x - home.x - rx) / rx, (cy - home.y - ry) / ry)))) * Math.min(rx, ry) : Math.min(z.x - home.x, home.r - z.r, z.y - home.y, home.b - z.b);
 				if (room < home.stroke / 2) bad.add(q(z.t) + ' does not fit in its box');
+				if (z.halo && z.edge !== home.colour) bad.add(q(z.t) + ' has an edge in another colour than its box');
 			}
 			// 3. the edge of another box through text
 			shapes.forEach(function (s) {
@@ -155,6 +157,7 @@ function measure(what) {
 					for (const e of w.querySelectorAll('select')) { const was = e.selectedIndex; for (let o = 0; o < Math.min(e.options.length, 10); o++) { e.selectedIndex = o; fire(e); await wait(15); look('“' + e.options[o].textContent.trim() + '” chosen'); } e.selectedIndex = was; fire(e); }
 					for (const e of [...w.querySelectorAll('input[type="checkbox"], input[type="radio"]')].slice(0, 10)) { if (e.disabled) continue; e.click(); await wait(15); look('“' + label(e) + '” ticked'); }
 					for (let k = 0; k < Math.min(w.querySelectorAll('button').length, 24); k++) { const e = w.querySelectorAll('button')[k]; if (!e || e.disabled) continue; const name = (e.textContent.trim() || e.getAttribute('aria-label') || '').slice(0, 40); e.click(); await wait(40); look('after “' + name + '”'); }
+					for (let k = 0; k < Math.min(w.querySelectorAll('svg [role="button"]').length, 24); k++) { const e = w.querySelectorAll('svg [role="button"]')[k]; if (!e) continue; const name = (e.getAttribute('aria-label') || '').slice(0, 40); e.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(40); look('after a click on “' + name + '”'); }
 					return { out, n };
 				}, i);
 				states += r.n; r.out.forEach(([l, when]) => note(page, view, l, when));

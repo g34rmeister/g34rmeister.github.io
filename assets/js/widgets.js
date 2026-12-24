@@ -1793,6 +1793,7 @@
 		var readout = h('p', { 'class': 'widget-readout', 'aria-live': 'polite' });
 		var itemEls = {};
 		var lineEls = {};
+		var zoneNames = {};
 
 		function makeInteractive(g, id, label) {
 			g.setAttribute('tabindex', '0');
@@ -1823,6 +1824,7 @@
 					g.classList.toggle('d-active', isSel);
 					g.setAttribute('aria-pressed', isSel ? 'true' : 'false');
 				}
+				if (zoneNames[id]) zoneNames[id].classList.toggle('is-active', isSel); // its edge takes the gold of the zone
 			});
 
 			['cond-push', 'cond-pull', 'cond-remote', 'cond-direct'].forEach(function (cid) {
@@ -1952,6 +1954,7 @@
 		lineEls['cond-remote'] = [lineRemote1, lineRemote2];
 
 		// The names of the two zones that arrows cross: above the arrows; a click goes through to the zone
+		zoneNames = { 'zone-dmz': tDmz, 'zone-cell': tCell };
 		[tDmz, tCell].forEach(function (t) { t.style.pointerEvents = 'none'; svg.appendChild(t); });
 
 		// --- Layer 3: Devices ---
@@ -2288,7 +2291,7 @@
 		var amrObs = s('rect', { 'class': 'd-box', x: 180, y: 153, width: 18, height: 18, rx: 2 });
 		var agvObsText = s('text', { 'class': 'd-muted', x: 189, y: 46, 'text-anchor': 'middle' });
 		agvObsText.textContent = 'Obstacle';
-		var amrObsText = s('text', { 'class': 'd-muted', x: 204, y: 184 }) /* below, because the detour passes above */;
+		var amrObsText = s('text', { 'class': 'd-muted', x: 204, y: 184 }); // below, because the detour passes above
 		amrObsText.textContent = 'Obstacle';
 		[agvObs, amrObs, agvObsText, amrObsText].forEach(function (el) { svg.appendChild(el); });
 
