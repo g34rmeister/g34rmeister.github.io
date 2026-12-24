@@ -3,7 +3,7 @@
   python3 scripts/check_site.py
 
 Runs in CI (.github/workflows/site-sync.yml). Checks:
-  citations   every lesson has a References list; each [N] points to a ref-N that exists,
+  citations   every lesson, the Open-Source Map and the guide to contributing have a References list; each [N] points to a ref-N that exists,
               every ref is cited, refs are numbered by first use, no duplicate ids
   anchors     every href="#id" and href="page.html#id" points to an id that exists
   assets      every local src/href (images, css, js) points to a file that exists
@@ -273,6 +273,8 @@ def main():
     for page in lesson_pages:
         check_citations(page, page.read_text(encoding='utf-8'))
         check_answers(page, page.read_text(encoding='utf-8'))
+    for name in ('robotics-oss-map.html', 'robotics-how-to-contribute.html'):
+        check_citations(ROOT / name, (ROOT / name).read_text(encoding='utf-8'))
     check_ids_and_links(all_pages)
     check_course(lesson_pages)
     check_stray_backrefs(all_pages)

@@ -165,7 +165,7 @@ var PULLS = [
 		['Size', '6,400 changed lines in one piece', 1, 'MoveIt asks for small, digestible chunks rather than thousands of lines.'],
 		['Discussion', 'The idea was posted on Discourse first', 0, 'MoveIt encourages that for a feature you are unsure about.']] },
 	{ where: 'Gazebo', title: 'Correct the noise of the simulated lidar', into: 'the main project', sec: '06', lines: [
-		['Approvals', '1, from the core team', 0, 'Gazebo asks for at least one approval from the core team.'],
+		['Approvals', '2, one of them from the core team', 0, 'Gazebo’s guide asks for at least one from the core team, and in another place for at least two people. This has both.'],
 		['Comments', '1 is still unresolved', 1, 'Gazebo asks for zero unresolved comments.'],
 		['CI', 'Passing', 0, 'The automated build and tests have to pass, and they do.'],
 		['DCO check', 'Passing', 0, 'It has to pass. git commit -s adds the sign-off line.']] },

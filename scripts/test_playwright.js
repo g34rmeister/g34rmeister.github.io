@@ -224,7 +224,7 @@ const viewports = [
     // "Next" label on phones (step 101, 2026-12-21).
     {
       const rp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-      for (const name of ['robotics-oss-map.html', 'robotics-method.html', 'robotics-teaching.html', 'robotics-quiz.html', 'robotics-1-3.html']) {
+      for (const name of ['robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-method.html', 'robotics-teaching.html', 'robotics-quiz.html', 'robotics-1-3.html']) {
         await rp.goto(base + name, { waitUntil: 'networkidle' });
         const r = await rp.evaluate(() => {
           const x = q => Math.round(document.querySelector(q).getBoundingClientRect().left);
@@ -234,6 +234,13 @@ const viewports = [
         if (!r.layout || !r.info || !r.column || Math.abs(r.title - r.footer) > 1) { console.error(`FAIL: ${name} page layout ${JSON.stringify(r)}`); totalErrors++; }
         else console.log(`PASS: ${name} has the layout and its footer lines up with the text`);
       }
+      // Five projects compared: a table on a laptop, a card for each project on a phone, where every line names its column
+      const cards = async width => { await rp.setViewportSize({ width, height: 900 }); await rp.goto(base + 'robotics-how-to-contribute.html#compare', { waitUntil: 'networkidle' }); return rp.evaluate(() => {
+        const t = document.querySelector('.article-table.is-cards'), c = [...t.querySelectorAll('td')], h = [...t.querySelectorAll('thead th')].slice(1).map(x => x.textContent), top = x => Math.round(x.getBoundingClientRect().top);
+        return { row: top(c[0]) === top(c[1]), label: getComputedStyle(c[0], '::before').content, named: c.length === 25 && c.every((x, i) => x.dataset.label === h[i % h.length]), wide: t.scrollWidth - t.clientWidth }; }); };
+      const onLaptop = await cards(1440), onPhone = await cards(390); await rp.setViewportSize({ width: 1440, height: 900 });
+      if (!onLaptop.row || onLaptop.label !== 'none' || onPhone.row || !onPhone.label.startsWith('"First issues"') || !onPhone.named || onLaptop.wide > 0 || onPhone.wide > 0) { console.error(`FAIL: five projects compared ${JSON.stringify([onLaptop, onPhone])}`); totalErrors++; }
+      else console.log('PASS: the five projects are a table on a laptop and cards with named lines on a phone');
       await rp.goto(base + 'robotics-oss-map.html', { waitUntil: 'networkidle' });
       const shown = () => rp.evaluate(() => ({ heads: [...document.querySelectorAll('h2.article-section-title')].filter(h => h.offsetParent && h.nextElementSibling.matches('table')).length,
         links: [...document.querySelectorAll('#lesson-toc ol li')].filter(l => l.offsetParent).length, status: document.querySelector('.map-filter-status').textContent }));
@@ -937,7 +944,7 @@ const viewports = [
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {
     console.log('Skipped: set AXE_PATH to an axe.min.js file to run the axe accessibility check.');
   } else {
-    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-1-3.html', 'robotics-10-1.html'];
+    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-1-3.html', 'robotics-10-1.html'];
     const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });
