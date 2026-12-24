@@ -217,7 +217,7 @@ function Program(bar, key) {
 		bar.classList.add('is-running');
 		this.send();
 	};
-	// Also called when Python breaks down while it starts ("Out of bounds memory access"). Safari's engine does that about once in fifty times, and the next Python works.
+	// Also called when Python breaks down while it starts (mostly "Out of bounds memory access"). Safari's engine does that now and then, and the next Python works.
 	this.send = function () {
 		this.say(ready ? 'Running…' : loading());
 		if (!worker) {
