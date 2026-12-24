@@ -7,7 +7,7 @@ Sources:
 Generated (only these regions are touched; everything else in a page is left alone):
   sitemap.xml                         one <url> per page (keeps existing lastmod/priority)
   .github/workflows/site-hygiene.yml  the chapter page names and the (chapter, lesson count) tuple in the page-set check
-  robotics.html                       lesson rows in each chapter's feed; a whole chapter block (header, featured
+  robotics.html                       the line under its Start here button; lesson rows in each chapter's feed; a whole chapter block (header, featured
                                       card from the manifest, rows, quiz row) when a chapter has none
   chapter pages                       "Articles in this chapter" list and footer nav
   lesson pages                        prev/next footer nav, source-check line under References
@@ -751,6 +751,8 @@ def hub_page(text, where):
         text = replace_once(text, pattern, hub_rows(ch), where)
     chapters, lessons, hours = course_totals()
     text = re.sub(r'The \d+ lessons are about \d+ hours of reading', f'The {lessons} lessons are about {hours} hours of reading', text)
+    stops = [LESSONS[s['lesson']] for part in START_PATH for s in part['stops'] if 'lesson' in s] # the line under "Start here"
+    text = replace_once(text, r'<p class="hub-resume-meta">(.*?)</p>', f'{len(stops)} lessons \u00b7 {sum(l["minutes"] for l in stops)} min of reading \u00b7 to your first issue', where)
     text = first_screen(text, where, 'Course', ('robotics-glossary.html', 'Glossary'), 'About robOSStics',
                         [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h', f'0 of {lessons} done'], kind='hub')
     return sync_navbars(text, 'robotics.html', where)
