@@ -986,6 +986,7 @@
 			stop.classList.add('is-done');
 			link.appendChild(el('span', { 'class': 'sr-only', text: ' (completed)' }));
 		});
+		if (!out.next) out.next = body.querySelector('.path-stop.is-goal .path-name'); // every lesson is done: the first issue
 		var card = nextCard();
 		if (out.done && out.next && card) { // the last button of the page goes on from there, not back to the first stop
 			card.setAttribute('href', out.next.getAttribute('href'));
