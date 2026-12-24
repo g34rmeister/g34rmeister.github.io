@@ -44,6 +44,17 @@ const viewports = [
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  // A page that hangs while it opens gets one more try. It happened once in 200 runs on GitHub's machines, and a failed run holds back publishing.
+  const first = await browser.newPage(), Page = Object.getPrototypeOf(first), open = Page.goto;
+  Page.goto = function (url, how) {
+    return open.call(this, url, how).catch(async e => {
+      if (e.name !== 'TimeoutError') throw e;
+      console.log(`(second try: ${url})`);
+      await open.call(this, 'about:blank'); // else a link with a # only scrolls the page that hangs
+      return open.call(this, url, how);
+    });
+  };
+  await first.close();
   let totalErrors = 0;
 
   for (const vp of viewports) {

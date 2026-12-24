@@ -610,4 +610,5 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - Now the page starts a new Python for the same program ("Starting Python again…"), twice at most, and only then says that it could not start. The worker reports `crash` for anything that goes wrong after Python's wasm file was built; before that it is `connection` or `browser`, as it was.
   - The browser suite simulates it: two breakdowns and the program still runs, nine and the reader is told after the third.
   - Real breakdowns with the fix: 2 in 500 first starts (one "Out of bounds", one "No module named 'pyodide_js'"), and both times the second Python ran the program. They need HTTPS and HTTP/2, as on GitHub: about 500 starts over plain HTTP on this computer had none.
+  - Browser suite: a page load that hangs for 30 seconds gets one more try. That was 1 of 200 runs on GitHub, on a page that had nothing to do with the change, and since step 118 a failed run holds back publishing.
   - 7.3 and 7.5 stay without a Run button (Gerald, 2026-12-23): the first run would load about 19 MB instead of 6.
