@@ -55,11 +55,12 @@ SITE = 'https://g34rmeister.github.io/'
 SITE_PAGES = ['index.html', 'about.html', 'affiliations.html', 'portfolio.html', 'project-sample.html',
               'resume.html', 'contact.html']
 EXTRA_COURSE_PAGES = ['robotics-quiz.html']
-TRAILING_COURSE_PAGES = ['robotics-oss-map.html', 'robotics-teaching.html', 'robotics-method.html', 'robotics-glossary.html']
+TRAILING_COURSE_PAGES = ['robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-method.html', 'robotics-glossary.html']
 REPO_EDIT = 'https://github.com/g34rmeister/g34rmeister.github.io/edit/main/'  # 'Suggest an edit' link in each lesson
 REPO_HISTORY = 'https://github.com/g34rmeister/g34rmeister.github.io/commits/main/'
 # Pages about the course: the name of their own tab, the second tab, and the title of their "About" box (learning.js fills it).
 REFERENCE_PAGES = {
+    'robotics-how-to-contribute.html': ('Guide', ('robotics-oss-map.html', 'Map'), 'About this page'),
     'robotics-oss-map.html': ('Map', ('robotics-oss.html', 'Chapter 3'), 'About this map'),
     'robotics-method.html': ('Method', ('robotics-teaching.html', 'Using this in a class'), 'The course in numbers'),
     'robotics-teaching.html': ('For teachers', ('robotics-method.html', 'How it was made'), 'The course in numbers'),
@@ -522,11 +523,17 @@ def glossary_page(text, where):
 
 
 def reference_page(text, where):
-    """The Open-Source Map, How This Course Was Made and Using This in a Class: their opening lines."""
+    """The pages about the course: their opening lines. initReference in learning.js counts the same things."""
     tab, second, box = REFERENCE_PAGES[where]
     chapters, lessons, hours = course_totals()
     refs = len(re.findall(r'<li id="ref-', text))
-    meta = [f'{len(OSS_PROJECTS)} projects', f'{refs} references'] if where == 'robotics-oss-map.html' else [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h']
+    meta = [f'{chapters} chapters', f'{lessons} lessons', f'about {hours} h']
+    if where == 'robotics-oss-map.html':
+        meta = [f'{len(OSS_PROJECTS)} projects', f'{refs} references']
+    elif where == 'robotics-how-to-contribute.html': # its steps are the sections before the comparison
+        steps = len(re.findall(r'<h2 class="article-section-title"', text[:text.index('id="compare"')])) - 1
+        projects = len(re.findall(r'<th role="rowheader"', text))
+        meta = [f'{steps} steps', f'{projects} projects compared', f'{refs} references']
     return sync_navbars(contents(first_screen(text, where, tab, second, box, meta, kind='reference'), where), None, where)
 
 
@@ -766,6 +773,7 @@ def page_jobs():
             jobs[lesson['url']] = lambda t, ch=ch, i=i, u=lesson['url']: lesson_page(t, ch, i, u)
     jobs['robotics-quiz.html'] = lambda t: quiz_page(t, 'robotics-quiz.html')
     jobs['robotics-glossary.html'] = lambda t: glossary_page(t, 'robotics-glossary.html')
+    jobs['robotics-how-to-contribute.html'] = lambda t: reference_page(t, 'robotics-how-to-contribute.html')
     jobs['robotics-method.html'] = lambda t: reference_page(t, 'robotics-method.html')
     jobs['robotics-teaching.html'] = lambda t: teaching_page(t, 'robotics-teaching.html')
     jobs['robotics-oss-map.html'] = lambda t: oss_map_page(t, 'robotics-oss-map.html')

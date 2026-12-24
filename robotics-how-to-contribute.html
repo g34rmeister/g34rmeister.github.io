@@ -1,0 +1,484 @@
+<!DOCTYPE HTML>
+<!--
+    Gerald Lê | Personal Developer Portfolio
+    robOSStics: how to contribute to a robotics project, on one page
+-->
+<html lang="en">
+    <head>
+        <title>How to Contribute to a Robotics Project — Gerald Lê | robOSStics @ LSU</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="From picking a robotics project to a merged pull request, on one page: check that it is active, claim an issue, fork, test, answer the review. With ROS 2, MoveIt 2, Nav2, ros2_control and Gazebo compared." />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="color-scheme" content="dark light" />
+        <meta name="theme-color" content="#ffffff" />
+        <meta name="author" content="Gerald Lê" />
+        <link rel="canonical" href="https://g34rmeister.github.io/robotics-how-to-contribute.html" />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="Gerald Lê — Portfolio" />
+        <meta property="og:title" content="How to Contribute to a Robotics Project — Gerald Lê | robOSStics @ LSU" />
+        <meta property="og:description" content="From picking a robotics project to a merged pull request, on one page: check that it is active, claim an issue, fork, test, answer the review. With ROS 2, MoveIt 2, Nav2, ros2_control and Gazebo compared." />
+        <meta property="og:url" content="https://g34rmeister.github.io/robotics-how-to-contribute.html" />
+        <meta property="og:image" content="https://g34rmeister.github.io/images/website.webp" />
+        <meta property="og:image:alt" content="How to Contribute to a Robotics Project, part of robOSStics by Gerald Lê" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="How to Contribute to a Robotics Project — Gerald Lê | robOSStics @ LSU" />
+        <meta name="twitter:description" content="From picking a robotics project to a merged pull request, on one page: check that it is active, claim an issue, fork, test, answer the review. With ROS 2, MoveIt 2, Nav2, ros2_control and Gazebo compared." />
+        <meta name="twitter:image" content="https://g34rmeister.github.io/images/website.webp" />
+        <link rel="icon" type="image/svg+xml" href="images/logo.svg" />
+        <link rel="manifest" href="site.webmanifest" />
+        <link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
+        <link rel="stylesheet" href="assets/css/robotics.css" />
+        <script>
+            (function() {
+                var saved = null;
+                try { saved = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+                // Lesson Appearance (Aa menu, learning.js): set before the page draws, so large text or a wide column does not jump in
+                try {
+                    var a = JSON.parse(localStorage.getItem('robosstics-appearance')) || {};
+                    if (a.text === 'small' || a.text === 'large') document.documentElement.setAttribute('data-lesson-text', a.text);
+                    if (a.width === 'wide') document.documentElement.setAttribute('data-lesson-width', 'wide');
+                    if (a.toc === 'hidden') document.documentElement.setAttribute('data-lesson-toc', 'hidden');
+                } catch (e) { /* private window */ }
+            })();
+        </script>
+    </head>
+    <body class="is-preload">
+        <script>(function (b) { b.classList.add('lesson-layout', 'is-reference'); if (!location.hash) { b.classList.add('lay-prefold'); setTimeout(function () { b.classList.remove('lay-prefold'); }, 8000); } if (location.hash) document.documentElement.classList.add('is-arriving'); })(document.body); /* written by scripts/site_sync.py */</script>
+        <a class="skip-link" href="#main">Skip to content</a>
+        <div id="page-wrapper">
+
+            <!-- Course Navbar -->
+            <nav class="thesis-navbar" aria-label="Course Navigation">
+                <div class="thesis-navbar-inner">
+                    <!-- nav-contents --><button type="button" class="lay-hdr-btn lay-toc-btn" aria-label="Contents" aria-expanded="false" aria-controls="lesson-toc"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button><!-- /nav-contents -->
+                    <a href="robotics.html" class="thesis-brand" title="robOSStics">
+                        <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
+                        <div class="thesis-brand-text">
+                            <span class="thesis-brand-title">robOSStics</span>
+                            <span class="thesis-brand-sub">Learn to program robots</span>
+                        </div>
+                    </a>
+                    <ul class="thesis-nav-links">
+                        <li><a href="robotics.html"><i class="fas fa-home" aria-hidden="true"></i> Course Home</a></li>
+                        <li class="nav-chapters">
+                            <details class="nav-menu">
+                                <summary>Chapters</summary>
+                                <ul class="nav-menu-list">
+                                    <li><a href="robotics-intro.html"><span class="nav-menu-num">1</span> Intro</a></li>
+                                    <li><a href="robotics-programming.html"><span class="nav-menu-num">2</span> Programming</a></li>
+                                    <li><a href="robotics-oss.html"><span class="nav-menu-num">3</span> Open Source</a></li>
+                                    <li><a href="robotics-ros.html"><span class="nav-menu-num">4</span> ROS</a></li>
+                                    <li><a href="robotics-ethics.html"><span class="nav-menu-num">5</span> Ethics and Safety</a></li>
+                                    <li><a href="robotics-control.html"><span class="nav-menu-num">6</span> Control</a></li>
+                                    <li><a href="robotics-vision.html"><span class="nav-menu-num">7</span> Vision</a></li>
+                                    <li><a href="robotics-networks.html"><span class="nav-menu-num">8</span> Networks</a></li>
+                                    <li><a href="robotics-maintenance.html"><span class="nav-menu-num">9</span> Maintenance</a></li>
+                                    <li><a href="robotics-mobile.html"><span class="nav-menu-num">10</span> Mobile</a></li>
+                                    <li><a href="robotics-capstone.html"><span class="nav-menu-num">11</span> Capstone</a></li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li><a href="robotics-quiz.html"><i class="fas fa-question-circle" aria-hidden="true"></i> Quizzes</a></li>
+                        <li><a href="robotics.html#thesis-cite"><i class="fas fa-quote-right" aria-hidden="true"></i> Cite</a></li>
+                    </ul>
+                    <div class="thesis-nav-actions">
+                        <!-- nav-search -->
+                        <div class="nav-search" role="search" aria-label="Search the course" hidden>
+                            <label class="sr-only" for="nav-search-input">Search lessons and glossary terms (press / to focus)</label>
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="nav-search-input" class="nav-search-input" placeholder="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="nav-search-list" aria-autocomplete="list" aria-keyshortcuts="/">
+                            <ul class="nav-search-results" id="nav-search-list" role="listbox" aria-label="Search results" hidden></ul>
+                            <p class="nav-search-status sr-only" role="status" aria-live="polite"></p>
+                        </div>
+                        <!-- /nav-search -->
+                        <a href="index.html" class="thesis-return-btn" title="Return to Gerald Lê's personal portfolio">
+                            <span class="thesis-return-text">Main Portfolio</span> <i class="fas fa-external-link-alt"></i>
+                        </a>
+                        <!-- nav-appearance --><button type="button" class="lay-hdr-btn lay-aa-btn" aria-label="Appearance: text size, width and colours" aria-expanded="false" aria-controls="lesson-appearance"><span aria-hidden="true">Aa</span></button><!-- /nav-appearance -->
+                        <button type="button" class="thesis-theme-toggle" id="thesis-theme-btn" aria-label="Toggle Light/Dark Theme">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <button type="button" class="thesis-mobile-toggle" id="thesis-mobile-btn" aria-label="Open Navigation Menu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Mobile Navigation Drawer -->
+            <div class="thesis-mobile-drawer" id="thesis-mobile-drawer" aria-hidden="true">
+                <div class="thesis-drawer-header">
+                    <div class="thesis-brand">
+                        <span class="thesis-brand-emblem"><i class="fas fa-microchip"></i></span>
+                        <div class="thesis-brand-text">
+                            <span class="thesis-brand-title">robOSStics</span>
+                            <span class="thesis-brand-sub">Learn to program robots</span>
+                        </div>
+                    </div>
+                    <button type="button" class="thesis-drawer-close" id="thesis-drawer-close" aria-label="Close Menu">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <!-- drawer-search -->
+                <div class="nav-search nav-search-drawer" role="search" aria-label="Search the course (menu)" hidden>
+                    <label class="sr-only" for="drawer-search-input">Search lessons and glossary terms (press / to focus)</label>
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" id="drawer-search-input" class="nav-search-input" placeholder="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="drawer-search-list" aria-autocomplete="list" aria-keyshortcuts="/">
+                    <ul class="nav-search-results" id="drawer-search-list" role="listbox" aria-label="Search results" hidden></ul>
+                    <p class="nav-search-status sr-only" role="status" aria-live="polite"></p>
+                </div>
+                <!-- /drawer-search -->
+                <div class="thesis-drawer-links">
+                    <a href="robotics.html"><i class="fas fa-home" aria-hidden="true"></i> Course Home</a>
+                    <a href="robotics-intro.html"><i class="fas fa-book-open" aria-hidden="true"></i> Intro</a>
+                    <a href="robotics-programming.html"><i class="fas fa-robot" aria-hidden="true"></i> Programming</a>
+                    <a href="robotics-oss.html"><i class="fas fa-code-branch" aria-hidden="true"></i> Open Source</a>
+                    <a href="robotics-ros.html"><i class="fas fa-project-diagram" aria-hidden="true"></i> ROS</a>
+                    <a href="robotics-ethics.html"><i class="fas fa-balance-scale" aria-hidden="true"></i> Ethics and Safety</a>
+                    <a href="robotics-control.html"><i class="fas fa-bolt" aria-hidden="true"></i> Control</a>
+                    <a href="robotics-vision.html"><i class="fas fa-eye" aria-hidden="true"></i> Vision</a>
+                    <a href="robotics-networks.html"><i class="fas fa-network-wired" aria-hidden="true"></i> Networks</a>
+                    <a href="robotics-maintenance.html"><i class="fas fa-tools" aria-hidden="true"></i> Maintenance</a>
+                    <a href="robotics-mobile.html"><i class="fas fa-route" aria-hidden="true"></i> Mobile</a>
+                    <a href="robotics-capstone.html"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Capstone</a>
+                    <a href="robotics-quiz.html"><i class="fas fa-question-circle" aria-hidden="true"></i> Quizzes</a>
+                    <a href="robotics.html#thesis-cite"><i class="fas fa-quote-right" aria-hidden="true"></i> Citation (BibTeX)</a>
+                    <a href="index.html" class="drawer-return"><i class="fas fa-arrow-left" aria-hidden="true"></i> Return to Main Portfolio</a>
+                </div>
+                <div class="thesis-drawer-footer">
+                    <button type="button" class="thesis-drawer-theme-btn" id="thesis-drawer-theme-btn">
+                        <span><i class="fas fa-adjust"></i> Theme</span>
+                        <span id="thesis-drawer-theme-label"><i class="fas fa-moon"></i> Dark</span>
+                    </button>
+                </div>
+            </div>
+            <div class="thesis-drawer-backdrop" id="thesis-drawer-backdrop"></div>
+
+            <!-- Main -->
+                <main id="main">
+                    <div class="robotics-article-container">
+
+                        <header class="robotics-article-masthead" id="top">
+                            <div class="article-breadcrumb-bar">
+                                <a href="robotics.html" class="article-breadcrumb-link"><i class="fas fa-arrow-left"></i> Course Home</a>
+                                <span class="article-breadcrumb-divider">/</span>
+                                <span>How to Contribute to a Robotics Project</span>
+                            </div>
+
+                            <h1 class="robotics-article-headline">How to Contribute to a Robotics Project</h1>
+                            <!-- page-tabs -->
+                            <nav class="lay-tabs" aria-label="Page tabs">
+                                <ul><li><a href="#top" aria-current="page">Guide</a></li><li><a href="robotics-oss-map.html">Map</a></li></ul>
+                                <ul class="lay-tabs-right">
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-how-to-contribute.html" title="Opens this page in GitHub&rsquo;s editor (free account needed). Lesson 3.4 walks through it." target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="lay-tab-lbl">Edit on GitHub</span></a></li>
+                                    <li><a href="https://github.com/g34rmeister/g34rmeister.github.io/commits/main/robotics-how-to-contribute.html" title="Every change to this page, on GitHub" target="_blank" rel="noopener noreferrer"><svg class="lay-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="lay-tab-lbl">History</span></a></li>
+                                </ul>
+                            </nav>
+                            <p class="lay-tagline">From robOSStics, the open course in industrial robotics, by Gerald Lê</p>
+                            <!-- /page-tabs -->
+
+                            <div class="robotics-article-meta-bar">
+                                <span class="article-meta-item"><i class="far fa-user"></i> Gerald L&ecirc;</span>
+                            </div>
+                        </header>
+
+                        <article class="robotics-article-body">
+                            <!-- page-top -->
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this page</span><span class="lay-sum-meta">8 steps · 5 projects compared · 27 references</span></summary></details>
+                            <!-- /page-top -->
+
+                            <p>
+                                This page takes you from “I would like to help” to a finished pull request, one step at a time. It is written for robotics projects, but most of it works for any project on GitHub. <a href="robotics-3-2.html">Lesson 3.2</a> explains the words used here, such as fork and pull request.
+                            </p>
+                            <p>
+                                Never opened a pull request? Do <a href="robotics-3-4.html">3.4 Lab: Your First Pull Request</a> first. It needs only a browser, and this site is a friendly place to practice.
+                            </p>
+
+                            <!-- contents -->
+                            <nav class="wp-toc" id="contents" aria-labelledby="wp-toc-title">
+                                <div class="wp-toc-title" id="wp-toc-title">Contents</div>
+                                <ol>
+                                    <li><a href="#pick">01. Pick a project you use</a></li>
+                                    <li><a href="#active">02. Check that it is active</a></li>
+                                    <li><a href="#claim">03. Claim an issue</a></li>
+                                    <li><a href="#fork">04. Fork it and make a branch</a></li>
+                                    <li><a href="#change">05. Make one small change and test it</a></li>
+                                    <li><a href="#pull-request">06. Open the pull request</a></li>
+                                    <li><a href="#review">07. Answer the review</a></li>
+                                    <li><a href="#no-answer">08. No answer, or a no</a></li>
+                                    <li><a href="#compare">09. Five projects compared</a></li>
+                                    <li><a href="#documents">10. Documents to learn from</a></li>
+                                    <li><a href="#references">11. References</a></li>
+                                </ol>
+                            </nav>
+                            <!-- /contents -->
+                            <h2 class="article-section-title" id="pick">01. Pick a project you use</h2>
+                            <p>
+                                Start with software you already use, or want to use. You will keep coming back to it.<sup><a href="#ref-1">[1]</a></sup> You also notice what is missing: a tutorial step that fails, or an error message that nobody explains.
+                            </p>
+                            <p>
+                                Your change does not have to be code. In one study, 28% of casual contributions to open source were documentation, such as typo fixes or a translation.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                            <p>
+                                No project in mind? The <a href="robotics-oss-map.html">Robotics Open-Source Map</a> lists the ones this course uses, with their licenses and where their code lives.
+                            </p>
+
+                            <h2 class="article-section-title" id="active">02. Check that it is active</h2>
+                            <p>
+                                Take a quick look before you start. Otherwise your work may never get an answer.<sup><a href="#ref-1">[1]</a></sup> On the project’s GitHub page, open <strong>Insights</strong>, then <strong>Pulse</strong>. It shows the commits, issues and pull requests of the last seven days.<sup><a href="#ref-2">[2]</a></sup> Then ask:<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item">When was the last commit, and when was a pull request last merged?</li>
+                                <li class="article-spec-item">Do the maintainers answer new issues and pull requests quickly?</li>
+                                <li class="article-spec-item">Are the answers helpful and friendly?</li>
+                                <li class="article-spec-item">Is there a <code>LICENSE</code> file? Without a license, a project is not open source (<a href="robotics-3-1.html">lesson 3.1</a>).</li>
+                            </ul>
+                            <p>
+                                If new pull requests wait for months without a word, pick another project.
+                            </p>
+
+                            <h2 class="article-section-title" id="claim">03. Claim an issue</h2>
+                            <p>
+                                An issue is a public note about a problem or a task. Many projects put a label on the ones that suit newcomers. The map can <a href="robotics-oss-map.html#first-issues">show you the open ones that nobody has taken</a>.
+                            </p>
+                            <ol class="article-spec-list">
+                                <li class="article-spec-item"><strong>Read the whole thread.</strong> If the issue is old, ask whether it still needs doing.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><strong>Say that you are on it.</strong> Write a comment before you start, so that nobody does the same work twice.<sup><a href="#ref-1">[1]</a></sup> Nav2 also likes to hear your plan and when you expect to finish.<sup><a href="#ref-3">[3]</a></sup></li>
+                                <li class="article-spec-item"><strong>Talk first if the change is large.</strong> ROS 2 asks you to discuss it on Open Robotics Discourse, the community’s forum, before you start.<sup><a href="#ref-4">[4]</a></sup></li>
+                            </ol>
+                            <p>
+                                For a small fix, such as a typo or a broken link, you can usually skip the issue and open a pull request right away.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+
+                            <h2 class="article-section-title" id="fork">04. Fork it and make a branch</h2>
+                            <p>
+                                You cannot change the project’s own files. You change your own copy, and then ask the project to take the change. Press <strong>Fork</strong> on the project’s GitHub page to get a copy in your account. Then copy it to your computer and make a branch for this one change:<sup><a href="#ref-5">[5]</a></sup>
+                            </p>
+                            <pre class="article-code"><code>git clone https://github.com/YOUR-NAME/PROJECT.git
+cd PROJECT
+git remote add upstream https://github.com/OWNER/PROJECT.git
+git fetch upstream
+git switch -c fix-readme-typo upstream/main</code></pre>
+                            <p>
+                                Here <code>upstream</code> is the original project, and the last line starts your branch from its newest version. The main branch is not called <code>main</code> everywhere. <a href="#compare">Section 09</a> has its name for five projects.
+                            </p>
+                            <p>
+                                For a small change to one text file you need none of this. You can edit the file on GitHub, which makes the fork for you. <a href="robotics-3-4.html">Lesson 3.4</a> shows how.
+                            </p>
+
+                            <h2 class="article-section-title" id="change">05. Make one small change and test it</h2>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><strong>Change one thing.</strong> ROS 2 wants a single, well-defined change in each pull request.<sup><a href="#ref-6">[6]</a></sup> ros2_control asks you to aim for under 500 changed lines, tests included.<sup><a href="#ref-7">[7]</a></sup></li>
+                                <li class="article-spec-item"><strong>Keep the project’s style.</strong> Your code or text should look like what is around it.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><strong>Test it.</strong> Run the tests the project has, and write new ones when they are needed.<sup><a href="#ref-1">[1]</a></sup> For a ROS 2 package, the command is <code>colcon test</code>. <a href="robotics-4-10.html">Lesson 4.10</a> shows how to read the result.</li>
+                                <li class="article-spec-item"><strong>Read your change again, line by line</strong>, with <code>git diff</code>. The review goes much faster if everything is in order before others look at it, says Gazebo’s guide.<sup><a href="#ref-8">[8]</a></sup></li>
+                            </ul>
+                            <p>
+                                Then save the change as a commit, with a short message that says what it does:
+                            </p>
+                            <pre class="article-code"><code>git add README.md
+git commit -s -m "Fix typo in the README"</code></pre>
+                            <p>
+                                The <code>-s</code> adds a <code>Signed-off-by</code> line with your name and email address. With it you certify that you have the right to submit the change, and some projects require it.<sup><a href="#ref-9">[9]</a></sup> The line stays public for good,<sup><a href="#ref-3">[3]</a></sup> so use an address you do not mind sharing. <a href="robotics-3-3.html">Lesson 3.3</a> explains this sign-off.
+                            </p>
+
+                            <h2 class="article-section-title" id="pull-request">06. Open the pull request</h2>
+                            <p>
+                                Send your branch to your fork:
+                            </p>
+                            <pre class="article-code"><code>git push -u origin fix-readme-typo</code></pre>
+                            <p>
+                                Then open your fork on GitHub, press <strong>Contribute</strong> and then <strong>Open a pull request</strong>.<sup><a href="#ref-5">[5]</a></sup>
+                            </p>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><strong>Fill in the whole form.</strong> Many projects have a template. Nav2 wants all of it, to understand your work fully.<sup><a href="#ref-3">[3]</a></sup></li>
+                                <li class="article-spec-item"><strong>Say what you changed, why, and how you tested it.</strong> A few plain sentences are enough.</li>
+                                <li class="article-spec-item"><strong>Link the issue</strong> with a line such as <code>Fixes #123</code>. GitHub then closes the issue when your change is merged into the project’s default branch.<sup><a href="#ref-10">[10]</a></sup></li>
+                                <li class="article-spec-item"><strong>Not finished yet?</strong> Open it as a draft to get early feedback.<sup><a href="#ref-6">[6]</a></sup></li>
+                            </ul>
+
+                            <h3 id="ai">If you used an AI tool</h3>
+                            <p>
+                                Read the project’s rules first. ROS 2 and Gazebo follow the policy of the Open Source Robotics Foundation (OSRF), last updated on 5 November 2026.<sup><a href="#ref-11">[11]</a></sup> It allows AI tools for code and documentation, and it says:
+                            </p>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><strong>Tell people.</strong> Name the tool in the text of the pull request.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li class="article-spec-item"><strong>Understand every part.</strong> You have to be able to explain it and defend it.<sup><a href="#ref-11">[11]</a></sup> “The AI wrote it” does not answer a reviewer’s question.<sup><a href="#ref-12">[12]</a></sup></li>
+                                <li class="article-spec-item"><strong>Test it yourself</strong> before you send it.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li class="article-spec-item"><strong>Write to people yourself.</strong> Issues, pull request texts and replies must not come from an AI tool. It may help you translate, but you write the final text.<sup><a href="#ref-11">[11]</a></sup></li>
+                            </ul>
+                            <p>
+                                A project may reject a change that breaks these rules without any discussion.<sup><a href="#ref-11">[11]</a></sup> Nav2 follows the ROS guidelines too, and adds that trust has to be earned: a maintainer may close a complex AI-made change from someone new without a review.<sup><a href="#ref-3">[3]</a></sup> In every project, you are responsible for what you send in.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                            <details class="deeper">
+                                <summary>For the curious: two versions of this policy</summary>
+                                <p>
+                                    In December 2026, the ROS 2 guide and Gazebo’s pull request form still linked to the first version, from 9 May 2025.<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-14">[14]</a></sup> That one asked you to name the tool in your commits as well. Since November 2026 this is optional, and the pull request is where you have to say it.<sup><a href="#ref-15">[15]</a></sup>
+                                </p>
+                            </details>
+
+                            <h2 class="article-section-title" id="review">07. Answer the review</h2>
+                            <p>
+                                Computers look first. In Gazebo, for example, they build your branch on Linux, Mac and Windows and run all the tests.<sup><a href="#ref-8">[8]</a></sup> If a check fails, open it and read what went wrong. Then people read your change. It is common that they ask for something to be changed.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><strong>Answer within a week.</strong> ROS 2 asks for this, so that nobody forgets what the change was about.<sup><a href="#ref-6">[6]</a></sup></li>
+                                <li class="article-spec-item"><strong>Add new commits to the same branch.</strong> ROS 2 asks you not to squash commits during a review,<sup><a href="#ref-6">[6]</a></sup> and ros2_control asks you not to force-push after one.<sup><a href="#ref-7">[7]</a></sup> Both make it hard to see what is new.</li>
+                                <li class="article-spec-item"><strong>Not sure how to do it?</strong> Look into it first, then ask for help.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><strong>Do not agree?</strong> You can say so politely, or ask for the reason.<sup><a href="#ref-1">[1]</a></sup></li>
+                            </ul>
+
+                            <h2 class="article-section-title" id="no-answer">08. No answer, or a no</h2>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><strong>No answer after a week?</strong> Write one polite reminder in the pull request, not in a private message. Silence happens in active projects too.<sup><a href="#ref-1">[1]</a></sup> MoveIt suggests a short note that says “ping”.<sup><a href="#ref-16">[16]</a></sup></li>
+                                <li class="article-spec-item"><strong>Still no answer?</strong> It is possible that nobody will ever reply, for reasons you cannot see. Try another project.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><strong>The answer is no?</strong> If you cannot tell why, ask. Then accept it, because the decision is theirs. You can keep your own version in your fork.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><strong>You cannot finish it?</strong> Say so, so that someone else can take the issue.<sup><a href="#ref-1">[1]</a></sup></li>
+                            </ul>
+
+                            <h2 class="article-section-title" id="compare">09. Five projects compared</h2>
+                            <p>
+                                This is what the guides and forms of five projects said in December 2026. Rules change, so read the project’s own guide before you start.
+                            </p>
+                            <table class="article-table is-cards" role="table">
+                                <thead role="rowgroup">
+                                    <tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">First issues</th><th role="columnheader" scope="col">Branch</th><th role="columnheader" scope="col">Approvals</th><th role="columnheader" scope="col">Sign-off</th><th role="columnheader" scope="col">AI tools</th></tr>
+                                </thead>
+                                <tbody role="rowgroup">
+                                    <tr role="row">
+                                        <th role="rowheader" scope="row"><a href="robotics-oss-map.html#ros-2">ROS 2</a></th>
+                                        <td role="cell" data-label="First issues">Label <em>good first issue</em><sup><a href="#ref-4">[4]</a></sup></td>
+                                        <td role="cell" data-label="Branch"><code>rolling</code><sup><a href="#ref-6">[6]</a></sup></td>
+                                        <td role="cell" data-label="Approvals">At least 1.<sup><a href="#ref-13">[13]</a></sup> Usually two reviews.<sup><a href="#ref-17">[17]</a></sup></td>
+                                        <td role="cell" data-label="Sign-off">Yes, except for trivial changes such as typos<sup><a href="#ref-13">[13]</a></sup></td>
+                                        <td role="cell" data-label="AI tools">OSRF policy.<sup><a href="#ref-13">[13]</a></sup> The form asks which tool you used.<sup><a href="#ref-18">[18]</a></sup></td>
+                                    </tr>
+                                    <tr role="row">
+                                        <th role="rowheader" scope="row"><a href="robotics-oss-map.html#moveit-2">MoveIt 2</a></th>
+                                        <td role="cell" data-label="First issues">Label <em>good first issue</em><sup><a href="#ref-19">[19]</a></sup></td>
+                                        <td role="cell" data-label="Branch"><code>main</code><sup><a href="#ref-20">[20]</a></sup></td>
+                                        <td role="cell" data-label="Approvals">2, one of them from a maintainer. 1 for a very small fix.<sup><a href="#ref-21">[21]</a></sup></td>
+                                        <td role="cell" data-label="Sign-off">Its guide does not ask for one<sup><a href="#ref-16">[16]</a></sup></td>
+                                        <td role="cell" data-label="AI tools">Text that AI wrote starts with <code>[written by AI]</code><sup><a href="#ref-20">[20]</a></sup></td>
+                                    </tr>
+                                    <tr role="row">
+                                        <th role="rowheader" scope="row"><a href="robotics-oss-map.html#nav2">Nav2</a></th>
+                                        <td role="cell" data-label="First issues">Label <em>good first issue</em><sup><a href="#ref-22">[22]</a></sup></td>
+                                        <td role="cell" data-label="Branch"><code>main</code><sup><a href="#ref-23">[23]</a></sup></td>
+                                        <td role="cell" data-label="Approvals">1 maintainer for a trivial change. For others, also 1 more person.<sup><a href="#ref-3">[3]</a></sup></td>
+                                        <td role="cell" data-label="Sign-off">Yes, on every commit<sup><a href="#ref-9">[9]</a></sup></td>
+                                        <td role="cell" data-label="AI tools">ROS guidelines.<sup><a href="#ref-3">[3]</a></sup> AI-written pull request text is banned.<sup><a href="#ref-24">[24]</a></sup></td>
+                                    </tr>
+                                    <tr role="row">
+                                        <th role="rowheader" scope="row"><a href="robotics-oss-map.html#ros2-control">ros2_control</a></th>
+                                        <td role="cell" data-label="First issues">Its Contributing Board<sup><a href="#ref-7">[7]</a></sup></td>
+                                        <td role="cell" data-label="Branch"><code>master</code><sup><a href="#ref-7">[7]</a></sup></td>
+                                        <td role="cell" data-label="Approvals">2 maintainers<sup><a href="#ref-7">[7]</a></sup></td>
+                                        <td role="cell" data-label="Sign-off">Its guide does not ask for one<sup><a href="#ref-7">[7]</a></sup></td>
+                                        <td role="cell" data-label="AI tools">Write all text yourself. Name the tool in the form, not in the commits.<sup><a href="#ref-25">[25]</a></sup></td>
+                                    </tr>
+                                    <tr role="row">
+                                        <th role="rowheader" scope="row"><a href="robotics-oss-map.html#gazebo">Gazebo</a></th>
+                                        <td role="cell" data-label="First issues">Label <em>help wanted</em><sup><a href="#ref-8">[8]</a></sup></td>
+                                        <td role="cell" data-label="Branch"><code>main</code><sup><a href="#ref-8">[8]</a></sup></td>
+                                        <td role="cell" data-label="Approvals">Its guide says both “at least two other people” and “at least 1” from the core team<sup><a href="#ref-8">[8]</a></sup></td>
+                                        <td role="cell" data-label="Sign-off">Yes, on every commit<sup><a href="#ref-8">[8]</a></sup></td>
+                                        <td role="cell" data-label="AI tools">OSRF policy. Name the tool in the commits too.<sup><a href="#ref-14">[14]</a></sup></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h2 class="article-section-title" id="documents">10. Documents to learn from</h2>
+                            <ul class="article-spec-list">
+                                <li class="article-spec-item"><a href="https://opensource.guide/how-to-contribute/" target="_blank" rel="noopener noreferrer">How to Contribute to Open Source</a>: the general guide behind much of this page.<sup><a href="#ref-1">[1]</a></sup></li>
+                                <li class="article-spec-item"><a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Making-a-PR.rst" target="_blank" rel="noopener noreferrer">Making a pull request</a> and <a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Reviewing-a-PR.rst" target="_blank" rel="noopener noreferrer">reviewing one</a>, step by step, from the ROS 2 documentation. Anyone can review a pull request, and ROS 2 calls that a great way for a beginner to learn the code.<sup><a href="#ref-4">[4]</a></sup></li>
+                                <li class="article-spec-item"><a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/community/getting_involved.md" target="_blank" rel="noopener noreferrer">Getting Involved</a>: how one project, Nav2, works.<sup><a href="#ref-3">[3]</a></sup></li>
+                                <li class="article-spec-item"><a href="https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project" target="_blank" rel="noopener noreferrer">Contributing to a Project</a> in the free book Pro Git: how to split your work into commits and write their messages.<sup><a href="#ref-26">[26]</a></sup></li>
+                                <li class="article-spec-item"><a href="https://stackoverflow.com/help/minimal-reproducible-example" target="_blank" rel="noopener noreferrer">How to create a Minimal, Reproducible Example</a>: how to show a problem so that others can see it too.<sup><a href="#ref-27">[27]</a></sup></li>
+                            </ul>
+                            <p>
+                                In this course, <a href="robotics-3-3.html">3.3</a> explains how these projects work, <a href="robotics-3-5.html">3.5</a> looks closely at Nav2, and <a href="robotics-4-10.html">4.10</a> goes from a failing test to a bug report.
+                            </p>
+                            <p>
+                                Then learn from the project itself. Press <strong>Watch</strong> on its GitHub page, and read its issues and pull requests for a while before you start on something large.<sup><a href="#ref-1">[1]</a></sup>
+                            </p>
+
+                            <h2 class="article-section-title" id="references">11. References</h2>
+                            <ol class="article-spec-list">
+                                <li id="ref-1">Open Source Guides, “How to Contribute to Open Source.” <a href="https://opensource.guide/how-to-contribute/" target="_blank" rel="noopener noreferrer">opensource.guide/how-to-contribute</a>.</li>
+                                <li id="ref-2">GitHub Docs, “Using Pulse to view a summary of repository activity.” <a href="https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/using-pulse-to-view-a-summary-of-repository-activity" target="_blank" rel="noopener noreferrer">docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/using-pulse-to-view-a-summary-of-repository-activity</a>.</li>
+                                <li id="ref-3">Nav2, “Getting Involved.” <a href="https://github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/community/getting_involved.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/docs.nav2.org/blob/rolling/docs/community/getting_involved.md</a>.</li>
+                                <li id="ref-4">ROS 2, “Contributing.” <a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing.rst" target="_blank" rel="noopener noreferrer">github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing.rst</a>.</li>
+                                <li id="ref-5">GitHub Docs, “Contributing to a project.” <a href="https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project" target="_blank" rel="noopener noreferrer">docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project</a>.</li>
+                                <li id="ref-6">ROS 2, “Making a pull request (PR): how-to.” <a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Making-a-PR.rst" target="_blank" rel="noopener noreferrer">github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Making-a-PR.rst</a>.</li>
+                                <li id="ref-7">ros2_control, “Contributing Guidelines.” <a href="https://control.ros.org/master/doc/contributing/contributing.html" target="_blank" rel="noopener noreferrer">control.ros.org/master/doc/contributing/contributing.html</a>.</li>
+                                <li id="ref-8">Gazebo, “Contributing to Gazebo.” <a href="https://gazebosim.org/docs/latest/contributing" target="_blank" rel="noopener noreferrer">gazebosim.org/docs/latest/contributing</a>.</li>
+                                <li id="ref-9">Nav2, “Contributing to Navigation 2.” <a href="https://github.com/ros-navigation/navigation2/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/CONTRIBUTING.md</a>.</li>
+                                <li id="ref-10">GitHub Docs, “Linking a pull request to an issue.” <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue" target="_blank" rel="noopener noreferrer">docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue</a>.</li>
+                                <li id="ref-11">Open Source Robotics Foundation, “OSRF Policy on the Use of Generative Tools (‘Generative AI’) in Contributions,” updated 5 November 2026. <a href="https://osralliance.org/osrf-policy-on-the-use-of-generative-tools-in-contributions/" target="_blank" rel="noopener noreferrer">osralliance.org/osrf-policy-on-the-use-of-generative-tools-in-contributions</a>.</li>
+                                <li id="ref-12">ROS Project Management Committee, “Guidelines for AI-Assisted Contributions in the ROS Project,” Open Robotics Discourse, 29 June 2026. <a href="https://discourse.openrobotics.org/t/guidelines-for-ai-assisted-contributions-in-the-ros-project/55903" target="_blank" rel="noopener noreferrer">discourse.openrobotics.org/t/guidelines-for-ai-assisted-contributions-in-the-ros-project/55903</a>.</li>
+                                <li id="ref-13">ROS 2, “Contributing to code.” <a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Developer-Guide.rst" target="_blank" rel="noopener noreferrer">github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Developer-Guide.rst</a>.</li>
+                                <li id="ref-14">Gazebo, “PULL_REQUEST_TEMPLATE.md” (the form of its pull requests). <a href="https://github.com/gazebosim/.github/blob/main/PULL_REQUEST_TEMPLATE.md" target="_blank" rel="noopener noreferrer">github.com/gazebosim/.github/blob/main/PULL_REQUEST_TEMPLATE.md</a>.</li>
+                                <li id="ref-15">“OSRF adopts an updated policy on use of genAI/LLM tools in contributions,” Open Robotics Discourse, 10 November 2026. <a href="https://discourse.openrobotics.org/t/osrf-adopts-an-updated-policy-on-use-of-genai-llm-tools-in-contributions/59685" target="_blank" rel="noopener noreferrer">discourse.openrobotics.org/t/osrf-adopts-an-updated-policy-on-use-of-genai-llm-tools-in-contributions/59685</a>.</li>
+                                <li id="ref-16">MoveIt, “Pull Requests.” <a href="https://moveit.ai/documentation/contributing/pullrequests/" target="_blank" rel="noopener noreferrer">moveit.ai/documentation/contributing/pullrequests</a>.</li>
+                                <li id="ref-17">ROS 2, “Reviewing a pull request (PR): how-to.” <a href="https://github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Reviewing-a-PR.rst" target="_blank" rel="noopener noreferrer">github.com/ros2/ros2_documentation/blob/rolling/source/The-ROS2-Project/Contributing/Reviewing-a-PR.rst</a>.</li>
+                                <li id="ref-18">ROS 2, “PULL_REQUEST_TEMPLATE.md” (the form of its pull requests). <a href="https://github.com/ros2/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md" target="_blank" rel="noopener noreferrer">github.com/ros2/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md</a>.</li>
+                                <li id="ref-19">MoveIt, “Contributing to MoveIt.” <a href="https://moveit.ai/documentation/contributing/" target="_blank" rel="noopener noreferrer">moveit.ai/documentation/contributing</a>.</li>
+                                <li id="ref-20">MoveIt 2, “AGENTS.md” (instructions for AI coding assistants). <a href="https://github.com/moveit/moveit2/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">github.com/moveit/moveit2/blob/main/AGENTS.md</a>.</li>
+                                <li id="ref-21">MoveIt, “Maintainer Policies on Handling Pull Requests.” <a href="https://moveit.ai/documentation/contributing/maintainer_pr/" target="_blank" rel="noopener noreferrer">moveit.ai/documentation/contributing/maintainer_pr</a>.</li>
+                                <li id="ref-22">Nav2, “Labels.” <a href="https://github.com/ros-navigation/navigation2/labels" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/labels</a>.</li>
+                                <li id="ref-23">Nav2, “mergify.yml” (rules for its pull request bot). <a href="https://github.com/ros-navigation/navigation2/blob/main/.github/mergify.yml" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/.github/mergify.yml</a>.</li>
+                                <li id="ref-24">Nav2, “PULL_REQUEST_TEMPLATE.md” (the form of its pull requests). <a href="https://github.com/ros-navigation/navigation2/blob/main/.github/PULL_REQUEST_TEMPLATE.md" target="_blank" rel="noopener noreferrer">github.com/ros-navigation/navigation2/blob/main/.github/PULL_REQUEST_TEMPLATE.md</a>.</li>
+                                <li id="ref-25">ros2_control, “AGENTS.md” (instructions for AI coding agents). <a href="https://github.com/ros-controls/ros2_control/blob/master/AGENTS.md" target="_blank" rel="noopener noreferrer">github.com/ros-controls/ros2_control/blob/master/AGENTS.md</a>.</li>
+                                <li id="ref-26">Scott Chacon and Ben Straub, “Contributing to a Project,” Pro Git. <a href="https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project" target="_blank" rel="noopener noreferrer">git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project</a>.</li>
+                                <li id="ref-27">Stack Overflow Help Center, “How to create a Minimal, Reproducible Example.” <a href="https://stackoverflow.com/help/minimal-reproducible-example" target="_blank" rel="noopener noreferrer">stackoverflow.com/help/minimal-reproducible-example</a>.</li>
+                            </ol>
+
+                            <!-- Footer Navigation -->
+                            <div class="article-footer-nav">
+                                <a href="robotics-oss.html" class="article-nav-card">
+                                    <span class="article-nav-dir">&larr; Learn it step by step</span>
+                                    <span class="article-nav-target">Chapter 3: How to Contribute to Open Source</span>
+                                </a>
+                                <a href="robotics-oss-map.html#first-issues" class="article-nav-card" style="text-align: right;">
+                                    <span class="article-nav-dir">Find a first issue &rarr;</span>
+                                    <span class="article-nav-target">Robotics Open-Source Map</span>
+                                </a>
+                            </div>
+
+                        </article>
+
+                    </div>
+                </main>
+
+            <!-- Footer -->
+                <footer id="footer">
+                    <div class="container">
+                        <div id="copyright">
+                            <ul class="menu">
+                                <li>© Gerald Lê, last updated <span data-build-date>December 2026</span>.</li>
+                                <li>Design: <a href="https://html5up.net">HTML5 UP</a>.</li>
+                                <li>Course text: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>; code: <a href="https://github.com/g34rmeister/g34rmeister.github.io/blob/main/LICENSE">Apache 2.0</a>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </footer>
+
+        </div>
+
+        <!-- Scripts -->
+            <script src="assets/js/robotics.js" defer></script>
+            <script src="assets/js/course-data.js" defer></script>
+            <script src="assets/js/glossary-data.js" defer></script>
+            <script src="assets/js/learning.js" data-extras="assets/js/extras.js" defer></script>
+
+    </body>
+</html>
