@@ -25,6 +25,7 @@ Generated (only these regions are touched; everything else in a page is left alo
   assets/search-index.json            the words of every section, for search (scripts/search_index.py; --check only mentions it)
   robotics-teaching.html              the per-chapter table (lessons, minutes, quiz questions)
   robotics-quiz.html                  the list of chapter quizzes
+  robotics-start-here.html            the stops of the guided path, with each lesson's name and time (startPath in the manifest)
   lesson pages, robotics-oss-map.html the 'Open source in this lesson' box, and the map's anchors, 'Issues for
                                       newcomers' and 'Used in these lessons' lines (from ossProjects in the manifest)
   footer "last updated" fallback      the page's last commit month (written locally only, never
@@ -55,11 +56,12 @@ SITE = 'https://g34rmeister.github.io/'
 SITE_PAGES = ['index.html', 'about.html', 'affiliations.html', 'portfolio.html', 'project-sample.html',
               'resume.html', 'contact.html']
 EXTRA_COURSE_PAGES = ['robotics-quiz.html']
-TRAILING_COURSE_PAGES = ['robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-method.html', 'robotics-glossary.html']
+TRAILING_COURSE_PAGES = ['robotics-start-here.html', 'robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-method.html', 'robotics-glossary.html']
 REPO_EDIT = 'https://github.com/g34rmeister/g34rmeister.github.io/edit/main/'  # 'Suggest an edit' link in each lesson
 REPO_HISTORY = 'https://github.com/g34rmeister/g34rmeister.github.io/commits/main/'
 # Pages about the course: the name of their own tab, the second tab, and the title of their "About" box (learning.js fills it).
 REFERENCE_PAGES = {
+    'robotics-start-here.html': ('Start', ('robotics-how-to-contribute.html', 'How to contribute'), 'About this path'),
     'robotics-how-to-contribute.html': ('Guide', ('robotics-oss-map.html', 'Map'), 'About this page'),
     'robotics-oss-map.html': ('Map', ('robotics-oss.html', 'Chapter 3'), 'About this map'),
     'robotics-method.html': ('Method', ('robotics-teaching.html', 'Using this in a class'), 'The course in numbers'),
@@ -534,7 +536,34 @@ def reference_page(text, where):
         steps = len(re.findall(r'<h2 class="article-section-title"', text[:text.index('id="compare"')])) - 1
         projects = len(re.findall(r'<th role="rowheader"', text))
         meta = [f'{steps} steps', f'{projects} projects compared', f'{refs} references']
+    elif where == 'robotics-start-here.html':
+        stops = [LESSONS[s['lesson']] for part in START_PATH for s in part['stops'] if 'lesson' in s]
+        meta = [f'{len(stops)} lessons', f'{sum(l["minutes"] for l in stops)} min', f'0 of {len(stops)} done']
     return sync_navbars(contents(first_screen(text, where, tab, second, box, meta, kind='reference'), where), None, where)
+
+
+def start_page(text, where):
+    """The guided path: the lessons in startPath (manifest), each with its time and what a reader can do after it.
+    learning.js puts the done marks on them. The last stop is no lesson."""
+    lines, n = [], 0
+    for part in START_PATH:
+        lines += [f'<h3>{part["part"]}</h3>', f'<ol class="path" start="{n + 1}">']
+        for stop in part['stops']:
+            n += 1
+            if 'lesson' in stop:
+                lesson = LESSONS.get(stop['lesson']) or sys.exit(f'scripts/site_manifest.json: startPath names lesson {stop["lesson"]}, which does not exist')
+                lines += [f'    <li class="path-stop" data-lesson="{lesson["id"]}" data-stop="{n}"><a class="path-name" href="{lesson["url"]}">{lesson["label"]}</a> <span class="path-time">{lesson["minutes"]} min</span>',
+                          f'        <p>After it, you can {stop["after"]}</p>']
+            else:
+                lines += [f'    <li class="path-stop is-goal" data-stop="{n}"><a class="path-name" href="{stop["url"]}">{stop["name"]}</a>', f'        <p>{stop["text"]}</p>']
+            if stop.get('note'):
+                lines.append(f'        <p class="path-note">{stop["note"]}</p>')
+            lines.append('    </li>')
+        lines.append('</ol>')
+    text = put_block(text, 'path', lines, r'<h2 class="article-section-title" id="path">.*?</h2>', 28, where)
+    first = LESSONS[START_PATH[0]['stops'][0]['lesson']]
+    text = replace_once(text, r'(<div class="article-footer-nav">.*?</div>)', footer_nav(('robotics.html', '&larr; Course home', 'All chapters'), (first['url'], 'First stop &rarr;', first['label'])), where)
+    return reference_page(text, where)
 
 
 def quiz_page(text, where):
@@ -773,6 +802,7 @@ def page_jobs():
             jobs[lesson['url']] = lambda t, ch=ch, i=i, u=lesson['url']: lesson_page(t, ch, i, u)
     jobs['robotics-quiz.html'] = lambda t: quiz_page(t, 'robotics-quiz.html')
     jobs['robotics-glossary.html'] = lambda t: glossary_page(t, 'robotics-glossary.html')
+    jobs['robotics-start-here.html'] = lambda t: start_page(t, 'robotics-start-here.html')
     jobs['robotics-how-to-contribute.html'] = lambda t: reference_page(t, 'robotics-how-to-contribute.html')
     jobs['robotics-method.html'] = lambda t: reference_page(t, 'robotics-method.html')
     jobs['robotics-teaching.html'] = lambda t: teaching_page(t, 'robotics-teaching.html')
@@ -816,7 +846,9 @@ def main(check):
 
 
 CHAPTERS = load_course()
-OSS_PROJECTS = json.loads((ROOT / 'scripts/site_manifest.json').read_text(encoding='utf-8')).get('ossProjects', [])
+MANIFEST = json.loads((ROOT / 'scripts/site_manifest.json').read_text(encoding='utf-8'))
+OSS_PROJECTS, START_PATH = MANIFEST['ossProjects'], MANIFEST['startPath']
+LESSONS = {l['id']: l for ch in CHAPTERS for l in ch['lessons']}
 SOURCE_STATUS = load_source_status()
 QUIZ_COUNTS, QUIZ_LESSONS = load_quiz_counts()
 MINUTES = {l['id']: reading_minutes(l['url']) for ch in CHAPTERS for l in ch['lessons']}

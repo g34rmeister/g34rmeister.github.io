@@ -621,3 +621,8 @@ Older entries (PRs #4 to #20, chapters 7 to 9, the renumber, widgets, the 2026-1
   - The two hyphens in the name put the page under `sources.py check` (lesson key `how-to-contribute`); `check_site.py` checks its citations and the map's now too.
   - `.article-table.is-cards` (robotics.css): a wide table whose rows become cards on a phone; every cell needs `data-label`.
   - Linked from the course home, Chapter 3 and the map, and found by the search ("contributing").
+- Step 123: `robotics-start-here.html`, a guided path to a first contribution (2026-12-23, branch `iterate-115`, stacked on `iterate-114`; Opus). Second of the three additions; not merged before a yes on phone and laptop pictures.
+  - Ten stops: 1.1, 1.3, 1.4, 3.1, 3.2, 3.4 (Path A, in the browser), 4.3, 4.4, 3.3, then a first issue from the map. Gerald chose the lessons and their order; no lesson was added or changed.
+  - The stops are data: `startPath` in `scripts/site_manifest.json` (`after` completes "After it, you can ..."). `site_sync.py` writes their names, links and times into the page; `pathStops()` in `learning.js` puts the check marks on them from the saved progress, names the next stop in the About box and points the last button there.
+  - It says that nothing here teaches programming or Git from zero, and links five free places that do (each opened and checked).
+  - The open-source track in Chapter 3 stays the longer version of this path; the two link to each other.

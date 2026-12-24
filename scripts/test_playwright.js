@@ -224,7 +224,7 @@ const viewports = [
     // "Next" label on phones (step 101, 2026-12-21).
     {
       const rp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-      for (const name of ['robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-method.html', 'robotics-teaching.html', 'robotics-quiz.html', 'robotics-1-3.html']) {
+      for (const name of ['robotics-start-here.html', 'robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-method.html', 'robotics-teaching.html', 'robotics-quiz.html', 'robotics-1-3.html']) {
         await rp.goto(base + name, { waitUntil: 'networkidle' });
         const r = await rp.evaluate(() => {
           const x = q => Math.round(document.querySelector(q).getBoundingClientRect().left);
@@ -234,6 +234,15 @@ const viewports = [
         if (!r.layout || !r.info || !r.column || Math.abs(r.title - r.footer) > 1) { console.error(`FAIL: ${name} page layout ${JSON.stringify(r)}`); totalErrors++; }
         else console.log(`PASS: ${name} has the layout and its footer lines up with the text`);
       }
+      // The guided path: each lesson with its time, a check mark on what this browser knows to be done, and the way on from there
+      const walk = async (completed, width) => { await rp.setViewportSize({ width, height: 900 }); await rp.goto(base + 'robotics-start-here.html', { waitUntil: 'networkidle' });
+        await rp.evaluate(c => localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: c, quizzes: {} })), completed); await rp.reload({ waitUntil: 'networkidle' });
+        return rp.evaluate(() => { const s = [...document.querySelectorAll('.path-stop')], l = s.filter(x => x.dataset.lesson), min = {}; RISE_COURSE.chapters.forEach(c => c.lessons.forEach(x => { min[x.id] = x.minutes; }));
+          return { stops: s.length, goal: s[s.length - 1].querySelector('a').getAttribute('href'), times: l.every(x => x.querySelector('.path-time').textContent === min[x.dataset.lesson] + ' min'), done: s.filter(x => x.classList.contains('is-done') && /\(completed\)/.test(x.querySelector('.path-name').textContent)).map(x => x.dataset.lesson).join(),
+            line: document.querySelector('#lesson-infobox .lay-sum-meta').textContent, next: document.querySelector('.article-footer-nav a:last-child').getAttribute('href'), shown: l.every(x => x.offsetParent), folded: document.querySelectorAll('h2.is-folded').length }; }); };
+      const fresh = await walk({}, 1440), halfway = await walk({ '1-1': 1, '3-1': 1, '2-1': 1 }, 390); await rp.evaluate(() => localStorage.removeItem('rise-progress-v1')); await rp.setViewportSize({ width: 1440, height: 900 });
+      if (fresh.stops !== 10 || fresh.goal !== 'robotics-oss-map.html#first-issues' || !fresh.times || fresh.done || !/ 0 of 9 done$/.test(fresh.line) || fresh.next !== 'robotics-1-1.html' || halfway.done !== '1-1,3-1' || !/ 2 of 9 done$/.test(halfway.line) || halfway.next !== 'robotics-1-3.html' || !halfway.shown || !halfway.folded) { console.error(`FAIL: the guided path ${JSON.stringify([fresh, halfway])}`); totalErrors++; }
+      else console.log('PASS: the guided path has every lesson\'s time, marks the done ones, leads to the next stop, and is open on a phone');
       // Five projects compared: a table on a laptop, a card for each project on a phone, where every line names its column
       const cards = async width => { await rp.setViewportSize({ width, height: 900 }); await rp.goto(base + 'robotics-how-to-contribute.html#compare', { waitUntil: 'networkidle' }); return rp.evaluate(() => {
         const t = document.querySelector('.article-table.is-cards'), c = [...t.querySelectorAll('td')], h = [...t.querySelectorAll('thead th')].slice(1).map(x => x.textContent), top = x => Math.round(x.getBoundingClientRect().top);
@@ -944,7 +953,7 @@ const viewports = [
   if (!process.env.AXE_PATH || !fs.existsSync(process.env.AXE_PATH)) {
     console.log('Skipped: set AXE_PATH to an axe.min.js file to run the axe accessibility check.');
   } else {
-    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-1-3.html', 'robotics-10-1.html'];
+    const axePages = ['robotics.html', 'robotics-1-1.html', 'robotics-quiz.html?chapter=1', 'robotics-quiz.html', 'robotics-glossary.html', 'robotics-start-here.html', 'robotics-how-to-contribute.html', 'robotics-oss-map.html', 'robotics-teaching.html', 'robotics-1-3.html', 'robotics-10-1.html'];
     const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });
