@@ -22,9 +22,9 @@ You do not need to install Git or Python to fix typos or wording. You can do eve
 
 1. Visit `https://github.com/g34rmeister/g34rmeister.github.io`.
 2. Find the file you want to edit. Lesson pages are in the root directory and look like `robotics-1-1.html`.
-3. Click the pencil icon near the top right of the file preview to open the editor.
+3. Click the pencil icon near the top right of the file preview to open the editor. The first time, GitHub asks you to make a copy: click **Fork this repository**.
 4. Edit the text in your browser.
-5. Scroll down to the **Propose changes** section at the bottom of the page.
+5. Click **Commit changes…** A small form opens.
 6. Write a short title and a one-sentence summary explaining what you changed.
 7. Click **Propose changes**, then click **Create pull request**.
 
