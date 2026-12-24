@@ -86,7 +86,7 @@ if (typeof document === 'undefined') {
 	// Pyodide fetches its own files, and waits for ever when one does not arrive or this browser cannot use it. So this looks over its shoulder:
 	// it counts what comes in, and reports what goes wrong.
 	var load = function () {
-		var got = 0, told = 0, fetchIt = self.fetch, build = WebAssembly.instantiateStreaming;
+		var got = 0, told = 0, built = false, fetchIt = self.fetch, build = WebAssembly.instantiateStreaming;
 		return new Promise(function (done, fail) {
 			var gone = function () { fail('connection'); };
 			self.fetch = function (url, options) {
@@ -101,8 +101,8 @@ if (typeof document === 'undefined') {
 					return new Response(counter.readable, { headers: { 'Content-Type': /\.wasm$/.test(url) ? 'application/wasm' : 'application/octet-stream' } });
 				}, function () { gone(); return new Promise(function () {}); }); // the page ends this worker
 			};
-			WebAssembly.instantiateStreaming = function (file, uses) { return Promise.resolve().then(function () { return build.call(WebAssembly, file, uses); }).catch(function () { fail('browser'); return new Promise(function () {}); }); };
-			import(HOME + 'pyodide.mjs').then(function (m) { return m.loadPyodide({ indexURL: HOME }); }).then(done, function (error) { fail(error instanceof TypeError ? 'connection' : 'browser'); }); // a file that import() cannot get is a TypeError
+			WebAssembly.instantiateStreaming = function (file, uses) { return Promise.resolve().then(function () { return build.call(WebAssembly, file, uses); }).then(function (made) { built = true; return made; }, function () { fail('browser'); return new Promise(function () {}); }); };
+			import(HOME + 'pyodide.mjs').then(function (m) { return m.loadPyodide({ indexURL: HOME }); }).then(done, function (error) { fail(built ? 'crash' : error instanceof TypeError ? 'connection' : 'browser'); }); // a file that import() cannot get is a TypeError
 		}).then(function (py) {
 			var fatal = py._api.fatal_error;
 			self.fetch = fetchIt;
@@ -137,7 +137,7 @@ if (typeof document === 'undefined') {
 	};
 	self.onmessage = function (e) {
 		id = e.data.id;
-		(python || (python = load())).then(function (py) { run(py, e.data.code); }, function (why) { python = null; post('lost', { browser: why === 'browser' }); });
+		(python || (python = load())).then(function (py) { run(py, e.data.code); }, function (why) { python = null; post('lost', { why: typeof why === 'string' ? why : 'crash' }); });
 	};
 	return;
 }
@@ -163,14 +163,15 @@ function listen(e) {
 	else if (m.type === 'start') { ready = had = true; now.say('Running…'); }
 	else if (m.type === 'out') now.print(m.text);
 	else if (m.type === 'end') { if (m.dead) end(); now.done(m.error, m.ms); }
-	else now.failed(m.browser);
+	else if (m.why === 'crash' && now.tries++ < 2) { end(); had = true; now.send(); } // see below: Safari
+	else now.failed(m.why);
 }
 
 /* bar: the row with the buttons, right after the program's <pre>. key: under this name the program stays as the reader left it, in this tab only */
 function Program(bar, key) {
 	var pre = bar.previousElementSibling, code = pre.querySelector('code'), original = code.textContent;
 	var go = bar.querySelector('.code-run-go'), edit = bar.querySelector('.code-run-edit'), note = bar.querySelector('.code-run-note'), hint = note.textContent;
-	var out = null, box = null, field = null, began = 0, touched = 0, held = '', timer = 0, self = this;
+	var out = null, box = null, field = null, began = 0, touched = 0, held = '', timer = 0, sent = '', self = this;
 
 	function output() {
 		if (!out) { out = el('pre', { 'class': 'code-run-out', role: 'log', tabindex: '0', 'aria-label': 'Output of the program' }); bar.after(out); }
@@ -198,11 +199,11 @@ function Program(bar, key) {
 		if (!out.textContent) out.textContent = '(The program printed nothing.)';
 		finish(error ? 'Stopped at an error. The last line says what went wrong.' : 'Done in ' + (ms < 1000 ? Math.max(1, Math.round(ms)) + ' ms.' : (ms / 1000).toFixed(1) + ' s.'));
 	};
-	this.failed = function (browser) {
+	this.failed = function (why) {
 		end();
 		out.remove();
 		out = null;
-		finish(browser ? 'Python could not start in this browser. Try a newer one, or a computer.' : 'Python could not be loaded. Check your connection and try again.');
+		finish(why === 'connection' ? 'Python could not be loaded. Check your connection and try again.' : 'Python could not start in this browser. Try a newer one, or a computer.');
 	};
 	this.stop = function () { end(); finish('Stopped.'); };
 	this.run = function () {
@@ -210,15 +211,21 @@ function Program(bar, key) {
 		output();
 		now = this;
 		this.id = ++count;
+		this.tries = 0;
+		sent = field ? field.value : original;
 		go.querySelector('span').textContent = 'Stop';
 		bar.classList.add('is-running');
+		this.send();
+	};
+	// Also called when Python breaks down while it starts ("Out of bounds memory access"). Safari's engine does that about once in fifty times, and the next Python works.
+	this.send = function () {
 		this.say(ready ? 'Running…' : loading());
 		if (!worker) {
 			worker = new Worker(ME, { type: 'module' });
 			worker.onmessage = listen;
-			worker.onerror = function () { if (now) now.failed(); };
+			worker.onerror = function () { if (now) now.failed('connection'); };
 		}
-		worker.postMessage({ id: this.id, code: field ? field.value : original });
+		worker.postMessage({ id: this.id, code: sent });
 	};
 	function open(text) {
 		field = el('textarea', { 'class': 'code-edit', 'aria-label': 'The program, to change', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', rows: String(original.split('\n').length + 1) });
