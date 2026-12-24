@@ -15,6 +15,7 @@ window.RISE_COURSE = {
 	author: 'Gerald Lê',
 	institution: 'Louisiana State University',
 	version: '2026-12d',
+	startPath: {"stops": ["1-1", "1-3", "1-4", "3-1", "3-2", "3-4", "4-3", "4-4", "3-3"], "goal": ["robotics-oss-map.html#first-issues", "Your first issue"]}, // written by scripts/site_sync.py from startPath in the manifest
 	chapters: [
 		{
 			id: 1,
