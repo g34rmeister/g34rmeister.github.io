@@ -59,7 +59,7 @@
             "inLanguage": "en",
             "learningResourceType": "Lesson",
             "educationalLevel": "Beginner",
-            "timeRequired": "PT21M",
+            "timeRequired": "PT24M",
             "teaches": [
                 "Turtlesim",
                 "teleop",
@@ -235,7 +235,7 @@
 
                         <article class="robotics-article-body">
                             <!-- page-top -->
-                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 4 of 11 · 21 min · 16 sources</span></summary></details>
+                            <details class="lay-infobox is-foldable is-waiting" id="lesson-infobox"><summary><span class="lay-sum-title">About this lesson</span><span class="lay-sum-meta">Lesson 4 of 11 · 24 min · 20 sources</span></summary></details>
                             <div class="article-callout learning-objectives" role="note">
                                 <div class="article-callout-header"><i class="fas fa-bullseye" aria-hidden="true"></i> In this lesson you will</div>
                                 <ul>
@@ -272,16 +272,46 @@
                                 If you send the wrong speed command to a real rover, it can tip over or damage a gearbox. Practicing on real hardware right away is risky when you are just starting out. Instead, it pays to practice in a harmless simulator on your screen first.
                             </p>
                             <p>
-                                In <a href="robotics-4-3.html">lesson 4.3</a>, you installed Robot Operating System 2 (ROS 2). The official ROS 2 documentation uses a program called <strong>Turtlesim</strong> for safe beginner practice. Turtlesim is a lightweight simulator that shows core ROS concepts without any physical hardware. You see your robot as a turtle that you drive around a two-dimensional (2D) window.<sup><a href="#ref-1">[1]</a></sup>
+                                This lesson needs Robot Operating System 2 (ROS 2). You installed it in <a href="robotics-4-3.html">lesson 4.3</a>, or you do the lesson in your browser: <a href="#lab">the box below</a> shows how. The official ROS 2 documentation uses a program called <strong>Turtlesim</strong> for safe beginner practice. Turtlesim is a lightweight simulator that shows core ROS concepts without any physical hardware. You see your robot as a turtle that you drive around a two-dimensional (2D) window.<sup><a href="#ref-1">[1]</a></sup>
                             </p>
                             <p>
                                 Even though it looks like a simple drawing, Turtlesim is a real ROS 2 program. Its node creates topics where velocity commands go in and pose and color readings come out. It also offers services for one-off jobs like spawning, clearing, and teleporting turtles. Finally, it runs an action that turns the turtle to an exact heading.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup> You will use these same command-line tools, message types, and Python patterns on real robots later in the course.
                             </p>
 
+                            <div class="article-callout lab-box" id="lab">
+                                <div class="article-callout-header"><i class="fas fa-laptop-code" aria-hidden="true"></i> Do this lab in your browser (test version)</div>
+                                <p>Nothing to install: ROS 2 and Turtlesim are ready on a small computer at GitHub, called a codespace. You need a GitHub account and a laptop or desktop computer. A phone is not enough: read the lesson on it, and do the lab later on a computer.</p>
+                                <p class="lab-buttons"><a class="btn-read-case" href="https://codespaces.new/g34rmeister/robosstics-labs?quickstart=1" target="_blank" rel="noopener noreferrer">Open this lab in your browser</a></p>
+                                <details class="lab-steps">
+                                    <summary>How to start, step by step</summary>
+                                    <p>The lab opens in a new tab. Keep this page open: it tells you what to do there.</p>
+                                    <ol>
+                                        <li>Sign in to GitHub and press <strong>Create a new codespace</strong>.<sup><a href="#ref-3">[3]</a></sup> The first start takes about three minutes. If the page hangs, reload it.</li>
+                                        <li>If the editor asks whether you trust the authors of the files, choose <strong>Trust Folder &amp; Continue</strong>.</li>
+                                        <li>At the bottom is the terminal, the place for commands. It shows the address of the lab&rsquo;s desktop, a page where the windows of your programs open. Hold Ctrl (on a Mac: Cmd) and click the address. If the editor asks whether to open the website, choose <strong>Open</strong>. No address? Type <code>lab</code> and press Enter.</li>
+                                        <li>Come back here and go on with section 02. Notes that begin with <strong>Browser lab</strong> say what is different for you.</li>
+                                    </ol>
+                                </details>
+                                <p>A personal GitHub account has 60 free hours a month for this, on the smallest machine. Without a payment method on the account, the lab stops after that. With one, more hours can cost money.<sup><a href="#ref-4">[4]</a></sup> Stop the lab when you are done: <a href="#lab-end">the end of the lesson</a> shows how.</p>
+                                <p>Does it not work for you? <a href="https://github.com/g34rmeister/robosstics-labs/blob/main/4-4-turtlesim/README.md" target="_blank" rel="noopener noreferrer">This page</a> helps. Or install ROS 2 as in <a href="robotics-4-3.html">lesson 4.3</a>.</p>
+                                <p class="lab-buttons"><a class="btn-copy-bibtex" href="https://github.com/g34rmeister/robosstics-labs/releases/download/files/4-4-turtlesim.zip">Download the files</a></p>
+                                <p>For a computer with ROS 2 Lyrical: the programs of this lesson, and a check for the ones you write.</p>
+                            </div>
+
                             <h2 class="article-section-title" id="section-2">02. Launching and driving your first simulated robot</h2>
                             <p>
                                 Driving the simulated turtle takes two separate programs running side by side. One program opens the turtle window and waits for movement orders. The other program reads your keyboard and sends those orders over ROS 2. Splitting the simulator from the controller mirrors how real robots run, and you can start both from your terminal.
                             </p>
+                            <div class="lab-note">
+                                <p><strong>Browser lab</strong></p>
+                                <ul>
+                                    <li>Skip the two <code>apt</code> lines. ROS 2 is loaded in every terminal, so &ldquo;source ROS 2&rdquo; is done already.</li>
+                                    <li>The turtle&rsquo;s window opens on the lab&rsquo;s desktop, not in the editor. To see it while you drive, drag the tab of the desktop out of the browser and put this new window beside the editor.</li>
+                                    <li>The <strong>+</strong> above the terminal opens another terminal. A list at the right shows all of them, often with the same name (<code>python3</code>). Click one to go back to it.</li>
+                                    <li>To paste a command, press Ctrl+Shift+V (on a Mac: Cmd+V). Then press Enter.</li>
+                                    <li>Click into the terminal before you press the arrow keys.</li>
+                                </ul>
+                            </div>
                             <p>
                                 A full <code>ros-lyrical-desktop</code> install normally includes Turtlesim already. If you installed the smaller <code>ros-base</code> version instead, add Turtlesim with the <code>apt</code> package manager:<sup><a href="#ref-1">[1]</a></sup>
                             </p>
@@ -308,23 +338,23 @@ sudo apt install ros-lyrical-turtlesim</code></pre>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: which ROS 2 install bundles include Turtlesim</summary>
-                                <p>ROS Enhancement Proposal 2001 (REP 2001), which defines the ROS 2 install variants, lists <code>turtlesim</code> in the <code>desktop</code> variant. Both the Jazzy and Rolling lists include it, so a <code>ros-lyrical-desktop</code> install normally has it already.<sup><a href="#ref-3">[3]</a></sup></p>
+                                <p>ROS Enhancement Proposal 2001 (REP 2001), which defines the ROS 2 install variants, lists <code>turtlesim</code> in the <code>desktop</code> variant. Both the Jazzy and Rolling lists include it, so a <code>ros-lyrical-desktop</code> install normally has it already.<sup><a href="#ref-5">[5]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title" id="section-3">03. Inspecting topics and sending movement commands</h2>
                             <p>
-                                Behind the turtle window, your two programs are passing messages back and forth. Think of a ROS 2 topic like a named channel where one node sends data and another node listens. You can inspect these live channels from a third terminal while the turtle keeps running.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-4">[4]</a></sup>
+                                Behind the turtle window, your two programs are passing messages back and forth. Think of a ROS 2 topic like a named channel where one node sends data and another node listens. You can inspect these live channels from a third terminal while the turtle keeps running.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <p>
                                 Open a <strong>third terminal</strong> and list the running nodes first:
                             </p>
                             <pre class="article-code"><code>ros2 node list</code></pre>
                             <p>
-                                The terminal reports two nodes: <code>/turtlesim</code> (the simulator) and <code>/teleop_turtle</code> (the keyboard controller).<sup><a href="#ref-4">[4]</a></sup> Next, list the topics and add <code>-t</code> to show each topic&rsquo;s message type:
+                                The terminal reports two nodes: <code>/turtlesim</code> (the simulator) and <code>/teleop_turtle</code> (the keyboard controller). If the list is empty, run the command again: the first time, it sometimes answers too early.<sup><a href="#ref-6">[6]</a></sup> Next, list the topics and add <code>-t</code> to show each topic&rsquo;s message type:
                             </p>
                             <pre class="article-code"><code>ros2 topic list -t</code></pre>
                             <p>
-                                The documented output is:<sup><a href="#ref-4">[4]</a></sup>
+                                The documented output is:<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>/parameter_events [rcl_interfaces/msg/ParameterEvent]
 /rosout [rcl_interfaces/msg/Log]
@@ -332,18 +362,18 @@ sudo apt install ros-lyrical-turtlesim</code></pre>
 /turtle1/color_sensor [turtlesim_msgs/msg/Color]
 /turtle1/pose [turtlesim_msgs/msg/Pose]</code></pre>
                             <p>
-                                Velocity commands travel on <code>/turtle1/cmd_vel</code>. The <code>/teleop_turtle</code> node publishes your keystrokes there, and the <code>/turtlesim</code> node subscribes to move the turtle.<sup><a href="#ref-4">[4]</a></sup> On ROS 2 Lyrical, Turtlesim&rsquo;s own message types live in the <code>turtlesim_msgs</code> package. On Jazzy, they are still in <code>turtlesim</code>, so you will see <code>turtlesim/msg/Pose</code> there.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-5">[5]</a></sup>
+                                Velocity commands travel on <code>/turtle1/cmd_vel</code>. The <code>/teleop_turtle</code> node publishes your keystrokes there, and the <code>/turtlesim</code> node subscribes to move the turtle.<sup><a href="#ref-6">[6]</a></sup> On ROS 2 Lyrical, Turtlesim&rsquo;s own message types live in the <code>turtlesim_msgs</code> package. On Jazzy, they are still in <code>turtlesim</code>, so you will see <code>turtlesim/msg/Pose</code> there.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-7">[7]</a></sup>
                             </p>
 
                             <div data-widget="rosgraph">
                                 <p class="widget-note">The ROS node and topic graph needs JavaScript. With it on, you can inspect nodes, topics and connections in the Turtlesim example.</p>
                             </div>
                             <p>
-                                To watch the data on that topic in real time, run:<sup><a href="#ref-4">[4]</a></sup>
+                                To watch the data on that topic in real time, run:<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>ros2 topic echo /turtle1/cmd_vel</code></pre>
                             <p>
-                                Nothing appears until you press a key. When you press the Up arrow in the keyboard terminal, the echo window prints:<sup><a href="#ref-4">[4]</a></sup>
+                                Nothing appears until you press a key. When you press the Up arrow in the keyboard terminal, the echo window prints:<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>linear:
   x: 2.0
@@ -355,21 +385,21 @@ angular:
   z: 0.0
 ---</code></pre>
                             <p>
-                                The value 2.0 comes from the keyboard node&rsquo;s default speed settings for moving and turning.<sup><a href="#ref-2">[2]</a></sup> Press <code>Ctrl+C</code> to stop watching, because a terminal takes your next command only when its program has ended. Then check the topic&rsquo;s type and how many nodes publish or subscribe to it:<sup><a href="#ref-4">[4]</a></sup>
+                                The value 2.0 comes from the keyboard node&rsquo;s default speed settings for moving and turning.<sup><a href="#ref-2">[2]</a></sup> Press <code>Ctrl+C</code> to stop watching, because a terminal takes your next command only when its program has ended. Then check the topic&rsquo;s type and how many nodes publish or subscribe to it:<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>ros2 topic info /turtle1/cmd_vel</code></pre>
                             <p>
-                                The first line of the output is <code>Type: geometry_msgs/msg/Twist</code>.<sup><a href="#ref-4">[4]</a></sup> You can print the layout of that message with <code>ros2 interface show geometry_msgs/msg/Twist</code>. In everyday words, a <code>Twist</code> splits motion into straight-line speed and turning speed; the message definition puts it this way: a <code>Twist</code> &ldquo;expresses velocity in free space broken into its linear and angular parts&rdquo;. Each part is a three-element vector (<code>x</code>, <code>y</code>, <code>z</code>).<sup><a href="#ref-4">[4]</a></sup><sup><a href="#ref-6">[6]</a></sup>
+                                The first line of the output is <code>Type: geometry_msgs/msg/Twist</code>.<sup><a href="#ref-6">[6]</a></sup> You can print the layout of that message with <code>ros2 interface show geometry_msgs/msg/Twist</code>. In everyday words, a <code>Twist</code> splits motion into straight-line speed and turning speed; the message definition puts it this way: a <code>Twist</code> &ldquo;expresses velocity in free space broken into its linear and angular parts&rdquo;. Each part is a three-element vector (<code>x</code>, <code>y</code>, <code>z</code>).<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-8">[8]</a></sup>
                             </p>
                             <p>
-                                By ROS convention, distances are in meters, angles are in radians, and time is in seconds. A robot&rsquo;s body frame also has <code>x</code> pointing forward and <code>z</code> pointing up.<sup><a href="#ref-7">[7]</a></sup> Because the turtle moves on a flat screen, Turtlesim only reads <code>linear.x</code> (forward speed) and <code>angular.z</code> (turning rate about the vertical axis).<sup><a href="#ref-2">[2]</a></sup>
+                                By ROS convention, distances are in meters, angles are in radians, and time is in seconds. A robot&rsquo;s body frame also has <code>x</code> pointing forward and <code>z</code> pointing up.<sup><a href="#ref-9">[9]</a></sup> Because the turtle moves on a flat screen, Turtlesim only reads <code>linear.x</code> (forward speed) and <code>angular.z</code> (turning rate about the vertical axis).<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <p>
-                                You can also command the turtle directly from the command line without the keyboard node:<sup><a href="#ref-4">[4]</a></sup>
+                                You can also command the turtle directly from the command line without the keyboard node:<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <pre class="article-code"><code>ros2 topic pub /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}"</code></pre>
                             <p>
-                                This command sends the same message repeatedly, once per second by default. As a result, the turtle keeps driving in a circle until you press <code>Ctrl+C</code>. Adding <code>--once</code> sends a single message and exits, so the turtle traces a short arc and stops.<sup><a href="#ref-4">[4]</a></sup>
+                                This command sends the same message repeatedly, once per second by default. As a result, the turtle keeps driving in a circle until you press <code>Ctrl+C</code>. Adding <code>--once</code> sends a single message and exits, so the turtle traces a short arc and stops.<sup><a href="#ref-6">[6]</a></sup>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: default speed parameters and holonomic mode</summary>
@@ -382,15 +412,15 @@ angular:
                                 Speed commands stream nonstop while you drive, just like holding a steering wheel. Other tasks only happen once, such as adding a second turtle or clearing the screen. For one-off requests like those, ROS 2 uses <strong>services</strong> instead of topics. Here you will call a service from your command-line interface (CLI) to spawn a second turtle.
                             </p>
                             <p>
-                                A service uses a call-and-response model. A client sends one request, and a server returns one response.<sup><a href="#ref-5">[5]</a></sup> List Turtlesim&rsquo;s services with:
+                                A service uses a call-and-response model. A client sends one request, and a server returns one response.<sup><a href="#ref-7">[7]</a></sup> List Turtlesim&rsquo;s services with:
                             </p>
                             <pre class="article-code"><code>ros2 service list</code></pre>
                             <p>
-                                Almost every node has parameter services. Besides those, you will see <code>/clear</code>, <code>/kill</code>, <code>/reset</code>, <code>/spawn</code>, <code>/turtle1/set_pen</code>, <code>/turtle1/teleport_absolute</code>, and <code>/turtle1/teleport_relative</code>.<sup><a href="#ref-5">[5]</a></sup> Call <code>/spawn</code> to add a second turtle to the arena:<sup><a href="#ref-5">[5]</a></sup>
+                                Almost every node has parameter services. Besides those, you will see <code>/clear</code>, <code>/kill</code>, <code>/reset</code>, <code>/spawn</code>, <code>/turtle1/set_pen</code>, <code>/turtle1/teleport_absolute</code>, and <code>/turtle1/teleport_relative</code>.<sup><a href="#ref-7">[7]</a></sup> Call <code>/spawn</code> to add a second turtle to the arena:<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <pre class="article-code"><code>ros2 service call /spawn turtlesim_msgs/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name: 'turtle2'}"</code></pre>
                             <p>
-                                The simulator creates a second turtle at coordinates (2, 2). Your terminal prints both the request and the response, which gives the new turtle&rsquo;s name:<sup><a href="#ref-5">[5]</a></sup>
+                                The simulator creates a second turtle at coordinates (2, 2). Your terminal prints both the request and the response, which gives the new turtle&rsquo;s name:<sup><a href="#ref-7">[7]</a></sup>
                             </p>
                             <pre class="article-code"><code>requester: making request: turtlesim_msgs.srv.Spawn_Request(x=2.0, y=2.0, theta=0.0, name='turtle2')
 
@@ -401,7 +431,7 @@ turtlesim_msgs.srv.Spawn_Response(name='turtle2')</code></pre>
                             </p>
                             <details class="deeper">
                                 <summary>For the curious: service types on older ROS 2 releases</summary>
-                                <p>On Jazzy (or any distribution older than Kilted), use the service type <code>turtlesim/srv/Spawn</code> instead of <code>turtlesim_msgs/srv/Spawn</code>.<sup><a href="#ref-5">[5]</a></sup></p>
+                                <p>On Jazzy (or any distribution older than Kilted), use the service type <code>turtlesim/srv/Spawn</code> instead of <code>turtlesim_msgs/srv/Spawn</code>.<sup><a href="#ref-7">[7]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title" id="section-5">05. Remapping names to drive the second turtle</h2>
@@ -409,14 +439,14 @@ turtlesim_msgs.srv.Spawn_Response(name='turtle2')</code></pre>
                                 Now you have two turtles on the screen, <code>turtle1</code> and <code>turtle2</code>. If you go back to your keyboard terminal and press the arrow keys, only <code>turtle1</code> moves. That happens because <code>turtle_teleop_key</code> sends its commands to topics and actions under the <code>turtle1</code> namespace (the <code>turtle1/</code> name prefix).<sup><a href="#ref-1">[1]</a></sup> How can you drive <code>turtle2</code> without changing or recompiling any code?
                             </p>
                             <p>
-                                In ROS 2, you can redirect a node&rsquo;s topic and service names when it starts. You do that by passing <strong>remapping arguments</strong> after the <code>--ros-args</code> flag. The syntax is <code>--remap old_name:=new_name</code> (or the short form <code>-r</code>).<sup><a href="#ref-8">[8]</a></sup> Open a fourth terminal and start a second keyboard node pointed at <code>turtle2</code>:<sup><a href="#ref-1">[1]</a></sup>
+                                In ROS 2, you can redirect a node&rsquo;s topic and service names when it starts. You do that by passing <strong>remapping arguments</strong> after the <code>--ros-args</code> flag. The syntax is <code>--remap old_name:=new_name</code> (or the short form <code>-r</code>).<sup><a href="#ref-10">[10]</a></sup> Open a fourth terminal and start a second keyboard node pointed at <code>turtle2</code>:<sup><a href="#ref-1">[1]</a></sup>
                             </p>
                             <pre class="article-code"><code>ros2 run turtlesim turtle_teleop_key --ros-args --remap turtle1/cmd_vel:=turtle2/cmd_vel --remap turtle1/rotate_absolute:=turtle2/rotate_absolute</code></pre>
                             <p>
                                 The second remap redirects the rotation action as well. That way, the keyboard node&rsquo;s absolute-rotation keys also control <code>turtle2</code>. You now have two keyboard terminals: one drives <code>turtle1</code> and the other drives <code>turtle2</code>.<sup><a href="#ref-1">[1]</a></sup>
                             </p>
                             <p>
-                                These remappings are &ldquo;static,&rdquo; meaning they apply for the whole lifetime of the node. Changing names after a node has started is not supported.<sup><a href="#ref-8">[8]</a></sup> Remapping lets you reuse the same program for a different robot or topic name without editing its code.<sup><a href="#ref-1">[1]</a></sup>
+                                These remappings are &ldquo;static,&rdquo; meaning they apply for the whole lifetime of the node. Changing names after a node has started is not supported.<sup><a href="#ref-10">[10]</a></sup> Remapping lets you reuse the same program for a different robot or topic name without editing its code.<sup><a href="#ref-1">[1]</a></sup>
                             </p>
 
                             <h2 class="article-section-title" id="section-6">06. Setting up your ROS 2 workspace</h2>
@@ -424,16 +454,16 @@ turtlesim_msgs.srv.Spawn_Response(name='turtle2')</code></pre>
                                 So far you have only run programs that came with ROS 2. Next, you will write your own Python nodes to steer the turtle. You keep your own code inside a dedicated folder called a <strong>workspace</strong>, separate from your main ROS 2 files. That keeps your custom work organized and prevents it from disturbing the system installation.
                             </p>
                             <p>
-                                You build your workspace as an &ldquo;overlay&rdquo; on top of your main ROS 2 installation (the &ldquo;underlay&rdquo;). This lets you add new packages without disturbing the installation you are extending.<sup><a href="#ref-9">[9]</a></sup> After a build, a typical workspace holds four folders side by side:<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup>
+                                You build your workspace as an &ldquo;overlay&rdquo; on top of your main ROS 2 installation (the &ldquo;underlay&rdquo;). This lets you add new packages without disturbing the installation you are extending.<sup><a href="#ref-11">[11]</a></sup> After a build, a typical workspace holds four folders side by side:<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">src/ (source):</span> Where you put your packages. Keeping packages in <code>src</code> is the documented best practice, and it is the only folder you edit by hand.<sup><a href="#ref-9">[9]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">build/ (intermediate files):</span> Created by colcon, the ROS 2 build tool. It holds intermediate build files, with one subfolder per package (for example, where CMake is run).<sup><a href="#ref-10">[10]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">install/ (installed packages):</span> Created by colcon. Each package is installed here, along with setup scripts like <code>install/setup.bash</code> that you source to use the workspace.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">log/ (logs):</span> Created by colcon. It holds logging information about each colcon run, including build output.<sup><a href="#ref-10">[10]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">src/ (source):</span> Where you put your packages. Keeping packages in <code>src</code> is the documented best practice, and it is the only folder you edit by hand.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">build/ (intermediate files):</span> Created by colcon, the ROS 2 build tool. It holds intermediate build files, with one subfolder per package (for example, where CMake is run).<sup><a href="#ref-12">[12]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">install/ (installed packages):</span> Created by colcon. Each package is installed here, along with setup scripts like <code>install/setup.bash</code> that you source to use the workspace.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">log/ (logs):</span> Created by colcon. It holds logging information about each colcon run, including build output.<sup><a href="#ref-12">[12]</a></sup></li>
                             </ul>
                             <p>
-                                Create your first workspace in your home directory:<sup><a href="#ref-9">[9]</a></sup>
+                                Create your first workspace in your home directory:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <pre class="article-code"><code>mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src</code></pre>
@@ -443,23 +473,23 @@ cd ~/ros2_ws/src</code></pre>
                                 Inside a workspace, ROS 2 code is organized into <strong>packages</strong>. Each package follows a standard layout so ROS 2 can find your code and know what other packages it needs. Instead of creating those files by hand, one command builds the whole starter folder for you. Here you will create a Python package named <code>my_robot_controller</code>.
                             </p>
                             <p>
-                                Run <code>ros2 pkg create</code> from your workspace&rsquo;s <code>src</code> directory. You choose either the <code>ament_cmake</code> or <code>ament_python</code> build type.<sup><a href="#ref-11">[11]</a></sup> Since this package uses Python, create it with <code>ament_python</code>:
+                                Run <code>ros2 pkg create</code> from your workspace&rsquo;s <code>src</code> directory. You choose either the <code>ament_cmake</code> or <code>ament_python</code> build type.<sup><a href="#ref-13">[13]</a></sup> Since this package uses Python, create it with <code>ament_python</code>:
                             </p>
                             <pre class="article-code"><code>ros2 pkg create --build-type ament_python --license Apache-2.0 my_robot_controller --dependencies rclpy geometry_msgs turtlesim_msgs</code></pre>
                             <p>
-                                The <code>--dependencies</code> option adds those packages to <code>package.xml</code> for you, including the ROS client library (<code>rclpy</code>). You do not have to type them in by hand.<sup><a href="#ref-12">[12]</a></sup> The command creates the following files and folders inside <code>~/ros2_ws/src/my_robot_controller/</code>:<sup><a href="#ref-11">[11]</a></sup>
+                                The <code>--dependencies</code> option adds those packages to <code>package.xml</code> for you, including the ROS client library (<code>rclpy</code>). You do not have to type them in by hand.<sup><a href="#ref-14">[14]</a></sup> The command creates the following files and folders inside <code>~/ros2_ws/src/my_robot_controller/</code>:<sup><a href="#ref-13">[13]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">package.xml:</span> The package manifest. It lists the package name, description, maintainer, license, and dependencies (here <code>rclpy</code>, <code>geometry_msgs</code>, and <code>turtlesim_msgs</code>).<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">setup.py:</span> Instructions for how to install the package. Its <code>entry_points</code> field registers the commands that <code>ros2 run</code> can start.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-13">[13]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">setup.cfg:</span> Required when a package has executables, so <code>ros2 run</code> can find them. It tells setuptools to place executables in the package&rsquo;s <code>lib</code> folder.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-13">[13]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">resource/my_robot_controller:</span> A marker file for the package.<sup><a href="#ref-11">[11]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">my_robot_controller/:</span> A Python module directory with the same name as the package, containing <code>__init__.py</code>. Your node scripts go here.<sup><a href="#ref-11">[11]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">test/:</span> A folder for the package&rsquo;s tests.<sup><a href="#ref-11">[11]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">package.xml:</span> The package manifest. It lists the package name, description, maintainer, license, and dependencies (here <code>rclpy</code>, <code>geometry_msgs</code>, and <code>turtlesim_msgs</code>).<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-14">[14]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">setup.py:</span> Instructions for how to install the package. Its <code>entry_points</code> field registers the commands that <code>ros2 run</code> can start.<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-15">[15]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">setup.cfg:</span> Required when a package has executables, so <code>ros2 run</code> can find them. It tells setuptools to place executables in the package&rsquo;s <code>lib</code> folder.<sup><a href="#ref-13">[13]</a></sup><sup><a href="#ref-15">[15]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">resource/my_robot_controller:</span> A marker file for the package.<sup><a href="#ref-13">[13]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">my_robot_controller/:</span> A Python module directory with the same name as the package, containing <code>__init__.py</code>. Your node scripts go here.<sup><a href="#ref-13">[13]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">test/:</span> A folder for the package&rsquo;s tests.<sup><a href="#ref-13">[13]</a></sup></li>
                             </ul>
                             <details class="deeper">
                                 <summary>For the curious: package dependencies on ROS 2 Jazzy</summary>
-                                <p>On ROS 2 Jazzy, depend on <code>turtlesim</code> instead of <code>turtlesim_msgs</code> when you create the package.<sup><a href="#ref-5">[5]</a></sup></p>
+                                <p>On ROS 2 Jazzy, depend on <code>turtlesim</code> instead of <code>turtlesim_msgs</code> when you create the package.<sup><a href="#ref-7">[7]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title" id="section-8">08. Writing a Python node that drives the turtle</h2>
@@ -469,13 +499,13 @@ cd ~/ros2_ws/src</code></pre>
 
                             <h3>Before you write the node: classes and callbacks in Python</h3>
                             <p>
-                                The node in this section is written as a Python class. If you have only written short scripts so far, four ideas are enough to read it. A <strong>class</strong> bundles data and functionality together.<sup><a href="#ref-14">[14]</a></sup> It is a pattern, and each <strong>object</strong> (or instance) made from it keeps its own data, called attributes, to store its state.<sup><a href="#ref-14">[14]</a></sup>
+                                The node in this section is written as a Python class. If you have only written short scripts so far, four ideas are enough to read it. A <strong>class</strong> bundles data and functionality together.<sup><a href="#ref-16">[16]</a></sup> It is a pattern, and each <strong>object</strong> (or instance) made from it keeps its own data, called attributes, to store its state.<sup><a href="#ref-16">[16]</a></sup>
                             </p>
                             <p>
-                                When a class defines a method named <code>__init__()</code>, Python calls it automatically for each new object. That is where starting values are set.<sup><a href="#ref-14">[14]</a></sup> A method&rsquo;s first argument is usually <code>self</code>, which is the object itself passed in by Python.<sup><a href="#ref-14">[14]</a></sup> So <code>self.count</code> means &ldquo;this object&rsquo;s count.&rdquo;
+                                When a class defines a method named <code>__init__()</code>, Python calls it automatically for each new object. That is where starting values are set.<sup><a href="#ref-16">[16]</a></sup> A method&rsquo;s first argument is usually <code>self</code>, which is the object itself passed in by Python.<sup><a href="#ref-16">[16]</a></sup> So <code>self.count</code> means &ldquo;this object&rsquo;s count.&rdquo;
                             </p>
                             <p>
-                                <strong>Inheritance</strong> lets a new class build on an existing one. The official tutorial&rsquo;s <code>class MinimalPublisher(Node)</code> inherits from <code>Node</code>, so it can already create publishers and timers.<sup><a href="#ref-13">[13]</a></sup> A <strong>callback</strong> is a function you hand to something else to call later. You pass its name without parentheses, because a method does not have to be called right away and can be stored and called later.<sup><a href="#ref-14">[14]</a></sup>
+                                <strong>Inheritance</strong> lets a new class build on an existing one. The official tutorial&rsquo;s <code>class MinimalPublisher(Node)</code> inherits from <code>Node</code>, so it can already create publishers and timers.<sup><a href="#ref-15">[15]</a></sup> A <strong>callback</strong> is a function you hand to something else to call later. You pass its name without parentheses, because a method does not have to be called right away and can be stored and called later.<sup><a href="#ref-16">[16]</a></sup>
                             </p>
                             <p>
                                 The short script below shows all four ideas with a counter. It runs with plain Python, and no ROS 2 installation is needed:
@@ -503,6 +533,10 @@ def run_timer(callback, times):
 counter = Counter('demo')
 run_timer(counter.on_tick, 3)   # note: no () after on_tick
 print('final count:', counter.count)</code></pre>
+                            <div class="lab-note">
+                                <p><strong>Browser lab:</strong> this script is there already. This command runs it:</p>
+                                <pre class="article-code"><code>python3 /workspaces/robosstics-labs/4-4-turtlesim/code/callback_demo.py</code></pre>
+                            </div>
                             <p>
                                 When you run the script from the command line, it prints this output:
                             </p>
@@ -512,17 +546,21 @@ demo: tick 2
 demo: tick 3
 final count: 3</code></pre>
                             <p>
-                                The node you are about to write follows the same pattern. In the demo, <code>run_timer</code> stands in for the ROS 2 timer. In your node, <code>self.create_timer</code> takes a callback and runs it every 0.5 seconds.<sup><a href="#ref-13">[13]</a></sup>
+                                The node you are about to write follows the same pattern. In the demo, <code>run_timer</code> stands in for the ROS 2 timer. In your node, <code>self.create_timer</code> takes a callback and runs it every 0.5 seconds.<sup><a href="#ref-15">[15]</a></sup>
                             </p>
                             <p>
-                                The demo&rsquo;s <code>on_tick</code> matches the node&rsquo;s <code>send_velocity_command</code> method. Similarly, <code>self.count</code> matches data the node stores on <code>self</code>, such as its publisher <code>self.cmd_vel_pub_</code>. Callbacks only start running once the node is &ldquo;spun&rdquo; by <code>rclpy.spin</code> at the end of the program.<sup><a href="#ref-13">[13]</a></sup> For more on classes, read chapter 9, &ldquo;Classes&rdquo;, of The Python Tutorial.<sup><a href="#ref-14">[14]</a></sup>
+                                The demo&rsquo;s <code>on_tick</code> matches the node&rsquo;s <code>send_velocity_command</code> method. Similarly, <code>self.count</code> matches data the node stores on <code>self</code>, such as its publisher <code>self.cmd_vel_pub_</code>. Callbacks only start running once the node is &ldquo;spun&rdquo; by <code>rclpy.spin</code> at the end of the program.<sup><a href="#ref-15">[15]</a></sup> For more on classes, read chapter 9, &ldquo;Classes&rdquo;, of The Python Tutorial.<sup><a href="#ref-16">[16]</a></sup>
                             </p>
                             <p>
-                                Now write a Python node that drives the turtle in a circle. It sends velocity commands twice a second, or 2 hertz (Hz), with a turning rate in radians per second (rad/s). This follows the official &ldquo;simple publisher&rdquo; tutorial, which uses a timer that fires every 0.5 seconds.<sup><a href="#ref-13">[13]</a></sup>
+                                Now write a Python node that drives the turtle in a circle. It sends velocity commands twice a second, or 2 hertz (Hz), with a turning rate in radians per second (rad/s). This follows the official &ldquo;simple publisher&rdquo; tutorial, which uses a timer that fires every 0.5 seconds.<sup><a href="#ref-15">[15]</a></sup>
                             </p>
                             <p>
                                 Create a new file named <code>~/ros2_ws/src/my_robot_controller/my_robot_controller/draw_circle.py</code>:
                             </p>
+                            <div class="lab-note">
+                                <p><strong>Browser lab:</strong> this command opens the new file. Paste the program below into it and press Ctrl+S (on a Mac: Cmd+S).</p>
+                                <pre class="article-code"><code>code ~/ros2_ws/src/my_robot_controller/my_robot_controller/draw_circle.py</code></pre>
+                            </div>
                             <pre class="article-code"><code>#!/usr/bin/env python3
 import rclpy
 from rclpy.executors import ExternalShutdownException
@@ -567,11 +605,11 @@ if __name__ == '__main__':
                                 <li class="article-spec-item"><span class="spec-label">Node setup:</span> The class inherits from <code>rclpy.node.Node</code>, and <code>super().__init__</code> gives the node its name.</li>
                                 <li class="article-spec-item"><span class="spec-label">Publisher:</span> <code>create_publisher</code> tells ROS 2 that the node sends <code>Twist</code> messages on <code>/turtle1/cmd_vel</code>. The number 10 is the &ldquo;queue size,&rdquo; a Quality of Service setting that limits how many messages are queued if a subscriber cannot keep up.</li>
                                 <li class="article-spec-item"><span class="spec-label">Timer:</span> <code>create_timer</code> makes a callback run every 0.5 seconds. Because the 0.5 s timer is shorter than Turtlesim&rsquo;s one-second command timeout, the turtle never stops between messages.<sup><a href="#ref-2">[2]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Running loop:</span> In <code>main</code>, the ROS client library is initialized, and the node is created. Then <code>rclpy.spin(node)</code> keeps the node running so its callbacks are called until you stop it with <code>Ctrl+C</code>.<sup><a href="#ref-13">[13]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Running loop:</span> In <code>main</code>, the ROS client library is initialized, and the node is created. Then <code>rclpy.spin(node)</code> keeps the node running so its callbacks are called until you stop it with <code>Ctrl+C</code>.<sup><a href="#ref-15">[15]</a></sup></li>
                             </ul>
                             <details class="deeper">
                                 <summary>For the curious: older ROS 2 style for main()</summary>
-                                <p>The Jazzy version of the tutorial writes <code>main</code> in an older style. It calls <code>rclpy.init()</code> and <code>rclpy.spin()</code>, then calls <code>destroy_node()</code> and <code>rclpy.shutdown()</code>. You will also see that style in many existing projects.<sup><a href="#ref-15">[15]</a></sup></p>
+                                <p>The Jazzy version of the tutorial writes <code>main</code> in an older style. It calls <code>rclpy.init()</code> and <code>rclpy.spin()</code>, then calls <code>destroy_node()</code> and <code>rclpy.shutdown()</code>. You will also see that style in many existing projects.<sup><a href="#ref-17">[17]</a></sup></p>
                             </details>
 
                             <h2 class="article-section-title" id="section-9">09. Writing a Python node that reads the turtle&rsquo;s position</h2>
@@ -579,11 +617,15 @@ if __name__ == '__main__':
                                 Sending speed commands is only half of controlling a robot. You also need to read back where the robot actually is. In this section, you will write a <strong>subscriber</strong> node that listens to the turtle&rsquo;s live position and prints it to your terminal. Just like a robot reading wheel sensors, your node reacts as soon as new data arrives.
                             </p>
                             <p>
-                                This node follows the official &ldquo;simple subscriber&rdquo; tutorial.<sup><a href="#ref-13">[13]</a></sup> It reads <code>turtlesim_msgs/msg/Pose</code> messages, which hold <code>x</code>, <code>y</code>, <code>theta</code>, <code>linear_velocity</code>, and <code>angular_velocity</code>.<sup><a href="#ref-2">[2]</a></sup>
+                                This node follows the official &ldquo;simple subscriber&rdquo; tutorial.<sup><a href="#ref-15">[15]</a></sup> It reads <code>turtlesim_msgs/msg/Pose</code> messages, which hold <code>x</code>, <code>y</code>, <code>theta</code>, <code>linear_velocity</code>, and <code>angular_velocity</code>.<sup><a href="#ref-2">[2]</a></sup>
                             </p>
                             <p>
                                 Create a new file named <code>~/ros2_ws/src/my_robot_controller/my_robot_controller/pose_subscriber.py</code>:
                             </p>
+                            <div class="lab-note">
+                                <p><strong>Browser lab:</strong> open the file with this command, as in section 08.</p>
+                                <pre class="article-code"><code>code ~/ros2_ws/src/my_robot_controller/my_robot_controller/pose_subscriber.py</code></pre>
+                            </div>
                             <pre class="article-code"><code>#!/usr/bin/env python3
 import rclpy
 from rclpy.executors import ExternalShutdownException
@@ -620,7 +662,7 @@ def main(args=None):
 if __name__ == '__main__':
     main()</code></pre>
                             <p>
-                                Here <code>create_subscription</code> takes four inputs: the message type (<code>Pose</code>), the topic name (<code>/turtle1/pose</code>), the callback function (<code>self.pose_callback</code>), and the queue size (10). The topic name and message type must match the publisher&rsquo;s for the two to talk. Your subscriber needs no timer, because its callback runs as soon as a message arrives.<sup><a href="#ref-13">[13]</a></sup>
+                                Here <code>create_subscription</code> takes four inputs: the message type (<code>Pose</code>), the topic name (<code>/turtle1/pose</code>), the callback function (<code>self.pose_callback</code>), and the queue size (10). The topic name and message type must match the publisher&rsquo;s for the two to talk. Your subscriber needs no timer, because its callback runs as soon as a message arrives.<sup><a href="#ref-15">[15]</a></sup>
                             </p>
 
                             <figure class="lesson-diagram">
@@ -635,8 +677,12 @@ if __name__ == '__main__':
                                 You wrote two Python files, but ROS 2 does not know how to launch them yet. First, you register both scripts as runnable commands in <code>setup.py</code>. Then you build your workspace and tell a fresh terminal where to find the new files. Once those steps finish, your nodes will drive the turtle in circles and print its coordinates.
                             </p>
                             <p>
-                                Before <code>ros2 run</code> can start your scripts, register them as entry points in <code>setup.py</code>.<sup><a href="#ref-13">[13]</a></sup> Open <code>~/ros2_ws/src/my_robot_controller/setup.py</code> and add these lines inside the <code>console_scripts</code> brackets of <code>entry_points</code>:
+                                Before <code>ros2 run</code> can start your scripts, register them as entry points in <code>setup.py</code>.<sup><a href="#ref-15">[15]</a></sup> Open <code>~/ros2_ws/src/my_robot_controller/setup.py</code> and add these lines inside the <code>console_scripts</code> brackets of <code>entry_points</code>:
                             </p>
+                            <div class="lab-note">
+                                <p><strong>Browser lab:</strong> open it with this command. This file has text already. Near its end, find <code>&#39;console_scripts&#39;: [</code>. Below it, add only the two lines with <code>draw_circle</code> and <code>pose_subscriber</code>. Then press Ctrl+S (on a Mac: Cmd+S).</p>
+                                <pre class="article-code"><code>code ~/ros2_ws/src/my_robot_controller/setup.py</code></pre>
+                            </div>
                             <pre class="article-code"><code>entry_points={
     'console_scripts': [
         'draw_circle = my_robot_controller.draw_circle:main',
@@ -644,16 +690,16 @@ if __name__ == '__main__':
     ],
 },</code></pre>
                             <p>
-                                Now go back to the root of your workspace and build it with <strong>colcon</strong> (<code>colcon build</code>):<sup><a href="#ref-10">[10]</a></sup>
+                                Now go back to the root of your workspace and build it with <strong>colcon</strong> (<code>colcon build</code>):<sup><a href="#ref-12">[12]</a></sup>
                             </p>
                             <pre class="article-code"><code>cd ~/ros2_ws
 colcon build --symlink-install</code></pre>
                             <div class="article-callout">
                                 <div class="article-callout-header"><i class="fas fa-lightbulb"></i> Developer Tip: Symlink Install</div>
-                                <p>With <code>--symlink-install</code>, the installed files link directly to the files in your source space. That means edits to your Python scripts take effect without rebuilding every time.<sup><a href="#ref-9">[9]</a></sup><sup><a href="#ref-10">[10]</a></sup></p>
+                                <p>With <code>--symlink-install</code>, the installed files link directly to the files in your source space. That means edits to your Python scripts take effect without rebuilding every time.<sup><a href="#ref-11">[11]</a></sup><sup><a href="#ref-12">[12]</a></sup></p>
                             </div>
                             <p>
-                                Next, open a <strong>new terminal</strong>. The documentation warns against sourcing an overlay in the same terminal where you built it. Source your main ROS 2 installation first, then source your workspace as an overlay:<sup><a href="#ref-9">[9]</a></sup>
+                                Next, open a <strong>new terminal</strong>. The documentation warns against sourcing an overlay in the same terminal where you built it. Source your main ROS 2 installation first, then source your workspace as an overlay:<sup><a href="#ref-11">[11]</a></sup>
                             </p>
                             <pre class="article-code"><code>source /opt/ros/lyrical/setup.bash
 cd ~/ros2_ws
@@ -669,18 +715,21 @@ source install/setup.bash</code></pre>
                             <p>
                                 Your turtle starts driving in circles, while your subscriber node prints its coordinates to the console.
                             </p>
+                            <div class="lab-note">
+                                <p><strong>Check your programs.</strong> Open a new terminal. In the browser lab, run <code>python3 ~/ros2_ws/check.py</code>. With the files from <a href="#lab">the box</a>, run <code>python3 check.py</code> in their folder. The check starts both programs with a turtle of its own. It says what works and what is still missing.</p>
+                            </div>
 
                             <h2 class="article-section-title" id="section-11">11. Transferring skills to physical robots</h2>
                             <p>
                                 Steering a cartoon turtle in circles may feel like a simple game, yet you just wrote real robot software. The exact same node, publisher, subscriber, and timer patterns power physical wheeled robots. Only the message names change slightly to fit real hardware.
                             </p>
                             <p>
-                                For example, real wheeled robots often use <code>diff_drive_controller</code>, the standard controller in <code>ros2_control</code>. It listens for velocity commands on <code>~/cmd_vel</code> as <code>geometry_msgs/msg/TwistStamped</code>, which is a <code>Twist</code> with a timestamp and frame header. It also publishes the robot&rsquo;s odometry on <code>~/odom</code> as <code>nav_msgs/msg/Odometry</code>.<sup><a href="#ref-16">[16]</a></sup> The node, publisher, subscriber, and timer patterns you wrote here are the same <code>rclpy</code> patterns the official tutorials teach for any ROS 2 node.<sup><a href="#ref-13">[13]</a></sup>
+                                For example, real wheeled robots often use <code>diff_drive_controller</code>, the standard controller in <code>ros2_control</code>. It listens for velocity commands on <code>~/cmd_vel</code> as <code>geometry_msgs/msg/TwistStamped</code>, which is a <code>Twist</code> with a timestamp and frame header. It also publishes the robot&rsquo;s odometry on <code>~/odom</code> as <code>nav_msgs/msg/Odometry</code>.<sup><a href="#ref-18">[18]</a></sup> The node, publisher, subscriber, and timer patterns you wrote here are the same <code>rclpy</code> patterns the official tutorials teach for any ROS 2 node.<sup><a href="#ref-15">[15]</a></sup>
                             </p>
                             <ul class="article-spec-list">
-                                <li class="article-spec-item"><span class="spec-label">Velocity commands:</span> Turtlesim reads a <code>Twist</code>. A real wheeled robot running <code>diff_drive_controller</code> reads the stamped version, with the same <code>linear</code> and <code>angular</code> fields.<sup><a href="#ref-6">[6]</a></sup><sup><a href="#ref-16">[16]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Position feedback:</span> Turtlesim publishes a simple <code>Pose</code>. A real robot&rsquo;s controller publishes <code>Odometry</code> estimated from its wheels.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-16">[16]</a></sup></li>
-                                <li class="article-spec-item"><span class="spec-label">Code structure:</span> The <code>rclpy.node.Node</code> class, timer callbacks, and <code>create_publisher</code> / <code>create_subscription</code> calls stay the same when you move from Turtlesim to a real robot.<sup><a href="#ref-13">[13]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Velocity commands:</span> Turtlesim reads a <code>Twist</code>. A real wheeled robot running <code>diff_drive_controller</code> reads the stamped version, with the same <code>linear</code> and <code>angular</code> fields.<sup><a href="#ref-8">[8]</a></sup><sup><a href="#ref-18">[18]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Position feedback:</span> Turtlesim publishes a simple <code>Pose</code>. A real robot&rsquo;s controller publishes <code>Odometry</code> estimated from its wheels.<sup><a href="#ref-2">[2]</a></sup><sup><a href="#ref-18">[18]</a></sup></li>
+                                <li class="article-spec-item"><span class="spec-label">Code structure:</span> The <code>rclpy.node.Node</code> class, timer callbacks, and <code>create_publisher</code> / <code>create_subscription</code> calls stay the same when you move from Turtlesim to a real robot.<sup><a href="#ref-15">[15]</a></sup></li>
                             </ul>
                             <p>
                                 In <a href="robotics-4-5.html">lesson 4.5</a>, you will explore the wider ROS toolset. You will learn how to visualize data in RViz2, inspect node connections with rqt_graph, record and replay data with ros2 bag, and simulate robots in Gazebo.
@@ -695,6 +744,16 @@ source install/setup.bash</code></pre>
                                 </ol>
                             </div>
 
+                            <div class="lab-note" id="lab-end">
+                                <p><strong>Browser lab, when you are done</strong></p>
+                                <ul>
+                                    <li><strong>Stop it:</strong> press Ctrl+C (also on a Mac) in every terminal. Then open <a href="https://github.com/codespaces" target="_blank" rel="noopener noreferrer">github.com/codespaces</a>, click the three dots beside the lab and choose <strong>Stop codespace</strong>.<sup><a href="#ref-19">[19]</a></sup> Closing the tab does not stop it.<sup><a href="#ref-20">[20]</a></sup></li>
+                                    <li><strong>Go on another day:</strong> press the button in <a href="#lab">the box</a> again, choose <strong>Resume this codespace</strong><sup><a href="#ref-3">[3]</a></sup> and start your programs again. Before your own programs, type the three lines from <a href="#section-10">section 10</a> in each new terminal.</li>
+                                    <li><strong>Keep a program:</strong> right-click it in the file list and choose <strong>Download</strong>. GitHub deletes a codespace after 30 days without use.<sup><a href="#ref-20">[20]</a></sup></li>
+                                    <li><strong>What comes next:</strong> some later lessons, such as 4.5, need ROS 2 on your own computer.</li>
+                                </ul>
+                            </div>
+
                             <!-- oss-note -->
                             <div class="article-callout oss-note">
                                 <div class="article-callout-header"><i class="fas fa-code-branch"></i> Open source in this lesson</div>
@@ -703,24 +762,28 @@ source install/setup.bash</code></pre>
                             <!-- /oss-note -->
 
                             <h2 class="article-section-title" id="section-12">12. References</h2>
-                            <p class="references-note">Source check (November 2026): 16 of 16 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
+                            <p class="references-note">Source check (December 2026): 20 of 20 references match their source text. How these sources were chosen and checked: <a href="robotics-method.html">How this course was made</a>. Spot a mistake or know a better source? <a href="https://github.com/g34rmeister/g34rmeister.github.io/edit/main/robotics-4-4.html" target="_blank" rel="noopener noreferrer">Suggest an edit on GitHub</a>.</p>
                             <ol class="article-spec-list">
                                 <li id="ref-1">Open Robotics, &ldquo;Setting up Turtlesim,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/Get-Started/Introducing-Turtlesim/Introducing-Turtlesim.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/Get-Started/Introducing-Turtlesim/Introducing-Turtlesim.html</a>.</li>
                                 <li id="ref-2">Open Robotics, <em>turtlesim</em> and <em>turtlesim_msgs</em> source code (<code>turtle.cpp</code>, <code>turtle_frame.cpp</code>, <code>teleop_turtle_key.cpp</code>, <code>Pose.msg</code>, <code>Spawn.srv</code>), ros/ros_tutorials repository, <code>lyrical</code> branch. Available: <a href="https://github.com/ros/ros_tutorials/tree/lyrical/turtlesim" target="_blank" rel="noopener noreferrer">github.com/ros/ros_tutorials/tree/lyrical/turtlesim</a>.</li>
-                                <li id="ref-3">T. Foote, M. Arguedas, R. White, D. V. Lu, S. Ragnarok and C. Lalancette, &ldquo;REP 2001: ROS 2 Variants,&rdquo; ROS Enhancement Proposals, created 2018. Available: <a href="https://reps.openrobotics.org/rep-2001/" target="_blank" rel="noopener noreferrer">reps.openrobotics.org/rep-2001/</a>.</li>
-                                <li id="ref-4">Open Robotics, &ldquo;Learning about topics,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/interfaces/topics/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/interfaces/topics/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html</a>.</li>
-                                <li id="ref-5">Open Robotics, &ldquo;Learning about services,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/interfaces/services/Working-with-services/Understanding-ROS2-Services/Understanding-ROS2-Services.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/interfaces/services/Working-with-services/Understanding-ROS2-Services/Understanding-ROS2-Services.html</a>.</li>
-                                <li id="ref-6">Open Robotics, &ldquo;geometry_msgs/msg/Twist.msg,&rdquo; ros2/common_interfaces repository, <code>lyrical</code> branch. Available: <a href="https://github.com/ros2/common_interfaces/blob/lyrical/geometry_msgs/msg/Twist.msg" target="_blank" rel="noopener noreferrer">github.com/ros2/common_interfaces/blob/lyrical/geometry_msgs/msg/Twist.msg</a>.</li>
-                                <li id="ref-7">T. Foote and M. Purvis, &ldquo;REP 103: Standard Units of Measure and Coordinate Conventions,&rdquo; ROS Enhancement Proposals, 2010. Available: <a href="https://reps.openrobotics.org/rep-0103/" target="_blank" rel="noopener noreferrer">reps.openrobotics.org/rep-0103/</a>.</li>
-                                <li id="ref-8">Open Robotics, &ldquo;Passing ROS arguments to nodes via the command-line,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/Developer-Tools/Introspection-and-analysis/Node-arguments.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/Developer-Tools/Introspection-and-analysis/Node-arguments.html</a>.</li>
-                                <li id="ref-9">Open Robotics, &ldquo;Creating a workspace,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html</a>.</li>
-                                <li id="ref-10">Open Robotics, &ldquo;Using colcon to build packages,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Colcon-Tutorial.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Colcon-Tutorial.html</a>.</li>
-                                <li id="ref-11">Open Robotics, &ldquo;Creating a package,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-Your-First-ROS2-Package.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-Your-First-ROS2-Package.html</a>.</li>
-                                <li id="ref-12">Open Robotics, &ldquo;Reading from a bag file (Python),&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Reading-From-A-Bag-File-Python.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Reading-From-A-Bag-File-Python.html</a>.</li>
-                                <li id="ref-13">Open Robotics, &ldquo;Writing a simple publisher and subscriber (Python),&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html</a>.</li>
-                                <li id="ref-14">Python Software Foundation, &ldquo;9. Classes,&rdquo; <em>The Python Tutorial</em>. Available: <a href="https://docs.python.org/3/tutorial/classes.html" target="_blank" rel="noopener noreferrer">docs.python.org/3/tutorial/classes.html</a>.</li>
-                                <li id="ref-15">Open Robotics, &ldquo;Writing a simple publisher and subscriber (Python),&rdquo; <em>ROS 2 Documentation: Jazzy</em>. Available: <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html</a>.</li>
-                                <li id="ref-16">ros2_control developers, &ldquo;diff_drive_controller,&rdquo; <em>ros2_control Documentation: Jazzy</em>. Available: <a href="https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html" target="_blank" rel="noopener noreferrer">control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html</a>.</li>
+                                <li id="ref-3">GitHub, &ldquo;Opening an existing codespace,&rdquo; <em>GitHub Docs</em>. Available: <a href="https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace" target="_blank" rel="noopener noreferrer">docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace</a>.</li>
+                                <li id="ref-4">GitHub, &ldquo;GitHub Codespaces billing,&rdquo; <em>GitHub Docs</em>. Available: <a href="https://docs.github.com/en/billing/concepts/product-billing/github-codespaces" target="_blank" rel="noopener noreferrer">docs.github.com/en/billing/concepts/product-billing/github-codespaces</a>.</li>
+                                <li id="ref-5">T. Foote, M. Arguedas, R. White, D. V. Lu, S. Ragnarok and C. Lalancette, &ldquo;REP 2001: ROS 2 Variants,&rdquo; ROS Enhancement Proposals, created 2018. Available: <a href="https://reps.openrobotics.org/rep-2001/" target="_blank" rel="noopener noreferrer">reps.openrobotics.org/rep-2001/</a>.</li>
+                                <li id="ref-6">Open Robotics, &ldquo;Learning about topics,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/interfaces/topics/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/interfaces/topics/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html</a>.</li>
+                                <li id="ref-7">Open Robotics, &ldquo;Learning about services,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/interfaces/services/Working-with-services/Understanding-ROS2-Services/Understanding-ROS2-Services.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/interfaces/services/Working-with-services/Understanding-ROS2-Services/Understanding-ROS2-Services.html</a>.</li>
+                                <li id="ref-8">Open Robotics, &ldquo;geometry_msgs/msg/Twist.msg,&rdquo; ros2/common_interfaces repository, <code>lyrical</code> branch. Available: <a href="https://github.com/ros2/common_interfaces/blob/lyrical/geometry_msgs/msg/Twist.msg" target="_blank" rel="noopener noreferrer">github.com/ros2/common_interfaces/blob/lyrical/geometry_msgs/msg/Twist.msg</a>.</li>
+                                <li id="ref-9">T. Foote and M. Purvis, &ldquo;REP 103: Standard Units of Measure and Coordinate Conventions,&rdquo; ROS Enhancement Proposals, 2010. Available: <a href="https://reps.openrobotics.org/rep-0103/" target="_blank" rel="noopener noreferrer">reps.openrobotics.org/rep-0103/</a>.</li>
+                                <li id="ref-10">Open Robotics, &ldquo;Passing ROS arguments to nodes via the command-line,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/Developer-Tools/Introspection-and-analysis/Node-arguments.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/Developer-Tools/Introspection-and-analysis/Node-arguments.html</a>.</li>
+                                <li id="ref-11">Open Robotics, &ldquo;Creating a workspace,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html</a>.</li>
+                                <li id="ref-12">Open Robotics, &ldquo;Using colcon to build packages,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Colcon-Tutorial.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Colcon-Tutorial.html</a>.</li>
+                                <li id="ref-13">Open Robotics, &ldquo;Creating a package,&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-Your-First-ROS2-Package.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-Your-First-ROS2-Package.html</a>.</li>
+                                <li id="ref-14">Open Robotics, &ldquo;Reading from a bag file (Python),&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Reading-From-A-Bag-File-Python.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Reading-From-A-Bag-File-Python.html</a>.</li>
+                                <li id="ref-15">Open Robotics, &ldquo;Writing a simple publisher and subscriber (Python),&rdquo; <em>ROS 2 Documentation: Lyrical</em>. Available: <a href="https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/lyrical/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html</a>.</li>
+                                <li id="ref-16">Python Software Foundation, &ldquo;9. Classes,&rdquo; <em>The Python Tutorial</em>. Available: <a href="https://docs.python.org/3/tutorial/classes.html" target="_blank" rel="noopener noreferrer">docs.python.org/3/tutorial/classes.html</a>.</li>
+                                <li id="ref-17">Open Robotics, &ldquo;Writing a simple publisher and subscriber (Python),&rdquo; <em>ROS 2 Documentation: Jazzy</em>. Available: <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html" target="_blank" rel="noopener noreferrer">docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html</a>.</li>
+                                <li id="ref-18">ros2_control developers, &ldquo;diff_drive_controller,&rdquo; <em>ros2_control Documentation: Jazzy</em>. Available: <a href="https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html" target="_blank" rel="noopener noreferrer">control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html</a>.</li>
+                                <li id="ref-19">GitHub, &ldquo;Stopping and starting a codespace,&rdquo; <em>GitHub Docs</em>. Available: <a href="https://docs.github.com/en/codespaces/developing-in-a-codespace/stopping-and-starting-a-codespace" target="_blank" rel="noopener noreferrer">docs.github.com/en/codespaces/developing-in-a-codespace/stopping-and-starting-a-codespace</a>.</li>
+                                <li id="ref-20">GitHub, &ldquo;Understanding the codespace lifecycle,&rdquo; <em>GitHub Docs</em>. Available: <a href="https://docs.github.com/en/codespaces/about-codespaces/understanding-the-codespace-lifecycle" target="_blank" rel="noopener noreferrer">docs.github.com/en/codespaces/about-codespaces/understanding-the-codespace-lifecycle</a>.</li>
                             </ol>
 
                             <!-- Footer Navigation -->
