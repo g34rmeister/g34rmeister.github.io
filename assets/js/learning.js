@@ -894,7 +894,6 @@
 	function quizLayout(current) {
 		var body = document.querySelector('.robotics-article-body');
 		if (!body) { noLayout(); return; }
-		var p = loadProgress();
 		var s = sideNav(course.chapters.map(function (c) {
 			return { href: 'robotics-quiz.html?chapter=' + c.id, label: c.id + '. ' + c.title, current: current === c };
 		}), 'Chapter quizzes');
@@ -904,7 +903,7 @@
 			tab.closest('ul').appendChild(el('li', {}, [el('a', { href: current.url, text: 'Chapter ' + current.id })]));
 		}
 		pageLayout(body, function () {
-			var dl = infoRows();
+			var dl = infoRows(), p = loadProgress();
 			var taken = course.chapters.filter(function (c) { return p.quizzes[c.id]; });
 			dl.row('Quizzes', course.chapters.length + ' chapters, one quiz each');
 			dl.row('Your scores', [document.createTextNode(taken.length + ' of ' + course.chapters.length + ' taken')].concat(pillRow('Chapter quizzes', course.chapters.map(function (c) {
@@ -928,7 +927,8 @@
 		var refs = body.querySelectorAll('li[id^="ref-"]').length;
 		if (refs) { foldReferences(body); addReferencePreviews(body); }
 		addReadingProgress(body);
-		var projects = isMap ? mapProjects(body) : [], path = isPath ? pathStops(body) : null;
+		var projects = isMap ? mapProjects(body) : [], path;
+		if (isPath) draw(function () { path = pathStops(body); });
 		whenContentsReady(function () {
 			pageLayout(body, function () {
 				var dl = infoRows(), meta;
@@ -983,17 +983,17 @@
 			var id = stop.getAttribute('data-lesson'), link = stop.querySelector('.path-name');
 			out.lessons++;
 			out.minutes += (getLesson(id) || {}).minutes || 0;
-			if (!p.completed[id]) { if (!out.next) out.next = link; return; }
-			out.done++;
-			stop.classList.add('is-done');
-			link.appendChild(el('span', { 'class': 'sr-only', text: ' (completed)' }));
+			var done = !!p.completed[id], said = link.querySelector('.sr-only');
+			stop.classList.toggle('is-done', done);
+			if (done) out.done++; else if (!out.next) out.next = link;
+			if (done && !said) link.appendChild(el('span', { 'class': 'sr-only', text: ' (completed)' }));
+			if (!done && said) said.remove();
 		});
-		reloadIfStale();
 		if (!out.next) out.next = body.querySelector('.path-stop.is-goal .path-name'); // every lesson is done: the first issue
 		var card = nextCard();
-		if (out.done && out.next && card) { // the last button of the page goes on from there, not back to the first stop
+		if (out.next && card) { // the last button of the page goes on from there, not back to the first stop
 			card.setAttribute('href', out.next.getAttribute('href'));
-			card.querySelector('.article-nav-dir').textContent = 'Next stop \u2192';
+			card.querySelector('.article-nav-dir').textContent = (out.done ? 'Next' : 'First') + ' stop \u2192';
 			card.querySelector('.article-nav-target').textContent = out.next.textContent;
 		}
 		return out;
@@ -1137,6 +1137,7 @@
 			if (line.open) infobox.open = true; // someone was quicker than the scripts
 			line.parentNode.replaceChild(infobox, line);
 		} else body.insertBefore(infobox, opts.infoboxBefore || body.firstChild);
+		if (drawings.length) drawInfoboxAgain(buildInfobox); // on the pages that say what is done
 
 		// Header: the Contents button (when the column is not showing) and Aa are in the page; the condensed title is new.
 		var tocBtn = inner.querySelector('.lay-toc-btn');
@@ -2132,24 +2133,41 @@
 		});
 	}
 
-	/* ---------- Hub and chapter pages: progress marks ---------- */
+	/* ---------- Hub, chapter pages, Start Here and the list of quizzes: progress marks ---------- */
 
-	/* For the Back button a browser shows a page as it was, without loading it again. So the pages that say what is done (the course
-	   home, the chapters, the path) are loaded again when that has changed since. The page keeps its place, as on any reload. */
-	function reloadIfStale() {
-		function now() { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
-		var drawn = now();
-		window.addEventListener('pageshow', function (e) { if (e.persisted && now() !== drawn) location.reload(); });
+	/* For the Back button a browser shows a page as it was, without loading it again. So what these pages draw from the reader's
+	   progress (check marks, numbers, the Continue button, the infobox) is drawn by functions that can run again, and they do when
+	   the progress has changed since. Nothing else changes: the chapter that is open, the words in the search box, the keyboard's
+	   place. Loading the page again would lose those, and without a connection the page itself. */
+	var drawings = [], drawnFrom;
+	function savedProgress() { try { return localStorage.getItem(STORAGE_KEY) + localStorage.getItem(REVIEW_KEY); } catch (e) { return null; } }
+	function draw(part) { drawings.push(part); part(); drawnFrom = savedProgress(); }
+	window.addEventListener('pageshow', function (e) {
+		if (!e.persisted || !drawings.length || savedProgress() === drawnFrom) return;
+		var place = reading();
+		drawings.forEach(function (part) { part(); });
+		if (place) putBack(place); // Safari does not keep the place when something above it changes its height
+		drawnFrom = savedProgress();
+	});
+	// The infobox of a page, with the numbers of now. The box itself stays, and with it where it is and whether it is open.
+	function drawInfoboxAgain(build) {
+		drawings.push(function () {
+			var box = document.getElementById('lesson-infobox'), now = build(), at = Array.prototype.indexOf.call(box.querySelectorAll('a, button'), document.activeElement);
+			box.querySelector('.lay-sum-meta').textContent = now.querySelector('.lay-sum-meta').textContent;
+			box.replaceChild(now.lastChild, box.lastChild);
+			if (at >= 0) (box.querySelectorAll('a, button')[at] || box.firstChild).focus({ preventScroll: true });
+		});
 	}
 
 	function markLessonLinks() {
 		var p = loadProgress();
 		var links = document.querySelectorAll('main a[href^="robotics-"]');
 		Array.prototype.forEach.call(links, function (a) {
-			if (a.closest('.article-footer-nav, .hub-tracks')) return;
-			var m = (a.getAttribute('href') || '').match(/^robotics-(\d+-\d+)\.html$/);
-			if (!m || !p.completed[m[1]] || a.querySelector('.lesson-done-mark')) return;
-			a.classList.add('is-complete');
+			if (a.closest('.article-footer-nav, .hub-tracks, .lay-infobox, .thesis-masthead-actions, .hub-review, .lesson-search-results')) return; // these say it themselves
+			var m = (a.getAttribute('href') || '').match(/^robotics-(\d+-\d+)\.html$/), done = !!m && !!p.completed[m[1]], old = a.querySelector('.lesson-done-mark');
+			a.classList.toggle('is-complete', done);
+			if (old && !done) old.remove();
+			if (old || !done) return;
 			var mark = el('span', { 'class': 'lesson-done-mark', title: 'Completed' }, [
 				el('i', { 'class': 'fas fa-check', 'aria-hidden': 'true' }),
 				el('span', { 'class': 'sr-only', text: ' (completed)' })
@@ -2165,18 +2183,25 @@
 	}
 
 	function initHub() {
-		markLessonLinks();
-		reloadIfStale();
+		draw(markLessonLinks);
 		initSearch();
 		// With progress, the one primary button becomes "Continue: <next lesson>"
 		// (or a pointer to the capstones once every lesson is done).
 		var start = document.querySelector('.thesis-masthead-actions .btn-read-case'); // "Start here", for a new visitor
-		var started = Object.keys(loadProgress().completed).length > 0;
-		document.body.classList.toggle('hub-started', started); // the page's inline script did this already, unless storage changed since
-		if (start && started) {
-			var next = nextLesson(), meta = start.parentNode.querySelector('.hub-resume-meta');
-			start.classList.add('course-resume');
-			if (next) {
+		var meta = start && start.parentNode.querySelector('.hub-resume-meta'), startCards = document.querySelector('.hub-start');
+		var forNew = start && { href: start.getAttribute('href'), html: start.innerHTML, meta: meta && meta.textContent };
+		draw(function () {
+			var started = Object.keys(loadProgress().completed).length > 0, next = nextLesson();
+			document.body.classList.toggle('hub-started', started); // the page's inline script did this already, unless storage changed since
+			// The three cards are for first-time visitors, like "Start here" above them; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
+			if (startCards) startCards.hidden = started;
+			if (!start) return;
+			start.classList.toggle('course-resume', started);
+			if (!started) {
+				start.setAttribute('href', forNew.href);
+				start.innerHTML = forNew.html;
+				if (meta) meta.textContent = forNew.meta;
+			} else if (next) {
 				start.setAttribute('href', lessonUrl(next.id));
 				start.innerHTML = '<i class="fas fa-forward" aria-hidden="true"></i> ';
 				start.appendChild(document.createTextNode('Continue: ' + next.id.replace('-', '.') + ' ' + next.title));
@@ -2192,10 +2217,7 @@
 				start.appendChild(document.createTextNode('All lessons complete: try a capstone project'));
 				if (meta) meta.textContent = '\u00a0'; // that line was about "Start here"
 			}
-		}
-		// The three cards are for first-time visitors, like "Start here" above them; a returning reader gets the Continue button and a line of tracks (CSS, .hub-started).
-		var startCards = document.querySelector('.hub-start');
-		if (startCards && started) startCards.hidden = true;
+		});
 
 		initReview();
 		function received() { if (/^#p=/.test(location.hash)) withExtras(function (x) { if (x) x.receiveProgress(); }); }
@@ -2211,11 +2233,8 @@
 			var header = document.getElementById('chapter-' + ch.id + '-header');
 			var kicker = header && header.querySelector('.hltv-chapter-kicker');
 			if (!kicker) return;
-			var cp = chapterProgress(ch);
-			kicker.appendChild(el('span', {
-				'class': 'chapter-progress-pill',
-				text: (cp.done ? cp.done + ' of ' + cp.total + ' done' : cp.total + ' lessons') + quizScoreText(ch.id)
-			}));
+			var pill = kicker.appendChild(el('span', { 'class': 'chapter-progress-pill' }));
+			draw(function () { var cp = chapterProgress(ch); pill.textContent = (cp.done ? cp.done + ' of ' + cp.total + ' done' : cp.total + ' lessons') + quizScoreText(ch.id); });
 			var block = header.closest('.hltv-chapter-block');
 			if (!block || ch === openCh || (hashEl && block.contains(hashEl))) return;
 			block.classList.add('is-collapsed');
@@ -2234,13 +2253,21 @@
 	function initReview() {
 		var box = document.querySelector('.hub-review'), start = box && box.querySelector('.hub-review-start'), text = box && box.querySelector('.hub-review-text');
 		if (!start) return;
-		var r = loadReview(), day = today(), done = r.done || [], lessons = Object.keys(loadProgress().completed).length;
-		var days = Object.keys(r.q).map(function (k) { return r.q[k][2]; }).concat(Object.keys(r.t).map(function (t) { return r.t[t][1]; }));
-		var due = days.filter(function (d) { return d <= day; }).length;
-		document.body.classList.toggle('hub-has-cards', !!days.length); // someone who only takes quizzes has cards too
-		if (due) text.textContent = due === 1 ? 'One card is due.' : due + ' cards are due. The ones you missed come first.';
-		else if (!lessons || (done[1] > day && done[2] === lessons)) { text.textContent = nextCards(lessons ? done[1] : Math.min.apply(null, days)); start.hidden = true; }
-		else if (done[0] === day) start.textContent = 'More cards';
+		var says = text.textContent, begin = start.textContent;
+		draw(function () {
+			var r = loadReview(), day = today(), done = r.done || [], lessons = Object.keys(loadProgress().completed).length, body = box.querySelector('.hub-review-body');
+			if (!body.hidden) { // a round is running, or its result shows. If it asked for another lesson and one was finished since, offer the new cards
+				if (start.hidden && start.parentNode === body && done[2] !== lessons) { start.hidden = false; body.lastChild.remove(); }
+				return;
+			}
+			var days = Object.keys(r.q).map(function (k) { return r.q[k][2]; }).concat(Object.keys(r.t).map(function (t) { return r.t[t][1]; }));
+			var due = days.filter(function (d) { return d <= day; }).length;
+			document.body.classList.toggle('hub-has-cards', !!days.length); // someone who only takes quizzes has cards too
+			text.textContent = says; start.textContent = begin; start.hidden = false;
+			if (due) text.textContent = due === 1 ? 'One card is due.' : due + ' cards are due. The ones you missed come first.';
+			else if (!lessons || (done[1] > day && done[2] === lessons)) { text.textContent = nextCards(lessons ? done[1] : Math.min.apply(null, days)); start.hidden = true; }
+			else if (done[0] === day) start.textContent = 'More cards';
+		});
 		start.addEventListener('click', function () {
 			start.disabled = true;
 			withExtras(function (x) { start.disabled = false; if (x) x.review(box); else text.textContent = 'The review could not be loaded. Check your connection and try again.'; });
@@ -2255,8 +2282,9 @@
 	}
 
 	/* Start Here: a reader who opens a lesson from that page follows the path, so the Next button of the lesson goes to the
-	   next stop, and a line above it says where they are and names the next lesson of the chapter. It holds for this tab, from
-	   stop to stop. Coming from a chapter, the course home or a lesson off the path, they read by chapter, and nothing changes. */
+	   next stop and Previous to the one before. A line above them says where they are and names the next lesson of the chapter.
+	   It holds for this tab, from stop to stop. Coming from a chapter, the course home or a lesson off the path, they read by
+	   chapter, and nothing changes. */
 	var PATH_KEY = 'robosstics-path';
 	function followPath(id) {
 		var path = course.startPath || { stops: [] }, at = path.stops.indexOf(id), card = nextCard();
@@ -2282,6 +2310,14 @@
 			own.addEventListener('click', function () { try { sessionStorage.removeItem(PATH_KEY); } catch (e) { /* nothing was kept */ } });
 			line.appendChild(own);
 			line.appendChild(document.createTextNode('.'));
+		}
+		// Back at this stop after a detour by chapter: its buttons still say "stop", so the next lesson is on the path again
+		window.addEventListener('pageshow', function (e) { if (e.persisted) try { sessionStorage.setItem(PATH_KEY, '1'); } catch (x) { /* storage blocked */ } });
+		var back = document.querySelector('.article-footer-nav a.article-nav-card'), before = path.stops[at - 1];
+		if (back && back !== card) { // Previous goes the same way back; the chapter's own one stays in the infobox
+			back.setAttribute('href', before ? 'robotics-' + before + '.html' : 'robotics-start-here.html');
+			back.querySelector('.article-nav-dir').textContent = '\u2190 Previous' + (before ? ' stop' : '');
+			back.querySelector('.article-nav-target').textContent = before ? before.replace('-', '.') + ' ' + getLesson(before).title : 'Start Here';
 		}
 		card.setAttribute('href', href);
 		if (dir) dir.textContent = 'Next stop \u2192';
@@ -2369,8 +2405,7 @@
 	}
 
 	function initChapter(chId) {
-		markLessonLinks();
-		reloadIfStale();
+		draw(markLessonLinks);
 		addNextReadingTime();
 		var ch = getChapter(chId);
 		var cbody = document.querySelector('.robotics-article-body');
@@ -2391,11 +2426,8 @@
 		else noLayout();
 		var meta = document.querySelector('.robotics-article-meta-bar');
 		if (!ch || !meta) return;
-		var cp = chapterProgress(ch);
-		meta.appendChild(el('span', {
-			'class': 'article-meta-item chapter-progress-pill',
-			text: cp.done + ' of ' + cp.total + ' lessons complete' + quizScoreText(ch.id)
-		}));
+		var pill = meta.appendChild(el('span', { 'class': 'article-meta-item chapter-progress-pill' }));
+		draw(function () { var cp = chapterProgress(ch); pill.textContent = cp.done + ' of ' + cp.total + ' lessons complete' + quizScoreText(ch.id); });
 	}
 
 	/* ---------- Quiz page ---------- */
@@ -2451,7 +2483,7 @@
 		if (!ch || !questions) {
 			root.innerHTML = '';
 			document.body.classList.remove('quiz-open');
-			if (picker) { picker.hidden = false; quizIndex(picker); }
+			if (picker) { picker.hidden = false; draw(function () { quizIndex(picker); }); }
 			return;
 		}
 		if (picker) picker.hidden = true;

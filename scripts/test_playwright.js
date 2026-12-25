@@ -255,22 +255,38 @@ const viewports = [
       // From Start Here the Next button of every lesson leads along the path, to the first issue; for a reader who comes from a chapter it stays the chapter's own
       const pathCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), pp = await pathCtx.newPage();
       const lessonEnd = () => pp.evaluate(() => { const c = [...document.querySelectorAll('.article-footer-nav a.article-nav-card')].pop(), h = document.querySelector('.path-here'), bar = document.querySelector('.lesson-bottom-next');
-        return { at: location.pathname.split('/').pop(), next: c.getAttribute('href'), word: c.querySelector('.article-nav-dir').textContent.split(' \u2192')[0], line: h ? h.textContent : '', bar: bar.getAttribute('href') }; });
+        const b = document.querySelector('.article-footer-nav a.article-nav-card'), l = RISE_COURSE.chapters.flatMap(x => x.lessons).find(x => b.getAttribute('href') === `robotics-${x.id}.html`); return { back: b.textContent.replace(/\s+/g, ' ').trim() === (l ? `\u2190 Previous stop ${l.id.replace('-', '.')} ${l.title}` : '\u2190 Previous Start Here'), at: location.pathname.split('/').pop(), prev: document.querySelector('.article-footer-nav a.article-nav-card').getAttribute('href'), next: c.getAttribute('href'), word: c.querySelector('.article-nav-dir').textContent.split(' \u2192')[0], line: h ? h.textContent : '', bar: bar.getAttribute('href') }; });
       const follow = async (from, click) => { if (from) await pp.goto(base + from, { waitUntil: 'networkidle' }); await Promise.all([pp.waitForNavigation({ waitUntil: 'networkidle' }), pp.evaluate(s => [...document.querySelectorAll(s)].pop().click(), click)]); };
       const trail = []; await follow('robotics-start-here.html', '.path-stop[data-lesson="1-1"] a');
       for (let i = 0; i < 10 && /robotics-\d+-\d+/.test(pp.url()); i++) { trail.push(await lessonEnd()); await follow(null, '.article-footer-nav a.article-nav-card'); }
-      const goal = pp.url().split('/').pop(); await follow('robotics-intro.html', 'a[href="robotics-1-1.html"]'); const byChapter = await lessonEnd();
+      const goal = pp.url().split('/').pop(), wayBack = []; await follow('robotics-start-here.html', '.path-stop[data-lesson="3-3"] a'); // and Previous leads along it too, to Start Here
+      for (let i = 0; i < 10 && /robotics-\d+-\d+/.test(pp.url()); i++) { wayBack.push(await lessonEnd()); await follow(null, '.article-footer-nav a.article-nav-card:first-of-type'); }
+      const start = pp.url().split('/').pop(); await follow('robotics-intro.html', 'a[href="robotics-1-1.html"]'); const byChapter = await lessonEnd();
       await follow('robotics-start-here.html', '.path-stop[data-lesson="1-4"] a'); await follow(null, '.path-here a'); const left = await lessonEnd(); await pathCtx.close();
       const stops = ['1-1', '1-3', '1-4', '3-1', '3-2', '3-4', '4-3', '4-4', '3-3'].map(x => `robotics-${x}.html`);
-      if (trail.map(t => t.at).join() !== stops.join() || goal !== 'robotics-oss-map.html#first-issues' || !trail.every((t, i) => t.word === 'Next stop' && t.bar === t.next && t.line.startsWith(`Stop ${i + 1} of 10 `)) || !/chapter instead: 1\.5 /.test(trail[2].line) || /instead/.test(trail[1].line)
-        || byChapter.next !== 'robotics-1-2.html' || byChapter.word !== 'Next' || byChapter.line || left.at !== 'robotics-1-5.html' || left.line || left.next !== 'robotics-1-6.html') { console.error(`FAIL: the way along the path ${JSON.stringify([trail, goal, byChapter, left])}`); totalErrors++; }
-      else console.log('PASS: from Start Here the Next buttons lead along the path to the first issue, and by chapter nothing changes');
-      // Back to a page the browser kept in memory: it is loaded again when a lesson was finished since, and only then. (This browser keeps none, so the event is sent by hand.)
-      const kept = {}; for (const page of ['robotics-start-here.html', 'robotics-intro.html', 'robotics.html']) { const bc = await browser.newContext({ viewport: { width: 1440, height: 900 } }), bp = await bc.newPage(); await bp.goto(base + page, { waitUntil: 'networkidle' });
-        const back = () => bp.evaluate(() => { window.asBefore = 1; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }).then(() => bp.waitForTimeout(700)).then(() => bp.waitForLoadState('networkidle')).then(() => bp.evaluate(() => [!!window.asBefore, document.querySelectorAll('.path-stop.is-done, main .lesson-done-mark').length, (document.querySelector('.thesis-masthead-actions .btn-read-case') || { textContent: '' }).textContent.trim().slice(0, 8)].join()));
-        const same = await back(); await bp.evaluate(() => localStorage.setItem('rise-progress-v1', JSON.stringify({ migrated: 3, completed: { '1-1': 1 }, quizzes: {} }))); kept[page] = [same, await back()]; await bc.close(); }
-      if (JSON.stringify(kept) !== JSON.stringify({ 'robotics-start-here.html': ['true,0,', 'false,1,'], 'robotics-intro.html': ['true,0,', 'false,1,'], 'robotics.html': ['true,0,Start he', 'false,1,Continue'] })) { console.error(`FAIL: the Back button after a finished lesson ${JSON.stringify(kept)}`); totalErrors++; }
-      else console.log('PASS: after a finished lesson the Back button shows its check mark on the path, the chapter and the course home');
+      if (trail.map(t => t.at).join() !== stops.join() || wayBack.map(t => t.at).reverse().join() !== stops.join() || !wayBack.every((t, i) => t.line.startsWith(`Stop ${9 - i} of 10 `)) || !wayBack.every(t => t.back) || start !== 'robotics-start-here.html' || byChapter.prev !== 'robotics-intro.html' || goal !== 'robotics-oss-map.html#first-issues' || !trail.every((t, i) => t.word === 'Next stop' && t.bar === t.next && t.line.startsWith(`Stop ${i + 1} of 10 `)) || !/chapter instead: 1\.5 /.test(trail[2].line) || /instead/.test(trail[1].line)
+        || byChapter.next !== 'robotics-1-2.html' || byChapter.word !== 'Next' || byChapter.line || left.at !== 'robotics-1-5.html' || left.line || left.next !== 'robotics-1-6.html') { console.error(`FAIL: the way along the path ${JSON.stringify([trail, goal, wayBack.map(t => t.at), start, byChapter, left])}`); totalErrors++; }
+      else console.log('PASS: from Start Here the Next buttons lead along the path to the first issue, Previous leads back along it, and by chapter nothing changes');
+      // Back to a page the browser kept in memory (this browser keeps none, so the event is sent by hand). It is not loaded again: the chapter that was open
+      // stays open. And everything that depends on the progress reads like the same page freshly loaded, also after a lesson was unticked or a quiz taken.
+      const says = () => { const all = s => [...document.querySelectorAll(s)], text = e => e.textContent.replace(/\s+/g, ' ').trim();
+        return [...document.body.classList].filter(c => /^hub-/.test(c)).sort().concat(all('.thesis-masthead-actions .btn-read-case, .article-footer-nav a').map(a => `${text(a)} -> ${a.getAttribute('href')}`),
+          all('.hub-resume-meta, .chapter-progress-pill, .lay-sum-meta, .path-stop, .hub-review-text, .quiz-row-score').map(text), all('.hub-start, .hub-tracks, .hub-review, .hub-review-start').map(e => `${e.className} ${e.getClientRects().length > 0}`),
+          all('#lesson-infobox .lay-row').map(r => `${text(r)} ${[...r.querySelectorAll('a')].map(a => a.className + a.getAttribute('href'))}`), all('main .lesson-done-mark').map(m => 'mark: ' + m.closest('a').getAttribute('href')), all('.path-stop.is-done, main a.is-complete').map(e => `done: ${e.dataset.lesson || e.getAttribute('href')}`)); };
+      const ids = (...x) => Object.fromEntries(x.map(id => [id, 1])), ch1 = [1, 2, 3, 4, 5, 6].map(n => `1-${n}`), stops8 = ['1-1', '1-3', '1-4', '3-1', '3-2', '3-4', '4-3', '4-4'], old = [], lost = [];
+      const bc = await browser.newContext({ viewport: { width: 1440, height: 900 } }), bp = await bc.newPage(), save = (c, q) => bp.evaluate(p => localStorage.setItem('rise-progress-v1', JSON.stringify(p)), { migrated: 3, completed: c, quizzes: q || {} });
+      for (const [page, before, after, quiz] of [['robotics.html', ids(), ids('1-1')], ['robotics.html', ids('1-1'), ids('1-1', '4-1'), { 1: { best: 5, total: 32 } }], ['robotics.html', ids('1-1'), ids()], ['robotics-intro.html', ids(), ids('1-1')], ['robotics-intro.html', ids(...ch1), ids(...ch1, '1-7'), { 1: { best: 5, total: 32 } }],
+        ['robotics-intro.html', ids('1-1'), ids()], ['robotics-start-here.html', ids(), ids('1-1')], ['robotics-start-here.html', ids(...stops8), ids(...stops8, '3-3')], ['robotics-start-here.html', ids('1-1'), ids()], ['robotics-quiz.html', ids(), ids(), { 1: { best: 5, total: 32 } }]]) {
+        await bp.goto(base + page, { waitUntil: 'load' }); await save(before); await bp.reload({ waitUntil: 'networkidle' }); const what = `${page} ${Object.keys(before)} -> ${Object.keys(after)}`;
+        const back = () => bp.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }).then(() => bp.waitForTimeout(250));
+        const open = () => bp.evaluate(() => [!!window.asBefore, ...[...document.querySelectorAll('.hltv-chapter-block')].map((c, i) => (c.classList.contains('is-collapsed') ? 0 : i + 1)).filter(Boolean)].join());
+        const first = await bp.evaluate(says); await bp.evaluate(() => { window.asBefore = 1; const c = document.getElementById('chapter-4-header'); if (c) c.click(); });
+        const opened = await open(); await back(); if (JSON.stringify(await bp.evaluate(says)) !== JSON.stringify(first)) old.push(`${what}: changed though nothing was done`);
+        await save(after, quiz); await back(); if (await open() !== opened) lost.push(`${what}: ${opened} became ${await open()}`);
+        const now = await bp.evaluate(says); await bp.reload({ waitUntil: 'networkidle' }); const fresh = await bp.evaluate(says); fresh.forEach((x, i) => { if (x !== now[i]) old.push(`${what}: "${now[i]}", not "${x}"`); }); if (now.length !== fresh.length) old.push(`${what}: ${now.length} things, not ${fresh.length}`); }
+      await bc.close();
+      if (old.length || lost.length) { console.error(`FAIL: the Back button after a finished lesson ${JSON.stringify([old.slice(0, 6), lost])}`); totalErrors++; }
+      else console.log('PASS: after a finished lesson the Back button shows the page as it was left, and everything that depends on the progress as on a fresh page');
       // Five projects compared: a table on a laptop, a card for each project on a phone, where every line names its column
       const cards = async width => { await rp.setViewportSize({ width, height: 900 }); await rp.goto(base + 'robotics-how-to-contribute.html#compare', { waitUntil: 'networkidle' }); return rp.evaluate(() => {
         const t = document.querySelector('.article-table.is-cards'), c = [...t.querySelectorAll('td')], h = [...t.querySelectorAll('thead th')].slice(1).map(x => x.textContent), top = x => Math.round(x.getBoundingClientRect().top);
@@ -723,12 +739,20 @@ const viewports = [
     ok(await t.locator('.hub-review .is-right, .hub-review .is-wrong').count() === 0, 'arrow keys look through the choices without answering');
     await answer(0, true);
     ok(/(^| )2:3( |$)/.test(await notes()), 'answered right, it waits two days', await notes());
-    let cards = 1;
-    for (; cards < 15 && !/^Done/.test(await t.locator('.hub-review-count').textContent()); cards++) {
-      if (await t.locator('.hub-review-term').count()) { await t.click('.hub-review-body .btn-read-case'); await t.click('.hub-review-buttons .btn-read-case'); }
-      else { if (cards > 1) await answer(0, true); await t.click('.hub-review-buttons button'); }
-    }
+    const round = async answered => { let n = answered;
+      for (; n < 15 && !/^Done/.test(await t.locator('.hub-review-count').textContent()); n++) {
+        if (await t.locator('.hub-review-term').count()) { await t.click('.hub-review-body .btn-read-case'); await t.click('.hub-review-buttons .btn-read-case'); }
+        else { if (n > answered || !answered) await answer(0, true); await t.click('.hub-review-buttons button'); }
+      }
+      return n; };
+    const cards = await round(1);
     ok(cards === 11 && /10 of 10 right/.test(await t.locator('.hub-review-count').textContent()), 'a round has ten cards', [cards, await t.locator('.hub-review-count').textContent()]);
+    // All of today's cards done: the result asks for another lesson. Whoever finishes one and comes with the Back button gets its cards (the event is sent by hand)
+    for (let r = 0; r < 8 && await t.locator('.hub-review-start').isVisible(); r++) { await t.click('.hub-review-start'); await t.waitForFunction(() => /^Card/.test((document.querySelector('.hub-review-count') || {}).textContent)); await round(0); }
+    const second = done => t.evaluate(d => { const p = JSON.parse(localStorage.getItem('rise-progress-v1')); if (d) p.completed['1-2'] = 'x'; else delete p.completed['1-2']; localStorage.setItem('rise-progress-v1', JSON.stringify(p)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }, done);
+    const reviewSays = () => t.locator('.hub-review').evaluate(b => `${b.querySelector('.hub-review-start').hidden ? 'no button' : b.querySelector('.hub-review-start').textContent} | ${/Finish another lesson/.test(b.querySelector('.hub-review-body').textContent)}`);
+    const asked = await reviewSays(); await second(true); const offered = await reviewSays(); await second(false);
+    ok(asked === 'no button | true' && offered === 'More cards | false', 'the review that asked for another lesson offers its cards after the Back button', [asked, offered]);
 
     await t.click('.lay-aa-btn'); await t.locator('#lesson-appearance .lay-move-btn').click(); await t.waitForSelector('.lay-qr svg');
     const link = await t.locator('.lay-dialog input').inputValue();
